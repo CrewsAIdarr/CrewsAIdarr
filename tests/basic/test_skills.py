@@ -1,26 +1,28 @@
 """
-Tests for aider/helpers/skills.py
+Tests for cecli/helpers/skills.py
 """
 
 import os
 import tempfile
-import unittest
 from pathlib import Path
 from unittest.mock import MagicMock
 
-from aider.helpers.skills import SkillsManager
+import pytest
+
+from cecli.helpers.skills import SkillsManager, _normalize_allowed_tools
 
 
-class TestSkills(unittest.TestCase):
+class TestSkills:
     """Test suite for skills helper module."""
 
-    def setUp(self):
+    @pytest.fixture(autouse=True)
+    def setup(self):
         """Set up test fixtures."""
+        import shutil
+
         self.temp_dir = tempfile.mkdtemp()
 
-    def tearDown(self):
-        """Clean up test fixtures."""
-        import shutil
+        yield
 
         if os.path.exists(self.temp_dir):
             shutil.rmtree(self.temp_dir)
@@ -29,30 +31,123 @@ class TestSkills(unittest.TestCase):
         """Test that SkillsManager initializes correctly."""
         # Test with empty directory paths
         manager = SkillsManager([])
-        self.assertEqual(manager.directory_paths, [])
-        self.assertIsNone(manager.include_list)
-        self.assertEqual(manager.exclude_list, set())
-        self.assertIsNone(manager.git_root)
+
+        assert manager.directory_paths == [
+            Path.home() / ".cecli" / "skills",
+            Path.home() / ".agents" / "skills",
+        ]
+        assert manager.include_list is None
+        assert manager.exclude_list == set()
+        assert manager.root is None
         # Test _loaded_skills is initialized as empty set
-        self.assertEqual(manager._loaded_skills, set())
+        assert manager._loaded_skills == set()
 
         # Test with directory paths
         manager = SkillsManager(["/tmp/test"])
-        self.assertEqual(len(manager.directory_paths), 1)
-        self.assertIsInstance(manager.directory_paths[0], Path)
-        self.assertEqual(manager._loaded_skills, set())
+        # "/tmp/test" + two default home dirs = 3 paths
+        assert len(manager.directory_paths) == 3
+        assert isinstance(manager.directory_paths[0], Path)
+        assert manager._loaded_skills == set()
 
         # Test with include/exclude lists
         manager = SkillsManager(
             ["/tmp/test"],
             include_list=["skill1", "skill2"],
             exclude_list=["skill3"],
-            git_root="/tmp",
+            root="/tmp",
         )
-        self.assertEqual(manager.include_list, {"skill1", "skill2"})
-        self.assertEqual(manager.exclude_list, {"skill3"})
-        self.assertEqual(manager.git_root, Path("/tmp").expanduser().resolve())
-        self.assertEqual(manager._loaded_skills, set())
+        # "/tmp/test" + two local defaults + two home defaults = 5 paths
+        assert len(manager.directory_paths) == 5
+        assert Path("/tmp/test").resolve() in manager.directory_paths
+        assert (Path("/tmp") / ".cecli" / "skills").resolve() in manager.directory_paths
+        assert (Path("/tmp") / ".agents" / "skills").resolve() in manager.directory_paths
+        assert manager.include_list == {"skill1", "skill2"}
+        assert manager.exclude_list == {"skill3"}
+        assert manager.root == Path("/tmp").expanduser().resolve()
+        assert manager._loaded_skills == set()
+
+    def test_local_default_skills_dir(self):
+        """Local default {root}/.cecli/skills and {root}/.agents/skills are included."""
+        manager = SkillsManager([], root="/tmp/local-root")
+
+        paths = [str(p) for p in manager.directory_paths]
+        assert (Path("/tmp/local-root") / ".cecli" / "skills").resolve() in manager.directory_paths
+        assert (Path("/tmp/local-root") / ".agents" / "skills").resolve() in manager.directory_paths
+        assert str(Path.home() / ".cecli" / "skills") in paths
+        assert str(Path.home() / ".agents" / "skills") in paths
+
+    def test_cecli_dirs_precede_agents_dirs(self):
+        """cecli's own dirs are scanned before .agents dirs within a locality."""
+        manager = SkillsManager([], root="/tmp/local-root")
+        paths = manager.directory_paths
+
+        local_cecli = (Path("/tmp/local-root") / ".cecli" / "skills").resolve()
+        local_agents = (Path("/tmp/local-root") / ".agents" / "skills").resolve()
+        global_cecli = Path.home() / ".cecli" / "skills"
+        global_agents = Path.home() / ".agents" / "skills"
+
+        assert paths.index(local_cecli) < paths.index(local_agents)
+        assert paths.index(global_cecli) < paths.index(global_agents)
+
+    def test_local_dirs_precede_global_regardless_of_standard(self):
+        """Locality dominates: local .agents beats global .cecli."""
+        manager = SkillsManager([], root="/tmp/local-root")
+        paths = manager.directory_paths
+
+        local_agents = (Path("/tmp/local-root") / ".agents" / "skills").resolve()
+        global_cecli = Path.home() / ".cecli" / "skills"
+        global_agents = Path.home() / ".agents" / "skills"
+
+        assert paths.index(local_agents) < paths.index(global_cecli)
+        assert paths.index(local_agents) < paths.index(global_agents)
+
+    def test_configured_agents_dir_does_not_outrank_cecli(self):
+        """A configured .agents dir is still iterated after .cecli dirs."""
+        config_agents = str(Path("/tmp/local-root") / ".agents" / "skills")
+        manager = SkillsManager([config_agents], root="/tmp/local-root")
+
+        local_cecli = (Path("/tmp/local-root") / ".cecli" / "skills").resolve()
+        configured_agents = Path(config_agents).resolve()
+
+        assert manager.directory_paths.index(local_cecli) < manager.directory_paths.index(
+            configured_agents
+        )
+
+    def test_cecli_skill_definition_wins_over_agents_same_name(self, monkeypatch):
+        """A cecli same-name skill definition wins over the .agents one."""
+        import shutil
+
+        def write_skill(base_dir, name, description):
+            skill_dir = base_dir / name
+            skill_dir.mkdir(parents=True)
+            (skill_dir / "SKILL.md").write_text(
+                f"---\nname: {name}\ndescription: {description}\n---\n\n# {name}\n",
+                encoding="utf-8",
+            )
+
+        # Local: {root}/.cecli/skills wins over {root}/.agents/skills
+        root = Path(self.temp_dir)
+        write_skill(root / ".cecli" / "skills", "dup-skill", "cecli-local")
+        write_skill(root / ".agents" / "skills", "dup-skill", "agents-local")
+
+        manager = SkillsManager([], root=str(root))
+        found = {skill.name: skill for skill in manager.find_skills()}["dup-skill"]
+        assert found.description == "cecli-local"
+        assert found.path == (root / ".cecli" / "skills" / "dup-skill").resolve()
+
+        # Global: ~/.cecli/skills wins over ~/.agents/skills
+        fake_home = Path(tempfile.mkdtemp())
+        try:
+            monkeypatch.setattr(Path, "home", lambda: fake_home)
+            write_skill(fake_home / ".cecli" / "skills", "dup-skill", "cecli-global")
+            write_skill(fake_home / ".agents" / "skills", "dup-skill", "agents-global")
+
+            manager = SkillsManager([])
+            found = {skill.name: skill for skill in manager.find_skills()}["dup-skill"]
+            assert found.description == "cecli-global"
+            assert found.path == (fake_home / ".cecli" / "skills" / "dup-skill").resolve()
+        finally:
+            shutil.rmtree(fake_home)
 
     def test_create_and_parse_skill(self):
         """Test creating a skill and parsing its metadata."""
@@ -91,37 +186,115 @@ These are the main instructions.
         manager = SkillsManager([self.temp_dir])
         skill_content = manager.get_skill_content("test-skill")
 
-        self.assertIsNotNone(skill_content)
-        self.assertEqual(skill_content.metadata.name, "test-skill")
-        self.assertEqual(skill_content.metadata.description, "A test skill")
-        self.assertEqual(
-            skill_content.instructions, "# Test Skill\n\nThese are the main instructions."
-        )
+        assert skill_content is not None
+        assert skill_content.metadata.name == "test-skill"
+        assert skill_content.metadata.description == "A test skill"
+        assert skill_content.instructions == "# Test Skill\n\nThese are the main instructions."
 
         # Check references - should be Path objects
-        self.assertEqual(len(skill_content.references), 1)
-        self.assertIn("api.md", skill_content.references)
-        self.assertIsInstance(skill_content.references["api.md"], Path)
-        self.assertEqual(skill_content.references["api.md"].name, "api.md")
+        assert len(skill_content.references) == 1
+        assert "api.md" in skill_content.references
+        assert isinstance(skill_content.references["api.md"], Path)
+        assert skill_content.references["api.md"].name == "api.md"
 
         # Check scripts - should be Path objects
-        self.assertEqual(len(skill_content.scripts), 1)
-        self.assertIn("setup.sh", skill_content.scripts)
-        self.assertIsInstance(skill_content.scripts["setup.sh"], Path)
-        self.assertEqual(skill_content.scripts["setup.sh"].name, "setup.sh")
+        assert len(skill_content.scripts) == 1
+        assert "setup.sh" in skill_content.scripts
+        assert isinstance(skill_content.scripts["setup.sh"], Path)
+        assert skill_content.scripts["setup.sh"].name == "setup.sh"
 
         # Check assets - should be Path objects
-        self.assertEqual(len(skill_content.assets), 1)
-        self.assertIn("icon.png", skill_content.assets)
-        self.assertIsInstance(skill_content.assets["icon.png"], Path)
-        self.assertEqual(skill_content.assets["icon.png"].name, "icon.png")
+        assert len(skill_content.assets) == 1
+        assert "icon.png" in skill_content.assets
+        assert isinstance(skill_content.assets["icon.png"], Path)
+        assert skill_content.assets["icon.png"].name == "icon.png"
 
         # Test that skill was NOT added to _loaded_skills (only load_skill() does that)
-        self.assertNotIn("test-skill", manager._loaded_skills)
-        self.assertEqual(manager._loaded_skills, set())
+        assert "test-skill" not in manager._loaded_skills
+        assert manager._loaded_skills == set()
 
-    def test_skill_summary_loader(self):
+    def test_allowed_tools_scalar_is_split(self):
+        """A comma-separated allowed-tools scalar is normalized into a list."""
+        skill_dir = Path(self.temp_dir) / "scalar-tools"
+        skill_dir.mkdir()
+
+        (skill_dir / "SKILL.md").write_text("""---
+name: scalar-tools
+description: Skill with a scalar allowed-tools value
+allowed-tools: Bash(git commit -m "a, b"), Read, Bash(spark-ssh.sh:*)
+---
+
+# Scalar Tools
+""")
+
+        manager = SkillsManager([self.temp_dir])
+        metadata = manager._parse_skill_metadata(skill_dir / "SKILL.md")
+
+        assert metadata.allowed_tools == [
+            'Bash(git commit -m "a, b")',
+            "Read",
+            "Bash(spark-ssh.sh:*)",
+        ]
+
+        summary = manager.get_skill_summary("scalar-tools")
+        assert 'Allowed tools: Bash(git commit -m "a, b"), Read, Bash(spark-ssh.sh:*)' in summary
+
+    def test_allowed_tools_list_is_preserved(self):
+        """A YAML sequence for allowed-tools is preserved as a list."""
+        skill_dir = Path(self.temp_dir) / "list-tools"
+        skill_dir.mkdir()
+
+        (skill_dir / "SKILL.md").write_text("""---
+name: list-tools
+description: Skill with a list allowed-tools value
+allowed-tools:
+  - Read
+  - Bash(ls:*)
+---
+
+# List Tools
+""")
+
+        manager = SkillsManager([self.temp_dir])
+        metadata = manager._parse_skill_metadata(skill_dir / "SKILL.md")
+
+        assert metadata.allowed_tools == ["Read", "Bash(ls:*)"]
+
+    def test_allowed_tools_normalization_validates_types(self):
+        """Unsupported allowed-tools values raise and missing values become empty."""
+        assert _normalize_allowed_tools(None) == []
+        assert _normalize_allowed_tools("  ") == []
+        assert _normalize_allowed_tools(["Read", "  "]) == ["Read"]
+
+        with pytest.raises(ValueError):
+            _normalize_allowed_tools(42)
+
+        with pytest.raises(ValueError):
+            _normalize_allowed_tools(["Read", 42])
+
+    def test_skill_with_invalid_allowed_tools_is_skipped(self):
+        """A skill whose allowed-tools has an invalid type is not loaded."""
+        skill_dir = Path(self.temp_dir) / "bad-tools"
+        skill_dir.mkdir()
+
+        (skill_dir / "SKILL.md").write_text("""---
+name: bad-tools
+description: Skill with invalid allowed-tools
+allowed-tools: 42
+---
+
+# Bad Tools
+""")
+
+        manager = SkillsManager([self.temp_dir])
+
+        assert "bad-tools" not in [skill.name for skill in manager.find_skills(reload=True)]
+
+    def test_skill_summary_loader(self, monkeypatch):
         """Test the skill_summary_loader function."""
+        # Isolate from the real ~/.cecli/skills directory so the test is
+        # deterministic regardless of what's configured on the device.
+        monkeypatch.setattr(Path, "home", lambda: Path(self.temp_dir))
         # Create a skill directory structure
         skill_dir = Path(self.temp_dir) / "test-skill"
         skill_dir.mkdir()
@@ -140,41 +313,40 @@ Test content.
         # Test the skill summary loader (class method)
         summary = SkillsManager.skill_summary_loader([self.temp_dir])
 
-        # Check that the summary contains expected information
-        self.assertIn("Found 1 skill(s)", summary)
-        self.assertIn("Skill: test-skill", summary)
-        self.assertIn("Description: A test skill for validation", summary)
+        # Check that the temp-dir skill is visible in the summary
+        assert "Skill: test-skill" in summary
+        assert "Description: A test skill for validation" in summary
 
         # Test with include list
         summary = SkillsManager.skill_summary_loader([self.temp_dir], include_list=["test-skill"])
-        self.assertIn("Found 1 skill(s)", summary)
+        assert "Skill: test-skill" in summary
 
-        # Test with exclude list
+        # Test with exclude list - the temp-dir skill should be excluded
         summary = SkillsManager.skill_summary_loader([self.temp_dir], exclude_list=["test-skill"])
-        self.assertIn("No skills found", summary)
+        assert "Skill: test-skill" not in summary
 
     def test_resolve_skill_directories(self):
         """Test the resolve_skill_directories function."""
         # Test with absolute path
         paths = SkillsManager.resolve_skill_directories([self.temp_dir])
-        self.assertEqual(len(paths), 1)
-        self.assertEqual(paths[0], Path(self.temp_dir).resolve())
+        assert len(paths) == 1
+        assert paths[0] == Path(self.temp_dir).resolve()
 
-        # Test with relative path and git root
-        paths = SkillsManager.resolve_skill_directories(["./test-dir"], git_root=self.temp_dir)
+        # Test with relative path and root
+        paths = SkillsManager.resolve_skill_directories(["./test-dir"], root=self.temp_dir)
         # Should not resolve because directory doesn't exist
-        self.assertEqual(len(paths), 0)
+        assert len(paths) == 0
 
         # Create the directory and test again
         test_dir = Path(self.temp_dir) / "test-dir"
         test_dir.mkdir()
-        paths = SkillsManager.resolve_skill_directories(["./test-dir"], git_root=self.temp_dir)
-        self.assertEqual(len(paths), 1)
-        self.assertEqual(paths[0], test_dir.resolve())
+        paths = SkillsManager.resolve_skill_directories(["./test-dir"], root=self.temp_dir)
+        assert len(paths) == 1
+        assert paths[0] == test_dir.resolve()
 
         # Test with non-existent path
         paths = SkillsManager.resolve_skill_directories(["/non-existent/path"])
-        self.assertEqual(len(paths), 0)
+        assert len(paths) == 0
 
     def test_remove_skill(self):
         """Test the remove_skill instance method."""
@@ -205,17 +377,17 @@ Test content.
 
         # First add the skill
         result = manager.load_skill("test-skill")
-        self.assertIn("Skill 'test-skill' loaded successfully", result)
-        self.assertIn("test-skill", manager._loaded_skills)
+        assert "Skill 'test-skill' loaded successfully" in result
+        assert "test-skill" in manager._loaded_skills
 
         # Test removing a skill that exists
         result = manager.remove_skill("test-skill")
-        self.assertEqual("Skill 'test-skill' removed successfully.", result)
-        self.assertNotIn("test-skill", manager._loaded_skills)
+        assert result == "Skill 'test-skill' removed successfully."
+        assert "test-skill" not in manager._loaded_skills
 
         # Test removing the same skill again (should say not loaded)
         result = manager.remove_skill("test-skill")
-        self.assertEqual("Skill 'test-skill' is not loaded.", result)
+        assert result == "Skill 'test-skill' is not loaded."
 
         # Test removing a skill not in include list (but not loaded)
         mock_coder2 = MagicMock()
@@ -225,12 +397,12 @@ Test content.
 
         manager2 = SkillsManager([self.temp_dir], coder=mock_coder2)
         result = manager2.remove_skill("test-skill")
-        self.assertEqual("Skill 'test-skill' is not loaded.", result)
+        assert result == "Skill 'test-skill' is not loaded."
 
         # Test without coder reference
         manager_no_coder = SkillsManager([self.temp_dir])
         result = manager_no_coder.remove_skill("test-skill")
-        self.assertEqual("Error: Skills manager not connected to a coder instance.", result)
+        assert result == "Error: Skills manager not connected to a coder instance."
 
         # Test not in agent mode
         mock_coder3 = MagicMock()
@@ -240,7 +412,7 @@ Test content.
 
         manager3 = SkillsManager([self.temp_dir], coder=mock_coder3)
         result = manager3.remove_skill("test-skill")
-        self.assertEqual("Error: Skill removal is only available in agent mode.", result)
+        assert result == "Error: Skill removal is only available in agent mode."
 
         # Test with empty skill name
         mock_coder4 = MagicMock()
@@ -250,7 +422,7 @@ Test content.
 
         manager4 = SkillsManager([self.temp_dir], coder=mock_coder4)
         result = manager4.remove_skill("")
-        self.assertEqual("Error: Skill name is required.", result)
+        assert result == "Error: Skill name is required."
 
     def test_load_skill(self):
         """Test the add_skill instance method."""
@@ -281,19 +453,17 @@ Test content.
 
         # Test adding a skill that exists
         result = manager.load_skill("test-skill")
-        self.assertIn("Skill 'test-skill' loaded successfully", result)
-        self.assertIn("test-skill", manager._loaded_skills)
+        assert "Skill 'test-skill' loaded successfully" in result
+        assert "test-skill" in manager._loaded_skills
 
         # Test adding the same skill again (should say already loaded)
         result = manager.load_skill("test-skill")
-        self.assertIn("Skill 'test-skill' is already loaded", result)
+        assert "Skill 'test-skill' is already loaded" in result
 
         # Test adding a non-existent skill
         result = manager.load_skill("non-existent-skill")
-        self.assertIn(
-            "Error: Skill 'non-existent-skill' not found in configured directories.", result
-        )
-        self.assertNotIn("non-existent-skill", manager._loaded_skills)
+        assert "Error: Skill 'non-existent-skill' not found in configured directories." in result
+        assert "non-existent-skill" not in manager._loaded_skills
 
         # Test with skill in exclude list (should still work since add_skill doesn't check exclude list)
         mock_coder2 = MagicMock()
@@ -303,13 +473,13 @@ Test content.
 
         manager2 = SkillsManager([self.temp_dir], coder=mock_coder2)
         result = manager2.load_skill("test-skill")
-        self.assertIn("Skill 'test-skill' loaded successfully", result)
-        self.assertIn("test-skill", manager2._loaded_skills)
+        assert "Skill 'test-skill' loaded successfully" in result
+        assert "test-skill" in manager2._loaded_skills
 
         # Test without coder reference
         manager_no_coder = SkillsManager([self.temp_dir])
         result = manager_no_coder.load_skill("test-skill")
-        self.assertEqual("Error: Skills manager not connected to a coder instance.", result)
+        assert result == "Error: Skills manager not connected to a coder instance."
 
         # Test not in agent mode
         mock_coder3 = MagicMock()
@@ -319,7 +489,7 @@ Test content.
 
         manager3 = SkillsManager([self.temp_dir], coder=mock_coder3)
         result = manager3.load_skill("test-skill")
-        self.assertEqual("Error: Skill loading is only available in agent mode.", result)
+        assert result == "Error: Skill loading is only available in agent mode."
 
     def test_get_skill_content_does_not_add_to_loaded_skills(self):
         """Test that get_skill_content() does NOT add to _loaded_skills."""
@@ -354,27 +524,27 @@ Test content.
         manager = SkillsManager([self.temp_dir])
 
         # Test initial state
-        self.assertEqual(manager._loaded_skills, set())
+        assert manager._loaded_skills == set()
 
         # Get first skill content
         skill1 = manager.get_skill_content("skill1")
-        self.assertIsNotNone(skill1)
-        self.assertEqual(manager._loaded_skills, set())  # Should NOT be added
+        assert skill1 is not None
+        assert manager._loaded_skills == set()  # Should NOT be added
 
         # Get second skill content
         skill2 = manager.get_skill_content("skill2")
-        self.assertIsNotNone(skill2)
-        self.assertEqual(manager._loaded_skills, set())  # Should NOT be added
+        assert skill2 is not None
+        assert manager._loaded_skills == set()  # Should NOT be added
 
         # Get non-existent skill (should not add to _loaded_skills)
         skill3 = manager.get_skill_content("nonexistent")
-        self.assertIsNone(skill3)
-        self.assertEqual(manager._loaded_skills, set())
+        assert skill3 is None
+        assert manager._loaded_skills == set()
 
         # Get same skill again (should not add to _loaded_skills)
         skill1_again = manager.get_skill_content("skill1")
-        self.assertIsNotNone(skill1_again)
-        self.assertEqual(manager._loaded_skills, set())
+        assert skill1_again is not None
+        assert manager._loaded_skills == set()
 
     def test_get_skills_content_only_returns_loaded_skills(self):
         """Test that get_skills_content() only returns skills in _loaded_skills."""
@@ -410,7 +580,7 @@ Test content.
 
         # Test with no loaded skills
         content = manager.get_skills_content()
-        self.assertIsNone(content)
+        assert content is None
 
         # Load only skill1 via load_skill() (requires mock coder)
         mock_coder = MagicMock()
@@ -420,19 +590,19 @@ Test content.
         manager.coder = mock_coder
 
         result = manager.load_skill("skill1")
-        self.assertIn("Skill 'skill1' loaded successfully", result)
+        assert "Skill 'skill1' loaded successfully" in result
         content = manager.get_skills_content()
-        self.assertIsNotNone(content)
-        self.assertIn("skill1", content)
-        self.assertNotIn("skill2", content)
+        assert content is not None
+        assert "skill1" in content
+        assert "skill2" not in content
 
         # Load skill2 as well
         result = manager.load_skill("skill2")
-        self.assertIn("Skill 'skill2' loaded successfully", result)
+        assert "Skill 'skill2' loaded successfully" in result
         content = manager.get_skills_content()
-        self.assertIsNotNone(content)
-        self.assertIn("skill1", content)
-        self.assertIn("skill2", content)
+        assert content is not None
+        assert "skill1" in content
+        assert "skill2" in content
 
     def test_add_skill_updates_loaded_skills(self):
         """Test that load_skill() updates _loaded_skills."""
@@ -460,17 +630,17 @@ Test content.
         manager = SkillsManager([self.temp_dir], coder=mock_coder)
 
         # Test initial state
-        self.assertEqual(manager._loaded_skills, set())
+        assert manager._loaded_skills == set()
 
         # Add skill via load_skill() (simulating /load-skill command)
         result = manager.load_skill("test-skill")
-        self.assertIn("Skill 'test-skill' loaded successfully", result)
-        self.assertIn("test-skill", manager._loaded_skills)
+        assert "Skill 'test-skill' loaded successfully" in result
+        assert "test-skill" in manager._loaded_skills
 
         # Test get_skills_content returns the skill
         content = manager.get_skills_content()
-        self.assertIsNotNone(content)
-        self.assertIn("test-skill", content)
+        assert content is not None
+        assert "test-skill" in content
 
     def test_remove_skill_updates_loaded_skills(self):
         """Test that remove_skill() updates _loaded_skills."""
@@ -497,17 +667,17 @@ Test content.
         # Create skills manager and load the skill first via load_skill()
         manager = SkillsManager([self.temp_dir], coder=mock_coder)
         result = manager.load_skill("test-skill")
-        self.assertIn("Skill 'test-skill' loaded successfully", result)
-        self.assertIn("test-skill", manager._loaded_skills)
+        assert "Skill 'test-skill' loaded successfully" in result
+        assert "test-skill" in manager._loaded_skills
 
         # Remove the skill
         result = manager.remove_skill("test-skill")
-        self.assertEqual("Skill 'test-skill' removed successfully.", result)
-        self.assertNotIn("test-skill", manager._loaded_skills)
+        assert result == "Skill 'test-skill' removed successfully."
+        assert "test-skill" not in manager._loaded_skills
 
         # Test get_skills_content returns None
         content = manager.get_skills_content()
-        self.assertIsNone(content)
+        assert content is None
 
     def test_skill_not_loaded_when_get_skill_content_fails(self):
         """Test that skill is not added to _loaded_skills when get_skill_content() fails."""
@@ -525,13 +695,9 @@ No frontmatter, so get_skill_content() should fail.
 
         # Try to get invalid skill content
         skill = manager.get_skill_content("invalid-skill")
-        self.assertIsNone(skill)
-        self.assertEqual(manager._loaded_skills, set())
+        assert skill is None
+        assert manager._loaded_skills == set()
 
         # Test get_skills_content returns None
         content = manager.get_skills_content()
-        self.assertIsNone(content)
-
-
-if __name__ == "__main__":
-    unittest.main()
+        assert content is None

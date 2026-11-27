@@ -1,17 +1,19 @@
-import unittest
 from unittest.mock import MagicMock, patch
 
-from aider.exceptions import LiteLLMExceptions
-from aider.llm import litellm
-from aider.models import Model
+import pytest
+
+from cecli.exceptions import LiteLLMExceptions
+from cecli.llm import litellm
+from cecli.models import Model
 
 
 class PrintCalled(Exception):
     pass
 
 
-class TestSendChat(unittest.TestCase):
-    def setUp(self):
+class TestSendChat:
+    @pytest.fixture(autouse=True)
+    def setup(self):
         self.mock_messages = [{"role": "user", "content": "Hello"}]
         self.mock_model = "gpt-4"
 
@@ -19,7 +21,7 @@ class TestSendChat(unittest.TestCase):
         litellm_ex = LiteLLMExceptions()
         litellm_ex._load(strict=True)
 
-    @patch("litellm.acompletion")
+    @patch("cecli.llm.litellm.acompletion")
     @patch("builtins.print")
     async def test_simple_send_with_retries_rate_limit_error(self, mock_print, mock_completion):
         mock = MagicMock()
@@ -43,7 +45,7 @@ class TestSendChat(unittest.TestCase):
         await model.simple_send_with_retries(self.mock_messages)
         assert mock_print.call_count > 0
 
-    @patch("litellm.acompletion")
+    @patch("cecli.llm.litellm.acompletion")
     async def test_send_completion_basic(self, mock_completion):
         # Setup mock response
         mock_response = MagicMock()
@@ -57,7 +59,7 @@ class TestSendChat(unittest.TestCase):
         assert response == mock_response
         mock_completion.assert_called_once()
 
-    @patch("litellm.acompletion")
+    @patch("cecli.llm.litellm.acompletion")
     async def test_send_completion_with_functions(self, mock_completion):
         mock_function = {"name": "test_function", "parameters": {"type": "object"}}
 
@@ -70,7 +72,38 @@ class TestSendChat(unittest.TestCase):
         assert "tools" in called_kwargs
         assert called_kwargs["tools"][0]["function"] == mock_function
 
-    @patch("litellm.acompletion")
+    @patch("cecli.llm.litellm.acompletion")
+    async def test_simple_send_with_retries_passes_tools_from_coder(self, mock_completion):
+        # Setup mock response
+        mock_response = MagicMock()
+        mock_response.choices = [MagicMock()]
+        mock_response.choices[0].message.content = "summary"
+        mock_completion.return_value = mock_response
+
+        coder = MagicMock()
+        tools = [
+            {"type": "function", "function": {"name": "read", "parameters": {"type": "object"}}},
+            {"type": "function", "function": {"name": "write", "parameters": {"type": "object"}}},
+        ]
+        coder.get_tool_list.return_value = tools
+        coder.temperature = 0.5
+        coder.model_kwargs = {}
+
+        result = await Model(self.mock_model).simple_send_with_retries(
+            self.mock_messages, coder=coder
+        )
+
+        content, _ = result
+        assert content == "summary"
+
+        # send_completion must receive the coder's tools so summarization /
+        # observation requests share the same (messages + tools) prefix as the main chat
+        called_kwargs = mock_completion.call_args.kwargs
+        assert "tools" in called_kwargs
+        # send_completion sorts tools deterministically by function name
+        assert called_kwargs["tools"] == sorted(tools, key=lambda x: x["function"]["name"])
+
+    @patch("cecli.llm.litellm.acompletion")
     async def test_simple_send_attribute_error(self, mock_completion):
         # Setup mock to raise AttributeError
         mock_completion.return_value = MagicMock()
@@ -78,9 +111,9 @@ class TestSendChat(unittest.TestCase):
 
         # Should return None on AttributeError
         result = await Model(self.mock_model).simple_send_with_retries(self.mock_messages)
-        assert result is None
+        assert result == (None, None)
 
-    @patch("litellm.acompletion")
+    @patch("cecli.llm.litellm.acompletion")
     @patch("builtins.print")
     async def test_simple_send_non_retryable_error(self, mock_print, mock_completion):
         # Test with an error that shouldn't trigger retries
@@ -95,26 +128,26 @@ class TestSendChat(unittest.TestCase):
         model.verbose = True
 
         result = await model.simple_send_with_retries(self.mock_messages)
-        assert result is None
+        assert result == (None, None)
         # Should only print the error message
         assert mock_print.call_count > 0
 
     def test_ensure_alternating_roles_empty(self):
-        from aider.sendchat import ensure_alternating_roles
+        from cecli.sendchat import ensure_alternating_roles
 
         messages = []
         result = ensure_alternating_roles(messages)
         assert result == []
 
     def test_ensure_alternating_roles_single_message(self):
-        from aider.sendchat import ensure_alternating_roles
+        from cecli.sendchat import ensure_alternating_roles
 
         messages = [{"role": "user", "content": "Hello"}]
         result = ensure_alternating_roles(messages)
         assert result == messages
 
     def test_ensure_alternating_roles_already_alternating(self):
-        from aider.sendchat import ensure_alternating_roles
+        from cecli.sendchat import ensure_alternating_roles
 
         messages = [
             {"role": "user", "content": "Hello"},
@@ -125,7 +158,7 @@ class TestSendChat(unittest.TestCase):
         assert result == messages
 
     def test_ensure_alternating_roles_consecutive_user(self):
-        from aider.sendchat import ensure_alternating_roles
+        from cecli.sendchat import ensure_alternating_roles
 
         messages = [
             {"role": "user", "content": "Hello"},
@@ -140,7 +173,7 @@ class TestSendChat(unittest.TestCase):
         assert result == expected
 
     def test_ensure_alternating_roles_consecutive_assistant(self):
-        from aider.sendchat import ensure_alternating_roles
+        from cecli.sendchat import ensure_alternating_roles
 
         messages = [
             {"role": "assistant", "content": "Hi there"},
@@ -155,7 +188,7 @@ class TestSendChat(unittest.TestCase):
         assert result == expected
 
     def test_ensure_alternating_roles_mixed_sequence(self):
-        from aider.sendchat import ensure_alternating_roles
+        from cecli.sendchat import ensure_alternating_roles
 
         messages = [
             {"role": "user", "content": "Hello"},

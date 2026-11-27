@@ -1,14 +1,16 @@
 import asyncio
 import os
 import shutil
+import stat
 import struct
+import sys
 from unittest import mock
 
 import pytest
 from git import GitError, Repo
 
-from aider import urls
-from aider.main import sanity_check_repo
+from cecli import urls
+from cecli.main import sanity_check_repo
 
 
 @pytest.fixture
@@ -82,6 +84,16 @@ def mock_repo_wrapper(repo_obj, git_repo_error=None):
     return mock_repo
 
 
+def _rmtree_readonly(func, path, exc):
+    """Retry a failed rmtree operation after clearing the read-only attribute.
+
+    Git marks loose object files read-only, which prevents them from being
+    deleted on Windows (PermissionError: [WinError 5] Access is denied).
+    """
+    os.chmod(path, stat.S_IWRITE)
+    func(path)
+
+
 async def test_detached_head_state(create_repo, mock_io):
     repo_path, repo = create_repo
     # Detach the HEAD
@@ -123,15 +135,15 @@ async def test_git_index_version_greater_than_2(mock_browser, create_repo, mock_
 
     # Assert that the appropriate error messages were logged
     mock_io.tool_error.assert_called_with(
-        "Aider only works with git repos with version number 1 or 2."
+        "cecli only works with git repos with version number 1 or 2."
     )
     mock_io.tool_error.assert_any_call(
-        "Aider only works with git repos with version number 1 or 2."
+        "cecli only works with git repos with version number 1 or 2."
     )
     mock_io.tool_output.assert_any_call(
         "You may be able to convert your repo: git update-index --index-version=2"
     )
-    mock_io.tool_output.assert_any_call("Or run aider --no-git to proceed without using git.")
+    mock_io.tool_output.assert_any_call("Or run cecli --no-git to proceed without using git.")
     mock_io.offer_url.assert_any_call(
         urls.git_index_version,
         "Open documentation url for more info?",
@@ -160,8 +172,14 @@ async def test_bare_repository(create_repo, mock_io, tmp_path):
 
 async def test_sanity_check_repo_with_corrupt_repo(create_repo, mock_io):
     repo_path, repo = create_repo
-    # Simulate a corrupt repository by removing the .git directory
-    shutil.rmtree(os.path.join(repo_path, ".git"))
+    # Simulate a corrupt repository by removing the .git directory.
+    # Git stores loose objects as read-only files, so on Windows we must
+    # clear the read-only attribute before they can be deleted.
+    git_dir = os.path.join(repo_path, ".git")
+    if sys.version_info >= (3, 12):
+        shutil.rmtree(git_dir, onexc=_rmtree_readonly)
+    else:
+        shutil.rmtree(git_dir, onerror=_rmtree_readonly)
 
     # Create the mock 'repo' object with GitError
     git_error = GitError("Unable to read git repository, it may be corrupt?")

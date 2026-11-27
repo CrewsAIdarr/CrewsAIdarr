@@ -26,6 +26,13 @@ without any human review or supervision! The LLM could generate dangerous python
 that harms your system, like this: `import os; os.system("sudo rm -rf /")`.
 Running inside a docker container helps limit the damage that could be done.
 
+The current harness (`benchmark.py`) organizes the exercises as "Cats": each
+exercise carries `cat.yaml` metadata, enabling per-test selection and
+deterministic subsets (e.g. `--hash-re '^0'`) for spot-checking models. The
+canonical exercises source is
+[ErichBSchulz/cecli-cats](https://github.com/ErichBSchulz/cecli-cats), a
+Cats-formatted conversion of the polyglot benchmark.
+
 ## Usage
 
 There are 3 main tasks involved in benchmarking:
@@ -41,8 +48,8 @@ There are 3 main tasks involved in benchmarking:
 These steps only need to be done once.
 
 ```
-ORG=Aider-AI
-REPO=aider
+ORG=cecli-dev
+REPO=cecli
 # Clone the main repo
 git clone https://github.com/$ORG/$REPO.git
 
@@ -50,8 +57,9 @@ git clone https://github.com/$ORG/$REPO.git
 cd $REPO
 mkdir tmp.benchmarks
 
-# Clone the repo with the exercises
-git clone https://github.com/$ORG/polyglot-benchmark tmp.benchmarks/polyglot-benchmark
+# Clone the canonical exercises source for the Cats harness
+git clone https://github.com/ErichBSchulz/cecli-cats tmp.benchmarks/cecli-cats
+
 
 # Build the docker container
 ./benchmark/docker_build.sh
@@ -64,17 +72,15 @@ Launch the docker container and run the benchmark inside it:
 ```
 # Launch the docker container
 # You probably want to tweak this script to import your service keys.
-# It's curretnly configured to import GEMINI_API_KEY only.
+# It's currently configured to import OPENROUTER_API_KEY.
 # PR's welcome to more effectively grab the keys without causing anxiety.
 ./benchmark/docker.sh
 
-# Inside the container, install aider as a development build.
-# This way you're running the code that you cloned above, including any local changes.
-# TODO: this step should be included in the Dockerfile
-pip install -e .[dev]
-
 # Run the benchmark:
-./benchmark/benchmark.py a-helpful-name-for-this-run --model gpt-3.5-turbo --edit-format whole --threads 10 --exercises-dir polyglot-benchmark
+./benchmark/benchmark.py a-helpful-name-for-this-run --model gpt-3.5-turbo --edit-format whole --threads 10 --exercises-dir cecli-cats
+
+# Or with OpenRouter models (requires OPENROUTER_API_KEY environment variable):
+./benchmark/benchmark.py openrouter-run --model openrouter/deepseek/deepseek-r1:free --edit-format whole --threads 10 --exercises-dir cecli-cats
 ```
 
 The above will create a folder
@@ -148,16 +154,17 @@ Note the roadmap priorities:
 1. Complete 'set up records' to support smart caching.
 2. Atomic data collection. Most of the data is saved but need protocols for sharing.
 3. **Dimensional Parameter Walking** allowing for n-dimensional parameter tuning,
-   facilitating "gradient descent" approach to opimisation accross multiple parameters.
-   The test runner should accept n lists of options, e.g., ["thinking: 100", "thinking: 200", "thinking: 400"], ["optionA: B", "optionD: C"].
+   facilitating "gradient descent" approach to optimisation across multiple parameters.
+   The test runner should accept n lists of options, e.g., ["thinking: 100", "thinking: 200", "thinking: 400"], ["optional: B", "optionD: C"].
 4. Smart Caching so the runner can optionally skip any tests for which "similar" result data
    is already available based on fuzzy metadata matching. This aids iterative Testing as
    when adding a new option to a list of permutations, only the new permutations need to
    be run. Also when new Cats join the collection it is easy to incrementally collect the data.
-5. Data aggregation and analysis. These will be seperate specialised tools.
+5. Data aggregation and analysis. These will be separate specialised tools.
 
 ## Limitations
 
+- `benchmark_classic.py` is deprecated (it predates the async Coder API).
 - These scripts are not intended for use by typical `cecli` end users.
 - Some of the old (?deprecated) tools are written as `bash` scripts, so it will be hard to use
   them on Windows.

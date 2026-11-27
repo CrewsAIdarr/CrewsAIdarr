@@ -3,10 +3,10 @@ from types import SimpleNamespace
 
 import git
 
-from aider.io import InputOutput
-from aider.repo import GitRepo
-from aider.tools import git_branch
-from aider.utils import GitTemporaryDirectory
+from cecli.io import InputOutput
+from cecli.repo import GitRepo
+from cecli.tools import git_branch
+from cecli.utils import GitTemporaryDirectory
 
 
 def _make_repo():
@@ -29,7 +29,7 @@ def test_gitbranch_show_current_returns_branch_name():
 
         result = git_branch.Tool.execute(coder, show_current=True)
 
-        assert result.strip() == "feature"
+        assert result.to_dict()["result"][0]["content"].strip() == "feature"
 
 
 def test_gitbranch_show_current_handles_detached_head():
@@ -48,4 +48,4 @@ def test_gitbranch_show_current_handles_detached_head():
 
         result = git_branch.Tool.execute(coder, show_current=True)
 
-        assert result.strip() == "HEAD (detached)"
+        assert result.to_dict()["result"][0]["content"].strip() == "HEAD (detached)"

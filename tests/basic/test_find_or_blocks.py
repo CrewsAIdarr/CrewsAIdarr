@@ -4,11 +4,13 @@ import difflib
 import io
 import re
 import sys
-import unittest
+from pathlib import Path
 
-from aider.coders.base_coder import all_fences
-from aider.coders.editblock_coder import find_original_update_blocks
-from aider.dump import dump  # noqa: F401
+import pytest
+
+from cecli.coders.base_coder import all_fences
+from cecli.coders.editblock_coder import find_original_update_blocks
+from cecli.dump import dump  # noqa: F401
 
 
 def process_markdown(filename, fh):
@@ -70,19 +72,22 @@ def process_markdown(filename, fh):
                 print("@@@ REPLACE", "@" * 20, file=fh, flush=True)
 
 
-class TestFindOrBlocks(unittest.TestCase):
+class TestFindOrBlocks:
     def test_process_markdown(self):
+        # Get the fixtures directory path
+        fixtures_dir = Path(__file__).parent.parent / "fixtures"
+
         # Path to the input markdown file
-        input_file = "tests/fixtures/chat-history.md"
+        input_file = fixtures_dir / "chat-history.md"
 
         # Path to the expected output file
-        expected_output_file = "tests/fixtures/chat-history-search-replace-gold.txt"
+        expected_output_file = fixtures_dir / "chat-history-search-replace-gold.txt"
 
         # Create a StringIO object to capture the output
         output = io.StringIO()
 
         # Run process_markdown
-        process_markdown(input_file, output)
+        process_markdown(str(input_file), output)
 
         # Get the actual output
         actual_output = output.getvalue()
@@ -97,7 +102,7 @@ class TestFindOrBlocks(unittest.TestCase):
             diff = difflib.unified_diff(
                 expected_output.splitlines(keepends=True),
                 actual_output.splitlines(keepends=True),
-                fromfile=expected_output_file,
+                fromfile=str(expected_output_file),
                 tofile="actual output",
             )
 
@@ -105,11 +110,9 @@ class TestFindOrBlocks(unittest.TestCase):
             diff_text = "".join(diff)
 
             # Fail the test and show the diff
-            self.fail(f"Output doesn't match expected output. Diff:\n{diff_text}")
+            pytest.fail(f"Output doesn't match expected output. Diff:\n{diff_text}")
 
 
 if __name__ == "__main__":
     if len(sys.argv) == 2:
         process_markdown(sys.argv[1], sys.stdout)
-    else:
-        unittest.main()

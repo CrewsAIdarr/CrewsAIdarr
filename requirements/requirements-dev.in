@@ -1,6 +1,7 @@
 pytest
 pytest-asyncio
 pytest-env
+pytest-mock
 pip-tools
 lox
 matplotlib
@@ -11,5 +12,10 @@ pre-commit
 cogapp
 semver
 codespell
+flake8>=7.3.0
 uv
-google-cloud-bigquery
+memray; sys_platform != 'win32'
+objgraph
+pympler
+guppy3
+psutil

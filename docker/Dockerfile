@@ -23,39 +23,31 @@ RUN python -m venv /venv
 ENV PATH="/venv/bin:$PATH"
 RUN /venv/bin/python -m pip install --no-cache-dir uv
 
-# Playwright browser settings
-ENV PLAYWRIGHT_BROWSERS_PATH=/home/appuser/pw-browsers
-ENV PLAYWRIGHT_SKIP_BROWSER_GC=1
-
 # Create directories with proper permissions
-RUN mkdir -p /home/appuser/.aider /home/appuser/.cache /home/appuser/pw-browsers && \
+RUN mkdir -p /home/appuser/.cecli /home/appuser/.cache && \
     chown -R appuser:appuser /home/appuser /app /venv && \
-    chmod -R 777 /home/appuser/.aider /home/appuser/.cache /home/appuser/pw-browsers
+    chmod -R 777 /home/appuser/.cecli /home/appuser/.cache
 
 # So git doesn't complain about unusual permissions
 RUN git config --system --add safe.directory /app
 
-# This puts the container's ~/.aider into the host's project directory (usually host's cwd).
+# This puts the container's ~/.cecli into the host's project directory (usually host's cwd).
 # That way caches, version checks, etc get stored in the host filesystem not
 # simply discarded every time the container exits.
 ENV HOME=/app
 
 #########################
-FROM base AS aider-ce
+FROM base AS cecli
 
-ENV AIDER_DOCKER_IMAGE=dustinwashington/aider-ce
+ENV CECLI_DOCKER_IMAGE=dustinwashington/cecli
 
 # Copy requirements files
-COPY requirements.txt /tmp/aider/
-COPY requirements/ /tmp/aider/requirements/
+COPY requirements.txt /tmp/cecli/
+COPY requirements/ /tmp/cecli/requirements/
 
 # Install dependencies as root
-RUN uv pip install --no-cache-dir -r /tmp/aider/requirements.txt && \
-    rm -rf /tmp/aider
-
-# Install playwright browsers
-RUN uv pip install --no-cache-dir playwright && \
-    /venv/bin/python -m playwright install --with-deps chromium
+RUN uv pip install --no-cache-dir -r /tmp/cecli/requirements.txt && \
+    rm -rf /tmp/cecli
 
 # Fix site-packages permissions
 RUN find /venv/lib/python3.12/site-packages \( -type d -exec chmod a+rwx {} + \) -o \( -type f -exec chmod a+rw {} + \)
@@ -70,4 +62,4 @@ RUN uv pip install . && \
 # Switch to appuser
 USER appuser
 
-ENTRYPOINT ["/venv/bin/aider-ce"]
+ENTRYPOINT ["/venv/bin/cecli"]

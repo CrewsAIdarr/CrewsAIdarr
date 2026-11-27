@@ -1,93 +1,113 @@
-import os
-import unittest
-from unittest.mock import MagicMock, patch
+import platform
+from unittest.mock import patch
 
-from aider.dump import dump  # noqa
-from aider.linter import Linter
+import pytest
+
+from cecli.dump import dump  # noqa
+from cecli.linter import Linter
 
 
-class TestLinter(unittest.TestCase):
-    def setUp(self):
+class TestLinter:
+    @pytest.fixture(autouse=True)
+    def setup(self):
         self.linter = Linter(encoding="utf-8", root="/test/root")
 
     def test_init(self):
-        self.assertEqual(self.linter.encoding, "utf-8")
-        self.assertEqual(self.linter.root, "/test/root")
-        self.assertIn("python", self.linter.languages)
+        assert self.linter.encoding == "utf-8"
+        assert self.linter.root == "/test/root"
+        assert "python" in self.linter.languages
 
     def test_set_linter(self):
         self.linter.set_linter("javascript", "eslint")
-        self.assertEqual(self.linter.languages["javascript"], "eslint")
+        assert self.linter.languages["javascript"] == "eslint"
 
     def test_get_rel_fname(self):
         import os
 
-        self.assertEqual(self.linter.get_rel_fname("/test/root/file.py"), "file.py")
+        assert self.linter.get_rel_fname("/test/root/file.py") == "file.py"
         expected_path = os.path.normpath("../../other/path/file.py")
         actual_path = os.path.normpath(self.linter.get_rel_fname("/other/path/file.py"))
-        self.assertEqual(actual_path, expected_path)
+        assert actual_path == expected_path
 
-    @patch("subprocess.Popen")
-    def test_run_cmd(self, mock_popen):
-        mock_process = MagicMock()
-        mock_process.returncode = 0
-        # First readline returns empty string, second returns None
-        mock_process.stdout.readline.side_effect = ["", None]
-        # First poll returns None (process still running), second returns 0 (exit code)
-        mock_process.poll.side_effect = [None, 0]
-        mock_popen.return_value = mock_process
+    @patch("cecli.linter.run_cmd_async")
+    async def test_run_cmd(self, mock_run_cmd_async):
+        mock_run_cmd_async.return_value = (0, "")
 
-        result = self.linter.run_cmd("test_cmd", "test_file.py", "code")
-        self.assertIsNone(result)
+        result = await self.linter.run_cmd("test_cmd", "test_file.py", "code")
+        assert result is None
 
-    def test_run_cmd_win(self):
-        if os.name != "nt":
-            self.skipTest("This test only runs on Windows")
+    @pytest.mark.skipif(
+        platform.system() != "Windows", reason="Windows-specific test for dir command"
+    )
+    async def test_run_cmd_win(self):
         from pathlib import Path
 
         root = Path(__file__).parent.parent.parent.absolute().as_posix()
         linter = Linter(encoding="utf-8", root=root)
-        result = linter.run_cmd("dir", "tests\\basic", "code")
-        self.assertIsNone(result)
+        result = await linter.run_cmd("dir", "tests\\basic", "code")
+        assert result is None
 
-    @patch("subprocess.Popen")
-    def test_run_cmd_with_errors(self, mock_popen):
-        mock_process = MagicMock()
-        mock_process.returncode = 1
-        # First readline returns error, second returns empty string, third returns None
-        mock_process.stdout.readline.side_effect = ["Error message", "", None]
-        # First poll returns None (process still running), second returns 1 (exit code)
-        mock_process.poll.side_effect = [None, 1]
-        mock_popen.return_value = mock_process
+    @patch("cecli.linter.run_cmd_async")
+    async def test_run_cmd_with_errors(self, mock_run_cmd_async):
+        mock_run_cmd_async.return_value = (1, "Error message")
 
-        result = self.linter.run_cmd("test_cmd", "test_file.py", "code")
-        self.assertIsNotNone(result)
-        self.assertIn("Error message", result.text)
+        result = await self.linter.run_cmd("test_cmd", "test_file.py", "code")
+        assert result is not None
+        assert "Error message" in result.text
 
-    def test_run_cmd_with_special_chars(self):
-        with patch("subprocess.Popen") as mock_popen:
-            mock_process = MagicMock()
-            mock_process.returncode = 1
-            # First readline returns error, second returns empty string, third returns None
-            mock_process.stdout.readline.side_effect = ["Error message", "", None]
-            # First poll returns None (process still running), second returns 1 (exit code)
-            mock_process.poll.side_effect = [None, 1]
-            mock_popen.return_value = mock_process
+    async def test_run_cmd_with_special_chars(self):
+        with patch("cecli.linter.run_cmd_async") as mock_run_cmd_async:
+            mock_run_cmd_async.return_value = (1, "Error message")
 
             # Test with a file path containing special characters
             special_path = "src/(main)/product/[id]/page.tsx"
-            result = self.linter.run_cmd("eslint", special_path, "code")
+            result = await self.linter.run_cmd("eslint", special_path, "code")
 
             # Verify that the command was constructed correctly
-            mock_popen.assert_called_once()
-            call_args = mock_popen.call_args[0][0]
+            mock_run_cmd_async.assert_called_once()
+            call_args = mock_run_cmd_async.call_args[0][0]
 
-            self.assertIn(special_path, call_args)
+            assert special_path in call_args
 
             # The result should contain the error message
-            self.assertIsNotNone(result)
-            self.assertIn("Error message", result.text)
+            assert result is not None
+            assert "Error message" in result.text
 
+    async def test_lint_skips_cecli_temp_files(self, tmp_path):
+        temp_file = tmp_path / ".cecli" / "temp" / "scratch.py"
+        temp_file.parent.mkdir(parents=True)
+        temp_file.write_text("print(undefined_name)\n", encoding="utf-8")
 
-if __name__ == "__main__":
-    unittest.main()
+        linter = Linter(encoding="utf-8", root=str(tmp_path))
+
+        assert await linter.lint(str(temp_file)) is None
+
+    async def test_lint_skips_os_temp_files_outside_root(self, tmp_path, tmp_path_factory):
+        project = tmp_path / "project"
+        project.mkdir()
+        scratch = tmp_path_factory.mktemp("os-temp") / "scratch.py"
+        scratch.write_text("print(undefined_name)\n", encoding="utf-8")
+
+        linter = Linter(encoding="utf-8", root=str(project))
+
+        assert await linter.lint(str(scratch)) is None
+
+    async def test_lint_still_lints_project_files_under_os_temp(self, tmp_path):
+        source = tmp_path / "app.py"
+        source.write_text("print(undefined_name)\n", encoding="utf-8")
+
+        linter = Linter(encoding="utf-8", root=str(tmp_path))
+
+        assert await linter.lint(str(source)) is not None
+
+    @patch("cecli.linter.run_cmd_async")
+    async def test_lint_skips_commands_for_temp_files(self, mock_run_cmd_async, tmp_path):
+        temp_file = tmp_path / "nested" / ".cecli" / "temp" / "scratch.ts"
+        temp_file.parent.mkdir(parents=True)
+        temp_file.write_text("broken(\n", encoding="utf-8")
+
+        linter = Linter(encoding="utf-8", root=str(tmp_path))
+
+        assert await linter.lint(str(temp_file), cmd="eslint") is None
+
+        mock_run_cmd_async.assert_not_called()
