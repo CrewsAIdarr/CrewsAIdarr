@@ -7,4 +7,7 @@ direct coupling.
 ACP v2 sub-package provides JSON-RPC 2.0 framing for the Agent Client Protocol.
 """
 
-from crewsaidarr.helpers.server.ws_server import WebSocketSignalBridge, run_ws_server  # noqa
+from crewsaidarr.helpers.server.ws_server import (  # noqa
+    WebSocketSignalBridge,
+    run_ws_server,
+)

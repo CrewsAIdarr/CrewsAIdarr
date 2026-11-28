@@ -337,7 +337,9 @@ def test_coerce_tool_structure_ignores_empty():
 
 def test_parse_tool_arguments_unwraps_wire_format_wrapper():
     """A model mirroring the OpenAI wire format should still bind real params."""
-    assert parse_tool_arguments('{"arguments": {"query": "repo:crewsaidarr"}}') == {"query": "repo:crewsaidarr"}
+    assert parse_tool_arguments('{"arguments": {"query": "repo:crewsaidarr"}}') == {
+        "query": "repo:crewsaidarr"
+    }
 
 
 def test_parse_tool_arguments_unwraps_wire_format_string():
@@ -391,4 +393,6 @@ async def test_call_mcp_tool_from_session_passes_plain_params_through():
         }
     }
     await coder.call_mcp_tool_from_session(session, tool_call)
-    assert session.calls == [("github--list_issues", {"owner": "crewsaidarr", "repo": "crewsaidarr"})]
+    assert session.calls == [
+        ("github--list_issues", {"owner": "crewsaidarr", "repo": "crewsaidarr"})
+    ]

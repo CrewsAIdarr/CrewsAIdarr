@@ -338,7 +338,9 @@ def main(
 
     test_dnames = sorted(str(d.relative_to(original_dname)) for d in exercise_dirs)
 
-    resource_metadata = importlib_resources.files("crewsaidarr.resources").joinpath("model-metadata.json")
+    resource_metadata = importlib_resources.files("crewsaidarr.resources").joinpath(
+        "model-metadata.json"
+    )
     model_metadata_files_loaded = models.register_litellm_models([resource_metadata])
     dump(model_metadata_files_loaded)
 
@@ -475,7 +477,9 @@ def load_results(dirname, stats_languages=None):
 
     if stats_languages:
         languages = [lang.strip().lower() for lang in stats_languages.split(",")]
-        glob_patterns = [f"{lang}/exercises/practice/*/.crewsaidarr.results.json" for lang in languages]
+        glob_patterns = [
+            f"{lang}/exercises/practice/*/.crewsaidarr.results.json" for lang in languages
+        ]
     else:
         glob_patterns = ["*/exercises/practice/*/.crewsaidarr.results.json"]
 

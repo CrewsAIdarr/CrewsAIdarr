@@ -116,7 +116,9 @@ def test_copy_paste_completion_interacts_with_clipboard(monkeypatch):
 
     monkeypatch.setattr("crewsaidarr.coders.copypaste_coder.litellm.Message", DummyMessage)
     monkeypatch.setattr("crewsaidarr.coders.copypaste_coder.litellm.Choices", DummyChoices)
-    monkeypatch.setattr("crewsaidarr.coders.copypaste_coder.litellm.ModelResponse", DummyModelResponse)
+    monkeypatch.setattr(
+        "crewsaidarr.coders.copypaste_coder.litellm.ModelResponse", DummyModelResponse
+    )
     monkeypatch.setattr("crewsaidarr.coders.copypaste_coder.litellm.Usage", DummyUsage)
 
     class ModelStub:

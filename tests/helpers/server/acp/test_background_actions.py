@@ -9,7 +9,11 @@ import types
 import pytest
 
 from crewsaidarr.helpers.background_commands import HAS_PTY, BackgroundCommandManager
-from crewsaidarr.helpers.server.acp.agent.agent import INVALID_PARAMS, AcpAgent, AcpError
+from crewsaidarr.helpers.server.acp.agent.agent import (
+    INVALID_PARAMS,
+    AcpAgent,
+    AcpError,
+)
 
 # PTY-backed commands are only created on non-Windows platforms with termios support.
 PTY_RESIZE_SUPPORTED = HAS_PTY and platform.system() != "Windows"

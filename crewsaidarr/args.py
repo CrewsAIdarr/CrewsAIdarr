@@ -14,7 +14,10 @@ from crewsaidarr.args_formatter import (
     MarkdownHelpFormatter,
     YamlHelpFormatter,
 )
-from crewsaidarr.deprecated_args import add_deprecated_mcp_args, add_deprecated_model_args
+from crewsaidarr.deprecated_args import (
+    add_deprecated_mcp_args,
+    add_deprecated_model_args,
+)
 
 from .dump import dump  # noqa: F401
 
@@ -707,10 +710,14 @@ def get_parser(default_config_files, git_root):
     ##########
     group = parser.add_argument_group("History Files")
     default_input_history_file = (
-        os.path.join(git_root, ".crewsaidarr/input.history") if git_root else ".crewsaidarr/input.history"
+        os.path.join(git_root, ".crewsaidarr/input.history")
+        if git_root
+        else ".crewsaidarr/input.history"
     )
     default_chat_history_file = (
-        os.path.join(git_root, ".crewsaidarr/chat.history") if git_root else ".crewsaidarr/chat.history"
+        os.path.join(git_root, ".crewsaidarr/chat.history")
+        if git_root
+        else ".crewsaidarr/chat.history"
     )
     group.add_argument(
         "--input-history-file",

@@ -154,18 +154,33 @@ class TestHelp:
 
     def test_fname_to_url_unix(self):
         # Test relative Unix-style paths
-        assert fname_to_url("website/docs/index.md") == "https://crewsaidarr.github.io/CrewsAIdarr/docs/"
-        assert fname_to_url("website/docs/usage.md") == "https://crewsaidarr.github.io/CrewsAIdarr/docs/usage/"
-        assert fname_to_url("website/docs/config/index.md") == "https://crewsaidarr.github.io/CrewsAIdarr/docs/config/"
+        assert (
+            fname_to_url("website/docs/index.md")
+            == "https://crewsaidarr.github.io/CrewsAIdarr/docs/"
+        )
+        assert (
+            fname_to_url("website/docs/usage.md")
+            == "https://crewsaidarr.github.io/CrewsAIdarr/docs/usage/"
+        )
+        assert (
+            fname_to_url("website/docs/config/index.md")
+            == "https://crewsaidarr.github.io/CrewsAIdarr/docs/config/"
+        )
         assert (
             fname_to_url("website/docs/config/options.md")
             == "https://crewsaidarr.github.io/CrewsAIdarr/docs/config/options/"
         )
-        assert fname_to_url("website/index.html") == "https://crewsaidarr.github.io/CrewsAIdarr/index.html"
+        assert (
+            fname_to_url("website/index.html")
+            == "https://crewsaidarr.github.io/CrewsAIdarr/index.html"
+        )
         assert fname_to_url("website/_includes/header.md") == ""
 
         # Test absolute Unix-style paths
-        assert fname_to_url("/home/user/project/website/docs/index.md") == "https://crewsaidarr.github.io/CrewsAIdarr/docs/"
+        assert (
+            fname_to_url("/home/user/project/website/docs/index.md")
+            == "https://crewsaidarr.github.io/CrewsAIdarr/docs/"
+        )
         assert (
             fname_to_url("/home/user/project/website/docs/usage.md")
             == "https://crewsaidarr.github.io/CrewsAIdarr/docs/usage/"
@@ -174,8 +189,14 @@ class TestHelp:
 
     def test_fname_to_url_windows(self):
         # Test relative Windows-style paths
-        assert fname_to_url(r"website\docs\index.md") == "https://crewsaidarr.github.io/CrewsAIdarr/docs/"
-        assert fname_to_url(r"website\docs\usage.md") == "https://crewsaidarr.github.io/CrewsAIdarr/docs/usage/"
+        assert (
+            fname_to_url(r"website\docs\index.md")
+            == "https://crewsaidarr.github.io/CrewsAIdarr/docs/"
+        )
+        assert (
+            fname_to_url(r"website\docs\usage.md")
+            == "https://crewsaidarr.github.io/CrewsAIdarr/docs/usage/"
+        )
         assert fname_to_url(r"website\_includes\header.md") == ""
 
         # Test absolute Windows-style paths
@@ -214,7 +235,10 @@ class TestHelp:
             fname_to_url(f"{base}/docs/config/subagents.md")
             == "https://crewsaidarr.github.io/CrewsAIdarr/docs/config/subagents/"
         )
-        assert fname_to_url(f"{base}/docs/config/index.md") == "https://crewsaidarr.github.io/CrewsAIdarr/docs/config/"
+        assert (
+            fname_to_url(f"{base}/docs/config/index.md")
+            == "https://crewsaidarr.github.io/CrewsAIdarr/docs/config/"
+        )
 
     def test_help_falls_back_when_extras_check_fails(self):
         # A broken/circular-import dependency (e.g. ``datasets``) used to leak out

@@ -78,7 +78,9 @@ async def test_alias_execution_prefixes_the_subcommand():
     io = MagicMock()
     coder = MagicMock()
 
-    with patch("crewsaidarr.commands.mcp_helpers.load.cmd_load", new_callable=AsyncMock) as cmd_load:
+    with patch(
+        "crewsaidarr.commands.mcp_helpers.load.cmd_load", new_callable=AsyncMock
+    ) as cmd_load:
         await CommandRegistry.execute("load-mcp", io, coder, "github")
 
     cmd_load.assert_awaited_once_with(io, coder, "github")

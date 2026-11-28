@@ -74,7 +74,9 @@ class WebCommand(BaseCommand):
         help_text += "  /web <url>  # Scrape a webpage and add its content to the chat\n"
         help_text += "\nExamples:\n"
         help_text += "  /web https://example.com  # Scrape example.com\n"
-        help_text += "  /web https://github.com/dwash96/aider-ce  # Scrape crewsaidarr GitHub page\n"
+        help_text += (
+            "  /web https://github.com/dwash96/aider-ce  # Scrape crewsaidarr GitHub page\n"
+        )
         help_text += (
             "\nThis command scrapes a webpage, converts it to markdown, and adds it to the chat.\n"
         )

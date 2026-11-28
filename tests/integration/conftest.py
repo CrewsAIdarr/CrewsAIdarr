@@ -81,7 +81,9 @@ def cli(repo_root: Path, cli_python: str) -> "CliRunner":
     )
 
     if probe.returncode != 0:
-        pytest.skip(f"crewsaidarr.helpers.app_harness.cli is not importable: {probe.stderr.strip()}")
+        pytest.skip(
+            f"crewsaidarr.helpers.app_harness.cli is not importable: {probe.stderr.strip()}"
+        )
 
     return CliRunner(python=cli_python, repo_root=repo_root)
 

@@ -115,8 +115,8 @@ def test_resolve_config_paths_includes_creator_paths(tmp_path):
     class FakeCoder:
         root = tmp_path
 
-    paths, conf_yml_paths, crewsaidarr_conf_paths, creator_paths = creator_utils.resolve_config_paths(
-        FakeCoder()
+    paths, conf_yml_paths, crewsaidarr_conf_paths, creator_paths = (
+        creator_utils.resolve_config_paths(FakeCoder())
     )
 
     assert creator_paths[0].endswith(os.path.join(".crewsaidarr", "creator.yml"))

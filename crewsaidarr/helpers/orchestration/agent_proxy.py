@@ -347,7 +347,10 @@ class AgentProxy:
 
         # Content ID passthrough: already looks like a content ID
         if HashPos.FRAGMENT_RE.match(line_content):
-            from crewsaidarr.helpers.hashline import ContentHashError, normalize_hashline
+            from crewsaidarr.helpers.hashline import (
+                ContentHashError,
+                normalize_hashline,
+            )
 
             try:
                 normalized = normalize_hashline(line_content)

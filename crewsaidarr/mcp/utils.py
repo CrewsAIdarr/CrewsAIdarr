@@ -96,7 +96,9 @@ def _resolve_mcp_config_path(file_path, io, verbose=False):
         resolved_path = conf_path / file_path
         if resolved_path.exists():
             if verbose:
-                io.tool_output(f"Resolved MCP config relative to crewsaidarr.conf.yml: {resolved_path}")
+                io.tool_output(
+                    f"Resolved MCP config relative to crewsaidarr.conf.yml: {resolved_path}"
+                )
             return str(resolved_path.resolve())
 
     # Try to find git root directory

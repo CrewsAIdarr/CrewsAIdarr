@@ -17,7 +17,9 @@ from google.oauth2 import service_account
 GITHUB_STARS_TOOLTIP = "Total number of GitHub stars the crewsaidarr project has received"
 PYPI_DOWNLOADS_TOOLTIP = "Total number of installations via pip from PyPI"
 OPENROUTER_TOOLTIP = "crewsaidarr's ranking among applications on the OpenRouter platform"
-SINGULARITY_TOOLTIP = "Percentage of the new code in crewsaidarr's last release written by crewsaidarr itself"
+SINGULARITY_TOOLTIP = (
+    "Percentage of the new code in crewsaidarr's last release written by crewsaidarr itself"
+)
 
 # Cache settings
 CACHE_DIR = os.path.expanduser("~/.cache/crewsaidarr-badges")
@@ -507,7 +509,9 @@ def main():
     # Ensure cache directory exists
     ensure_cache_dir()
 
-    parser = argparse.ArgumentParser(description="Get total downloads and GitHub stars for crewsaidarr")
+    parser = argparse.ArgumentParser(
+        description="Get total downloads and GitHub stars for crewsaidarr"
+    )
     parser.add_argument(
         "--api-key",
         help=(
@@ -515,7 +519,9 @@ def main():
             " variable)"
         ),
     )
-    parser.add_argument("--package", default="crewsaidarr", help="Package name (default: crewsaidarr)")
+    parser.add_argument(
+        "--package", default="crewsaidarr", help="Package name (default: crewsaidarr)"
+    )
     parser.add_argument(
         "--github-repo",
         default="dwash96/crewsaidarr",

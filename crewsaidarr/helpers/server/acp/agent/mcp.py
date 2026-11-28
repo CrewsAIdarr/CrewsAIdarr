@@ -86,7 +86,9 @@ class ClientMcpServers:
                     self._log(f"connected MCP server from the client: {config['name']}")
                 continue
             if name not in self._ours:
-                self._log(f"skipped the client's MCP server {name!r}: crewsaidarr has one by that name")
+                self._log(
+                    f"skipped the client's MCP server {name!r}: crewsaidarr has one by that name"
+                )
                 continue
             if config != self._ours[name]:
                 self._log(f"the client changed MCP server {name!r}; restart the agent to apply it")

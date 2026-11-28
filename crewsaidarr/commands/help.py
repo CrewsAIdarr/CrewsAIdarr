@@ -156,6 +156,8 @@ class HelpCommand(BaseCommand):
         help_text += "  /help              # List all available commands\n"
         help_text += "  /help how to add files  # Ask how to add files\n"
         help_text += "  /help undo command # Ask about the undo command\n"
-        help_text += "\nNote: When asking a question, crewsaidarr will switch to a special help mode\n"
+        help_text += (
+            "\nNote: When asking a question, crewsaidarr will switch to a special help mode\n"
+        )
         help_text += "to answer your question, then switch back to your original mode.\n"
         return help_text

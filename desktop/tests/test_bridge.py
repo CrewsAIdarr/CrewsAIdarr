@@ -963,7 +963,9 @@ class BridgeTest(unittest.TestCase):
         # C-H1/C-L2: no token -> 401 on reads and writes alike.
         status, _ = self.raw_request("GET", "/api/state", {"X-Crewsaidarr-Token": ""}, None)
         self.assertEqual(status, 401)
-        status, _ = self.raw_request("POST", "/api/prompt", {"X-Crewsaidarr-Token": "wrong-token"}, b"{}")
+        status, _ = self.raw_request(
+            "POST", "/api/prompt", {"X-Crewsaidarr-Token": "wrong-token"}, b"{}"
+        )
         self.assertEqual(status, 401)
         status, _ = self.raw_request("GET", "/api/history", {"X-Crewsaidarr-Token": ""}, None)
         self.assertEqual(status, 401)

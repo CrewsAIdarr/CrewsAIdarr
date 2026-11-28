@@ -229,7 +229,10 @@ class WindowModeTests(unittest.TestCase):
     def test_custom_browser_stays_offscreen(self) -> None:
         with mock.patch.dict(
             os.environ,
-            {"CREWSAIDARR_BROWSER_WINDOW_MODE": "", "CREWSAIDARR_BROWSER_BIN": "/opt/custom/chrome"},
+            {
+                "CREWSAIDARR_BROWSER_WINDOW_MODE": "",
+                "CREWSAIDARR_BROWSER_BIN": "/opt/custom/chrome",
+            },
         ):
             with mock.patch.object(browser_bridge, "_is_wsl", return_value=True):
                 self.assertEqual(_resolve_window_mode(), "offscreen")
@@ -994,7 +997,10 @@ class BrowserEventTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(queue.get_nowait(), {"type": "cursor", "cursor": "pointer"})
 
         bridge._on_binding_called(
-            {"name": "crewsaidarrClipboard", "payload": json.dumps({"action": "copy", "text": "hi"})}
+            {
+                "name": "crewsaidarrClipboard",
+                "payload": json.dumps({"action": "copy", "text": "hi"}),
+            }
         )
         self.assertEqual(queue.get_nowait(), {"type": "clipboard", "action": "copy", "text": "hi"})
 

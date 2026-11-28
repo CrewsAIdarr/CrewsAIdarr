@@ -63,7 +63,9 @@ class SessionsCommand(BaseCommand):
         help_text += "  /sessions list                     # List saved sessions\n"
         help_text += "  /sessions load <session-name>      # Load a saved session\n"
         help_text += "  /sessions save <session-name>      # Save the current session\n"
-        help_text += "\nSessions are stored in the .crewsaidarr/sessions/ directory. Loading a session\n"
+        help_text += (
+            "\nSessions are stored in the .crewsaidarr/sessions/ directory. Loading a session\n"
+        )
         help_text += "also restores any sub-agents saved with it.\n"
         help_text += "\nExamples:\n"
         help_text += "  /sessions list\n"

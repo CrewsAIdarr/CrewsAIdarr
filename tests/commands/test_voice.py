@@ -179,7 +179,9 @@ async def test_sound_device_initialization_failure_is_reported(voice_context):
 
     with (
         patch.dict(sys.modules, {"moonshine_voice": MagicMock()}),
-        patch("crewsaidarr.commands.voice.voice.Voice", side_effect=SoundDeviceError("no portaudio")),
+        patch(
+            "crewsaidarr.commands.voice.voice.Voice", side_effect=SoundDeviceError("no portaudio")
+        ),
     ):
         await VoiceCommand.execute(io, coder, "")
 

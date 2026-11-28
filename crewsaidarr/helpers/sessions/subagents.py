@@ -180,7 +180,9 @@ def ensure_wf_agent_registered(name: str) -> None:
     session never re-runs the job: it just rebuilds the agent registry entry if
     startup had not already registered it.
     """
-    from crewsaidarr.helpers.workflows.subagents import ensure_wf_agent_registered as _ensure
+    from crewsaidarr.helpers.workflows.subagents import (
+        ensure_wf_agent_registered as _ensure,
+    )
 
     _ensure(name)
 

@@ -1454,7 +1454,9 @@ class TestWorktreeRoots:
         self._register("wf:demo", {"worktree": {}, "worktree_source": str(source)})
         record = self._record(tmp_path / "created")
 
-        with patch("crewsaidarr.helpers.worktrees.WorktreeManager.create", return_value=record) as create:
+        with patch(
+            "crewsaidarr.helpers.worktrees.WorktreeManager.create", return_value=record
+        ) as create:
             MockCoder, _, _, info = await self._spawn(service, "wf:demo")
 
         create.assert_called_once()
@@ -1470,7 +1472,9 @@ class TestWorktreeRoots:
         self._register("wf:branch", {"worktree": {"branch": "feature"}})
         record = self._record(tmp_path / "branch-worktree")
 
-        with patch("crewsaidarr.helpers.worktrees.WorktreeManager.create", return_value=record) as create:
+        with patch(
+            "crewsaidarr.helpers.worktrees.WorktreeManager.create", return_value=record
+        ) as create:
             await self._spawn(service, "wf:branch")
 
         assert create.call_args.kwargs["base_ref"] == "feature"

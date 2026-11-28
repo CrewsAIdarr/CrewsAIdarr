@@ -241,7 +241,9 @@ def load_and_apply_crewsaidarr_conf_files(
                                     existing_val = {}
 
                         if isinstance(existing_val, dict):
-                            merged_val = deep_merge(existing_val, crewsaidarr_val, deep_merge_arrays=True)
+                            merged_val = deep_merge(
+                                existing_val, crewsaidarr_val, deep_merge_arrays=True
+                            )
 
                         else:
                             merged_val = crewsaidarr_val

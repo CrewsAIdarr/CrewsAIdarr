@@ -239,7 +239,9 @@ def test_tui_panel_open_and_close_wiring():
 def test_tab_underline_patch_removes_track():
     from textual.widgets._tabs import Underline
 
-    from crewsaidarr.tui.app import TUI  # noqa: F401  (applies the underline render patch)
+    from crewsaidarr.tui.app import (  # noqa: F401  (applies the underline render patch)
+        TUI,
+    )
 
     assert Underline.render.__name__ == "render_without_track"
 

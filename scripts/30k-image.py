@@ -46,7 +46,15 @@ def embed_font():
 def generate_confetti(count=150, width=DEFAULT_WIDTH, height=DEFAULT_HEIGHT):
     """Generate SVG confetti elements for the celebration."""
     confetti = []
-    colors = [CREWSAIDARR_GREEN, CREWSAIDARR_BLUE, GOLD_COLOR, "#e74c3c", "#9b59b6", "#3498db", "#2ecc71"]
+    colors = [
+        CREWSAIDARR_GREEN,
+        CREWSAIDARR_BLUE,
+        GOLD_COLOR,
+        "#e74c3c",
+        "#9b59b6",
+        "#3498db",
+        "#2ecc71",
+    ]
 
     # Define text safe zones
     # Main content safe zone (centered area)

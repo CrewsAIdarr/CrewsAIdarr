@@ -269,7 +269,10 @@ def _env_values() -> dict[str, str]:
     from dotenv import dotenv_values
 
     values: dict[str, str] = {}
-    for path in (Path.home() / ".crewsaidarr" / ".env", Path.home() / ".crewsaidarr" / "oauth-keys.env"):
+    for path in (
+        Path.home() / ".crewsaidarr" / ".env",
+        Path.home() / ".crewsaidarr" / "oauth-keys.env",
+    ):
         try:
             values.update({key: value for key, value in dotenv_values(path).items() if value})
         except Exception:

@@ -106,7 +106,10 @@ def update_python_file(filepath, dry_run=False, backup=False):
 
     # Pattern: from aider import ...
     new_content = re.sub(
-        r"^(\s*)from aider import (.*)$", r"\1from crewsaidarr import \2", new_content, flags=re.MULTILINE
+        r"^(\s*)from aider import (.*)$",
+        r"\1from crewsaidarr import \2",
+        new_content,
+        flags=re.MULTILINE,
     )
 
     # Pattern: import aider.submodule
@@ -229,9 +232,15 @@ def update_python_file(filepath, dry_run=False, backup=False):
     new_content = new_content.replace(".aider/", ".crewsaidarr/")
     new_content = new_content.replace('and not os.getenv("AIDER_CE_DEFAULT_TLS")', "")
     new_content = new_content.replace("AIDER", "CREWSAIDARR")
-    new_content = new_content.replace(".aider.model.settings.yml", ".crewsaidarr.model.settings.yml")
-    new_content = new_content.replace(".aider.model.metadata.json", ".crewsaidarr.model.metadata.json")
-    new_content = new_content.replace(".aider.model.overrides.yml", ".crewsaidarr.model.overrides.yml")
+    new_content = new_content.replace(
+        ".aider.model.settings.yml", ".crewsaidarr.model.settings.yml"
+    )
+    new_content = new_content.replace(
+        ".aider.model.metadata.json", ".crewsaidarr.model.metadata.json"
+    )
+    new_content = new_content.replace(
+        ".aider.model.overrides.yml", ".crewsaidarr.model.overrides.yml"
+    )
     new_content = new_content.replace(".aider.", ".crewsaidarr.")
     new_content = new_content.replace(" aider ", " crewsaidarr ")
     new_content = new_content.replace("aider.conf.yml", "crewsaidarr.conf.yml")
@@ -258,7 +267,9 @@ def update_python_file(filepath, dry_run=False, backup=False):
     new_content = new_content.replace(".aider*", ".crewsaidarr*")
     new_content = new_content.replace('"aider/', '"crewsaidarr/')
     new_content = new_content.replace("'aider/", "'crewsaidarr/")
-    new_content = new_content.replace("github.com/aider-chat/aider", "github.com/CrewsAIdarr/CrewsAIdarr")
+    new_content = new_content.replace(
+        "github.com/aider-chat/aider", "github.com/CrewsAIdarr/CrewsAIdarr"
+    )
     new_content = new_content.replace("aider", "crewsaidarr")
 
     # 12 Final renames back
@@ -322,7 +333,9 @@ def update_other_file(filepath, dry_run=False, backup=False):
     new_content = content.replace("aider-ce", "crewsaidarr")
 
     # Update GitHub URLs (but keep aider.chat external links)
-    new_content = new_content.replace("github.com/dwash96/aider-ce", "github.com/CrewsAIdarr/CrewsAIdarr")
+    new_content = new_content.replace(
+        "github.com/dwash96/aider-ce", "github.com/CrewsAIdarr/CrewsAIdarr"
+    )
 
     # Update pip install commands
     new_content = re.sub(r"pip install aider-ce(\s|$)", r"pip install crewsaidarr\1", new_content)
@@ -696,7 +709,8 @@ def _update_path_assignments_regex(filepath, dry_run=False, backup=False):
             # Add after the last import
             last_import_line = max(import_lines)
             lines.insert(
-                last_import_line + 1, "from crewsaidarr.helpers.file_searcher import handle_core_files"
+                last_import_line + 1,
+                "from crewsaidarr.helpers.file_searcher import handle_core_files",
             )
             import_added = True
             changes.append(f"  Line {last_import_line + 2}: Added import for handle_core_files")

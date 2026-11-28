@@ -5,7 +5,11 @@ from unittest.mock import patch
 from textual.app import App, ComposeResult
 from textual.widgets import RichLog, Static, Tab, Tabs
 
-from crewsaidarr.helpers.agents.service import AgentService, SubAgentInfo, SubAgentStatus
+from crewsaidarr.helpers.agents.service import (
+    AgentService,
+    SubAgentInfo,
+    SubAgentStatus,
+)
 from crewsaidarr.tui.widgets.todo_panel import TodoPanel
 
 PRIMARY_UUID = "primary-uuid-1234"

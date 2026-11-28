@@ -3,7 +3,9 @@
 import base64
 import time
 
-from crewsaidarr.helpers.server.acp.agent.background_events import BackgroundEventEmitter
+from crewsaidarr.helpers.server.acp.agent.background_events import (
+    BackgroundEventEmitter,
+)
 
 
 def _make_emitter(max_queue=64):

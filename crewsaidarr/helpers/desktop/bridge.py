@@ -386,7 +386,9 @@ class AcpBridge:
 
         try:
             await self._request(
-                "crewsaidarr/browser", {"sessionId": self.session_id, "action": "clear"}, timeout=10.0
+                "crewsaidarr/browser",
+                {"sessionId": self.session_id, "action": "clear"},
+                timeout=10.0,
             )
         except (AcpError, asyncio.TimeoutError):
             return
@@ -3512,7 +3514,11 @@ class DesktopServer:
             "ascii"
         )
         selected = next(
-            (item for item in protocols if item == WS_SUBPROTOCOL or item.startswith("crewsaidarr.")),
+            (
+                item
+                for item in protocols
+                if item == WS_SUBPROTOCOL or item.startswith("crewsaidarr.")
+            ),
             WS_SUBPROTOCOL,
         )
         writer.write(
@@ -4415,7 +4421,13 @@ def parse_args(argv: list[str]) -> ServerConfig:
 
     suffix = ".exe" if os.name == "nt" else ""
     sibling = default_crewsaidarr(suffix)
-    crewsaidarr = args.crewsaidarr or os.environ.get("CREWSAIDARR_BIN") or sibling or shutil.which("crewsaidarr") or "crewsaidarr"
+    crewsaidarr = (
+        args.crewsaidarr
+        or os.environ.get("CREWSAIDARR_BIN")
+        or sibling
+        or shutil.which("crewsaidarr")
+        or "crewsaidarr"
+    )
     workspace = os.path.abspath(os.path.expanduser(args.workspace))
     return ServerConfig(
         args.host,

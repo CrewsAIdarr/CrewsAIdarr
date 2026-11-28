@@ -71,7 +71,9 @@ class TestSkills:
         manager = SkillsManager([], root="/tmp/local-root")
 
         paths = [str(p) for p in manager.directory_paths]
-        assert (Path("/tmp/local-root") / ".crewsaidarr" / "skills").resolve() in manager.directory_paths
+        assert (
+            Path("/tmp/local-root") / ".crewsaidarr" / "skills"
+        ).resolve() in manager.directory_paths
         assert (Path("/tmp/local-root") / ".agents" / "skills").resolve() in manager.directory_paths
         assert str(Path.home() / ".crewsaidarr" / "skills") in paths
         assert str(Path.home() / ".agents" / "skills") in paths

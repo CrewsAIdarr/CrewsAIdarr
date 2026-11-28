@@ -280,7 +280,9 @@ def start_openrouter_oauth_flow(io):
             key_file = os.path.join(config_dir, "oauth-keys.env")
             with safe_open(key_file, "a") as f:
                 f.write(f'OPENROUTER_API_KEY="{api_key}"\n')
-            io.tool_warning("crewsaidarr will load the OpenRouter key automatically in future sessions.")
+            io.tool_warning(
+                "crewsaidarr will load the OpenRouter key automatically in future sessions."
+            )
             io.tool_output()
             return api_key
         except Exception as e:

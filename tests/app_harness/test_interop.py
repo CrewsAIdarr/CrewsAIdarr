@@ -266,7 +266,9 @@ def test_discover_uses_env_override(monkeypatch):
     monkeypatch.setattr(interop, "_capture", fake_capture)
 
     assert interop.discover_windows_python() == "/mnt/c/Python311/python.exe"
-    assert calls == [["/mnt/c/Python311/python.exe", "-c", "import crewsaidarr.helpers.app_harness.cli"]]
+    assert calls == [
+        ["/mnt/c/Python311/python.exe", "-c", "import crewsaidarr.helpers.app_harness.cli"]
+    ]
 
 
 def test_discover_falls_back_to_venv(monkeypatch):

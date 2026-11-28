@@ -40,7 +40,9 @@ except ImportError:  # pragma: no cover - the module also runs as a script
     from parent_death import child_parent_death_hook
 
 try:
-    from crewsaidarr.helpers.secure_files import write_private_text as _write_private_text
+    from crewsaidarr.helpers.secure_files import (
+        write_private_text as _write_private_text,
+    )
 except ImportError:  # pragma: no cover - the module also runs as a script
     _write_private_text = None  # type: ignore[assignment]
 

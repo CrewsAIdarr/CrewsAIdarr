@@ -112,7 +112,9 @@ async def test_execute_clears_context_when_flag_present(tmp_path):
     )
 
     with (
-        patch("crewsaidarr.helpers.conversation.ConversationService.get_manager") as mock_get_manager,
+        patch(
+            "crewsaidarr.helpers.conversation.ConversationService.get_manager"
+        ) as mock_get_manager,
         patch("crewsaidarr.helpers.conversation.ConversationService.get_files") as mock_get_files,
     ):
         mock_manager = MagicMock()

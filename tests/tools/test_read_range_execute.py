@@ -180,7 +180,9 @@ class TestReadFileExecute:
         try:
             # Exercise the real formatter: its output has no final line terminator.
             with (
-                patch("crewsaidarr.tools.read_file.hashline_formatted", side_effect=hashline_formatted),
+                patch(
+                    "crewsaidarr.tools.read_file.hashline_formatted", side_effect=hashline_formatted
+                ),
                 patch.object(
                     self.Tool, "format_model_response", wraps=self.Tool.format_model_response
                 ) as format_response,
@@ -465,7 +467,8 @@ class TestReadFileExecute:
         mock_coder.abs_root_path.return_value = abs_path
 
         rp_patch = patch(
-            "crewsaidarr.tools.read_file.resolve_paths", return_value=(abs_path, "nonexistent/path.py")
+            "crewsaidarr.tools.read_file.resolve_paths",
+            return_value=(abs_path, "nonexistent/path.py"),
         )
         rp_patch.start()
         self.patches.append(rp_patch)
@@ -498,7 +501,9 @@ class TestReadFileExecute:
                 return (test_file1, "file1.py")
             return (test_file2, "file2.py")
 
-        rp_patch = patch("crewsaidarr.tools.read_file.resolve_paths", side_effect=resolve_side_effect)
+        rp_patch = patch(
+            "crewsaidarr.tools.read_file.resolve_paths", side_effect=resolve_side_effect
+        )
         rp_patch.start()
 
         sh_patch = patch("crewsaidarr.tools.read_file.strip_hashline", side_effect=lambda x: x)

@@ -20,7 +20,9 @@ class TerminalSetupCommand(BaseCommand):
     DESCRIPTION = "Configure terminal config files to support shift+enter for newline"
     show_completion_notification = True
 
-    KITTY_BINDING = "\n# Added by crewsaidarr terminal-setup command\nmap shift+enter send_text all \\n\n"
+    KITTY_BINDING = (
+        "\n# Added by crewsaidarr terminal-setup command\nmap shift+enter send_text all \\n\n"
+    )
 
     WT_ACTION = {
         "command": {"action": "sendInput", "input": "\n"},

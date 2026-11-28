@@ -292,7 +292,9 @@ def main(
 
     if not dry and "CREWSAIDARR_DOCKER" not in os.environ:
         logger.warning("Warning: Benchmarking runs unvetted code. Run in a docker container.")
-        logger.warning("Set CREWSAIDARR_DOCKER in the environment to bypass this check at your own risk.")
+        logger.warning(
+            "Set CREWSAIDARR_DOCKER in the environment to bypass this check at your own risk."
+        )
         return
 
     # Check dirs exist
@@ -412,7 +414,9 @@ def main(
 
     test_dnames = sorted(d.name for d in exercise_dirs)
 
-    resource_metadata = importlib_resources.files("crewsaidarr.resources").joinpath("model-metadata.json")
+    resource_metadata = importlib_resources.files("crewsaidarr.resources").joinpath(
+        "model-metadata.json"
+    )
     model_metadata_files_loaded = models.register_litellm_models([resource_metadata])
     dump(model_metadata_files_loaded)
 

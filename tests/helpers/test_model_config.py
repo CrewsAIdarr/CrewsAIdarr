@@ -394,7 +394,9 @@ def test_custom_metadata_file_preferred_over_bundled(tmp_path):
 
     custom = tmp_path / "custom-metadata.json"
     custom.write_text(json.dumps({"deepseek/deepseek-chat": {"max_input_tokens": 1234}}))
-    bundled = str(importlib.resources.files("crewsaidarr.resources").joinpath("model-metadata.json"))
+    bundled = str(
+        importlib.resources.files("crewsaidarr.resources").joinpath("model-metadata.json")
+    )
 
     config = get_default_config("deepseek/deepseek-chat", [bundled, str(custom)])
 
@@ -406,7 +408,9 @@ def test_bundled_fallback_when_custom_lacks_model(tmp_path):
 
     custom = tmp_path / "custom-metadata.json"
     custom.write_text(json.dumps({"other/model": {"max_input_tokens": 1}}))
-    bundled = str(importlib.resources.files("crewsaidarr.resources").joinpath("model-metadata.json"))
+    bundled = str(
+        importlib.resources.files("crewsaidarr.resources").joinpath("model-metadata.json")
+    )
 
     config = get_default_config("gpt-5", [bundled, str(custom)])
 

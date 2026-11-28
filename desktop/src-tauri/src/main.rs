@@ -370,7 +370,8 @@ fn bundled_uv() -> Option<PathBuf> {
 fn bundled_server() -> Option<PathBuf> {
     let mut candidates: Vec<PathBuf> = Vec::new();
 
-    if let Some(value) = env::var_os("CREWSAIDARR_DESKTOP_SERVER").filter(|value| !value.is_empty()) {
+    if let Some(value) = env::var_os("CREWSAIDARR_DESKTOP_SERVER").filter(|value| !value.is_empty())
+    {
         let path = PathBuf::from(value);
 
         if path
@@ -473,7 +474,13 @@ fn spawn_bridge_managed(
         command.arg("--static-root").arg(static_root);
     }
 
-    configure_bridge(&mut command, workspace, port, Some(&runtime.crewsaidarr), token);
+    configure_bridge(
+        &mut command,
+        workspace,
+        port,
+        Some(&runtime.crewsaidarr),
+        token,
+    );
     command.spawn()
 }
 
@@ -646,7 +653,10 @@ fn ensure_runtime(uv: &Path) -> io::Result<ManagedRuntime> {
         provision_runtime(uv, &root, &env_dir, &python, &spec)?;
     }
 
-    Ok(ManagedRuntime { python, crewsaidarr })
+    Ok(ManagedRuntime {
+        python,
+        crewsaidarr,
+    })
 }
 
 fn provision_runtime(
@@ -719,7 +729,9 @@ fn run_uv(command: &mut Command, action: &str) -> io::Result<()> {
 }
 
 fn runtime_root() -> io::Result<PathBuf> {
-    if let Some(value) = env::var_os("CREWSAIDARR_DESKTOP_RUNTIME").filter(|value| !value.is_empty()) {
+    if let Some(value) =
+        env::var_os("CREWSAIDARR_DESKTOP_RUNTIME").filter(|value| !value.is_empty())
+    {
         return Ok(PathBuf::from(value));
     }
 
@@ -888,9 +900,7 @@ fn build_window(
         // (C-H1): the token used to be injected into the served HTML, where
         // any loopback client could read it. The token is hex, so it is safe
         // to interpolate into this script.
-        .initialization_script(&format!(
-            "window.__CREWSAIDARR_TOKEN__ = '{bridge_token}';"
-        ))
+        .initialization_script(&format!("window.__CREWSAIDARR_TOKEN__ = '{bridge_token}';"))
         // A blank-looking title avoids WM fallback to the app identifier.
         .title(" ")
         .inner_size(1180.0, 840.0)

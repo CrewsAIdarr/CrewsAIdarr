@@ -40,7 +40,9 @@ def test_agent_slug_truncates():
 
 
 def test_branch_and_dir_names():
-    assert paths.branch_name("wf:nightly-tidy", "456abcde") == "crewsaidarr/wf-nightly-tidy-456abcde"
+    assert (
+        paths.branch_name("wf:nightly-tidy", "456abcde") == "crewsaidarr/wf-nightly-tidy-456abcde"
+    )
     assert paths.worktree_dir_name("wf:nightly-tidy", "456abcde") == "wf-nightly-tidy-456abcde"
 
 

@@ -57,7 +57,10 @@ def test_configured_provider_prefix_wins_over_metadata_record():
     ``bifrost`` is a configured provider, it must route through bifrost's
     api_base on the chat wire instead of the native gemini family.
     """
-    from crewsaidarr.helpers.model_providers import PROVIDER_CONFIGS, ModelProviderManager
+    from crewsaidarr.helpers.model_providers import (
+        PROVIDER_CONFIGS,
+        ModelProviderManager,
+    )
 
     # Without the provider configured, the colliding route stays native gemini.
     baseline = resolve_model_config("bifrost/gemini/gemini-2.5-pro")

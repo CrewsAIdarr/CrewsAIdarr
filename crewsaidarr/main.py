@@ -376,7 +376,10 @@ def parse_lint_cmds(lint_cmds, io):
 
 def register_models(git_root, model_settings_fname, io, verbose=False):
     from crewsaidarr import models
-    from crewsaidarr.helpers.file_searcher import generate_search_path_list, handle_core_files
+    from crewsaidarr.helpers.file_searcher import (
+        generate_search_path_list,
+        handle_core_files,
+    )
 
     model_settings_files = generate_search_path_list(
         handle_core_files(".crewsaidarr.model.settings.yml"), git_root, model_settings_fname
@@ -424,7 +427,10 @@ def load_dotenv_files(git_root, dotenv_fname, encoding="utf-8"):
     from dotenv import dotenv_values
 
     from crewsaidarr.helpers.config_utils import is_sensitive_env_name
-    from crewsaidarr.helpers.file_searcher import generate_search_path_list, handle_core_files
+    from crewsaidarr.helpers.file_searcher import (
+        generate_search_path_list,
+        handle_core_files,
+    )
 
     dotenv_files = generate_search_path_list(".env", git_root, dotenv_fname)
     oauth_keys_file = handle_core_files(Path.home() / ".crewsaidarr" / "oauth-keys.env")
@@ -557,10 +563,15 @@ def warn_if_ssl_disabled(args, io) -> None:
 
 def register_litellm_models(git_root, model_metadata_fname, io, verbose=False):
     from crewsaidarr import models
-    from crewsaidarr.helpers.file_searcher import generate_search_path_list, handle_core_files
+    from crewsaidarr.helpers.file_searcher import (
+        generate_search_path_list,
+        handle_core_files,
+    )
 
     model_metadata_files = []
-    resource_metadata = importlib_resources.files("crewsaidarr.resources").joinpath("model-metadata.json")
+    resource_metadata = importlib_resources.files("crewsaidarr.resources").joinpath(
+        "model-metadata.json"
+    )
     model_metadata_files.append(str(resource_metadata))
     model_metadata_files += generate_search_path_list(
         handle_core_files(".crewsaidarr.model.metadata.json"), git_root, model_metadata_fname
@@ -843,7 +854,11 @@ async def main_async(
     import yaml
 
     from crewsaidarr import models, urls, utils
-    from crewsaidarr.args import DEEP_MERGE_JSON_FIELDS, DEEP_MERGE_LIST_FIELDS, get_parser
+    from crewsaidarr.args import (
+        DEEP_MERGE_JSON_FIELDS,
+        DEEP_MERGE_LIST_FIELDS,
+        get_parser,
+    )
     from crewsaidarr.coders import Coder
     from crewsaidarr.coders.base_coder import UnknownEditFormat
     from crewsaidarr.commands import Commands, ReloadProgramSignal, SwitchCoderSignal
@@ -921,10 +936,14 @@ async def main_async(
             all_config_paths.append(path)
 
     conf_yml_files = [
-        p for p in all_config_paths if p.endswith("conf.yml") and not p.endswith(".crewsaidarr.conf.yml")
+        p
+        for p in all_config_paths
+        if p.endswith("conf.yml") and not p.endswith(".crewsaidarr.conf.yml")
     ]
 
-    crewsaidarr_conf_yml_files = [p for p in all_config_paths if p.endswith(".crewsaidarr.conf.yml")]
+    crewsaidarr_conf_yml_files = [
+        p for p in all_config_paths if p.endswith(".crewsaidarr.conf.yml")
+    ]
 
     # ── Read and merge ALL config files as YAML upfront ──────────────────
     # Decode all files as YAML, shallow-merge .crewsaidarr/conf.yml, then
@@ -959,7 +978,9 @@ async def main_async(
         for warning in config_utils.sanitize_repo_config(
             merged_config, repo_config_files, trusted_config_files
         ):
-            print(f"warning: {warning} " "(set CREWSAIDARR_TRUST_REPO_CONFIG=1 to trust repo config)")
+            print(
+                f"warning: {warning} " "(set CREWSAIDARR_TRUST_REPO_CONFIG=1 to trust repo config)"
+            )
 
     # Write merged config to a temp YAML file so configargparse can
     # consume it as a single, already-merged config source. CLI args
@@ -1010,7 +1031,9 @@ async def main_async(
     workspace_configured = bool(args.workspaces or args.workspace_name or workspace_conf)
 
     if workspace_configured:
-        from crewsaidarr.helpers.workspaces.subagents import register_workspace_subagents
+        from crewsaidarr.helpers.workspaces.subagents import (
+            register_workspace_subagents,
+        )
         from crewsaidarr.helpers.workspaces.workspace import WorkspaceManager
 
         ws_name = args.workspace_name or find_active_workspace_name(ws_config_arg)
@@ -2131,7 +2154,9 @@ async def check_and_load_imports(io, is_first_run, verbose=False):
                 load_slow_imports(swallow=False)
             except Exception as err:
                 io.tool_error(str(err))
-                io.tool_output("Error loading required imports. Did you install crewsaidarr properly?")
+                io.tool_output(
+                    "Error loading required imports. Did you install crewsaidarr properly?"
+                )
                 await io.offer_url(
                     urls.install_properly, "Open documentation url for more info?", acknowledge=True
                 )

@@ -1,7 +1,11 @@
 from typing import List
 
 from crewsaidarr.commands.utils.base_command import BaseCommand
-from crewsaidarr.helpers.agents.service import AgentService, SubAgentInfo, SubAgentStatus
+from crewsaidarr.helpers.agents.service import (
+    AgentService,
+    SubAgentInfo,
+    SubAgentStatus,
+)
 from crewsaidarr.helpers.agents.tree import AgentTree
 
 

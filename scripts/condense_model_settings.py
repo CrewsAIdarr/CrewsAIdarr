@@ -41,9 +41,14 @@ from pathlib import Path
 
 import yaml
 
-DEFAULT_SOURCE = Path(__file__).resolve().parents[1] / "crewsaidarr" / "resources" / "model-settings.yml"
+DEFAULT_SOURCE = (
+    Path(__file__).resolve().parents[1] / "crewsaidarr" / "resources" / "model-settings.yml"
+)
 DEFAULT_OUTPUT = (
-    Path(__file__).resolve().parents[1] / "crewsaidarr" / "resources" / "model-settings-condensed.yml"
+    Path(__file__).resolve().parents[1]
+    / "crewsaidarr"
+    / "resources"
+    / "model-settings-condensed.yml"
 )
 
 IGNORED_FIELDS = (

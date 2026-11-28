@@ -88,7 +88,9 @@ async def test_run_starts_background_task(mock_io):
         await WorkflowCommand.execute(mock_io, coder, "run demo")
     with (
         patch("crewsaidarr.commands.workflow_helpers.run.asyncio.create_task") as mock_create,
-        patch("crewsaidarr.helpers.workflows.runner.execute_workflow", new=MagicMock()) as mock_exec,
+        patch(
+            "crewsaidarr.helpers.workflows.runner.execute_workflow", new=MagicMock()
+        ) as mock_exec,
     ):
         await WorkflowCommand.execute(mock_io, coder, "run demo")
 
@@ -296,7 +298,10 @@ async def test_reload_reregisters_and_keeps_cached_names(mock_io):
     sys.modules["crewsaidarr.helpers.workflows.config"] = stub
     try:
         with (
-            patch("crewsaidarr.helpers.workflows.subagents.get_workflow_configs", return_value=[cached]),
+            patch(
+                "crewsaidarr.helpers.workflows.subagents.get_workflow_configs",
+                return_value=[cached],
+            ),
             patch(
                 "crewsaidarr.helpers.workflows.subagents.unregister_workflow_subagents",
                 return_value=["wf:inline-only"],

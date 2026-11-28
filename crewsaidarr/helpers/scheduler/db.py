@@ -77,7 +77,9 @@ CREATE TABLE IF NOT EXISTS task_log (
 def get_db_path() -> Path:
     """Return the global scheduler DB path (versioned directory)."""
 
-    return Path.home() / ".crewsaidarr" / "scheduler" / f"scheduler.v{SCHEMA_VERSION}" / "scheduler.db"
+    return (
+        Path.home() / ".crewsaidarr" / "scheduler" / f"scheduler.v{SCHEMA_VERSION}" / "scheduler.db"
+    )
 
 
 class SchedulerDB:
@@ -614,7 +616,10 @@ class SchedulerDB:
         conn = getattr(self._local, "conn", None)
 
         if conn is None:
-            from crewsaidarr.helpers.secure_files import ensure_private_dir, tighten_file_mode
+            from crewsaidarr.helpers.secure_files import (
+                ensure_private_dir,
+                tighten_file_mode,
+            )
 
             # Scheduler state can hold job definitions and run output: keep
             # the directory 0700 and the database 0600 (C-M1).

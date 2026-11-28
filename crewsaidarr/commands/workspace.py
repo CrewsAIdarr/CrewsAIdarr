@@ -125,7 +125,9 @@ class WorkspaceCommand(BaseCommand):
         from pathlib import Path
 
         from crewsaidarr.helpers.agents.service import AgentService
-        from crewsaidarr.helpers.workspaces.subagents import register_workspace_subagents
+        from crewsaidarr.helpers.workspaces.subagents import (
+            register_workspace_subagents,
+        )
 
         project_name = name[3:] if name.startswith("ws:") else name
         agent_name = f"ws:{project_name}"

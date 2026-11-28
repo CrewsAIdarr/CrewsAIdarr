@@ -169,7 +169,9 @@ def get_models_for_provider(slug: str, modes: Optional[Collection[str]] = None) 
 def _copilot_configured() -> bool:
     """Whether Copilot's OAuth access token or cached API key exists."""
     try:
-        from crewsaidarr.helpers.llms.providers.github_copilot import CopilotAuthenticator
+        from crewsaidarr.helpers.llms.providers.github_copilot import (
+            CopilotAuthenticator,
+        )
 
         auth = CopilotAuthenticator()
     except Exception:

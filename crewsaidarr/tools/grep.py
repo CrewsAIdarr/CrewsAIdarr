@@ -5,12 +5,18 @@ import shutil
 import subprocess
 from pathlib import Path
 
-from crewsaidarr.helpers.file_exclusions import DEFAULT_EXCLUDE_DIRS as SHARED_EXCLUDE_DIRS
+from crewsaidarr.helpers.file_exclusions import (
+    DEFAULT_EXCLUDE_DIRS as SHARED_EXCLUDE_DIRS,
+)
 from crewsaidarr.helpers.file_exclusions import GREP_EXTRA_EXCLUDE_DIRS
 from crewsaidarr.helpers.hashline import strip_hashline
 from crewsaidarr.run_cmd import run_cmd_subprocess
 from crewsaidarr.tools.utils.base_tool import BaseTool
-from crewsaidarr.tools.utils.helpers import ToolError, is_creator_coder, redact_tool_text
+from crewsaidarr.tools.utils.helpers import (
+    ToolError,
+    is_creator_coder,
+    redact_tool_text,
+)
 from crewsaidarr.tools.utils.output import color_markers, tool_footer, tool_header
 from crewsaidarr.tools.utils.responses import ToolResponse
 from crewsaidarr.tools.validations import ToolValidations
@@ -421,7 +427,9 @@ def _extract_file_entries(abs_path, content):
     return entries
 
 
-def _build_powershell_exclude_regex(exclude_dirs=None, exclude_files=None, exclude_crewsaidarr=True):
+def _build_powershell_exclude_regex(
+    exclude_dirs=None, exclude_files=None, exclude_crewsaidarr=True
+):
     """Build a PowerShell -notmatch regex that skips default build/artifact dirs.
 
     Also skips default history files (matched by basename suffix).
@@ -1006,7 +1014,9 @@ class Tool(BaseTool):
 
                         # Exclusions
                         exclude_args = []
-                        _build_exclude_args(tool_name, exclude_args, exclude_crewsaidarr=not creator)
+                        _build_exclude_args(
+                            tool_name, exclude_args, exclude_crewsaidarr=not creator
+                        )
 
                         null_flag = []
                         if tool_name == "rg":

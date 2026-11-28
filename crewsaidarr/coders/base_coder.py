@@ -38,7 +38,13 @@ from crewsaidarr import __version__, models, urls, utils
 from crewsaidarr.commands import Commands, SwitchCoderSignal
 from crewsaidarr.decoding import safe_open
 from crewsaidarr.exceptions import LiteLLMExceptions
-from crewsaidarr.helpers import command_parser, command_queue, coroutines, nested, responses
+from crewsaidarr.helpers import (
+    command_parser,
+    command_queue,
+    coroutines,
+    nested,
+    responses,
+)
 from crewsaidarr.helpers.conversation import (
     ConversationService,
     MessageTag,
@@ -5180,7 +5186,9 @@ class Coder(metaclass=UsageMeta):
         if self.uuid == primary_uuid:
             rel_dir = f"{primary_root}/.crewsaidarr/agents/{GLOBAL_DATE}/{primary_uuid}"
         else:
-            rel_dir = f"{primary_root}/.crewsaidarr/agents/{GLOBAL_DATE}/{primary_uuid}/s/{self.uuid}"
+            rel_dir = (
+                f"{primary_root}/.crewsaidarr/agents/{GLOBAL_DATE}/{primary_uuid}/s/{self.uuid}"
+            )
 
         os.makedirs(
             self.abs_root_path(rel_dir),

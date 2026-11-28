@@ -91,7 +91,9 @@ def test_run_cmd_async_windows_fallback_does_not_double_wrap():
         patch("crewsaidarr.run_cmd.platform.system", return_value="Windows"),
         patch("crewsaidarr.run_cmd.get_windows_parent_process_name", return_value="pwsh.exe"),
         patch("crewsaidarr.run_cmd.run_cmd_subprocess", side_effect=fake_run_cmd_subprocess),
-        patch("crewsaidarr.run_cmd.asyncio.create_subprocess_shell", side_effect=NotImplementedError),
+        patch(
+            "crewsaidarr.run_cmd.asyncio.create_subprocess_shell", side_effect=NotImplementedError
+        ),
     ):
         code, out = asyncio.run(_run())
 

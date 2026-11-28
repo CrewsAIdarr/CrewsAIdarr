@@ -6,7 +6,11 @@ import uuid
 
 import pytest
 
-from crewsaidarr.helpers.conversation import BaseMessage, ConversationService, MessageTag
+from crewsaidarr.helpers.conversation import (
+    BaseMessage,
+    ConversationService,
+    MessageTag,
+)
 from crewsaidarr.io import InputOutput
 
 

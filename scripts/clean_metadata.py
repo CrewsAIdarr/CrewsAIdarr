@@ -192,11 +192,15 @@ def main():
             litellm_json_lines = json.dumps(
                 litellm_entry_copy, indent=4, sort_keys=True
             ).splitlines()
-            crewsaidarr_json_lines = json.dumps(crewsaidarr_entry_copy, indent=4, sort_keys=True).splitlines()
+            crewsaidarr_json_lines = json.dumps(
+                crewsaidarr_entry_copy, indent=4, sort_keys=True
+            ).splitlines()
 
             # Remove the dummy key line before diffing
             litellm_json_filtered = [line for line in litellm_json_lines if dummy_key not in line]
-            crewsaidarr_json_filtered = [line for line in crewsaidarr_json_lines if dummy_key not in line]
+            crewsaidarr_json_filtered = [
+                line for line in crewsaidarr_json_lines if dummy_key not in line
+            ]
 
             diff = difflib.unified_diff(
                 crewsaidarr_json_filtered,

@@ -105,7 +105,8 @@ async def test_compact_context_with_observations():
         cur_messages,
     ]
     with patch(
-        "crewsaidarr.coders.base_coder.ConversationService.get_manager", return_value=mock_conv_manager
+        "crewsaidarr.coders.base_coder.ConversationService.get_manager",
+        return_value=mock_conv_manager,
     ):
         # Call the method
         await Coder.compact_context_if_needed(coder, force=True)
@@ -177,7 +178,8 @@ async def test_compact_context_with_observations_integration():
         cur_messages,
     ]
     with patch(
-        "crewsaidarr.coders.base_coder.ConversationService.get_manager", return_value=mock_conv_manager
+        "crewsaidarr.coders.base_coder.ConversationService.get_manager",
+        return_value=mock_conv_manager,
     ):
         # Call the method
         await Coder.compact_context_if_needed(coder, force=True)

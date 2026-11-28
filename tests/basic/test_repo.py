@@ -361,7 +361,10 @@ class TestRepo:
             # commit a change with coder_edits=True and combo flags
             fname.write_text("new content combo")
             commit_result = await git_repo.commit(
-                fnames=[str(fname)], coder_edits=True, coder=mock_coder, message="crewsaidarr combo edit"
+                fnames=[str(fname)],
+                coder_edits=True,
+                coder=mock_coder,
+                message="crewsaidarr combo edit",
             )
             assert commit_result is not None
 

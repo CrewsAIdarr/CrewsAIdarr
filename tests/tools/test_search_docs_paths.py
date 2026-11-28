@@ -56,7 +56,9 @@ async def test_read_returns_whole_file():
 @pytest.mark.asyncio
 async def test_read_accepts_omitted_suffix_and_url():
     omitted = await search_docs.Tool.execute(_coder(), path="config/hooks")
-    url = await search_docs.Tool.execute(_coder(), path="https://crewsaidarr.github.io/CrewsAIdarr/docs/config/hooks/")
+    url = await search_docs.Tool.execute(
+        _coder(), path="https://crewsaidarr.github.io/CrewsAIdarr/docs/config/hooks/"
+    )
 
     for response in (omitted, url):
         entry = _result(response)["result"][0]

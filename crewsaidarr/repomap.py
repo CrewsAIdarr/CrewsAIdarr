@@ -607,7 +607,11 @@ class RepoMap:
         from pygments.token import Token
 
         from crewsaidarr.helpers.grep_ast import filename_to_lang
-        from crewsaidarr.helpers.grep_ast.tsl import USING_TSL_PACK, get_language, get_parser
+        from crewsaidarr.helpers.grep_ast.tsl import (
+            USING_TSL_PACK,
+            get_language,
+            get_parser,
+        )
 
         lang = filename_to_lang(fname)
         if not lang:

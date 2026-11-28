@@ -415,7 +415,9 @@ async def test_worker_session_archived_to_run_outputs(coder):
     service = FakeService(worker)
 
     with (
-        patch("crewsaidarr.helpers.sessions.payload.build_payload", return_value={"ok": True}) as bp,
+        patch(
+            "crewsaidarr.helpers.sessions.payload.build_payload", return_value={"ok": True}
+        ) as bp,
         patch("crewsaidarr.helpers.sessions.storage.write_payload", return_value=True) as wp,
     ):
         result = await _execute(service, _wf(TaskConfig(prompt="x")), coder, run_id=4)
@@ -471,9 +473,15 @@ async def test_persist_reuses_existing_worker(coder):
     wf = _wf(TaskConfig(prompt="fresh"), TaskConfig(prompt="tail"), persist=True)
 
     with (
-        patch("crewsaidarr.helpers.conversation.service.ConversationService.get_chunks") as get_chunks,
-        patch("crewsaidarr.helpers.conversation.service.ConversationService.get_manager") as get_manager,
-        patch("crewsaidarr.helpers.conversation.service.ConversationService.get_files") as get_files,
+        patch(
+            "crewsaidarr.helpers.conversation.service.ConversationService.get_chunks"
+        ) as get_chunks,
+        patch(
+            "crewsaidarr.helpers.conversation.service.ConversationService.get_manager"
+        ) as get_manager,
+        patch(
+            "crewsaidarr.helpers.conversation.service.ConversationService.get_files"
+        ) as get_files,
     ):
         result = await _execute(service, wf, coder)
 

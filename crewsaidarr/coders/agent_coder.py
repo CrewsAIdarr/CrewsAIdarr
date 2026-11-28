@@ -20,7 +20,11 @@ from crewsaidarr.helpers.agents.service import AgentService
 from crewsaidarr.helpers.agents.tree import AgentTree
 from crewsaidarr.helpers.background_commands import BackgroundCommandManager
 from crewsaidarr.helpers.browser import export_active_cdp_url
-from crewsaidarr.helpers.conversation import ConversationService, MessageTag, wrap_context
+from crewsaidarr.helpers.conversation import (
+    ConversationService,
+    MessageTag,
+    wrap_context,
+)
 from crewsaidarr.helpers.similarity import (
     cosine_similarity,
     create_bigram_vector,
@@ -1652,7 +1656,9 @@ class AgentCoder(Coder):
                         all_files.append(str(path.relative_to(self.root)))
             all_files = sorted(all_files)
             all_files = [
-                f for f in all_files if not any(part.startswith(".crewsaidarr") for part in f.split("/"))
+                f
+                for f in all_files
+                if not any(part.startswith(".crewsaidarr") for part in f.split("/"))
             ]
             tree = {}
             for file in all_files:
@@ -1961,7 +1967,9 @@ class AgentCoder(Coder):
         """
 
         try:
-            from crewsaidarr.helpers.orchestration import build_orchestration_context_block
+            from crewsaidarr.helpers.orchestration import (
+                build_orchestration_context_block,
+            )
 
             return build_orchestration_context_block(self.agent_config)
         except Exception as e:

@@ -5,7 +5,10 @@ from pathlib import Path
 import yaml
 
 from crewsaidarr.helpers.app_harness.recipes.defaults import DEFAULT_RECIPES
-from crewsaidarr.helpers.app_harness.recipes.schema import AppRecipe, recipe_from_mapping
+from crewsaidarr.helpers.app_harness.recipes.schema import (
+    AppRecipe,
+    recipe_from_mapping,
+)
 from crewsaidarr.helpers.creator import config_helpers
 
 

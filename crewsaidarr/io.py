@@ -108,7 +108,10 @@ def _redact_text_for_history(text):
     provider prefix — so commit hashes, UUIDs, and other long identifiers
     in the transcript are left alone.
     """
-    from crewsaidarr.helpers.key_detection import redact_api_keys, redact_known_key_tokens
+    from crewsaidarr.helpers.key_detection import (
+        redact_api_keys,
+        redact_known_key_tokens,
+    )
 
     return redact_api_keys(redact_known_key_tokens(text))
 
@@ -1852,7 +1855,10 @@ class InputOutput:
                         f"terminal-notifier -title 'crewsaidarr' -message '{NOTIFICATION_MESSAGE}'"
                     )
                 else:
-                    notif_cmd = f'osascript -e \'display notification "{NOTIFICATION_MESSAGE}" with title "crewsaidarr"\''
+                    notif_cmd = (
+                        f'osascript -e \'display notification "{NOTIFICATION_MESSAGE}"'
+                        ' with title "crewsaidarr"\''
+                    )
 
             elif system == "Linux":
                 for cmd in ["notify-send", "zenity"]:

@@ -99,7 +99,9 @@ def test_ensure_cdp_url_detects_known_port():
 def test_build_launch_command_uses_detected_browser():
     config = browser.get_browser_config({"port": 9333, "user_data_dir": "/tmp/crewsaidarr-profile"})
 
-    with patch("crewsaidarr.helpers.browser.find_browser_executable", return_value="/usr/bin/chromium"):
+    with patch(
+        "crewsaidarr.helpers.browser.find_browser_executable", return_value="/usr/bin/chromium"
+    ):
         command, use_shell = browser.build_launch_command(config, headless=True)
 
     assert use_shell is False

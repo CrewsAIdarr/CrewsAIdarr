@@ -65,7 +65,14 @@ def blame(start_tag, end_tag=None):
 
     end_date = get_tag_date(end_tag if end_tag else "HEAD")
 
-    return all_file_counts, grand_total, total_lines, crewsaidarr_total, crewsaidarr_percentage, end_date
+    return (
+        all_file_counts,
+        grand_total,
+        total_lines,
+        crewsaidarr_total,
+        crewsaidarr_percentage,
+        end_date,
+    )
 
 
 def get_all_commit_hashes_between_tags(start_tag, end_tag=None):
@@ -111,9 +118,14 @@ def process_all_tags_since(start_tag):
     results = []
     for i in tqdm(range(len(tags) - 1), desc="Processing tags"):
         start_tag, end_tag = tags[i], tags[i + 1]
-        all_file_counts, grand_total, total_lines, crewsaidarr_total, crewsaidarr_percentage, end_date = blame(
-            start_tag, end_tag
-        )
+        (
+            all_file_counts,
+            grand_total,
+            total_lines,
+            crewsaidarr_total,
+            crewsaidarr_percentage,
+            end_date,
+        ) = blame(start_tag, end_tag)
         results.append(
             {
                 "start_tag": start_tag,
@@ -192,9 +204,14 @@ def main():
 
         yaml_output = yaml.dump(existing_results, sort_keys=True)
     else:
-        all_file_counts, grand_total, total_lines, crewsaidarr_total, crewsaidarr_percentage, end_date = blame(
-            args.start_tag, args.end_tag
-        )
+        (
+            all_file_counts,
+            grand_total,
+            total_lines,
+            crewsaidarr_total,
+            crewsaidarr_percentage,
+            end_date,
+        ) = blame(args.start_tag, args.end_tag)
 
         result = {
             "start_tag": args.start_tag,

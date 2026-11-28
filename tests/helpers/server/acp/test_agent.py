@@ -19,7 +19,10 @@ from crewsaidarr.helpers.server.acp.agent.agent import (
 )
 from crewsaidarr.helpers.server.acp.agent.config import SessionConfig, current_value
 from crewsaidarr.helpers.server.acp.agent.io import AcpInputOutput
-from crewsaidarr.helpers.server.acp.agent.mcp import ClientMcpServers, to_crewsaidarr_configs
+from crewsaidarr.helpers.server.acp.agent.mcp import (
+    ClientMcpServers,
+    to_crewsaidarr_configs,
+)
 from crewsaidarr.helpers.server.acp.agent.transport import (
     EOF,
     INTERNAL_ERROR,
@@ -233,7 +236,9 @@ def test_permission_question_shows_until_answered():
     # Output printed later replaces the content as usual
     emitter.block("a.py")
     assert "a.py" in updates[-1]["content"][0]["content"]["text"]
-    assert emitter.permission_prompt("crewsaidarr-confirm-9", "Run?") == {"toolCallId": "crewsaidarr-confirm-9"}
+    assert emitter.permission_prompt("crewsaidarr-confirm-9", "Run?") == {
+        "toolCallId": "crewsaidarr-confirm-9"
+    }
 
 
 # ── Prompt conversion ──────────────────────────────────────────

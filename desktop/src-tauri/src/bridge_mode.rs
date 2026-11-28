@@ -259,7 +259,8 @@ fn harness_command() -> Result<std::process::Command, String> {
         return Ok(command);
     }
 
-    if let Some(python) = std::env::var_os("CREWSAIDARR_HARNESS_PYTHON").filter(|value| !value.is_empty())
+    if let Some(python) =
+        std::env::var_os("CREWSAIDARR_HARNESS_PYTHON").filter(|value| !value.is_empty())
     {
         return Ok(python_command(PathBuf::from(python)));
     }

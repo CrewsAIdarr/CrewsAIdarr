@@ -116,7 +116,9 @@ def handle_core_files(
     if ".crewsaidarr" in path_str:
         # Create the corresponding .aider path by replacing .crewsaidarr with .aider
         # Handle both folder names (.crewsaidarr/) and file names (.crewsaidarr)
-        aider_path_str = path_str.replace(".crewsaidarr/", ".aider/").replace(".crewsaidarr", ".aider", 1)
+        aider_path_str = path_str.replace(".crewsaidarr/", ".aider/").replace(
+            ".crewsaidarr", ".aider", 1
+        )
         aider_path = Path(aider_path_str)
 
         # Check if the .aider file/folder exists (and .crewsaidarr doesn't already exist)
