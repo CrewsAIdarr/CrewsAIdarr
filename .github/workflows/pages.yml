@@ -80,4 +80,8 @@ jobs:
 
       - name: Run linkchecker
         run: |
-          linkchecker --ignore-url='.+\.(mp4|mov|avi)' --ignore-url='github\.com/cecli-dev/cecli/releases' https://cecli.dev
+          # Check this fork's own Pages site, not upstream's: cecli.dev's own
+          # pages currently 404 on 80 of their links (docs live under /docs/
+          # but link to root-absolute /config/* paths), so checking it can
+          # never pass for this fork.
+          linkchecker --ignore-url='.+\.(mp4|mov|avi)' --ignore-url='github\.com/cecli-dev/cecli/releases' https://crewsaidarr.github.io/CrewsAIdarr/
