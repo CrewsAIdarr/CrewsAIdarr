@@ -24,6 +24,29 @@ SUB_AGENT_PAYLOAD_NAME = "agent.json"
 SUB_AGENT_DIR_NAME = "s"
 
 
+def sanitize_session_name(session_name: str) -> str | None:
+    """Return a safe single-component session name, or ``None``.
+
+    A session name becomes a filename (``{name}.json``) or a directory
+    (``{name}/``) inside the sessions directory, so it must be exactly one
+    path component: no separators, no absolute path, no ``..``/``.``, no
+    NUL, no leading dot (hidden files). A trailing ``.json`` is stripped
+    first, matching the historical ``save_session`` behaviour. Anything
+    else is rejected rather than mangled, so a hostile name can never
+    silently become a different session.
+    """
+    if not isinstance(session_name, str):
+        return None
+    name = session_name.strip()
+    if name.endswith(".json"):
+        name = name[: -len(".json")]
+    if not name or name in (".", "..") or name.startswith("."):
+        return None
+    if "/" in name or "\\" in name or "\x00" in name:
+        return None
+    return name
+
+
 def session_directory(coder) -> Path:
     """Return (and create) the coder's ``.cecli/sessions`` directory."""
     session_dir = Path(coder.abs_root_path(".cecli/sessions"))

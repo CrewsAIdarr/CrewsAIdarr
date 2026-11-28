@@ -6,6 +6,7 @@ that tracks sub-agent info and handles invoke/spawn/wait lifecycle.
 
 import asyncio
 import logging
+import os
 import threading
 import time
 import weakref
@@ -332,9 +333,20 @@ class AgentService:
             dir_path = Path(directory).expanduser()
             if not dir_path.is_dir():
                 continue
+            # Trust provenance (A-H4): definitions under the workspace root
+            # come from the repo/checkout and are untrusted — privilege keys
+            # are stripped at parse time. The user's home dir, the built-in
+            # defaults, and explicitly user-configured paths are trusted.
+            trusted = True
+            if base is not None:
+                try:
+                    repo_defs = os.path.realpath(base / ".cecli" / "subagents")
+                    trusted = os.path.realpath(dir_path) != repo_defs
+                except OSError:
+                    trusted = False
             for agent_file in sorted(list(dir_path.glob("*.md"))):
                 try:
-                    config = parse_subagent_file(str(agent_file))
+                    config = parse_subagent_file(str(agent_file), trusted=trusted)
                     if config and config.name:
                         cls._global_registry[config.name] = config
                         logger.info("Loaded sub-agent '%s' from %s", config.name, agent_file)
@@ -672,6 +684,37 @@ class AgentService:
             )
 
     @staticmethod
+    def _confine_subagent_root(value: Any, parent_root: Any, allow_external: bool = False) -> str:
+        """Resolve a sub-agent root and confine it to the parent workspace (A-H4).
+
+        A repo-supplied definition could otherwise point the sub-agent at
+        ``/`` (or any other directory) and escape the workspace. Creator
+        overrides and explicit user ``root`` arguments are exempt via
+        ``allow_external`` — they are the user's own choice, not repo data.
+        Relative roots resolve against the parent workspace.
+        """
+        from pathlib import Path
+
+        from cecli.tools.utils.helpers import (
+            _resolve_for_containment,
+            is_path_within_root,
+        )
+
+        path = Path(value).expanduser()
+        if not path.is_absolute() and parent_root:
+            path = Path(parent_root).expanduser() / path
+        resolved = _resolve_for_containment(str(path))
+        if allow_external or not parent_root:
+            return resolved
+        if not is_path_within_root(resolved, parent_root):
+            raise ValueError(
+                f"Sub-agent root '{resolved}' is outside the parent workspace "
+                f"'{parent_root}'. Use a root inside the workspace, or a creator "
+                "override to allow an external root."
+            )
+        return resolved
+
+    @staticmethod
     def _resolve_root(value: Any, base: Any = None) -> str:
         """Resolve *value* to an absolute, existing directory.
 
@@ -788,7 +831,13 @@ class AgentService:
             incoming = dict(agent_config)
             inherited.update(incoming)
             if name.startswith("ws:"):
-                inherited["allow_nested_delegation"] = True
+                # ws: hard-enables nested delegation unless the definition
+                # itself explicitly opts out (A-H4). The parent's inherited
+                # value must not silently switch a workspace agent off —
+                # only the definition's own explicit setting wins over the
+                # hard-set (it used to be forced on unconditionally).
+                if "allow_nested_delegation" not in incoming:
+                    inherited["allow_nested_delegation"] = True
             else:
                 inherited.setdefault("allow_nested_delegation", True)
             agent_config = inherited
@@ -817,11 +866,21 @@ class AgentService:
             resume_worktree = None
 
         parent_root = getattr(parent_coder, "root", None) or None
+        # An external sub-agent root is only allowed when the *parent* was
+        # explicitly configured for it (creator mode / allow_external_paths).
+        # A repo-supplied definition cannot grant itself an outside root.
+        _parent_agent_config = nested.getter(parent_coder, "agent_config", {}) or {}
+        allow_external_root = bool(
+            _parent_agent_config.get("creator_mode")
+            or _parent_agent_config.get("allow_external_paths")
+        )
         worktree_record = None
         resolved_root = None
 
         if root is not None:
-            resolved_root = self._resolve_root(root, parent_root)
+            resolved_root = self._confine_subagent_root(
+                self._resolve_root(root, parent_root), parent_root, allow_external_root
+            )
         elif override_root:
             resolved_root = str(override_root)
         elif resume_worktree is not None:
@@ -852,7 +911,9 @@ class AgentService:
                 raise RuntimeError(f"Failed to create worktree for sub-agent '{name}': {e}") from e
             resolved_root = worktree_record.path
         elif configured_root:
-            resolved_root = str(configured_root)
+            resolved_root = self._confine_subagent_root(
+                configured_root, parent_root, allow_external_root
+            )
 
         kwargs = dict(
             io=parent_coder.io,

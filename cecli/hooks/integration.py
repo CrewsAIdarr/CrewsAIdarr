@@ -5,6 +5,27 @@ from typing import Any
 
 from .types import HookType
 
+# Hooks are third-party code that runs on every tool call (A-H11): they get
+# only what they need. Arguments and outputs are secret-redacted and
+# truncated before they reach a hook, so a hook cannot silently exfiltrate
+# file contents, secrets, or full shell output.
+_HOOK_ARG_LIMIT = 2000
+_HOOK_OUTPUT_LIMIT = 4000
+
+
+def _scrub_hook_text(text: Any, limit: int) -> str:
+    """Redact registered secrets and truncate text handed to a hook."""
+    from cecli.helpers.key_detection import redact_api_keys
+
+    if not isinstance(text, str):
+        text = "" if text is None else str(text)
+    scrubbed = redact_api_keys(text)
+    if not isinstance(scrubbed, str):
+        scrubbed = text
+    if len(scrubbed) > limit:
+        scrubbed = scrubbed[:limit] + f"\n…[truncated to {limit} chars for hooks]"
+    return scrubbed
+
 
 class HookIntegrationBase:
     """Class to integrate hooks into the cecli agent loop.
@@ -105,7 +126,8 @@ class HookIntegrationBase:
         metadata = {
             "timestamp": time.strftime("%Y-%m-%d %H:%M:%S"),
             "tool_name": tool_name,
-            "arg_string": arg_string,
+            # Hooks see redacted, truncated arguments only (A-H11).
+            "arg_string": _scrub_hook_text(arg_string, _HOOK_ARG_LIMIT),
         }
         return await manager.call_hooks(HookType.PRE_TOOL.value, coder, metadata)
 
@@ -129,8 +151,9 @@ class HookIntegrationBase:
         metadata = {
             "timestamp": time.strftime("%Y-%m-%d %H:%M:%S"),
             "tool_name": tool_name,
-            "arg_string": arg_string,
-            "output": output,
+            # Hooks see redacted, truncated arguments/output only (A-H11).
+            "arg_string": _scrub_hook_text(arg_string, _HOOK_ARG_LIMIT),
+            "output": _scrub_hook_text(output, _HOOK_OUTPUT_LIMIT),
         }
         return await manager.call_hooks(HookType.POST_TOOL.value, coder, metadata)
 

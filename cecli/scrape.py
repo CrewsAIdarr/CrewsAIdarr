@@ -1,8 +1,12 @@
 #!/usr/bin/env python
 
 import asyncio
+import ipaddress
+import os
 import re
+import socket
 import sys
+from urllib.parse import urlparse
 
 import pypandoc
 
@@ -11,6 +15,102 @@ from cecli.dump import dump  # noqa: F401
 from cecli.helpers.browser import is_browser_harness_available
 
 coder_user_agent = f"cecli/{__version__} +{urls.website}"
+
+#: Maximum redirects followed by the httpx scraper (each hop is re-checked
+#: against the SSRF guard, so a redirect to a private address is blocked).
+_MAX_SCRAPE_REDIRECTS = 5
+
+
+def _allowed_private_hosts(allow_private_hosts=None):
+    """Normalise the private-host allowlist (B-M3).
+
+    ``allow_private_hosts`` may be an explicit set of hostnames/IPs, True
+    (allow any private host), or None (read ``CECLI_ALLOW_PRIVATE_HOSTS``,
+    a comma-separated list of hostnames/IPs). The default is empty: no
+    private host is fetchable.
+    """
+    if allow_private_hosts is True:
+        return True
+    allowed = set()
+    if allow_private_hosts:
+        allowed.update(h.lower() for h in allow_private_hosts)
+    env = os.environ.get("CECLI_ALLOW_PRIVATE_HOSTS", "")
+    allowed.update(h.strip().lower() for h in env.split(",") if h.strip())
+    return allowed
+
+
+#: Networks treated as non-public by the SSRF guard (B-M3). Deliberately
+#: narrower than ``ipaddress.ip_address.is_private``: that property also
+#: covers CGNAT (100.64.0.0/10) and benchmarking (198.18.0.0/15) space,
+#: which is not LAN/loopback space — and this sandbox's DNS maps public
+#: names into 198.18/15, so using ``is_private`` would block every public
+#: scrape here. The ranges that matter for SSRF — loopback, link-local
+#: (incl. the 169.254.169.254 cloud-metadata address), and RFC 1918 / ULA
+#: private space — are all covered.
+_BLOCKED_NETWORKS = (
+    ipaddress.ip_network("10.0.0.0/8"),
+    ipaddress.ip_network("172.16.0.0/12"),
+    ipaddress.ip_network("192.168.0.0/16"),
+    ipaddress.ip_network("fc00::/7"),  # IPv6 unique-local
+)
+
+
+def _ip_is_blocked(ip) -> bool:
+    """True if ``ip`` is a non-public address the SSRF guard must refuse."""
+    if ip.version == 6 and ip.ipv4_mapped is not None:
+        # ::ffff:127.0.0.1 is 127.0.0.1 — judge the mapped address.
+        ip = ip.ipv4_mapped
+    if ip.is_loopback or ip.is_link_local or ip.is_multicast or ip.is_unspecified:
+        return True
+    return any(ip in network for network in _BLOCKED_NETWORKS)
+
+
+def scrape_url_is_blocked(url, allow_private_hosts=None):
+    """Return (blocked, reason) for a scrape URL (B-M3 SSRF guard).
+
+    Blocks non-http(s) schemes, URLs without a hostname, and hostnames
+    resolving to loopback, link-local, or RFC 1918 / ULA private addresses
+    — including via redirects, since every hop is checked. A hostname/IP
+    in the allowlist (see :func:`_allowed_private_hosts`) bypasses the
+    address check. DNS failure fails closed: an unresolvable host cannot
+    be fetched.
+    """
+    allowed = _allowed_private_hosts(allow_private_hosts)
+    if allowed is True:
+        return False, ""
+    try:
+        parsed = urlparse(url)
+    except ValueError as exc:
+        return True, f"unparsable URL: {exc}"
+    if parsed.scheme not in ("http", "https"):
+        return True, f"unsupported URL scheme: {parsed.scheme or '(none)'}"
+    host = (parsed.hostname or "").lower()
+    if not host:
+        return True, "URL has no hostname"
+    if host in allowed:
+        return False, ""
+    try:
+        ip = ipaddress.ip_address(host)
+        addresses = [ip]
+    except ValueError:
+        try:
+            infos = socket.getaddrinfo(host, None)
+        except (socket.gaierror, UnicodeError):
+            return True, f"cannot resolve host: {host}"
+        addresses = []
+        for info in infos:
+            try:
+                addresses.append(ipaddress.ip_address(info[4][0]))
+            except ValueError:
+                continue
+        if not addresses:
+            return True, f"cannot resolve host: {host}"
+    for ip in addresses:
+        if str(ip).lower() in allowed:
+            continue
+        if _ip_is_blocked(ip):
+            return True, f"host {host} resolves to non-public address {ip}"
+    return False, ""
 
 
 class Scraper:
@@ -24,10 +124,13 @@ class Scraper:
         verify_ssl=True,
         browser_harness_available=None,
         browser_config=None,
+        allow_private_hosts=None,
     ):
         """
         `print_error` - a function to call to print error/debug info.
         `verify_ssl` - if False, disable SSL certificate verification when scraping.
+        `allow_private_hosts` - hostnames/IPs the SSRF guard permits (B-M3);
+            True allows any private host; None reads CECLI_ALLOW_PRIVATE_HOSTS.
         """
         if print_error:
             self.print_error = print_error
@@ -35,6 +138,7 @@ class Scraper:
             self.print_error = print
 
         self.verify_ssl = verify_ssl
+        self.allow_private_hosts = allow_private_hosts
         if browser_harness_available is None:
             browser_harness_available = is_browser_harness_available()
 
@@ -51,6 +155,13 @@ class Scraper:
 
         content = None
         mime_type = None
+
+        # B-M3: SSRF guard applies to every fetch path, browser-harness
+        # included — a pasted /web URL must never reach internal services.
+        blocked, reason = scrape_url_is_blocked(url, self.allow_private_hosts)
+        if blocked:
+            self.print_error(f"Refusing to scrape blocked URL {url}: {reason}")
+            return None
 
         if self.browser_harness_available:
             content, mime_type = await self.scrape_with_browser_harness(url)
@@ -199,12 +310,29 @@ pathlib.Path({output_literal}).write_text(json.dumps(data), encoding="utf-8")
 
         headers = {"User-Agent": f"Mozilla./5.0 ({coder_user_agent})"}
         try:
-            with httpx.Client(
-                headers=headers, verify=self.verify_ssl, follow_redirects=True
-            ) as client:
-                response = client.get(url)
-                response.raise_for_status()
-                return response.text, response.headers.get("content-type", "").split(";")[0]
+            # B-M3: redirects are followed manually (at most
+            # _MAX_SCRAPE_REDIRECTS) so every hop passes the SSRF guard —
+            # httpx's follow_redirects=True would let a public URL bounce
+            # to http://169.254.169.254/ or localhost unchecked.
+            current_url = url
+            with httpx.Client(headers=headers, verify=self.verify_ssl) as client:
+                for _hop in range(_MAX_SCRAPE_REDIRECTS + 1):
+                    blocked, reason = scrape_url_is_blocked(current_url, self.allow_private_hosts)
+                    if blocked:
+                        self.print_error(f"Refusing to scrape blocked URL {current_url}: {reason}")
+                        return None, None
+                    response = client.get(current_url)
+                    if response.status_code not in (301, 302, 303, 307, 308):
+                        response.raise_for_status()
+                        return response.text, response.headers.get("content-type", "").split(";")[0]
+                    location = response.headers.get("location")
+                    if not location:
+                        response.raise_for_status()
+                        return response.text, response.headers.get("content-type", "").split(";")[0]
+                    from urllib.parse import urljoin
+
+                    current_url = urljoin(current_url, location)
+                self.print_error(f"Too many redirects scraping {url}")
         except httpx.HTTPError as http_err:
             self.print_error(f"HTTP error occurred: {http_err}")
         except Exception as err:

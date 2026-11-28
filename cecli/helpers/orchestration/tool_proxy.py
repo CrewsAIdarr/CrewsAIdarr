@@ -9,8 +9,11 @@ from __future__ import annotations
 
 import asyncio
 import json
+import logging
 from copy import deepcopy
 from typing import Any
+
+logger = logging.getLogger(__name__)
 
 
 class ToolResult(dict):
@@ -226,22 +229,113 @@ class ToolProxy:
         Tool results are normalized to a dict with ``result`` (list),
         ``errors`` (list), and ``details`` (list) keys, matching the
         documented orchestration contract.
+
+        (A-H2/A-H10) Orchestrate runs inside the batch the user already
+        approved, so inner local tools do not re-prompt — but the normal
+        path's pre/post-tool hooks still apply here, and external MCP tools
+        need their own confirmation: the Orchestrate approval does not
+        extend to a call out to another server's code. Coders without a
+        hook manager or a UI to ask (test doubles) have no hooks to run and
+        no way to prompt; real coders always have both.
         """
+        arg_string = json.dumps(kwargs, default=str)
+
+        if not await self._run_pre_tool_hooks(arg_string):
+            return ToolResult(
+                {
+                    "result": [],
+                    "errors": ["Tool Request Aborted by pre-tool hook."],
+                    "details": [],
+                }
+            )
 
         if self._tool_module is not None:
             result = self._tool_module.process_response(self._coder, kwargs, _convert=False)
             if asyncio.iscoroutine(result):
                 result = await result
             result = self._tool_module.ptc_format(result)
-            return self._normalize_result(result)
+            normalized = self._normalize_result(result)
 
-        if self._mcp_server is not None:
+        elif self._mcp_server is not None:
+            if not await self._confirm_mcp_tool_call():
+                return ToolResult(
+                    {
+                        "result": [],
+                        "errors": ["MCP tool call declined by user."],
+                        "details": [],
+                    }
+                )
             result = await self._coder._execute_mcp_tool(
                 self._mcp_server, self._mcp_tool_name, kwargs
             )
-            return self._normalize_result(result)
+            normalized = self._normalize_result(result)
 
-        raise ValueError(f"No executor for tool '{self._tool_name}'")
+        else:
+            raise ValueError(f"No executor for tool '{self._tool_name}'")
+
+        output_text = "\n\n".join(
+            str(item.get("content", "")) if isinstance(item, dict) else str(item)
+            for item in normalized.get("result", [])
+        )
+        if not await self._run_post_tool_hooks(arg_string, output_text):
+            return ToolResult(
+                {
+                    "result": [],
+                    "errors": ["Tool Response Redacted by post-tool hook."],
+                    "details": [],
+                }
+            )
+        return normalized
+
+    async def _run_pre_tool_hooks(self, arg_string: str) -> bool:
+        """Run pre-tool hooks; True when the call may proceed."""
+        from cecli.hooks import HookIntegration
+
+        if not hasattr(self._coder, "uuid"):
+            return True
+        try:
+            return bool(
+                await HookIntegration.call_pre_tool_hooks(self._coder, self._tool_name, arg_string)
+            )
+        except Exception as exc:  # hooks must not break tool execution
+            logger.warning("Pre-tool hooks failed for %s: %s", self._tool_name, exc)
+            return True
+
+    async def _run_post_tool_hooks(self, arg_string: str, output: str) -> bool:
+        """Run post-tool hooks; True when the output may be returned."""
+        from cecli.hooks import HookIntegration
+
+        if not hasattr(self._coder, "uuid"):
+            return True
+        try:
+            return bool(
+                await HookIntegration.call_post_tool_hooks(
+                    self._coder, self._tool_name, arg_string, output
+                )
+            )
+        except Exception as exc:  # hooks must not break tool execution
+            logger.warning("Post-tool hooks failed for %s: %s", self._tool_name, exc)
+            return True
+
+    async def _confirm_mcp_tool_call(self) -> bool:
+        """Confirm an MCP tool call made from inside Orchestrate (A-H10)."""
+        coder = self._coder
+        if getattr(coder, "skip_cli_confirmations", False) or getattr(
+            getattr(coder, "args", None), "yes_always_commands", False
+        ):
+            return True
+        io = getattr(coder, "io", None)
+        confirm_ask = getattr(io, "confirm_ask", None)
+        if confirm_ask is None:
+            return True
+        server_name = getattr(self._mcp_server, "name", "external")
+        return bool(
+            await confirm_ask(
+                "Allow this MCP tool call via Orchestrate?",
+                subject=f"{server_name} / {self._mcp_tool_name}",
+                explicit_yes_required=True,
+            )
+        )
 
     @staticmethod
     def _normalize_result(result: Any) -> "ToolResult":

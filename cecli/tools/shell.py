@@ -1,8 +1,8 @@
 # Import necessary functions
-import fnmatch
 import os
 import platform
 import re
+import shlex
 
 # PTY support for interactive commands (avoids pipe buffering issues)
 try:
@@ -24,7 +24,11 @@ from cecli.run_cmd import (
     wrap_windows_powershell_command,
 )
 from cecli.tools.utils.base_tool import BaseTool
-from cecli.tools.utils.helpers import ToolError, is_creator_coder
+from cecli.tools.utils.helpers import (
+    ToolError,
+    is_creator_coder,
+    is_protected_agent_path,
+)
 from cecli.tools.utils.output import color_markers, tool_footer, tool_header
 from cecli.tools.utils.responses import ToolResponse
 from cecli.tools.validations import ToolValidations
@@ -155,6 +159,121 @@ class Tool(BaseTool):
 
         return xxhash.xxh64(command.encode("utf-8")).hexdigest()
 
+    # Shell metacharacters that chain, substitute, redirect, or background a
+    # second command. An allowlist entry must never match a command string
+    # containing any of these (A-H3): ``fnmatch("pytest ; rm -rf ~",
+    # "pytest *")`` used to be True because ``*`` crosses ``;``.
+    _SHELL_SEPARATORS = (";", "&&", "||", "|", "$(", "`", ">", "<", "\n", "&")
+
+    @classmethod
+    def _command_matches_allowlist(cls, command_string, patterns) -> bool:
+        """Strict allowlist match for a shell command string.
+
+        The command is tokenised with :mod:`shlex` and matched token by
+        token against each pattern (also tokenised). A trailing ``*`` token
+        in a pattern matches the remaining arguments; any other token must
+        match exactly (``*`` inside a single token still acts as a glob for
+        that one argument only). A lone ``*`` pattern keeps its old meaning
+        of "allow anything" — it is an explicit user choice. Commands
+        containing shell separators, substitutions, redirects, or a
+        background ``&`` never match, however permissive the pattern is.
+        """
+        import fnmatch as _fnmatch
+
+        if not command_string or not patterns:
+            return False
+        for separator in cls._SHELL_SEPARATORS:
+            if separator in command_string:
+                return False
+        try:
+            command_tokens = shlex.split(command_string)
+        except ValueError:
+            return False
+        if not command_tokens:
+            return False
+        for pattern in patterns:
+            if not isinstance(pattern, str) or not pattern:
+                continue
+            if pattern.strip() == "*":
+                return True
+            try:
+                pattern_tokens = shlex.split(pattern)
+            except ValueError:
+                continue
+            if not pattern_tokens:
+                continue
+            matched = True
+            for index, pattern_token in enumerate(pattern_tokens):
+                if pattern_token == "*" and index == len(pattern_tokens) - 1:
+                    break
+                if index >= len(command_tokens) or not _fnmatch.fnmatchcase(
+                    command_tokens[index], pattern_token
+                ):
+                    matched = False
+                    break
+            else:
+                # No trailing wildcard: the command must not have extra args.
+                if len(command_tokens) != len(pattern_tokens):
+                    matched = False
+            if matched:
+                return True
+        return False
+
+    @classmethod
+    def _references_protected_path(cls, coder, command_string) -> bool:
+        """True when a shell command references an agent-definition path (A-H8).
+
+        The old check was a substring match on ``".cecli/agents"``, bypassed
+        by quoting (``.cecli/age''nts``), ``cd``, or ``$HOME``. This version
+        tokenises the command, expands ``~``/``$VAR`` in each token, tracks
+        ``cd`` so relative paths after it resolve against the new directory,
+        and checks every path-like token against the protected
+        ``.cecli/{agents,subagents}`` directories.
+        """
+        if not command_string:
+            return False
+        root = getattr(coder, "root", None)
+        base = root if isinstance(root, str) and root else os.getcwd()
+
+        def _check(candidate: str) -> bool:
+            return is_protected_agent_path(coder, candidate)
+
+        try:
+            tokens = shlex.split(command_string)
+        except ValueError:
+            tokens = command_string.split()
+        current_dir = base
+        index = 0
+        while index < len(tokens):
+            token = tokens[index]
+            if token == "cd" and index + 1 < len(tokens):
+                target = os.path.expandvars(os.path.expanduser(tokens[index + 1]))
+                current_dir = (
+                    target
+                    if os.path.isabs(target)
+                    else os.path.normpath(os.path.join(current_dir, target))
+                )
+                index += 2
+                continue
+            expanded = os.path.expandvars(os.path.expanduser(token.strip("'\"")))
+            if expanded and ("/" in expanded or expanded.startswith((".", "~"))):
+                candidate = (
+                    expanded if os.path.isabs(expanded) else os.path.join(current_dir, expanded)
+                )
+                if _check(candidate):
+                    return True
+            index += 1
+        # Fallback raw scan for quoting tricks tokenisation may have missed.
+        if ".cecli" in command_string:
+            for part in re.split(r"[;|&><\s]+", command_string):
+                cleaned = os.path.expandvars(os.path.expanduser(part.strip("'\"")))
+                if ".cecli" not in cleaned:
+                    continue
+                candidate = cleaned if os.path.isabs(cleaned) else os.path.join(base, cleaned)
+                if _check(candidate):
+                    return True
+        return False
+
     @classmethod
     async def execute(
         cls,
@@ -220,7 +339,7 @@ class Tool(BaseTool):
             return response
 
         # Check for implicit background (trailing & on Linux)
-        if ".cecli/agents" in command and not is_creator_coder(coder):
+        if cls._references_protected_path(coder, command) and not is_creator_coder(coder):
             response.append_error(
                 "Do not attempt to access internal files with "
                 "standard cli tools. Please use the tools you have been provided."
@@ -296,10 +415,10 @@ class Tool(BaseTool):
         # Check if command matches any allowed_commands patterns
         if hasattr(coder, "agent_config"):
             allowed_commands = coder.agent_config.get("allowed_commands", [])
-            if allowed_commands:
-                for pattern in allowed_commands:
-                    if fnmatch.fnmatch(command_string, pattern):
-                        return True
+            if allowed_commands and cls._command_matches_allowlist(
+                command_string, allowed_commands
+            ):
+                return True
 
         if background:
             prompt = "Allow execution of this background command?"

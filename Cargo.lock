@@ -555,6 +555,7 @@ name = "ce-underscore"
 version = "0.1.0"
 dependencies = [
  "ce-app-bridge",
+ "getrandom 0.3.4",
  "gtk",
  "libc",
  "tauri",

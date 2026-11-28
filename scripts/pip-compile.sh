@@ -11,6 +11,7 @@ VERBOSITY="-v"  # Use -v for less detail, -vvv for even more detail
 uv pip compile \
     $VERBOSITY \
     --no-strip-extras \
+    --generate-hashes \
     --output-file=requirements/common-constraints.txt \
     requirements/requirements.in \
     requirements/requirements-*.in \
@@ -20,6 +21,7 @@ uv pip compile \
 uv pip compile \
     $VERBOSITY \
     --no-strip-extras \
+    --generate-hashes \
     --universal \
     --constraint=requirements/common-constraints.txt \
     --output-file=tmp.requirements.txt \
@@ -37,6 +39,7 @@ for SUFFIX in "${SUFFIXES[@]}"; do
     uv pip compile \
         $VERBOSITY \
         --no-strip-extras \
+        --generate-hashes \
         --constraint=requirements/common-constraints.txt \
         --output-file=requirements/requirements-${SUFFIX}.txt \
         requirements/requirements-${SUFFIX}.in \

@@ -20,7 +20,179 @@ FAILED_PING_THRESHOLD = 3
 # still bounding a server that accepts a connection but never speaks MCP.
 DEFAULT_MCP_REQUEST_TIMEOUT = 120
 
+#: Env vars a stdio MCP server may inherit from the parent process (B-M2).
+#: Everything else — in particular every LLM API key — is withheld. The
+#: server's own config ``env`` is always honoured on top (explicit user
+#: config), as are extra names in ``CECLI_MCP_ENV_ALLOWLIST``.
+MCP_STDIO_ENV_ALLOWLIST = frozenset(
+    {
+        "PATH",
+        "PATHEXT",
+        "HOME",
+        "USER",
+        "USERNAME",
+        "LOGNAME",
+        "LANG",
+        "LC_ALL",
+        "LC_CTYPE",
+        "LANGUAGE",
+        "TERM",
+        "TMPDIR",
+        "TEMP",
+        "TMP",
+        "SYSTEMROOT",
+        "SystemRoot",
+        "WINDIR",
+        "COMSPEC",
+        "NODE_PATH",
+        "PYTHONPATH",
+        "PYTHONHOME",
+        "VIRTUAL_ENV",
+        "CONDA_PREFIX",
+        "JAVA_HOME",
+        "DOTNET_ROOT",
+        "CARGO_HOME",
+        "RUSTUP_HOME",
+        "GOPATH",
+        "GOROOT",
+        "UV_CACHE_DIR",
+        "NPM_CONFIG_CACHE",
+        "HTTP_PROXY",
+        "HTTPS_PROXY",
+        "ALL_PROXY",
+        "NO_PROXY",
+        "http_proxy",
+        "https_proxy",
+        "all_proxy",
+        "no_proxy",
+        "SSL_CERT_FILE",
+        "SSL_CERT_DIR",
+        "NODE_EXTRA_CA_CERTS",
+        "REQUESTS_CA_BUNDLE",
+    }
+)
+
+#: Env-var name prefixes a stdio MCP server may inherit (locale, XDG dirs).
+MCP_STDIO_ENV_PREFIXES = ("LC_", "XDG_")
+
+#: Credential header names stripped when an MCP HTTP request is redirected
+#: to another origin (B-L1). httpx itself strips only ``Authorization``
+#: cross-origin; custom auth headers such as ``x-api-key`` survive.
+MCP_SENSITIVE_HEADERS = (
+    "authorization",
+    "x-api-key",
+    "api-key",
+    "x-auth-token",
+    "x-access-token",
+)
+
+
+def stdio_server_env(config_env=None):
+    """Build the environment for a stdio MCP server (B-M2).
+
+    Only allowlisted, non-secret variables are inherited from the parent
+    process; the server config's own ``env`` mapping is applied on top
+    verbatim (it is explicit user config), as are any extra names listed
+    in ``CECLI_MCP_ENV_ALLOWLIST``. API keys and other secrets in the
+    parent env never reach the child.
+    """
+    extra = {
+        name.strip()
+        for name in os.environ.get("CECLI_MCP_ENV_ALLOWLIST", "").split(",")
+        if name.strip()
+    }
+    env = {}
+    for name, value in os.environ.items():
+        if (
+            name in MCP_STDIO_ENV_ALLOWLIST
+            or name in extra
+            or name.startswith(MCP_STDIO_ENV_PREFIXES)
+        ):
+            env[name] = value
+    if config_env:
+        env.update(config_env)
+    return env
+
+
+def mcp_redirect_header_hook(server_url):
+    """Return an httpx request hook stripping credentials on redirect (B-L1).
+
+    httpx strips only ``Authorization`` (and ``Cookie``) when a redirect
+    leaves the origin, so a static ``x-api-key`` / ``api-key`` header from
+    the MCP server config would be sent to the redirect target. The hook
+    runs on every request httpx issues — including redirect hops — and
+    drops the sensitive headers whenever the request origin differs from
+    the configured server origin (same-host http→https upgrades keep
+    them, matching httpx's own rule). Same-origin requests are untouched.
+    """
+    from urllib.parse import urlparse
+
+    configured = urlparse(server_url or "")
+    configured_origin = (
+        configured.scheme,
+        configured.hostname,
+        configured.port,
+    )
+
+    async def _hook(request):
+        parsed = urlparse(str(request.url))
+        origin = (parsed.scheme, parsed.hostname, parsed.port)
+        if origin == configured_origin:
+            return
+        if (
+            parsed.hostname == configured.hostname
+            and parsed.port == configured.port
+            and configured.scheme == "http"
+            and parsed.scheme == "https"
+        ):
+            return  # http -> https upgrade to the same host: safe to keep
+        for header in MCP_SENSITIVE_HEADERS:
+            if header in request.headers:
+                del request.headers[header]
+
+    return _hook
+
+
 logger = logging.getLogger(__name__)
+
+
+# Environment variables a stdio MCP server is allowed to inherit (A-H10).
+# Everything else in the parent process — including every LLM API key — is
+# withheld. A server that needs more must declare it in its own config
+# ``env`` mapping, which is an explicit user choice in a config file.
+MCP_STDIO_ALLOWED_ENV = frozenset(
+    {
+        "PATH",
+        "HOME",
+        "USER",
+        "LOGNAME",
+        "LANG",
+        "LC_ALL",
+        "LC_CTYPE",
+        "TERM",
+        "TMPDIR",
+        "TEMP",
+        "TMP",
+        "SystemRoot",
+        "SYSTEMROOT",
+        "USERPROFILE",
+        "HOMEDRIVE",
+        "HOMEPATH",
+    }
+)
+
+
+def _mcp_stdio_env(config) -> dict:
+    """Build the environment for a stdio MCP server process.
+
+    Only :data:`MCP_STDIO_ALLOWED_ENV` is inherited from the parent; the
+    server config's own ``env`` mapping is applied on top.
+    """
+    env = {key: os.environ[key] for key in MCP_STDIO_ALLOWED_ENV if key in os.environ}
+    extra = (config or {}).get("env") or {}
+    if isinstance(extra, dict):
+        env.update({str(key): str(value) for key, value in extra.items()})
+    return env
 
 
 class ConnectionState(Enum):
@@ -224,9 +396,13 @@ class McpServer:
         from mcp import StdioServerParameters
         from mcp.client.stdio import stdio_client
 
-        env = os.environ.copy()
-        if self.config.get("env"):
-            env.update(self.config["env"])
+        # B-M2: never hand a child server the whole parent env (it holds
+        # every LLM API key). Only allowlisted vars pass, plus the server
+        # config's own env mapping (explicit user config).
+        # (A-H10's _mcp_stdio_env helper is kept and unit-tested; this call
+        # site uses B's stdio_server_env, which additionally honours
+        # CECLI_MCP_ENV_ALLOWLIST and prefix allowlisting.)
+        env = stdio_server_env(self.config.get("env"))
 
         server_params = StdioServerParameters(
             command=command,
@@ -476,6 +652,10 @@ class HttpBasedMcpServer(McpServer):
                 follow_redirects=True,
                 headers=headers,
                 timeout=30,
+                # B-L1: strip credential headers if a redirect leaves the
+                # configured server's origin (httpx only strips
+                # Authorization itself; x-api-key et al. would survive).
+                event_hooks={"request": [mcp_redirect_header_hook(url)]},
             )
         )
         self._http_client = http_client

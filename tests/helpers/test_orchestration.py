@@ -1182,8 +1182,13 @@ class TestDisableSecurity:
     """Tests for the `disable_security` orchestration config option."""
 
     @pytest.mark.asyncio
-    async def test_eval_with_disable_security(self):
-        """4.1: `eval("1+1")` with disable_security=True succeeds."""
+    async def test_eval_with_disable_security(self, monkeypatch):
+        """4.1: `eval("1+1")` with disable_security=True succeeds.
+
+        Slice A (A-H12): disable_security also needs the explicit user
+        opt-in env var — config alone no longer disables the filter.
+        """
+        monkeypatch.setenv("CECLI_ALLOW_ORCHESTRATION_DISABLE_SECURITY", "1")
         env = AgentExecutionEnv(
             _make_mock_coder(),
             orchestration_config={"disable_security": True},
@@ -1212,8 +1217,13 @@ class TestDisableSecurity:
         assert env._orchestration_config["disable_security"] is True
 
     @pytest.mark.asyncio
-    async def test_dunder_access_disable_security(self):
-        """4.4: `obj.__class__` with disable_security=True succeeds."""
+    async def test_dunder_access_disable_security(self, monkeypatch):
+        """4.4: `obj.__class__` with disable_security=True succeeds.
+
+        Slice A (A-H12): disable_security also needs the explicit user
+        opt-in env var — config alone no longer disables the filter.
+        """
+        monkeypatch.setenv("CECLI_ALLOW_ORCHESTRATION_DISABLE_SECURITY", "1")
         env = AgentExecutionEnv(
             _make_mock_coder(),
             orchestration_config={"disable_security": True},
@@ -1308,8 +1318,13 @@ class TestOrchestrationIntegration:
         assert block is not None
         assert "Sandbox Configuration Overrides" not in block
 
-    def test_context_block_with_disable_security_warning(self):
-        """Context block shows warning for disable_security."""
+    def test_context_block_with_disable_security_warning(self, monkeypatch):
+        """Context block shows warning for disable_security.
+
+        Slice A (A-H12): the warning is only advertised when the env
+        opt-in makes the override effective.
+        """
+        monkeypatch.setenv("CECLI_ALLOW_ORCHESTRATION_DISABLE_SECURITY", "1")
         config = {
             "allow_orchestration": True,
             "orchestration": {"disable_security": True},

@@ -41,6 +41,46 @@ from cecli.helpers.coroutines import interruptible  # isort:skip
 logger = logging.getLogger(__name__)
 
 
+# Tools whose execution changes state and therefore needs the batch
+# "Approve tool calls?" prompt (A-H2/A-H9). ``orchestrate`` runs arbitrary
+# tool calls inside its sandbox, ``delegate`` spawns sub-agents, and
+# ``manageresources``/``manageextensions`` create files and persist config —
+# none of them may run in a batch that nobody approved.
+WRITE_TOOLS = frozenset(
+    {
+        "shell",
+        "writefile",
+        "undochange",
+        "replacefacts",
+        "orchestrate",
+        "delegate",
+        "manageresources",
+        "manageextensions",
+    }
+)
+
+# Hard caps on agent fan-out / runaway loops (A-H16). The defaults are 30
+# sub-agents and 10,000 tool calls; the old ``* 400`` inflation turned the
+# tool-call budget into an effectively unbounded 4,000,000.
+MAX_SUB_AGENTS_CAP = 100
+MAX_TOOL_CALLS_CAP = 100_000
+
+
+def _normalize_max_sub_agents(value) -> int:
+    """Clamp a ``max_sub_agents`` value to a sane budget.
+
+    ``-1`` used to mean "unlimited" but was computed as ``2 ^ 31 - 1`` —
+    XOR, not exponentiation — which yields 28. It now means "the cap".
+    """
+    try:
+        number = int(value)
+    except (TypeError, ValueError):
+        return 30
+    if number < 0:
+        return MAX_SUB_AGENTS_CAP
+    return max(1, min(number, MAX_SUB_AGENTS_CAP))
+
+
 class AgentCoder(Coder):
     """Mode where the LLM autonomously manages which files are in context."""
 
@@ -72,12 +112,7 @@ class AgentCoder(Coder):
             "updatetodolist",
             "searchfacts",
         }
-        self.write_tools = {
-            "shell",
-            "writefile",
-            "undochange",
-            "replacefacts",
-        }
+        self.write_tools = set(WRITE_TOOLS)
         self.edit_allowed = True
         self.max_tool_calls = 10000
         self.large_file_token_threshold = 8192
@@ -153,8 +188,12 @@ class AgentCoder(Coder):
             self.io.tool_warning(err)
 
         self.start_up_errors = []
-        # Preserve the original 10000 setting now that max tool calls is configurable
+        # Preserve the original 10000 setting now that max tool calls is configurable.
+        # Clamp only for real ints (A-H16): test doubles may carry a Mock here,
+        # and min() would try to compare it (TypeError on base behaviour).
         self.max_tool_calls = self.max_tool_calls * 400
+        if isinstance(self.max_tool_calls, int):
+            self.max_tool_calls = min(self.max_tool_calls, MAX_TOOL_CALLS_CAP)
 
     def _setup_agent(self):
         os.makedirs(".cecli/temp", exist_ok=True)
@@ -226,8 +265,7 @@ class AgentCoder(Coder):
         config["allow_orchestration"] = nested.getter(config, "allow_orchestration", True)
         config["max_sub_agents"] = nested.getter(config, "max_sub_agents", 30)
 
-        if config["max_sub_agents"] == -1:
-            config["max_sub_agents"] = 2 ^ 31 - 1
+        config["max_sub_agents"] = _normalize_max_sub_agents(config["max_sub_agents"])
 
         config["tools_paths"] = nested.getter(config, ["tools_paths", "tool_paths"], [])
         config["tools_includelist"] = nested.getter(
@@ -1074,6 +1112,28 @@ class AgentCoder(Coder):
         finally:
             await self._reap_finished_sub_agents()
 
+    async def _confirm_auto_commit(self, files) -> bool:
+        """Ask before auto-committing agent edits (A-H14).
+
+        A commit records LLM edits in git without a review step, so the
+        user gets one prompt naming the files. Unattended runs
+        (``skip_cli_confirmations`` / ``--yes-always``) keep the old
+        behaviour and commit without asking — that mode is an explicit
+        user choice to run without a human in the loop.
+        """
+        if getattr(self, "skip_cli_confirmations", False) or getattr(
+            getattr(self, "args", None), "yes_always_commands", False
+        ):
+            return True
+        files = sorted(str(f) for f in files or [])
+        return bool(
+            await self.io.confirm_ask(
+                "Commit the agent's edits?",
+                subject=", ".join(files[:5]) + ("…" if len(files) > 5 else ""),
+                explicit_yes_required=True,
+            )
+        )
+
     async def reply_completed(self):
         """Process the completed response from the LLM.
 
@@ -1094,7 +1154,8 @@ class AgentCoder(Coder):
             self.tool_call_vectors = []
             self.reflected_message = None
             if self.files_edited_by_tools:
-                _ = await self.auto_commit(self.files_edited_by_tools)
+                if await self._confirm_auto_commit(self.files_edited_by_tools):
+                    _ = await self.auto_commit(self.files_edited_by_tools)
 
             return False
 
@@ -1192,9 +1253,12 @@ class AgentCoder(Coder):
             return False
 
         if self.files_edited_by_tools:
-            saved_message = await self.auto_commit(self.files_edited_by_tools)
-            if not saved_message and hasattr(self.gpt_prompts, "files_content_gpt_edits_no_repo"):
-                saved_message = self.gpt_prompts.files_content_gpt_edits_no_repo
+            if await self._confirm_auto_commit(self.files_edited_by_tools):
+                saved_message = await self.auto_commit(self.files_edited_by_tools)
+                if not saved_message and hasattr(
+                    self.gpt_prompts, "files_content_gpt_edits_no_repo"
+                ):
+                    saved_message = self.gpt_prompts.files_content_gpt_edits_no_repo
 
         self.tool_call_count = 0
         self.files_added_in_exploration = set()

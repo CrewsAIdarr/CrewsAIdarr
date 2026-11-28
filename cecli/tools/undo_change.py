@@ -1,6 +1,7 @@
 import traceback
 
 from cecli.tools.utils.base_tool import BaseTool
+from cecli.tools.utils.helpers import enforce_path_within_root
 from cecli.tools.utils.responses import ToolResponse
 
 
@@ -51,7 +52,7 @@ class Tool(BaseTool):
 
             # If file_path is specified, get the most recent change for that file
             if file_path:
-                abs_path = coder.abs_root_path(file_path)
+                abs_path = enforce_path_within_root(coder, coder.abs_root_path(file_path))
                 rel_path = coder.get_rel_fname(abs_path)
 
                 change_id = coder.change_tracker.get_last_change(rel_path)
@@ -71,7 +72,7 @@ class Tool(BaseTool):
             # Apply the undo by restoring the original content
             if change_info:
                 file_path = change_info["file_path"]
-                abs_path = coder.abs_root_path(file_path)
+                abs_path = enforce_path_within_root(coder, coder.abs_root_path(file_path))
                 # Write the original content back to the file
                 coder.io.write_text(abs_path, change_info["original"])
                 if getattr(coder, "uuid", None):

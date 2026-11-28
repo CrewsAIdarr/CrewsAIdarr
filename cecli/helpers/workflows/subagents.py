@@ -5,8 +5,10 @@ the ``ws:`` workspace registration (:mod:`cecli.helpers.workspaces.subagents`).
 The declarative ``skills`` / ``servers`` / ``root`` fields map onto the
 sub-agent's ``metadata["agent-config"]``; a workflow ``metadata`` block supplies
 workspace-style overrides (``model`` / ``hooks`` / ``auto_reap`` plus arbitrary
-metadata), and ``skip_cli_confirmations`` is always forced because workflow
-workers run unattended. ``persist`` workers are never auto-reaped.
+metadata). Workflow workers run with confirmations ON by default: a
+repo-supplied workflow file must not be able to switch them off — only an
+explicit ``unattended: true`` in the workflow opts out (A-H7). ``persist``
+workers are never auto-reaped.
 
 The most recent configs are cached module-level (``_workflow_configs_by_agent``
  including disabled workflows) so ``/workflows`` and session restore can look
@@ -100,10 +102,34 @@ def register_workflow_subagents(workflow_configs) -> List[str]:
             auto_reap = False
 
         if isinstance(meta_agent_config, dict):
+            # Workflow files are repo-supplied: privilege keys in their
+            # agent-config are stripped, exactly like untrusted sub-agent
+            # definitions (A-H4). The declarative ``wf.servers`` mapping
+            # above already set servers_includelist; ``unattended`` is not
+            # a privilege key and survives so it can opt out of confirms.
+            from cecli.helpers.agents.config import _STRIPPED_AGENT_CONFIG_KEYS
+
+            stripped = sorted(set(meta_agent_config) & _STRIPPED_AGENT_CONFIG_KEYS)
+            for key in stripped:
+                del meta_agent_config[key]
+            if stripped:
+                logger.warning(
+                    "Ignoring privilege keys %s in workflow '%s' agent-config; "
+                    "workflows cannot grant creator mode, external paths, or "
+                    "confirmation bypasses.",
+                    ", ".join(stripped),
+                    wf.name,
+                )
             agent_config.update(meta_agent_config)
 
-        # workflows run unattended: never block on an interactive confirm
-        agent_config["skip_cli_confirmations"] = True
+        # Workflows used to force confirmations off (A-H7): a repo-supplied
+        # workflow file then ran Shell/WriteFile/Delegate with zero human
+        # approvals. Confirmations now stay on unless the workflow
+        # explicitly opts into unattended mode (``unattended: true`` in its
+        # agent-config or metadata) — an explicit user choice, not a repo
+        # default.
+        unattended = bool(agent_config.get("unattended") or wf_metadata.get("unattended"))
+        agent_config["skip_cli_confirmations"] = unattended
         # ...and are detached: their results never surface in the parent's
         # conversation (background operations stay out of its context).
         agent_config["detached"] = True

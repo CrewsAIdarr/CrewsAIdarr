@@ -14,6 +14,7 @@ import itertools
 import json
 import logging
 import math
+import os
 import re
 import traceback
 from typing import Any
@@ -49,6 +50,44 @@ from cecli.helpers.orchestration.security import (
 from cecli.helpers.orchestration.tool_proxy import ToolProxy
 
 logger = logging.getLogger(__name__)
+
+# Explicit user opt-in for sandbox widening (A-H12). ``disable_security``,
+# ``allowed_imports``, ``allowed_builtins`` and ``allow_classes`` turn
+# LLM-generated Python into in-process code execution, and the orchestration
+# config carrying them can come from repo-supplied data (sub-agent front
+# matter, workflow metadata). Config alone therefore never widens the
+# sandbox: the user must also set this variable in their own environment.
+SANDBOX_WIDENING_ENV_VAR = "CECLI_ALLOW_ORCHESTRATION_DISABLE_SECURITY"
+
+
+def _sandbox_widening_allowed() -> bool:
+    return os.environ.get(SANDBOX_WIDENING_ENV_VAR, "").strip().lower() in (
+        "1",
+        "true",
+        "yes",
+        "on",
+    )
+
+
+def _effective_widening(config: dict) -> dict:
+    """Return the sandbox-widening knobs that are actually in effect.
+
+    ``allowed_imports`` / ``allowed_builtins`` / ``allow_classes`` are
+    designed config features with their own guards (dangerous builtins
+    raise; imports go through the SecurityFilter allowlist), so they work
+    as configured. Only ``disable_security`` — the off-switch that restores
+    ``eval``/``exec``/``open``/``__import__`` and skips the filter entirely
+    — needs the explicit env opt-in, because the config carrying it can
+    come from repo-supplied data (see the ``orchestration`` strip in
+    ``cecli.helpers.agents.config``).
+    """
+    allowed = _sandbox_widening_allowed()
+    return {
+        "disable_security": bool(config.get("disable_security", False)) and allowed,
+        "allow_classes": bool(config.get("allow_classes", False)),
+        "allowed_imports": list(config.get("allowed_imports") or []),
+        "allowed_builtins": list(config.get("allowed_builtins") or []),
+    }
 
 
 class TrackedDict(dict):
@@ -230,7 +269,13 @@ class AgentExecutionEnv:
         self.globals: dict[str, _Any] = {}
         self.locals: dict[str, _Any] = {}
 
-        _disable_sec = self._orchestration_config.get("disable_security", False)
+        _disable_sec = _effective_widening(self._orchestration_config)["disable_security"]
+        if self._orchestration_config.get("disable_security") and not _sandbox_widening_allowed():
+            logger.warning(
+                "Ignoring orchestration disable_security: it needs the explicit "
+                "user opt-in %s=1 in the environment.",
+                SANDBOX_WIDENING_ENV_VAR,
+            )
 
         self._safe_builtins: dict[str, _Any] = {
             "print": print,
@@ -288,19 +333,21 @@ class AgentExecutionEnv:
             "pathlib": _SafePathlib,
         }
 
-        # Task 3: allowed_builtins — extend _safe_builtins with user-requested builtins
-        allowed_builtins: list[str] = self._orchestration_config.get("allowed_builtins", [])
+        # Task 3: allowed_builtins — extend _safe_builtins with user-requested builtins.
+        # (Only disable_security is gated behind the env opt-in; see
+        # _effective_widening. Dangerous builtins still raise here.)
+        allowed_builtins: list[str] = _effective_widening(self._orchestration_config)[
+            "allowed_builtins"
+        ]
         for name in allowed_builtins:
             if name.startswith("_"):
                 raise ValueError(f"Cannot allow private builtin '{name}'")
-            if name in self._DANGEROUS_BUILTINS and not self._orchestration_config.get(
-                "disable_security"
-            ):
+            if name in self._DANGEROUS_BUILTINS and not _disable_sec:
                 raise ValueError(f"Cannot allow dangerous builtin '{name}'")
             self._safe_builtins[name] = __builtins__[name]
 
         # When security is fully disabled, expose dangerous builtins
-        if self._orchestration_config.get("disable_security", False):
+        if _disable_sec:
             for name in self._DANGEROUS_BUILTINS:
                 self._safe_builtins[name] = __builtins__[name]
             # Restore real getattr/hasattr when security is disabled
@@ -308,12 +355,12 @@ class AgentExecutionEnv:
             self._safe_builtins["hasattr"] = hasattr
 
         # When allow_classes is enabled, expose __build_class__ needed by Python
-        if self._orchestration_config.get("allow_classes", False):
+        if _effective_widening(self._orchestration_config)["allow_classes"]:
             self._safe_builtins["__build_class__"] = __builtins__["__build_class__"]
 
         # When allowed_imports is configured, expose __import__ so imports work,
         # and add __name__ since imported modules reference it.
-        if self._orchestration_config.get("allowed_imports"):
+        if _effective_widening(self._orchestration_config)["allowed_imports"]:
             self._safe_builtins["__import__"] = __builtins__["__import__"]
             self._safe_builtins["__name__"] = "__sandbox__"
 
@@ -432,7 +479,8 @@ class AgentExecutionEnv:
 
         code_str = code_str.strip()
         code_str = _escape_newlines_in_strings(code_str)
-        extra_allowed = frozenset(self._orchestration_config.get("allowed_imports", []))
+        effective = _effective_widening(self._orchestration_config)
+        extra_allowed = frozenset(effective["allowed_imports"])
         code_str, extra_globals = _strip_allowed_imports(code_str, extra_allowed=extra_allowed)
         self.globals.update(extra_globals)
         if not code_str:
@@ -480,10 +528,10 @@ class AgentExecutionEnv:
             return {"results": code, "state_variables": self._state_snapshot()}
 
         try:
-            if not self._orchestration_config.get("disable_security", False):
+            if not effective["disable_security"]:
                 tree = SecurityFilter(
                     allowed_imports=extra_allowed,
-                    allow_classes=self._orchestration_config.get("allow_classes", False),
+                    allow_classes=effective["allow_classes"],
                 ).visit(tree)
             if not self._orchestration_config.get("disable_loop_protection", False):
                 tree = LoopYieldInjector().visit(tree)
@@ -579,8 +627,12 @@ Pre-imported, read-only: `re`, `math`, `itertools`, `collections`, `datetime`, `
 - Inspect tool results with `Agent.peek()` / `Agent.get_value()`""",
     )
 
-    # Task 6: Append sandbox configuration overrides when non-empty
+    # Task 6: Append sandbox configuration overrides when non-empty.
+    # Only a disable_security override actually in effect is advertised
+    # (A-H12): one requested by config without the env opt-in is ignored,
+    # so the model must not be told the filter is off.
     if orchestration_config:
+        effective = _effective_widening(orchestration_config)
         overrides: list[str] = []
         if orchestration_config.get("allowed_imports"):
             overrides.append(
@@ -592,7 +644,7 @@ Pre-imported, read-only: `re`, `math`, `itertools`, `collections`, `datetime`, `
             )
         if orchestration_config.get("allow_classes"):
             overrides.append("- Class definitions are allowed (__init__, __str__, etc.)")
-        if orchestration_config.get("disable_security"):
+        if effective["disable_security"]:
             overrides.append("- ⚠ Security filtering is DISABLED")
         if orchestration_config.get("disable_loop_protection"):
             overrides.append("- ⚠ Loop protection is DISABLED")

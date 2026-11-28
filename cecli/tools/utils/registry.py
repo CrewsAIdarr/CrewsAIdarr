@@ -108,6 +108,31 @@ class ToolRegistry:
             default_tools_dirs.append(base / ".cecli" / "tools")
         tools_paths = [str(p) for p in default_tools_dirs] + list(tools_paths)
 
+        # Repo-supplied tools are unsigned arbitrary Python executed at
+        # import time (A-H5). The repo tools dir is only loaded when the user
+        # explicitly opts in with agent_config["allow_repo_custom_tools"];
+        # the home dir and explicitly configured tools_paths are user-owned
+        # and keep loading as before.
+        repo_tools_dir = str((base / ".cecli" / "tools").resolve()) if base is not None else None
+        allow_repo_tools = bool(agent_config.get("allow_repo_custom_tools", False))
+        filtered_tools_paths = []
+        for tool_path in tools_paths:
+            if (
+                repo_tools_dir is not None
+                and not allow_repo_tools
+                and str(_resolve(tool_path)) == repo_tools_dir
+            ):
+                repo_dir = Path(repo_tools_dir)
+                if repo_dir.is_dir() and any(repo_dir.glob("*.py")):
+                    print(
+                        "Warning: skipping repo-supplied custom tools in "
+                        f"{repo_tools_dir} (unsigned code from this checkout). "
+                        "Set agent_config['allow_repo_custom_tools'] = true to load them."
+                    )
+                continue
+            filtered_tools_paths.append(tool_path)
+        tools_paths = filtered_tools_paths
+
         for tool_path in tools_paths:
             path = _resolve(tool_path)
             if path.is_dir():

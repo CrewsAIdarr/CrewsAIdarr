@@ -1,4 +1,4 @@
 
 ```bash
-uv tool install cecli-dev
+uv tool install crewsaidarr
 ```

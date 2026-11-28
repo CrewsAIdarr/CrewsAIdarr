@@ -614,8 +614,17 @@ class SchedulerDB:
         conn = getattr(self._local, "conn", None)
 
         if conn is None:
-            self.db_path.parent.mkdir(parents=True, exist_ok=True)
+            from cecli.helpers.secure_files import ensure_private_dir, tighten_file_mode
+
+            # Scheduler state can hold job definitions and run output: keep
+            # the directory 0700 and the database 0600 (C-M1).
+            ensure_private_dir(self.db_path.parent)
             conn = sqlite3.connect(str(self.db_path), timeout=10.0, isolation_level=None)
+            tighten_file_mode(self.db_path)
+            for suffix in ("-wal", "-shm"):
+                sibling = Path(str(self.db_path) + suffix)
+                if sibling.exists():
+                    tighten_file_mode(sibling)
             conn.execute("PRAGMA journal_mode=WAL;")
             conn.execute("PRAGMA synchronous=NORMAL;")
             conn.execute("PRAGMA foreign_keys=ON;")

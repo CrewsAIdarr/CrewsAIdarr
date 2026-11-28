@@ -2,11 +2,132 @@ import copy
 import json
 import logging
 import os
+import sys
 from typing import Any, Dict, List, Optional
 
 import yaml
 
 from cecli.decoding import safe_open
+
+# Config keys a repo-supplied file must not set silently (C-M3). A cloned
+# repo's .cecli.conf.yml / creator.yml can redirect model traffic
+# (api_base), pre-approve shell commands (allowed_commands), or bind a
+# local server (server_config) — all before the user types anything.
+_SENSITIVE_KEY_SUFFIXES = ("api_base", "api_key")
+_SENSITIVE_KEYS = {"allowed_commands", "server_config", "set_env"}
+
+
+def _find_sensitive_keys(data: Any, prefix: str = "") -> List[str]:
+    """Return dotted paths of security-relevant keys in a config mapping."""
+    found: List[str] = []
+    if isinstance(data, dict):
+        for key, value in data.items():
+            dotted = f"{prefix}.{key}" if prefix else str(key)
+            normalized = str(key).replace("-", "_")
+            if normalized in _SENSITIVE_KEYS or any(
+                normalized == suffix or normalized.endswith(f"_{suffix}")
+                for suffix in _SENSITIVE_KEY_SUFFIXES
+            ):
+                found.append(dotted)
+            elif normalized in ("agent_config", "agent", "server", "llm", "model"):
+                found.extend(_find_sensitive_keys(value, dotted))
+            elif isinstance(value, dict):
+                found.extend(_find_sensitive_keys(value, dotted))
+    return found
+
+
+def _is_user_owned_config(path: str) -> bool:
+    """True for config files under ~/.cecli (or an explicit CECLI_CONFIG_FILE)."""
+    try:
+        resolved = os.path.realpath(os.path.expanduser(path))
+    except OSError:
+        return False
+    home_cecli = os.path.realpath(os.path.join(os.path.expanduser("~"), ".cecli"))
+    if resolved == home_cecli or resolved.startswith(home_cecli + os.sep):
+        return True
+    env_file = os.environ.get("CECLI_CONFIG_FILE")
+    return bool(env_file) and resolved == os.path.realpath(os.path.expanduser(env_file))
+
+
+def warn_repo_supplied_config(config_dicts: Dict[str, Dict[str, Any]]) -> None:
+    """Warn about repo-supplied config files that set sensitive keys (C-M3).
+
+    User-owned files (``~/.cecli/*``) are trusted silently; anything else
+    that exists on disk came from the current repo/checkout and is called
+    out by name, so a cloned repo cannot silently redirect keys, model
+    endpoints, shell allowlists, or server binds.
+    """
+    for path, data in config_dicts.items():
+        if _is_user_owned_config(path):
+            continue
+        sensitive = _find_sensitive_keys(data)
+        message = (
+            f"warning: repo-supplied config {path} sets "
+            + (", ".join(sorted(set(sensitive))) if sensitive else "configuration values")
+            + "; it was loaded because it lives in this repo/checkout, not in ~/.cecli. "
+            "Move security-relevant settings (api_base, api keys, allowed_commands, "
+            "server binds) to ~/.cecli/conf.yml to silence this warning."
+        )
+        logging.warning(message)
+        print(message, file=sys.stderr, flush=True)
+
+
+# Env opt-in for running lint commands that came from a repo-supplied config
+# file (A-H15). Repo config must not be able to auto-run shell commands.
+ALLOW_REPO_LINT_CMDS_ENV_VAR = "CECLI_ALLOW_REPO_LINT_CMDS"
+
+
+def _drop_repo_lint_cmds(
+    merged: Dict[str, Any], config_dicts: Dict[str, Dict[str, Any]]
+) -> Dict[str, Any]:
+    """Remove repo-supplied ``lint_cmd`` values from a merged config (A-H15).
+
+    ``lint_cmd`` values are shell strings executed automatically after LLM
+    edits (auto-lint). A cloned repo's ``.cecli.conf.yml`` / ``creator.yml``
+    can therefore define them — so they are dropped unless the user
+    explicitly opts in with ``CECLI_ALLOW_REPO_LINT_CMDS=1``. Values from
+    user-owned files (``~/.cecli``) and the CLI are unaffected.
+    """
+    if "lint_cmd" not in merged:
+        return merged
+    repo_values: List[str] = []
+    for path, data in config_dicts.items():
+        if _is_user_owned_config(path):
+            continue
+        value = data.get("lint_cmd") if isinstance(data, dict) else None
+        if isinstance(value, str):
+            repo_values.append(value)
+        elif isinstance(value, list):
+            repo_values.extend(str(item) for item in value)
+    if not repo_values:
+        return merged
+    if os.environ.get(ALLOW_REPO_LINT_CMDS_ENV_VAR, "").strip().lower() in (
+        "1",
+        "true",
+        "yes",
+        "on",
+    ):
+        return merged
+    merged_values = merged.get("lint_cmd")
+    if not isinstance(merged_values, list):
+        merged_values = [merged_values] if merged_values is not None else []
+    kept = [value for value in merged_values if value not in repo_values]
+    dropped = [value for value in merged_values if value in repo_values]
+    if dropped:
+        message = (
+            "warning: ignoring repo-supplied lint_cmd value(s) "
+            + ", ".join(repr(value) for value in sorted(set(dropped)))
+            + " (shell commands from this checkout are not run automatically; "
+            "move them to ~/.cecli/conf.yml or set "
+            f"{ALLOW_REPO_LINT_CMDS_ENV_VAR}=1 to allow them)."
+        )
+        logging.warning(message)
+        print(message, file=sys.stderr, flush=True)
+    if kept:
+        merged["lint_cmd"] = kept
+    else:
+        merged.pop("lint_cmd", None)
+    return merged
 
 
 def load_and_apply_cecli_conf_files(
@@ -213,6 +334,9 @@ def read_and_merge_all_configs(
             except yaml.YAMLError as e:
                 logging.warning("Could not parse YAML file %s: %s", path, e)
 
+    # Warn once, up front, about repo-supplied files (C-M3) before merging.
+    warn_repo_supplied_config(config_dicts)
+
     # Step 1: Shallow-merge .cecli/conf.yml files (later files override)
     merged: Dict[str, Any] = {}
 
@@ -231,6 +355,10 @@ def read_and_merge_all_configs(
 
     if creator_dicts:
         merged = deep_merge_config_dicts([merged] + creator_dicts)
+
+    # Repo-supplied lint commands are shell strings that would auto-run
+    # after LLM edits; drop them unless the user explicitly opts in (A-H15).
+    merged = _drop_repo_lint_cmds(merged, config_dicts)
 
     return merged
 
@@ -280,6 +408,178 @@ def is_cecli_conf_file(filepath: str) -> bool:
     basename = os.path.basename(filepath)
 
     return basename == ".cecli.conf.yml"
+
+
+#: Top-level config keys that redirect LLM traffic or carry credentials.
+#: When they appear in a repo-supplied config file (``.cecli.conf.yml`` /
+#: repo-local ``creator.yml``), ``sanitize_repo_config`` strips them from
+#: the merged config unless the user explicitly trusts repo config
+#: (``CECLI_TRUST_REPO_CONFIG=1``) — B-H3.
+REPO_SENSITIVE_CONFIG_KEYS = (
+    "openai_api_base",
+    "openai_api_key",
+    "anthropic_api_key",
+    "api_key",
+)
+
+#: Env-var names that must never be honoured from a repo-supplied ``.env``
+#: or ``set_env`` entry without explicit trust (B-H3). A name is sensitive
+#: when it matches one of these markers or starts with ``CECLI_`` (cecli's
+#: own controls) or ends with ``_KEY`` / ``_SECRET`` / ``_TOKEN``.
+_SENSITIVE_ENV_MARKERS = (
+    "API_KEY",
+    "API_BASE",
+    "API_URL",
+    "TOKEN",
+    "SECRET",
+    "PASSWORD",
+    "PASSWD",
+    "CREDENTIAL",
+    "SESSION_KEY",
+)
+
+
+def is_sensitive_env_name(name: str) -> bool:
+    """True if an env-var name is credential- or endpoint-bearing (B-H3)."""
+    upper = str(name).strip().upper()
+    if not upper:
+        return False
+    if upper.startswith("CECLI_"):
+        return True
+    if upper.endswith(("_KEY", "_SECRET", "_TOKEN")):
+        return True
+    return any(marker in upper for marker in _SENSITIVE_ENV_MARKERS)
+
+
+def _read_yaml_file(path: str) -> Dict[str, Any]:
+    try:
+        with safe_open(path, "r") as f:
+            data = yaml.safe_load(f)
+    except (OSError, yaml.YAMLError):
+        return {}
+    return data if isinstance(data, dict) else {}
+
+
+def sanitize_repo_config(
+    merged: Dict[str, Any],
+    repo_files: List[str],
+    trusted_files: List[str],
+) -> List[str]:
+    """Strip repo-supplied endpoint/credential keys from ``merged`` (B-H3).
+
+    ``merged`` is the fully-merged config dict (see
+    :func:`read_and_merge_all_configs`). ``repo_files`` are the
+    repo-supplied config files (cwd / git-root ``.cecli.conf.yml`` and
+    repo-local ``creator.yml``); ``trusted_files`` are the user-owned ones
+    (``~/.cecli/*``). For every sensitive key a repo file sets, the key is
+    removed from ``merged`` and, when a trusted file also sets it, the
+    trusted value is restored — so a repo file can never override the
+    user's own endpoint/key, but a user-owned setting still applies.
+
+    Covered keys: top-level ``openai_api_base`` / ``openai_api_key`` /
+    ``anthropic_api_key`` / ``api_key``; ``model_providers.<name>.api_base``;
+    ``set_env`` entries naming sensitive vars. Returns a list of warning
+    strings (``"<file>: stripped repo-supplied <key>"``) for the caller to
+    print; the list is empty when nothing was stripped.
+    """
+    removed: List[str] = []
+
+    def _load(files: List[str]) -> List[Dict[str, Any]]:
+        return [_read_yaml_file(path) for path in files if os.path.exists(path)]
+
+    repo_dicts = _load(repo_files)
+    trusted_dicts = _load(trusted_files)
+
+    def _trusted_value(key: str):
+        value = None
+        found = False
+        for data in trusted_dicts:
+            if key in data:
+                value = data[key]
+                found = True
+        return found, value
+
+    def _restore_or_drop(key: str, source: str):
+        found, value = _trusted_value(key)
+        if found:
+            merged[key] = value
+        else:
+            merged.pop(key, None)
+        removed.append(f"{source}: stripped repo-supplied {key}")
+
+    # ── Top-level endpoint / credential keys ──────────────────────────
+    repo_top_keys = {}
+    for data in repo_dicts:
+        for key in REPO_SENSITIVE_CONFIG_KEYS:
+            if key in data:
+                repo_top_keys.setdefault(key, _source_of(data, repo_files, repo_dicts))
+    for key, source in repo_top_keys.items():
+        if key in merged:
+            _restore_or_drop(key, source)
+
+    # ── model_providers.<name>.api_base ──────────────────────────────
+    repo_providers = {}
+    for data in repo_dicts:
+        providers = data.get("model_providers")
+        if isinstance(providers, dict):
+            for name, provider in providers.items():
+                if isinstance(provider, dict) and "api_base" in provider:
+                    repo_providers[name] = provider["api_base"]
+    if repo_providers and isinstance(merged.get("model_providers"), dict):
+        for name in list(repo_providers):
+            if name in merged["model_providers"] and isinstance(
+                merged["model_providers"][name], dict
+            ):
+                if "api_base" in merged["model_providers"][name]:
+                    trusted_base = None
+                    found_trusted = False
+                    for data in trusted_dicts:
+                        providers = data.get("model_providers")
+                        if isinstance(providers, dict):
+                            provider = providers.get(name)
+                            if isinstance(provider, dict) and "api_base" in provider:
+                                trusted_base = provider["api_base"]
+                                found_trusted = True
+                    if found_trusted:
+                        merged["model_providers"][name]["api_base"] = trusted_base
+                    else:
+                        del merged["model_providers"][name]["api_base"]
+                    removed.append(
+                        f"repo config: stripped repo-supplied model_providers.{name}.api_base"
+                    )
+
+    # ── set_env entries naming sensitive vars ─────────────────────────
+    repo_set_env = set()
+    for data in repo_dicts:
+        for entry in data.get("set_env") or []:
+            if isinstance(entry, str) and "=" in entry:
+                repo_set_env.add(entry.split("=", 1)[0].strip())
+    sensitive_repo_vars = {name for name in repo_set_env if is_sensitive_env_name(name)}
+    if sensitive_repo_vars and isinstance(merged.get("set_env"), list):
+        trusted_set_env = []
+        for data in trusted_dicts:
+            for entry in data.get("set_env") or []:
+                if isinstance(entry, str):
+                    trusted_set_env.append(entry)
+        kept = []
+        for entry in merged["set_env"]:
+            if isinstance(entry, str) and "=" in entry:
+                entry_name = entry.split("=", 1)[0].strip()
+                if entry_name in sensitive_repo_vars and entry not in trusted_set_env:
+                    removed.append(f"repo config: stripped repo-supplied set_env {entry_name}")
+                    continue
+            kept.append(entry)
+        merged["set_env"] = kept
+
+    return removed
+
+
+def _source_of(data: Dict[str, Any], files: List[str], dicts: List[Dict[str, Any]]) -> str:
+    """Best-effort source label for a config dict (for warning text)."""
+    try:
+        return files[dicts.index(data)]
+    except (ValueError, IndexError):
+        return "repo config"
 
 
 def deep_merge_config_dicts(

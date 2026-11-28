@@ -40,6 +40,15 @@ def is_creator_coder(coder) -> bool:
     if agent_config.get("creator_mode") or agent_config.get("allow_external_paths"):
         return True
 
+    # Only delegate for real coders: AgentService.get_instance sets the
+    # singleton's primary uuid from coder.uuid *before* touching
+    # coder.parent_uuid, so a stand-in with a uuid but no parent_uuid would
+    # poison the singleton (primary set, no _instances entry) and break
+    # later real coder creation with a KeyError in get_instance's return.
+    # Real coders always carry both attributes.
+    if getattr(coder, "uuid", None) is None or not hasattr(coder, "parent_uuid"):
+        return False
+
     try:
         from cecli.helpers.agents.service import AgentService
 
@@ -63,13 +72,139 @@ def is_path_within_root(path, root) -> bool:
         return False
 
 
+def _resolve_for_containment(path: str) -> str:
+    """Resolve *path* the way the filesystem will see it.
+
+    ``Path.resolve()`` on a not-yet-created path resolves symlinks in the
+    existing ancestors, which is what we want — but a path whose *leaf* is
+    a symlink to the outside is only caught once the leaf exists. To cover
+    both, resolve through the nearest existing ancestor and re-append the
+    remainder, then ``realpath`` the result so a symlinked leaf is followed.
+    """
+    target = os.path.abspath(os.path.expanduser(str(path)))
+    ancestor = target
+    remainder: list[str] = []
+    while ancestor and not os.path.lexists(ancestor):
+        ancestor, tail = os.path.split(ancestor)
+        remainder.append(tail)
+    if not ancestor:
+        ancestor = os.path.sep
+    resolved = os.path.realpath(ancestor)
+    for tail in reversed(remainder):
+        resolved = os.path.join(resolved, tail)
+    return os.path.realpath(resolved)
+
+
+def is_external_path_allowed(coder) -> bool:
+    """True when *coder* is explicitly allowed to touch paths outside the root.
+
+    This is the existing creator-mode / ``allow_external_paths`` opt-in
+    (see :func:`is_creator_coder`): an explicit user configuration choice,
+    never something a repo file or the model can switch on by itself.
+    """
+    return is_creator_coder(coder)
+
+
+# Directories under a workspace / home config dir whose contents the agent
+# itself must not read or write through the standard tools (A-H8). Agent
+# definitions live here; letting the model rewrite them is self-modification.
+PROTECTED_AGENT_DIRS = ("agents", "subagents")
+
+
+def _protected_roots(coder) -> list[str]:
+    roots = []
+    coder_root = getattr(coder, "root", None)
+    if isinstance(coder_root, str) and coder_root:
+        for sub in PROTECTED_AGENT_DIRS:
+            roots.append(os.path.join(coder_root, ".cecli", sub))
+    home = os.path.expanduser("~")
+    for sub in PROTECTED_AGENT_DIRS:
+        roots.append(os.path.join(home, ".cecli", sub))
+    return roots
+
+
+def is_protected_agent_path(coder, abs_path) -> bool:
+    """True when *abs_path* (already resolved) is an agent-definition file.
+
+    Covers ``<root>/.cecli/{agents,subagents}`` and ``~/.cecli/{agents,subagents}``.
+    """
+    try:
+        resolved = _resolve_for_containment(abs_path)
+    except (ValueError, OSError):
+        return False
+    for protected in _protected_roots(coder):
+        try:
+            if os.path.commonpath([resolved, os.path.realpath(protected)]) == os.path.realpath(
+                protected
+            ):
+                return True
+        except (ValueError, OSError):
+            continue
+    return False
+
+
+def enforce_path_within_root(coder, abs_path) -> str:
+    """Raise :class:`ToolError` unless *abs_path* resolves inside the workspace root.
+
+    Symlink escapes are followed (a symlink inside the root pointing outside
+    is rejected), as are absolute paths and ``..`` climbs. Creators and
+    ``allow_external_paths`` coders are exempt (explicit user opt-in).
+    Returns the resolved absolute path. Coders without a usable string root
+    (test doubles) are left alone — there is no boundary to enforce.
+    """
+    root = getattr(coder, "root", None)
+    if not isinstance(root, str) or not root:
+        return str(abs_path)
+    if is_external_path_allowed(coder):
+        return str(abs_path)
+    resolved = _resolve_for_containment(abs_path)
+    if not is_path_within_root(resolved, root):
+        raise ToolError(
+            f"Path '{abs_path}' is outside the workspace root '{root}'. "
+            "File tools may only access files inside the workspace."
+        )
+    return resolved
+
+
+def enforce_not_protected_agent_path(coder, abs_path) -> None:
+    """Raise :class:`ToolError` when *abs_path* is an agent-definition file.
+
+    Non-creator coders must not read or write ``.cecli/agents`` /
+    ``.cecli/subagents`` definitions through the standard tools.
+    """
+    if is_external_path_allowed(coder):
+        return
+    if is_protected_agent_path(coder, abs_path):
+        raise ToolError(
+            "Do not attempt to access internal agent files with standard cli tools. "
+            "Please use the tools you have been provided."
+        )
+
+
+def redact_tool_text(text: str) -> str:
+    """Redact registered secrets (A-H13) from text about to enter model context.
+
+    Uses the codebase's own secret registry (``key_detection``): values the
+    user has in their environment are replaced with ``<redacted>``. Text
+    with no registered secret is returned untouched.
+    """
+    from cecli.helpers.key_detection import redact_api_keys
+
+    redacted = redact_api_keys(text)
+    return redacted if isinstance(redacted, str) else text
+
+
 def resolve_paths(coder, file_path):
     """Resolves absolute and relative paths for a given file path."""
     try:
         file_path = os.path.expanduser(file_path)
         abs_path = coder.abs_root_path(file_path)
+        abs_path = enforce_path_within_root(coder, abs_path)
+        enforce_not_protected_agent_path(coder, abs_path)
         rel_path = coder.get_rel_fname(abs_path)
         return abs_path, rel_path
+    except ToolError:
+        raise
     except Exception as e:
         # Wrap unexpected errors during path resolution
         raise ToolError(f"Error resolving path '{file_path}': {e}")

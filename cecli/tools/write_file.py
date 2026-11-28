@@ -22,6 +22,7 @@ from cecli.tools.utils.base_tool import BaseTool
 from cecli.tools.utils.helpers import (
     ToolError,
     apply_change,
+    enforce_path_within_root,
     read_text_preserving_newlines,
     resolve_paths,
     validate_file_for_edit,
@@ -667,7 +668,9 @@ class Tool(BaseTool):
 
                     if file_path_key and start_line and end_line:
                         try:
-                            abs_path = coder.abs_root_path(file_path_key)
+                            abs_path = enforce_path_within_root(
+                                coder, coder.abs_root_path(file_path_key)
+                            )
                             original_content = read_text_preserving_newlines(coder, abs_path)
 
                             if original_content is not None:

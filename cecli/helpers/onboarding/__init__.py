@@ -16,6 +16,8 @@ import sys
 from pathlib import Path
 from typing import Dict, List, Optional
 
+from cecli.helpers.secure_files import ensure_private_dir, tighten_file_mode
+
 from .providers import iter_providers
 
 
@@ -34,16 +36,19 @@ def _persist_api_keys(api_keys: Optional[Dict[str, str]]) -> None:
     import dotenv
 
     env_file = _env_file()
-    env_file.parent.mkdir(parents=True, exist_ok=True)
+    # API keys live here: the directory is 0700 and the file is tightened
+    # to 0600 after dotenv writes it (C-M1).
+    ensure_private_dir(env_file.parent)
     for name, value in api_keys.items():
         dotenv.set_key(str(env_file), name, value, quote_mode="always")
+    tighten_file_mode(env_file)
 
 
 def _persist_default_model(model: str) -> None:
     import yaml
 
     conf_file = _conf_file()
-    conf_file.parent.mkdir(parents=True, exist_ok=True)
+    ensure_private_dir(conf_file.parent)
 
     config = {}
     if conf_file.exists():
@@ -60,6 +65,7 @@ def _persist_default_model(model: str) -> None:
 
     with conf_file.open("w", encoding="utf-8") as f:
         yaml.safe_dump(config, f, sort_keys=False, default_flow_style=False)
+    tighten_file_mode(conf_file)
 
 
 async def run_onboarding(io) -> Optional[str]:
@@ -72,7 +78,7 @@ async def run_onboarding(io) -> Optional[str]:
         from .app import OnboardingApp
     except ImportError as e:
         io.tool_error("Onboarding requires the 'textual' package.")
-        io.tool_output(f"Install with: pip install cecli-dev[tui] ({e})")
+        io.tool_output(f"Install with: pip install crewsaidarr[tui] ({e})")
         return None
 
     if sys.stdin is None or not sys.stdin.isatty():

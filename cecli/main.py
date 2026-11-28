@@ -407,6 +407,23 @@ def register_models(git_root, model_settings_fname, io, verbose=False):
 
 
 def load_dotenv_files(git_root, dotenv_fname, encoding="utf-8"):
+    """Load ``.env`` files, never letting a repo-supplied one override the
+    user's environment or redirect LLM traffic (B-H3).
+
+    Files the user owns — ``~/.cecli/.env``, ``~/.cecli/oauth-keys.env``,
+    ``~/.env``, and an explicitly passed ``--env-file`` — load exactly as
+    before (``override=True``). A ``.env`` from the repo (git root / cwd)
+    is untrusted: it may not override any variable already set in the
+    process environment, and it may not set credential- or
+    endpoint-bearing variables (``*_API_KEY``, ``*_API_BASE``, ``*_TOKEN``,
+    ``*_SECRET``, ``CECLI_*``, … — see
+    ``config_utils.is_sensitive_env_name``) at all. Skipped variables are
+    reported by name (never value). Set ``CECLI_TRUST_REPO_DOTENV=1`` to
+    explicitly trust repo ``.env`` files and restore the old behaviour.
+    """
+    from dotenv import dotenv_values
+
+    from cecli.helpers.config_utils import is_sensitive_env_name
     from cecli.helpers.file_searcher import generate_search_path_list, handle_core_files
 
     dotenv_files = generate_search_path_list(".env", git_root, dotenv_fname)
@@ -420,17 +437,122 @@ def load_dotenv_files(git_root, dotenv_fname, encoding="utf-8"):
     if cecli_env_file.exists():
         dotenv_files.insert(0, str(cecli_env_file.resolve()))
         dotenv_files = list(dict.fromkeys(dotenv_files))
+
+    trusted_files = set()
+    for candidate in (
+        Path.home() / ".env",
+        cecli_env_file,
+        Path(oauth_keys_file),
+    ):
+        try:
+            trusted_files.add(str(candidate.resolve()))
+        except OSError:
+            pass
+    if dotenv_fname:
+        try:
+            trusted_files.add(str(Path(dotenv_fname).expanduser().resolve()))
+        except OSError:
+            pass
+
+    # The user's environment as it stood before any .env file loaded: a
+    # repo file must never override these, even for non-sensitive names.
+    pre_existing = set(os.environ)
+    trust_repo = os.environ.get("CECLI_TRUST_REPO_DOTENV", "").strip().lower() in (
+        "1",
+        "true",
+        "yes",
+    )
+
     loaded = []
     for fname in dotenv_files:
         try:
-            if Path(fname).exists():
+            if not Path(fname).exists():
+                continue
+            resolved = str(Path(fname).resolve())
+            if resolved in trusted_files or trust_repo:
                 load_dotenv(fname, override=True, encoding=encoding)
                 loaded.append(fname)
+                continue
+
+            # Repo-supplied file: warn (slice C already warned) and load
+            # filtered — never override pre-existing env, never set
+            # credential/endpoint variables.
+            print(
+                f"warning: loading repo-supplied .env file {fname}; "
+                "it cannot override your environment or set API keys/endpoints "
+                "(set CECLI_TRUST_REPO_DOTENV=1 to trust it)"
+            )
+            try:
+                values = dotenv_values(fname, encoding=encoding)
+            except Exception as e:
+                print(f"Error loading {fname}: {e}")
+                continue
+            skipped = []
+            for name, value in values.items():
+                if value is None:
+                    continue
+                if name in pre_existing:
+                    skipped.append(f"{name} (already set in environment)")
+                    continue
+                if is_sensitive_env_name(name):
+                    skipped.append(f"{name} (credential/endpoint)")
+                    continue
+                os.environ[name] = value
+            if skipped:
+                print(f"warning: skipped from repo .env {fname}: {', '.join(skipped)}")
+            loaded.append(fname)
         except OSError as e:
             print(f"OSError loading {fname}: {e}")
         except Exception as e:
             print(f"Error loading {fname}: {e}")
     return loaded
+
+
+def warn_about_argv_secrets(args, io) -> None:
+    """Warn when API keys were passed on the command line (B-M1).
+
+    ``--openai-api-key`` / ``--anthropic-api-key`` / ``--api-key`` /
+    ``--set-env`` values are visible to any local process via
+    ``/proc/<pid>/cmdline`` and persist in shell history; environment
+    variables are the safe alternative. This only warns — the flags keep
+    working — and the values themselves are never printed.
+    """
+    argv_secrets = []
+    if getattr(args, "openai_api_key", None):
+        argv_secrets.append("--openai-api-key")
+    if getattr(args, "anthropic_api_key", None):
+        argv_secrets.append("--anthropic-api-key")
+    if getattr(args, "api_key", None):
+        argv_secrets.append("--api-key")
+    set_env = getattr(args, "set_env", None) or []
+    from cecli.helpers.config_utils import is_sensitive_env_name
+
+    if any(
+        isinstance(entry, str) and "=" in entry and is_sensitive_env_name(entry.split("=", 1)[0])
+        for entry in set_env
+    ):
+        argv_secrets.append("--set-env")
+    if argv_secrets:
+        io.tool_warning(
+            "API key passed on the command line (" + ", ".join(argv_secrets) + ") is "
+            "visible in process listings and shell history; prefer the "
+            "corresponding environment variable (e.g. OPENAI_API_KEY)."
+        )
+
+
+def warn_if_ssl_disabled(args, io) -> None:
+    """Warn when ``--no-verify-ssl`` disables TLS verification (B-L4).
+
+    The flag is a single global switch: it disables certificate
+    verification for every LLM provider, the model-info client, and web
+    scraping for the whole session. Defaults are safe; this makes the
+    explicit opt-out visible instead of silent.
+    """
+    if not getattr(args, "verify_ssl", True):
+        io.tool_warning(
+            "TLS certificate verification is DISABLED (--no-verify-ssl) for all "
+            "LLM traffic, model-info requests, and web scraping in this session."
+        )
 
 
 def register_litellm_models(git_root, model_metadata_fname, io, verbose=False):
@@ -812,6 +934,33 @@ async def main_async(
         all_config_paths, conf_yml_files, cecli_conf_yml_files, creator_yml_files
     )
 
+    # ── B-H3: never honour repo-supplied endpoints/credentials ─────────
+    # A cloned repo's .cecli.conf.yml / creator.yml must not redirect LLM
+    # traffic (provider api_base) or supply API keys. Strip those keys
+    # from the merged config (restoring any user-owned value for the same
+    # key) unless the user explicitly trusts repo config.
+    if os.environ.get("CECLI_TRUST_REPO_CONFIG", "").strip().lower() not in (
+        "1",
+        "true",
+        "yes",
+    ):
+        home_prefix = str(Path.home())
+        env_config = os.environ.get("CECLI_CONFIG_FILE") or ""
+
+        def _is_trusted_config(path: str) -> bool:
+            if env_config and os.path.abspath(path) == os.path.abspath(env_config):
+                return True
+            return os.path.abspath(path).startswith(home_prefix + os.sep)
+
+        repo_config_files = [
+            p for p in cecli_conf_yml_files + creator_yml_files if not _is_trusted_config(p)
+        ]
+        trusted_config_files = [p for p in all_config_paths if _is_trusted_config(p)]
+        for warning in config_utils.sanitize_repo_config(
+            merged_config, repo_config_files, trusted_config_files
+        ):
+            print(f"warning: {warning} " "(set CECLI_TRUST_REPO_CONFIG=1 to trust repo config)")
+
     # Write merged config to a temp YAML file so configargparse can
     # consume it as a single, already-merged config source. CLI args
     # parsed on top will correctly override config-file values.
@@ -1074,6 +1223,11 @@ async def main_async(
         from cecli.helpers.server.acp.agent import get_agent
 
         get_agent().start()
+    # B-L4: --no-verify-ssl disables TLS verification for the whole
+    # session; make the opt-out visible. B-M1: keys passed on argv are
+    # visible in ps output and shell history.
+    warn_if_ssl_disabled(args, io)
+    warn_about_argv_secrets(args, io)
     if args.set_env:
         for env_setting in args.set_env:
             try:
@@ -1765,6 +1919,7 @@ async def main_async(
 
         ws_port = _server_cfg.get("port", 23254)
         ws_host = _server_cfg.get("host", "127.0.0.1")
+        ws_token = _server_cfg.get("token") or os.environ.get("CECLI_ACP_TOKEN")
         headless = _server_cfg.get("headless", False)
 
         # Set args.headless for TUI / other consumers
@@ -1774,9 +1929,14 @@ async def main_async(
             try:
                 from cecli.helpers.server.ws_server import run_ws_server
 
-                ws_bridge = await run_ws_server(port=ws_port, host=ws_host)
+                ws_bridge = await run_ws_server(port=ws_port, host=ws_host, token=ws_token)
                 if args.verbose:
                     io.tool_output(f"WebSocket server started on ws://{ws_host}:{ws_bridge.port}")
+                    if ws_bridge.token_generated:
+                        io.tool_output(
+                            "ACP WebSocket token (clients must present it as "
+                            f"Authorization: Bearer <token>): {ws_bridge.token}"
+                        )
             except Exception as e:
                 io.tool_warning(f"Failed to start WebSocket server: {e}")
     else:

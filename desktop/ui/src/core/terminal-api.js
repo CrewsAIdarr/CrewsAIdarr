@@ -5,8 +5,11 @@ import { get_desktop_token } from './token.js';
 
 export async function get_terminal_state(bridge_id) {
   const query = bridge_id ? `?bridgeId=${encodeURIComponent(bridge_id)}` : '';
+  const headers = { Accept: 'application/json' };
+  const token = get_desktop_token();
+  if (token) headers['X-Cecli-Token'] = token;
   const response = await fetch(`/api/terminal/state${query}`, {
-    headers: { Accept: 'application/json' },
+    headers,
   });
   if (!response.ok) throw new Error(`terminal state failed (${response.status})`);
   return response.json();

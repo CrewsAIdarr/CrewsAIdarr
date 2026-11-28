@@ -10,7 +10,7 @@ from cecli.helpers.file_exclusions import GREP_EXTRA_EXCLUDE_DIRS
 from cecli.helpers.hashline import strip_hashline
 from cecli.run_cmd import run_cmd_subprocess
 from cecli.tools.utils.base_tool import BaseTool
-from cecli.tools.utils.helpers import ToolError, is_creator_coder
+from cecli.tools.utils.helpers import ToolError, is_creator_coder, redact_tool_text
 from cecli.tools.utils.output import color_markers, tool_footer, tool_header
 from cecli.tools.utils.responses import ToolResponse
 from cecli.tools.validations import ToolValidations
@@ -1438,7 +1438,9 @@ class Tool(BaseTool):
             for warning in warnings[:5]:
                 body.append(f"Warning: {_cap_line(warning)}")
             metadata = {key: value for key, value in op_result.items() if key != "_lines"}
-            response.append_result(content="\n".join(body), metadata=metadata)
+            # A-H13: match lines are file content — redact registered secrets
+            # before they enter model context.
+            response.append_result(content=redact_tool_text("\n".join(body)), metadata=metadata)
 
         return response
 

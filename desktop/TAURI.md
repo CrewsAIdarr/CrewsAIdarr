@@ -53,7 +53,7 @@ three engines.
                            │ HTTP + SSE over loopback
                  ┌─────────▼──────────┐
                  │ desktop/server.py  │  static assets, JSON API, SSE
-                 │ Python 3.10+ stdlib│
+                 │ Python 3.11+ stdlib│
                  └─────────┬──────────┘
                            │ ACP / newline-delimited JSON-RPC on stdio
                  ┌─────────▼──────────┐
@@ -185,7 +185,7 @@ sets the floor; use a current LTS release (Node 22 or 24) if you can.
 
 ### cecli and Python
 
-The bridge needs Python 3.10+ and a working `cecli` installation. For a
+The bridge needs Python 3.11+ and a working `cecli` installation. For a
 self-contained development build, `npm run runtime:install` creates
 `desktop/.runtime/venv` and installs this checkout (including the `cecli`
 console script) into it. The Rust shell prefers that interpreter, and
@@ -508,7 +508,7 @@ implemented or attempted here.
   bridge. Run `cecli --acp` in the workspace to see startup errors, and check
   that `CECLI_DESKTOP_CECLI`/`CECLI_BIN` point at a working executable.
 - **`ModuleNotFoundError` or a Python stack trace on startup.** The shell picked
-  the wrong interpreter. Set `CECLI_PYTHON` to the Python 3.10+ you use for
+  the wrong interpreter. Set `CECLI_PYTHON` to the Python 3.11+ you use for
   cecli, or fix `PATH`.
 - **Blank or flickering WebKit view under WSL.** `npm run dev` already forces
   `WEBKIT_DISABLE_DMABUF_RENDERER=1` and `WEBKIT_DISABLE_COMPOSITING_MODE=1`

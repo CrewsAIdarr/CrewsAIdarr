@@ -1,13 +1,18 @@
-import { get_desktop_token } from './token.js';
+import { event_source_url, get_desktop_token } from './token.js';
 
 /** HTTP, WebSocket and SSE helpers for the in-app browser panel. */
 
-const JSON_HEADERS = { 'Content-Type': 'application/json' };
+function json_headers() {
+  const headers = { 'Content-Type': 'application/json' };
+  const token = get_desktop_token();
+  if (token) headers['X-Cecli-Token'] = token;
+  return headers;
+}
 
 function post_json(path, body, timeout_ms = 10000) {
   return request_json(path, {
     method: 'POST',
-    headers: JSON_HEADERS,
+    headers: json_headers(),
     body: JSON.stringify(body === undefined ? {} : body),
     timeout_ms,
   });
@@ -15,7 +20,10 @@ function post_json(path, body, timeout_ms = 10000) {
 
 /** GET the browser backend state. */
 export function get_browser_state() {
-  return request_json('/api/browser/state', { headers: { Accept: 'application/json' } });
+  const headers = { Accept: 'application/json' };
+  const token = get_desktop_token();
+  if (token) headers['X-Cecli-Token'] = token;
+  return request_json('/api/browser/state', { headers });
 }
 
 /** Start the local browser process. */
@@ -83,7 +91,7 @@ export function open_browser_stream() {
 
 /** Open the legacy server-sent frame/state stream. */
 export function open_browser_sse() {
-  return new EventSource('/api/browser/stream');
+  return new EventSource(event_source_url('/api/browser/stream'));
 }
 
 /** Answer the open JavaScript dialog. */

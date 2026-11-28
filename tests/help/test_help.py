@@ -123,7 +123,7 @@ class TestHelp:
         # Don't assert it was called
 
     # @pytest.mark.skipif(
-    #     not _has_llama_index, reason="requires llama_index (install with cecli-dev[help])"
+    #     not _has_llama_index, reason="requires llama_index (install with crewsaidarr[help])"
     # )
     @pytest.mark.skip
     def test_init(self):
@@ -131,7 +131,7 @@ class TestHelp:
         assert help_inst.retriever is not None
 
     # @pytest.mark.skipif(
-    #     not _has_llama_index, reason="requires llama_index (install with cecli-dev[help])"
+    #     not _has_llama_index, reason="requires llama_index (install with crewsaidarr[help])"
     # )
     @pytest.mark.skip
     def test_ask_without_mock(self):

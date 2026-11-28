@@ -152,7 +152,10 @@ class OutputContainer(SelectableRichLog):
             # Output each wrapped line
             for wrapped in wrapped_line.split("\n"):
                 if wrapped.strip():
-                    self.output(wrapped, render_markdown=True)
+                    # Escape like the streaming path (C-L3): the final
+                    # buffered line is LLM-controlled text, and rendering it
+                    # unescaped would let Rich markup/style injection through.
+                    self.output(escape(wrapped), render_markdown=True)
             self._line_buffer = ""
 
     def add_user_message(self, text: str):

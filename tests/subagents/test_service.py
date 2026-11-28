@@ -1178,6 +1178,18 @@ class TestAgentInheritPrefixes:
         assert merged["allow_nested_delegation"] is True
 
     @pytest.mark.asyncio
+    async def test_ws_explicit_optout_wins(self, service):
+        """Slice A (A-H4): a ws: definition's own explicit False survives the
+        hard-set; only the parent's inherited False is overridden."""
+        service.coder.agent_config = {"allow_nested_delegation": False, "tools_paths": ["t"]}
+        self._register("ws:app", {"allow_nested_delegation": False})
+
+        merged = await self._create(service, "ws:app")
+
+        assert merged["tools_paths"] == ["t"]
+        assert merged["allow_nested_delegation"] is False
+
+    @pytest.mark.asyncio
     async def test_plain_worker_does_not_inherit(self, service):
         """A plain name never triggers the inheritance merge."""
         service.coder.agent_config = {"parent_only": 1, "allow_nested_delegation": False}

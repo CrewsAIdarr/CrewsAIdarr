@@ -7,6 +7,10 @@ import time
 
 import requests
 
+# Cache of (owner, repo, ref) -> commit SHA, so a language tried against
+# several branch names does not re-resolve the same ref.
+_RESOLVED_REFS = {}
+
 
 def get_default_branch(owner, repo):
     """Get the default branch of a GitHub repository using the API."""
@@ -19,9 +23,38 @@ def get_default_branch(owner, repo):
         return None
 
 
+def resolve_ref_to_sha(owner, repo, ref):
+    """Resolve a branch/tag name to a commit SHA via the GitHub API.
+
+    D-L2: downloads below are addressed by the resolved SHA, not by a
+    floating branch name, so a re-run fetches the exact commit that was
+    resolved and the SHA is printed for the run log. Returns None when the
+    API is unreachable, and the caller then fails closed.
+    """
+    cache_key = (owner, repo, ref)
+    if cache_key in _RESOLVED_REFS:
+        return _RESOLVED_REFS[cache_key]
+    api_url = f"https://api.github.com/repos/{owner}/{repo}/commits/{ref}"
+    try:
+        response = requests.get(api_url)
+        response.raise_for_status()
+        sha = response.json().get("sha")
+    except requests.exceptions.RequestException:
+        sha = None
+    _RESOLVED_REFS[(owner, repo, ref)] = sha
+    return sha
+
+
 def try_download_tags(owner, repo, branch, directory, output_path):
     """Try to download tags.scm from a specific branch."""
-    base_url = f"https://raw.githubusercontent.com/{owner}/{repo}/{branch}"
+    sha = resolve_ref_to_sha(owner, repo, branch)
+    if not sha:
+        print(
+            f"Could not resolve {owner}/{repo}@{branch} to a commit; refusing to download from a floating ref"
+        )
+        return False
+    print(f"Resolved {owner}/{repo}@{branch} to {sha}")
+    base_url = f"https://raw.githubusercontent.com/{owner}/{repo}/{sha}"
     if directory:
         tags_url = f"{base_url}/{directory}/queries/tags.scm"
     else:

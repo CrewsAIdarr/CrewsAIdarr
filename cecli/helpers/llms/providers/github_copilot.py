@@ -29,6 +29,54 @@ COPILOT_CLIENT_ID = "Iv1.b507a08c87ecfe98"
 COPILOT_TOKEN_DIR = os.path.expanduser("~/.config/litellm/github_copilot")
 COPILOT_TIMEOUT = 120.0
 
+
+def ensure_private_dir(path: str) -> str:
+    """Create ``path`` (if needed) as a 0700 directory.
+
+    The Copilot token dir holds a live OAuth access token and a cached API
+    key; it must not be world-readable (B-H1). Existing dirs are tightened
+    too, since ``os.makedirs(mode=...)`` only applies the mode on creation.
+    """
+    os.makedirs(path, exist_ok=True)
+    try:
+        os.chmod(path, 0o700)
+    except OSError:
+        pass
+    return path
+
+
+def write_secret_file(path: str, text: str) -> str:
+    """Write ``text`` to ``path`` with 0600 permissions (B-H1).
+
+    The file is created with ``os.open(..., 0o600)`` so there is no window
+    where a secret sits at the process umask, and an existing file with
+    loose permissions is tightened after the write.
+    """
+    parent = os.path.dirname(path)
+    if parent:
+        ensure_private_dir(parent)
+    fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8") as f:
+            f.write(text)
+    except BaseException:
+        try:
+            os.close(fd)
+        except OSError:
+            pass
+        raise
+    try:
+        os.chmod(path, 0o600)
+    except OSError:
+        pass
+    return path
+
+
+def write_secret_json(path: str, payload: Dict[str, Any]) -> str:
+    """Write ``payload`` as JSON to ``path`` with 0600 permissions (B-H1)."""
+    return write_secret_file(path, json.dumps(payload))
+
+
 #: Refresh the Copilot API key when it is within this many seconds of
 #: expiring, so a key never dies mid-request.
 COPILOT_REFRESH_LEEWAY = 300.0  # 5 minutes
@@ -46,6 +94,7 @@ class CopilotAuthenticator:
 
     def __init__(self) -> None:
         self.token_dir = os.getenv("GITHUB_COPILOT_TOKEN_DIR", COPILOT_TOKEN_DIR)
+        ensure_private_dir(self.token_dir)
         self.access_token_file = os.path.join(self.token_dir, "access-token")
         self.api_key_file = os.path.join(self.token_dir, "api-key.json")
 
@@ -76,11 +125,9 @@ class CopilotAuthenticator:
 
         try:
             info = self._refresh_api_key()
-            os.makedirs(self.token_dir, exist_ok=True)
             info["refreshed_at"] = time.time()
 
-            with open(self.api_key_file, "w") as f:
-                json.dump(info, f)
+            write_secret_json(self.api_key_file, info)
 
             return info.get("token")
         except Exception:
@@ -126,7 +173,15 @@ class CopilotAuthenticator:
         data = resp.json()
 
         if "token" not in data:
-            raise RuntimeError(f"API key response missing token: {data}")
+            # B-L5: never embed the provider response body in the exception
+            # (it propagates into tracebacks/logs); field names are enough
+            # to diagnose a shape change.
+            fields = (
+                ", ".join(sorted(str(key) for key in data))
+                if isinstance(data, dict)
+                else type(data).__name__
+            )
+            raise RuntimeError(f"API key response missing token: fields: {fields}")
 
         return data
 
@@ -161,10 +216,7 @@ class CopilotAuthenticator:
             data = poll.json()
 
             if "access_token" in data:
-                os.makedirs(self.token_dir, exist_ok=True)
-
-                with open(self.access_token_file, "w") as f:
-                    f.write(data["access_token"])
+                write_secret_file(self.access_token_file, data["access_token"])
 
                 return data["access_token"]
 
@@ -287,5 +339,8 @@ __all__ = [
     "copilot_api_key",
     "copilot_api_base",
     "copilot_headers",
+    "ensure_private_dir",
     "GithubCopilotProvider",
+    "write_secret_file",
+    "write_secret_json",
 ]

@@ -352,10 +352,15 @@ def _poll_access_token(device_code: str) -> dict[str, Any]:
 
 
 def _store_access_token(token: str) -> None:
-    """Write the GitHub access token where the Copilot provider expects it."""
+    """Write the GitHub access token where the Copilot provider expects it.
+
+    B-H1: the token file is written 0600 in a 0700 dir (see
+    ``github_copilot.write_secret_file``), never with the process umask.
+    """
+    from cecli.helpers.llms.providers.github_copilot import write_secret_file
+
     auth = _copilot_authenticator()
-    Path(auth.token_dir).mkdir(parents=True, exist_ok=True)
-    Path(auth.access_token_file).write_text(token, encoding="utf-8")
+    write_secret_file(auth.access_token_file, token)
 
 
 def _refresh_copilot_key() -> str | None:

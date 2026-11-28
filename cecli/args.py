@@ -132,11 +132,19 @@ def get_parser(default_config_files, git_root):
     group = parser.add_argument_group("API Keys and settings")
     group.add_argument(
         "--openai-api-key",
-        help="Specify the OpenAI API key",
+        help=(
+            "Specify the OpenAI API key (prefer the OPENAI_API_KEY environment "
+            "variable: a key passed on the command line is visible in process "
+            "listings and shell history)"
+        ),
     )
     group.add_argument(
         "--anthropic-api-key",
-        help="Specify the Anthropic API key",
+        help=(
+            "Specify the Anthropic API key (prefer the ANTHROPIC_API_KEY "
+            "environment variable: a key passed on the command line is visible "
+            "in process listings and shell history)"
+        ),
     )
     group.add_argument(
         "--openai-api-base",
@@ -146,7 +154,11 @@ def get_parser(default_config_files, git_root):
         "--set-env",
         action="append",
         metavar="ENV_VAR_NAME=value",
-        help="Set an environment variable (to control API settings, can be used multiple times)",
+        help=(
+            "Set an environment variable (to control API settings, can be used multiple times). "
+            "Prefer real environment variables for secrets: values passed here are visible "
+            "in process listings and shell history"
+        ),
         default=[],
     )
     group.add_argument(
@@ -155,7 +167,9 @@ def get_parser(default_config_files, git_root):
         metavar="PROVIDER=KEY",
         help=(
             "Set an API key for a provider (eg: --api-key provider=<key> sets"
-            " PROVIDER_API_KEY=<key>)"
+            " PROVIDER_API_KEY=<key>). Prefer the PROVIDER_API_KEY environment "
+            "variable: a key passed on the command line is visible in process "
+            "listings and shell history"
         ),
         default=[],
     )
@@ -240,7 +254,11 @@ def get_parser(default_config_files, git_root):
         "--verify-ssl",
         action=argparse.BooleanOptionalAction,
         default=True,
-        help="Verify the SSL cert when connecting to models (default: True)",
+        help=(
+            "Verify the SSL cert when connecting to models (default: True). "
+            "Disabling it (--no-verify-ssl) turns off TLS verification for "
+            "all LLM traffic, model-info requests, and web scraping"
+        ),
     )
     group.add_argument(
         "--timeout",

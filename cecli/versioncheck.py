@@ -21,7 +21,7 @@ async def install_from_main_branch(io):
         io,
         None,
         "Install the development version of cecli from the main branch?",
-        ["git+https://github.com/cecli-dev/cecli.git"],
+        ["git+https://github.com/CrewsAIdarr/CrewsAIdarr.git"],
         self_update=True,
     )
 
@@ -60,7 +60,7 @@ async def check_version(io, just_check=False, verbose=False, upgrade=False):
     import requests
 
     try:
-        response = requests.get("https://pypi.org/pypi/cecli-dev/json")
+        response = requests.get("https://pypi.org/pypi/crewsaidarr/json")
         data = response.json()
         latest_version = data["info"]["version"]
         current_version = cecli.__version__

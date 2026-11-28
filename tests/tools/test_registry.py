@@ -204,7 +204,11 @@ class TestToolRegistry:
             "    SCHEMA = {'function': {'name': 'custom_tool', 'description': 'desc'}}\n"
         )
 
-        registry = ToolRegistry.build_registry({}, root=str(tmp_path))
+        # Slice A (A-H5): repo-supplied custom tools no longer load by
+        # default; this test opts in explicitly.
+        registry = ToolRegistry.build_registry(
+            {"allow_repo_custom_tools": True}, root=str(tmp_path)
+        )
         assert "custom_tool" in registry
 
 

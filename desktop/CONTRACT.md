@@ -8,7 +8,7 @@ Lit client built from `ui/` with Vite.
 
 ```
 desktop/
-  server.py            Python 3.10+ stdlib only; HTTP + SSE <-> ACP stdio bridge
+  server.py            Python 3.11+ stdlib only; HTTP + SSE <-> ACP stdio bridge
   ui/index.html        Vite entry document
   ui/vite.config.js    root=ui/, dev proxy for /api, build output ../static
   ui/src/main.js       module entry; starts the SSE session

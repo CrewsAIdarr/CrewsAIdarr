@@ -9,7 +9,11 @@ from cecli.commands.utils.helpers import (
 )
 from cecli.decoding import safe_open
 from cecli.tools.utils.base_tool import BaseTool
-from cecli.tools.utils.helpers import ToolError, parse_arg_as_list
+from cecli.tools.utils.helpers import (
+    ToolError,
+    enforce_path_within_root,
+    parse_arg_as_list,
+)
 from cecli.tools.utils.output import color_markers, tool_footer, tool_header
 from cecli.tools.utils.responses import ToolResponse
 from cecli.tools.validations import ToolValidations
@@ -251,7 +255,7 @@ class Tool(BaseTool):
             response.append_result(cls._view(coder, f))
         for f in editable_files:
             try:
-                abs_path = coder.abs_root_path(f)
+                abs_path = enforce_path_within_root(coder, coder.abs_root_path(f))
             except Exception:
                 abs_path = None
             if abs_path is not None and not os.path.isfile(abs_path):
@@ -407,7 +411,9 @@ class Tool(BaseTool):
     def _create(cls, coder, file_path):
         """Create a new file on the file system and make it editable in the coder's context."""
         try:
-            abs_path = coder.abs_root_path(os.path.expanduser(file_path))
+            abs_path = enforce_path_within_root(
+                coder, coder.abs_root_path(os.path.expanduser(file_path))
+            )
 
             if os.path.exists(abs_path):
                 coder.io.tool_output(f"⚠ File '{file_path}' already exists", type="tool-result")
@@ -446,8 +452,8 @@ class Tool(BaseTool):
                 command_key = parts[0]
                 filename = parts[1]
                 rel_path = coder.local_agent_folder(f"{command_key}/{filename}")
-                return coder.abs_root_path(rel_path)
-        return coder.abs_root_path(os.path.expanduser(file_path))
+                return enforce_path_within_root(coder, coder.abs_root_path(rel_path))
+        return enforce_path_within_root(coder, coder.abs_root_path(os.path.expanduser(file_path)))
 
     @classmethod
     def _load_skill(cls, coder, skill_name):
@@ -664,7 +670,7 @@ class Tool(BaseTool):
         target = paging["target"]
         page = paging["page"]
         rel_path = coder.local_agent_folder(f"{target}/{page}.txt")
-        abs_path = coder.abs_root_path(rel_path)
+        abs_path = enforce_path_within_root(coder, coder.abs_root_path(rel_path))
         with safe_open(abs_path, "r") as page_file:
             output = page_file.read()
 

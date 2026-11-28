@@ -41,7 +41,7 @@ awk 'BEGIN{n=0} /^---$/{n++; next} n>=2{print}' index.html > "$SITE/index.html"
 echo "==> Compiling styles.scss"
 mkdir -p "$SITE/assets"
 awk 'BEGIN{n=0} /^---$/{n++; next} n>=2{print}' assets/styles.scss > /tmp/cecli_styles.scss
-npx -y sass --load-path _sass --style=compressed /tmp/cecli_styles.scss "$SITE/assets/styles.css"
+npx -y sass@1.108.2 --load-path _sass --style=compressed /tmp/cecli_styles.scss "$SITE/assets/styles.css"
 
 # 4. Copy static assets (excluding scss sources and _sass partials)
 echo "==> Copying static assets"
@@ -51,5 +51,10 @@ find assets -type f ! -name '*.scss' ! -path '*/_sass/*' -exec cp --parents {} "
 echo "==> Copying installers and share"
 cp install.sh install.ps1 "$SITE/"
 cp -r share "$SITE/share"
+
+# 6. Publish checksums for the installers so users can verify them before
+# running (D-H1). Generated from the exact bytes being published.
+echo "==> Publishing installer checksums"
+(cd "$SITE" && sha256sum install.sh > install.sh.sha256 && sha256sum install.ps1 > install.ps1.sha256)
 
 echo "==> Build complete: $SITE"
