@@ -280,6 +280,29 @@ def redact_api_keys(value: Any) -> Any:
     return value
 
 
+#: A token starting with a well-known provider prefix followed by a long
+#: key-shaped run. Used by :func:`redact_known_key_tokens` for text that
+#: was never registered (e.g. a freshly pasted key in a history file,
+#: B-L3). Deliberately prefix-gated — unlike the bare 24+ character rule,
+#: it does not match commit hashes, UUIDs, or other long identifiers.
+_KNOWN_KEY_TOKEN_RE = re.compile(
+    r"(?:sk-ant-|sk-proj-|sk-|AIzaSy|AKIA|ASIA|ghp_|gho_|ghs_|ghr_|github_pat_|"
+    r"glpat-|xox[a-z]-|gsk_|hf_|r8_|sk_live_|rk_live_|SG\.|eyJ)[A-Za-z0-9\-_./+]{16,}"
+)
+
+
+def redact_known_key_tokens(value: Any) -> Any:
+    """Replace provider-prefixed key tokens in ``value`` with ``<redacted>``.
+
+    Unlike :func:`redact_api_keys` this needs no registration: any token
+    starting with a known provider prefix (``sk-``, ``ghp_``, ``AKIA``,
+    …) is redacted. Strings only — other types pass through untouched.
+    """
+    if isinstance(value, str):
+        return _KNOWN_KEY_TOKEN_RE.sub(REDACTED, value)
+    return value
+
+
 def _scan_entries(mapping: Any, found: Set[str], expand: bool) -> None:
     """Classify and scan every entry of a nested config/env mapping."""
     if not isinstance(mapping, Mapping):

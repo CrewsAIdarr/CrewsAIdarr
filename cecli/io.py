@@ -98,6 +98,21 @@ def restore_multiline_async(func):
     return wrapper
 
 
+def _redact_text_for_history(text):
+    """Redact secrets from text before it is written to a history file (B-L3).
+
+    Applies both the registered-secret redactor (keys from config/env,
+    registered at startup) and the provider-prefix redactor (a freshly
+    pasted key that was never registered). The prefix redactor is
+    deliberately narrow — it only matches tokens starting with a known
+    provider prefix — so commit hashes, UUIDs, and other long identifiers
+    in the transcript are left alone.
+    """
+    from cecli.helpers.key_detection import redact_api_keys, redact_known_key_tokens
+
+    return redact_api_keys(redact_known_key_tokens(text))
+
+
 def without_input_history(func):
     """Decorator to temporarily disable history saving for the prompt session buffer."""
 
@@ -1208,6 +1223,10 @@ class InputOutput:
     def add_to_input_history(self, inp):
         if not self.input_history_file:
             return
+        # B-L3: a pasted API key must not land verbatim in the input
+        # history file; redact before writing (and before the in-memory
+        # recall history, for the same reason).
+        inp = _redact_text_for_history(inp)
         try:
             FileHistory(self.input_history_file).append_string(inp)
             # Also add to the in-memory history if it exists
@@ -1969,6 +1988,9 @@ class InputOutput:
         self._write_chat_history(text, linebreak=linebreak, blockquote=blockquote, strip=strip)
 
     def _write_chat_history(self, text, linebreak=False, blockquote=False, strip=True):
+        # B-L3: redact secrets (registered keys + provider-prefixed tokens)
+        # before the transcript hits disk.
+        text = _redact_text_for_history(text)
         if blockquote:
             if strip:
                 text = text.strip()

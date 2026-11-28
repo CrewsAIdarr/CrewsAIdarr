@@ -12,6 +12,7 @@ so failed provider requests stay diagnosable after the fact.
 from __future__ import annotations
 
 import os
+import re
 import ssl
 import threading
 import time
@@ -108,9 +109,19 @@ def _append_error_record(response: Any, body: str) -> None:
     if len(body) > _MAX_LOGGED_BODY:
         body = f"{body[:_MAX_LOGGED_BODY]}\n<truncated>"
 
+    # B-M4: a provider error body (or a key-in-query request URL) can echo
+    # credentials; redact registered secrets and credential-named query
+    # parameters before anything reaches disk. Unregistered secrets are
+    # not caught — register keys at startup (main does) for full coverage.
+    from cecli.helpers.key_detection import redact_api_keys
+
+    url = _redact_credential_query_params(str(getattr(request, "url", "?")))
+    body = redact_api_keys(body)
+    url = redact_api_keys(url)
+
     record = (
         f"{time.strftime('%Y-%m-%d %H:%M:%S')} "
-        f"{getattr(request, 'method', '?')} {getattr(request, 'url', '?')} -> "
+        f"{getattr(request, 'method', '?')} {url} -> "
         f"{response.status_code}\n{body}\n{'-' * 80}\n"
     )
 
@@ -122,6 +133,17 @@ def _append_error_record(response: Any, body: str) -> None:
 
     except Exception:
         pass
+
+
+_CREDENTIAL_QUERY_RE = re.compile(
+    r"([?&][^=&]*?(?:api[_-]?key|token|secret|password|passwd|auth)[^=&]*=)[^&]*",
+    re.IGNORECASE,
+)
+
+
+def _redact_credential_query_params(url: str) -> str:
+    """Replace credential-named query-parameter values in ``url`` (B-M4)."""
+    return _CREDENTIAL_QUERY_RE.sub(r"\1<redacted>", url)
 
 
 __all__ = [

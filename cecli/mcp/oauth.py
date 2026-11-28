@@ -1,4 +1,5 @@
 import asyncio
+import html
 import http.server
 import json
 import os
@@ -17,6 +18,54 @@ from cecli.decoding import safe_open
 # How long ``ensure_started`` waits for the callback listener to bind before
 # giving up so the browser redirect can't race the listener coming up.
 CALLBACK_BIND_TIMEOUT_SECONDS = 5
+
+
+def oauth_error_page(error: str, error_desc: str) -> str:
+    """Render the OAuth failure page with reflected fields escaped (B-L2).
+
+    ``error`` / ``error_description`` come from the OAuth provider's
+    redirect query string and were previously interpolated into HTML
+    unescaped (reflected content on a localhost page).
+    """
+    return (
+        "<html><body><h1>Authentication Failed</h1>"
+        f"<p>{html.escape(error)}: {html.escape(error_desc)}</p></body></html>"
+    )
+
+
+def _write_json_0600(path: Path, data: dict) -> None:
+    """Atomically write ``data`` as JSON to ``path`` with 0600 perms (B-L2).
+
+    The file is created with ``os.open(..., 0o600)`` in the destination
+    directory and moved into place, so there is no window where the token
+    file exists at the process umask (the old code wrote then chmodded).
+    """
+    parent = path.parent
+    parent.mkdir(parents=True, exist_ok=True)
+    try:
+        os.chmod(parent, 0o700)
+    except OSError:
+        pass
+    tmp_path = parent / f".{path.name}.tmp-{os.getpid()}"
+    fd = os.open(tmp_path, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8") as f:
+            json.dump(data, f, indent=2)
+    except BaseException:
+        try:
+            os.close(fd)
+        except OSError:
+            pass
+        try:
+            os.unlink(tmp_path)
+        except OSError:
+            pass
+        raise
+    try:
+        os.chmod(tmp_path, 0o600)
+    except OSError:
+        pass
+    os.replace(tmp_path, path)
 
 
 def create_oauth_callback_server(port, path="/callback") -> Tuple[
@@ -71,10 +120,7 @@ def create_oauth_callback_server(port, path="/callback") -> Tuple[
                     self.send_response(400)
                     self.send_header("Content-type", "text/html")
                     self.end_headers()
-                    self.wfile.write(
-                        "<html><body><h1>Authentication Failed</h1>"
-                        f"<p>{error}: {error_desc}</p></body></html>".encode()
-                    )
+                    self.wfile.write(oauth_error_page(error, error_desc).encode())
                     callback_received.set()
                 else:
                     self.send_response(400)
@@ -174,6 +220,11 @@ def get_token_file_path():
     """Get the path to the MCP OAuth tokens file."""
     config_dir = Path.home() / ".cecli"
     config_dir.mkdir(parents=True, exist_ok=True)
+    try:
+        # B-L2: ~/.cecli holds OAuth tokens; keep the directory private.
+        os.chmod(config_dir, 0o700)
+    except OSError:
+        pass
     return config_dir / "mcp-oauth-tokens.json"
 
 
@@ -198,10 +249,8 @@ def save_mcp_oauth_token(server_name, token_data):
 
     token_file = get_token_file_path()
     try:
-        with safe_open(token_file, "w") as f:
-            json.dump(tokens, f, indent=2)
-        # Set restrictive permissions (owner read/write only)
-        os.chmod(token_file, 0o600)
+        # B-L2: atomic 0600 write (no post-write chmod race window).
+        _write_json_0600(token_file, tokens)
     except Exception as e:
         raise Exception(f"Failed to save OAuth token: {e}")
 
@@ -210,10 +259,8 @@ def save_mcp_oauth_tokens(tokens_dict):
     """Save all OAuth tokens to file."""
     token_file = get_token_file_path()
     try:
-        with safe_open(token_file, "w") as f:
-            json.dump(tokens_dict, f, indent=2)
-        # Set restrictive permissions (owner read/write only)
-        os.chmod(token_file, 0o600)
+        # B-L2: atomic 0600 write (no post-write chmod race window).
+        _write_json_0600(token_file, tokens_dict)
     except Exception as e:
         raise Exception(f"Failed to save OAuth tokens: {e}")
 
