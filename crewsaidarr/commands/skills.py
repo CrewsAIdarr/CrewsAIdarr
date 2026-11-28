@@ -1,11 +1,11 @@
 """/skills — manage skills (list, load, include, exclude, remove, import).
 
-Subcommands are dispatched to helper functions in ``cecli.commands.skills_helpers``.
+Subcommands are dispatched to helper functions in ``crewsaidarr.commands.skills_helpers``.
 """
 
 from typing import List
 
-from cecli.commands.utils.base_command import BaseCommand
+from crewsaidarr.commands.utils.base_command import BaseCommand
 
 
 class SkillsCommand(BaseCommand):
@@ -15,12 +15,12 @@ class SkillsCommand(BaseCommand):
     SUBCOMMANDS = ("list", "load", "include", "exclude", "remove", "import")
     NAME_SUBCOMMANDS = ("load", "include", "exclude", "remove")
     HELPER_MODULES = {
-        "list": "cecli.commands.skills_helpers.list",
-        "load": "cecli.commands.skills_helpers.load",
-        "include": "cecli.commands.skills_helpers.include",
-        "exclude": "cecli.commands.skills_helpers.exclude",
-        "remove": "cecli.commands.skills_helpers.remove",
-        "import": "cecli.commands.skills_helpers.import_skill",
+        "list": "crewsaidarr.commands.skills_helpers.list",
+        "load": "crewsaidarr.commands.skills_helpers.load",
+        "include": "crewsaidarr.commands.skills_helpers.include",
+        "exclude": "crewsaidarr.commands.skills_helpers.exclude",
+        "remove": "crewsaidarr.commands.skills_helpers.remove",
+        "import": "crewsaidarr.commands.skills_helpers.import_skill",
     }
     ALIASES = {
         "list-skills": "list",
@@ -119,7 +119,7 @@ class SkillsCommand(BaseCommand):
         help_text += "loading.\n"
         help_text += "\n"
         help_text += (
-            "Skills are looked up in the cecli community registry first, then on skills.sh.\n"
+            "Skills are looked up in the crewsaidarr community registry first, then on skills.sh.\n"
         )
         help_text += "The imported skill is added to the current session like /skills include.\n"
         return help_text

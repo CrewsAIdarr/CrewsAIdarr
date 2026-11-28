@@ -1,5 +1,5 @@
 {
-  "name": "cecli-website",
+  "name": "crewsaidarr-website",
   "private": true,
   "scripts": {
     "build": "docmd build",

@@ -20,7 +20,7 @@ def get_active_coder(coder):
     sub-agent is in the foreground its queue is targeted, otherwise the
     primary coder's queue is used.
     """
-    from cecli.helpers.agents.service import AgentService
+    from crewsaidarr.helpers.agents.service import AgentService
 
     try:
         service = AgentService.get_instance(coder)
@@ -208,7 +208,7 @@ def nested_command_completions(coder, text: str) -> list:
     if not text or not text.startswith("/"):
         return []
 
-    from cecli.commands.utils.registry import CommandRegistry
+    from crewsaidarr.commands.utils.registry import CommandRegistry
 
     first_space = text.find(" ")
     if first_space == -1:

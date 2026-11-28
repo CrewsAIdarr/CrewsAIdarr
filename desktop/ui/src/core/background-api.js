@@ -23,7 +23,7 @@ export async function fetch_background_output(bridge_id, command_key) {
 function background_headers() {
   const headers = { 'Content-Type': 'application/json' };
   const token = get_desktop_token();
-  if (token) headers['X-Cecli-Token'] = token;
+  if (token) headers['X-Crewsaidarr-Token'] = token;
   return headers;
 }
 

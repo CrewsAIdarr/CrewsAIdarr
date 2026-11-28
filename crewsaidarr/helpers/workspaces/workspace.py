@@ -1,7 +1,7 @@
 """Workspace manager supporting clone and local layouts.
 
 - **clone** — projects with a ``repo:`` URL are cloned under
-  ``~/.cecli/workspaces/{name}/{project}/main``; the working directory is the
+  ``~/.crewsaidarr/workspaces/{name}/{project}/main``; the working directory is the
   workspace root.
 - **local** — projects point at existing on-disk git roots via ``path:``; the
   working directory is the primary project's git root.
@@ -31,7 +31,7 @@ class WorkspaceManager:
         self.layout = workspace_layout(config)
 
         if self.layout == "clone":
-            self.path = Path(os.path.expanduser(f"~/.cecli/workspaces/{workspace_name}"))
+            self.path = Path(os.path.expanduser(f"~/.crewsaidarr/workspaces/{workspace_name}"))
         elif root is not None:
             self.path = Path(root).resolve()
         else:

@@ -10,7 +10,7 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
-from cecli.helpers.app_harness import interop  # noqa: E402
+from crewsaidarr.helpers.app_harness import interop  # noqa: E402
 
 
 def _completed(command, returncode=0, stdout=b"", stderr=b""):
@@ -129,7 +129,7 @@ def test_maybe_forward_runs_child_and_strips_flags(monkeypatch):
     assert calls[0][0] == [
         "/mnt/c/Python/python.exe",
         "-m",
-        "cecli.helpers.app_harness.cli",
+        "crewsaidarr.helpers.app_harness.cli",
         "--window",
         "Book1",
         "state",
@@ -171,7 +171,7 @@ def test_forwarded_script_reads_from_a_windows_temp_file(monkeypatch):
     monkeypatch.setattr(
         interop,
         "_windows_temp_script",
-        lambda data: (r"C:\Temp\cecli-script.py", "/mnt/c/Temp/cecli-script.py"),
+        lambda data: (r"C:\Temp\crewsaidarr-script.py", "/mnt/c/Temp/crewsaidarr-script.py"),
     )
     removed = []
     monkeypatch.setattr(interop, "_remove_temp", lambda path: removed.append(path))
@@ -186,9 +186,9 @@ def test_forwarded_script_reads_from_a_windows_temp_file(monkeypatch):
 
     interop.maybe_forward(["--interop"])
 
-    assert calls[0][0][-1] == r"C:\Temp\cecli-script.py"
+    assert calls[0][0][-1] == r"C:\Temp\crewsaidarr-script.py"
     assert calls[0][1]["input"] is None
-    assert removed == ["/mnt/c/Temp/cecli-script.py"]
+    assert removed == ["/mnt/c/Temp/crewsaidarr-script.py"]
 
 
 def test_forwarded_script_falls_back_to_piped_stdin(monkeypatch):
@@ -266,7 +266,7 @@ def test_discover_uses_env_override(monkeypatch):
     monkeypatch.setattr(interop, "_capture", fake_capture)
 
     assert interop.discover_windows_python() == "/mnt/c/Python311/python.exe"
-    assert calls == [["/mnt/c/Python311/python.exe", "-c", "import cecli.helpers.app_harness.cli"]]
+    assert calls == [["/mnt/c/Python311/python.exe", "-c", "import crewsaidarr.helpers.app_harness.cli"]]
 
 
 def test_discover_falls_back_to_venv(monkeypatch):
@@ -301,7 +301,7 @@ def test_discover_rejects_interpreters_that_cannot_import(monkeypatch):
     monkeypatch.setattr(interop, "_queried_python_paths", lambda: [])
 
     def fake_capture(argv, timeout):
-        return None, "ModuleNotFoundError: cecli"
+        return None, "ModuleNotFoundError: crewsaidarr"
 
     monkeypatch.setattr(interop, "_capture", fake_capture)
 
@@ -349,7 +349,7 @@ def test_windows_temp_script_requires_a_windows_path(monkeypatch, tmp_path):
     monkeypatch.setattr(interop, "_windows_temp_dir", lambda: str(tmp_path))
     # Simulate a temp path that cannot be converted to a Windows path,
     # regardless of whether the test host is Windows or WSL.
-    monkeypatch.setattr(interop, "_to_windows_path", lambda path: "/tmp/cecli-interop.py")
+    monkeypatch.setattr(interop, "_to_windows_path", lambda path: "/tmp/crewsaidarr-interop.py")
 
     assert interop._windows_temp_script(b"print(1)") is None
 
@@ -357,7 +357,7 @@ def test_windows_temp_script_requires_a_windows_path(monkeypatch, tmp_path):
 def test_to_wsl_path_converts_drive_letters(monkeypatch):
     monkeypatch.setattr(interop, "_wslpath", lambda flag, path: None)
 
-    assert interop._to_wsl_path(r"D:\work\cecli") == "/mnt/d/work/cecli"
+    assert interop._to_wsl_path(r"D:\work\crewsaidarr") == "/mnt/d/work/crewsaidarr"
     assert interop._to_wsl_path("/mnt/c/keep") == "/mnt/c/keep"
     assert interop._to_wsl_path("") is None
 

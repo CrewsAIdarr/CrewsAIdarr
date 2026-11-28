@@ -1,5 +1,5 @@
 """
-Background command management for cecli.
+Background command management for crewsaidarr.
 
 Provides a static BackgroundCommandManager class for running shell commands
 in the background and capturing their output for injection into chat streams.
@@ -17,7 +17,7 @@ from typing import Any, Dict, List, Optional, Tuple
 
 import xxhash
 
-from cecli.decoding import safe_open
+from crewsaidarr.decoding import safe_open
 
 try:
     import pty

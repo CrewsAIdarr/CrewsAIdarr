@@ -10,17 +10,17 @@ Model aliases allow you to create shorthand names for models you frequently use.
 
 ## Command Line Usage
 
-You can define aliases when launching cecli using the `--alias` option:
+You can define aliases when launching crewsaidarr using the `--alias` option:
 
 ```bash
-cecli --alias "fast:gpt-5-mini" --alias "smart:anthropic/claude-opus-5"
+crewsaidarr --alias "fast:gpt-5-mini" --alias "smart:anthropic/claude-opus-5"
 ```
 
 Multiple aliases can be defined by using the `--alias` option multiple times. Each alias definition should be in the format `alias:model-name`.
 
 ## Configuration File
 
-Of course, you can also define aliases in your [`.cecli.conf.yml` file](conf.html):
+Of course, you can also define aliases in your [`.crewsaidarr.conf.yml` file](conf.html):
 
 ```yaml
 alias:
@@ -34,14 +34,14 @@ alias:
 Once defined, you can use the alias instead of the full model name from the command line:
 
 ```bash
-cecli --model fast  # Uses gpt-5-mini
-cecli --model smart  # Uses anthropic/claude-opus-5
+crewsaidarr --model fast  # Uses gpt-5-mini
+crewsaidarr --model smart  # Uses anthropic/claude-opus-5
 ```
 
 Or with the `/model` command in-chat:
 
 ```
-cecli v1.0.0
+crewsaidarr v1.0.0
 Main model: moonshotai/kimi-k3 with diff edit format, prompt cache, infinite output
 Weak model: gpt-5.6-luna
 Git repo: .git with 406 files
@@ -49,12 +49,12 @@ Repo-map: using 4096 tokens, files refresh
 ─────────────────────────────────────────────────────────────────────────────────────────────────────
 > /model fast
 
-cecli v1.0.0
+crewsaidarr v1.0.0
 Main model: gpt-5-mini with diff edit format
 ─────────────────────────────────────────────────────────────────────────────────────────────────────
 diff> /model smart
 
-cecli v1.0.0
+crewsaidarr v1.0.0
 Main model: anthropic/claude-opus-5 with diff edit format
 ─────────────────────────────────────────────────────────────────────────────────────────────────────
 >

@@ -1,8 +1,8 @@
-from cecli.tools.utils.base_tool import BaseTool
-from cecli.tools.utils.helpers import ToolError, enforce_path_within_root
-from cecli.tools.utils.output import tool_footer, tool_header
-from cecli.tools.utils.responses import ToolResponse
-from cecli.tools.validations import ToolValidations
+from crewsaidarr.tools.utils.base_tool import BaseTool
+from crewsaidarr.tools.utils.helpers import ToolError, enforce_path_within_root
+from crewsaidarr.tools.utils.output import tool_footer, tool_header
+from crewsaidarr.tools.utils.responses import ToolResponse
+from crewsaidarr.tools.validations import ToolValidations
 
 
 class Tool(BaseTool):
@@ -201,7 +201,7 @@ class Tool(BaseTool):
 
     @classmethod
     def format_output(cls, coder, mcp_server, tool_response):
-        from cecli.tools.utils.output import color_markers
+        from crewsaidarr.tools.utils.output import color_markers
 
         color_start, color_end = color_markers(coder)
 

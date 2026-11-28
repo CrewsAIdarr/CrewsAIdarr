@@ -3,19 +3,19 @@ import re
 from pathlib import Path
 from typing import List
 
-from cecli.commands.utils.base_command import BaseCommand
-from cecli.commands.utils.helpers import (
+from crewsaidarr.commands.utils.base_command import BaseCommand
+from crewsaidarr.commands.utils.helpers import (
     format_command_result,
     get_file_completions,
     parse_quoted_filenames,
     quote_filename,
 )
-from cecli.utils import is_image_file, run_fzf, safe_relpath
+from crewsaidarr.utils import is_image_file, run_fzf, safe_relpath
 
 
 class AddCommand(BaseCommand):
     NORM_NAME = "add"
-    DESCRIPTION = "Add files to the chat so cecli can edit them or review them in detail"
+    DESCRIPTION = "Add files to the chat so crewsaidarr can edit them or review them in detail"
     show_completion_notification = False
 
     @classmethod
@@ -43,7 +43,7 @@ class AddCommand(BaseCommand):
                 fname = Path(coder.root) / word
 
             if coder.repo and coder.repo.ignored_file(fname) and not coder.add_gitignore_files:
-                io.tool_warning(f"Skipping {fname} due to cecli.ignore or --subtree-only.")
+                io.tool_warning(f"Skipping {fname} due to crewsaidarr.ignore or --subtree-only.")
                 continue
 
             if fname.exists():
@@ -169,7 +169,7 @@ class AddCommand(BaseCommand):
             map_tokens = 0
             map_mul_no_files = 1
 
-        from cecli.commands import SwitchCoderSignal
+        from crewsaidarr.commands import SwitchCoderSignal
 
         raise SwitchCoderSignal(
             edit_format=coder.edit_format,
@@ -261,7 +261,7 @@ class AddCommand(BaseCommand):
         help_text += "  /add main.py      # Add main.py\n"
         help_text += '  /add "file with spaces.py"  # Add file with spaces\n'
         help_text += (
-            "\nThis command adds files to the chat so cecli can edit them or review them in"
+            "\nThis command adds files to the chat so crewsaidarr can edit them or review them in"
             " detail.\n"
         )
         help_text += "If a file doesn't exist, you'll be asked if you want to create it.\n"
@@ -297,7 +297,7 @@ class AddCommand(BaseCommand):
     @classmethod
     def _add_blocked_message(cls, coder, matched_file: str) -> str | None:
         """
-        Explain why /add refused a path. Distinguishes .gitignore vs .cecli.ignore when possible.
+        Explain why /add refused a path. Distinguishes .gitignore vs .crewsaidarr.ignore when possible.
         """
         if not coder.repo or coder.add_gitignore_files:
             return None
@@ -313,26 +313,26 @@ class AddCommand(BaseCommand):
             )
 
         gitignore_hit = False
-        cecli_hit = False
+        crewsaidarr_hit = False
         if hasattr(git_repo, "_is_gitignored_by_pathspec"):
             try:
                 gitignore_hit = bool(git_repo._is_gitignored_by_pathspec(rel))
             except (ValueError, OSError):
                 gitignore_hit = False
 
-        ignore_file = getattr(git_repo, "cecli_ignore_file", None) or getattr(
+        ignore_file = getattr(git_repo, "crewsaidarr_ignore_file", None) or getattr(
             git_repo, "aider_ignore_file", None
         )
         if ignore_file and Path(ignore_file).is_file() and hasattr(git_repo, "ignored_file_raw"):
             try:
-                cecli_hit = bool(git_repo.ignored_file_raw(rel))
+                crewsaidarr_hit = bool(git_repo.ignored_file_raw(rel))
             except (ValueError, OSError):
-                cecli_hit = False
+                crewsaidarr_hit = False
 
-        if cecli_hit and not gitignore_hit:
+        if crewsaidarr_hit and not gitignore_hit:
             return (
                 f"Can't add {display}: blocked by {Path(ignore_file).name} "
-                "(cecli ignore rules), not .gitignore."
+                "(crewsaidarr ignore rules), not .gitignore."
             )
         if gitignore_hit:
             return (
@@ -341,6 +341,6 @@ class AddCommand(BaseCommand):
             )
         return (
             f"Can't add {display}: excluded by ignore rules for this session "
-            "(.gitignore and/or cecli ignore). "
+            "(.gitignore and/or crewsaidarr ignore). "
             "Confirm the project folder is the git root that contains this file."
         )

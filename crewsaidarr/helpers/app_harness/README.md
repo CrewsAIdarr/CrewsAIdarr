@@ -49,20 +49,20 @@ server-side; call `wait_for_value` or read the control back after a short pause.
 ## App recipes
 
 Recipes capture the selectors, key chords, and traps for one application. They are
-YAML files; bundled defaults live in `cecli/helpers/app_harness/recipes/defaults/`
+YAML files; bundled defaults live in `crewsaidarr/helpers/app_harness/recipes/defaults/`
 (`excel.yml`, `libreoffice.yml`), and users or projects can drop `.yml` files into:
 
-1. `~/.cecli/app-recipes/`
+1. `~/.crewsaidarr/app-recipes/`
 2. `~/.agents/app-recipes/`
-3. `<project>/cecli/app-recipes/`
-4. `<project>/.cecli/app-recipes/`
+3. `<project>/crewsaidarr/app-recipes/`
+4. `<project>/.crewsaidarr/app-recipes/`
 5. `<project>/.agents/app-recipes/`
 
 Later files override earlier ones with the same `key`. `.yaml` and `.json` are also
 accepted; `.yml` is the preferred and creator-generated format.
 
 ```python
-from cecli.helpers.app_harness import recipes
+from crewsaidarr.helpers.app_harness import recipes
 
 print(recipes.list_apps())
 print(recipes.help_text("excel"))

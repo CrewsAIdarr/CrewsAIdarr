@@ -1,4 +1,4 @@
-"""Unit tests for cecli/helpers/server/ws_server.py — WebSocket signal bridge."""
+"""Unit tests for crewsaidarr/helpers/server/ws_server.py — WebSocket signal bridge."""
 
 from __future__ import annotations
 
@@ -9,9 +9,9 @@ import queue
 import pytest
 import websockets
 
-from cecli.helpers import queues
-from cecli.helpers.server import signals
-from cecli.helpers.server.ws_server import WebSocketSignalBridge, run_ws_server
+from crewsaidarr.helpers import queues
+from crewsaidarr.helpers.server import signals
+from crewsaidarr.helpers.server.ws_server import WebSocketSignalBridge, run_ws_server
 
 # C-M5: the ACP server requires token auth; tests use a fixed token.
 TEST_TOKEN = "acp-test-token"

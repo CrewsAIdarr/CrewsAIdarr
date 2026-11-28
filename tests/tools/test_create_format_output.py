@@ -3,7 +3,7 @@
 import json
 from types import SimpleNamespace
 
-from cecli.tools import manage_extensions
+from crewsaidarr.tools import manage_extensions
 
 
 class DummyIO:

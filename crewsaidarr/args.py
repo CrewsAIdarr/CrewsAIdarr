@@ -8,24 +8,24 @@ from pathlib import Path
 import configargparse
 import shtab
 
-from cecli import __version__
-from cecli.args_formatter import (
+from crewsaidarr import __version__
+from crewsaidarr.args_formatter import (
     DotEnvFormatter,
     MarkdownHelpFormatter,
     YamlHelpFormatter,
 )
-from cecli.deprecated_args import add_deprecated_mcp_args, add_deprecated_model_args
+from crewsaidarr.deprecated_args import add_deprecated_mcp_args, add_deprecated_model_args
 
 from .dump import dump  # noqa: F401
 
 # ── Deep-merge field sets ────────────────────────────────────────────
 # These define which config keys require special merge handling for
-# .cecli.conf.yml files (deep-merge instead of shallow-overwrite).
+# .crewsaidarr.conf.yml files (deep-merge instead of shallow-overwrite).
 
 DEEP_MERGE_LIST_FIELDS: frozenset[str] = frozenset(
     {
         # ── Top-level argparse action="append" args ──────────────────
-        # These are excluded from configargparse for .cecli.conf.yml files
+        # These are excluded from configargparse for .crewsaidarr.conf.yml files
         # (to prevent shallow overwrite), so they must be deep-merged here.
         "rules",
         "file",
@@ -89,7 +89,7 @@ AGENT_CONFIG_LIST_FIELDS: frozenset[str] = frozenset(
 )
 
 
-def resolve_cecli_ignore_path(path_str, git_root=None):
+def resolve_crewsaidarr_ignore_path(path_str, git_root=None):
     path = Path(path_str)
     if path.is_absolute():
         return str(path)
@@ -104,16 +104,16 @@ def default_env_file(git_root):
 
 def get_parser(default_config_files, git_root):
     parser = configargparse.ArgumentParser(
-        description="cecli is AI pair programming in your terminal",
+        description="crewsaidarr is AI pair programming in your terminal",
         add_config_file_help=True,
         default_config_files=default_config_files,
         config_file_parser_class=configargparse.YAMLConfigFileParser,
-        auto_env_var_prefix="CECLI_",
+        auto_env_var_prefix="CREWSAIDARR_",
     )
     # List of valid edit formats for argparse validation & shtab completion.
     # Dynamically gather them from the registered coder classes so the list
     # stays in sync if new formats are added.
-    from cecli.coders import EDIT_FORMAT_MAP
+    from crewsaidarr.coders import EDIT_FORMAT_MAP
 
     edit_format_choices = sorted(EDIT_FORMAT_MAP.keys())
 
@@ -189,13 +189,13 @@ def get_parser(default_config_files, git_root):
     group.add_argument(
         "--model-settings-file",
         metavar="MODEL_SETTINGS_FILE",
-        default=".cecli.model.settings.yml",
-        help="Specify a file with cecli model settings for unknown models",
+        default=".crewsaidarr.model.settings.yml",
+        help="Specify a file with crewsaidarr model settings for unknown models",
     ).complete = shtab.FILE
     group.add_argument(
         "--model-metadata-file",
         metavar="MODEL_METADATA_FILE",
-        default=".cecli.model.metadata.json",
+        default=".crewsaidarr.model.metadata.json",
         help="Specify a file with context window and costs for unknown models",
     ).complete = shtab.FILE
     group.add_argument(
@@ -217,7 +217,7 @@ def get_parser(default_config_files, git_root):
     group.add_argument(
         "--model-overrides-file",
         metavar="MODEL_OVERRIDES_FILE",
-        default=".cecli.model.overrides.yml",
+        default=".crewsaidarr.model.overrides.yml",
         help=(
             "Specify a file with model tag overrides (e.g., gpt-4o:high -> reasoning_effort: high)"
         ),
@@ -395,7 +395,7 @@ def get_parser(default_config_files, git_root):
         "--custom",
         metavar="CUSTOM_JSON",
         help=(
-            "Specify cecli customizations configurations (for prompts, commands, etc.) as a JSON"
+            "Specify crewsaidarr customizations configurations (for prompts, commands, etc.) as a JSON"
             " string"
         ),
         default=None,
@@ -403,7 +403,7 @@ def get_parser(default_config_files, git_root):
     ########
     group = parser.add_argument_group("TUI Settings")
 
-    env_val = os.environ.get("CECLI_TUI")
+    env_val = os.environ.get("CREWSAIDARR_TUI")
 
     if env_val is not None and env_val.lower() == "false":
         tui_default = False
@@ -516,7 +516,7 @@ def get_parser(default_config_files, git_root):
         action=argparse.BooleanOptionalAction,
         default=False,
         help=(
-            "Encrypt saved sessions on disk (AES-256-GCM). Requires CECLI_SESSION_KEY or"
+            "Encrypt saved sessions on disk (AES-256-GCM). Requires CREWSAIDARR_SESSION_KEY or"
             " --session-key-file (default: False)"
         ),
     )
@@ -526,7 +526,7 @@ def get_parser(default_config_files, git_root):
         default=None,
         help=(
             "File containing a urlsafe-base64 32-byte session encryption key"
-            " (default: use CECLI_SESSION_KEY only)"
+            " (default: use CREWSAIDARR_SESSION_KEY only)"
         ),
     ).complete = shtab.FILE
     group.add_argument(
@@ -694,7 +694,7 @@ def get_parser(default_config_files, git_root):
         dest="map_cache_dir",
         default=".",
         help=(
-            "Directory for the repository map cache .cecli.tags.cache.v#"
+            "Directory for the repository map cache .crewsaidarr.tags.cache.v#"
             " (default: current directory)"
         ),
     )
@@ -707,10 +707,10 @@ def get_parser(default_config_files, git_root):
     ##########
     group = parser.add_argument_group("History Files")
     default_input_history_file = (
-        os.path.join(git_root, ".cecli/input.history") if git_root else ".cecli/input.history"
+        os.path.join(git_root, ".crewsaidarr/input.history") if git_root else ".crewsaidarr/input.history"
     )
     default_chat_history_file = (
-        os.path.join(git_root, ".cecli/chat.history") if git_root else ".cecli/chat.history"
+        os.path.join(git_root, ".crewsaidarr/chat.history") if git_root else ".crewsaidarr/chat.history"
     )
     group.add_argument(
         "--input-history-file",
@@ -875,24 +875,24 @@ def get_parser(default_config_files, git_root):
         "--gitignore",
         action=argparse.BooleanOptionalAction,
         default=True,
-        help="Enable/disable adding .cecli* to .gitignore (default: True)",
+        help="Enable/disable adding .crewsaidarr* to .gitignore (default: True)",
     )
     group.add_argument(
         "--add-gitignore-files",
         action=argparse.BooleanOptionalAction,
         default=False,
-        help="Enable/disable the addition of files listed in .gitignore to cecli's editing scope.",
+        help="Enable/disable the addition of files listed in .gitignore to crewsaidarr's editing scope.",
     )
-    default_cecli_ignore_file = (
-        os.path.join(git_root, ".cecli.ignore") if git_root else ".cecli.ignore"
+    default_crewsaidarr_ignore_file = (
+        os.path.join(git_root, ".crewsaidarr.ignore") if git_root else ".crewsaidarr.ignore"
     )
 
     group.add_argument(
-        "--cecli-ignore",
-        metavar="CECLI_IGNORE",
-        type=lambda path_str: resolve_cecli_ignore_path(path_str, git_root),
-        default=default_cecli_ignore_file,
-        help="Specify the cecli ignore file (default: .cecli.ignore in git root)",
+        "--crewsaidarr-ignore",
+        metavar="CREWSAIDARR_IGNORE",
+        type=lambda path_str: resolve_crewsaidarr_ignore_path(path_str, git_root),
+        default=default_crewsaidarr_ignore_file,
+        help="Specify the crewsaidarr ignore file (default: .crewsaidarr.ignore in git root)",
     ).complete = shtab.FILE
     group.add_argument(
         "--subtree-only",
@@ -917,7 +917,7 @@ def get_parser(default_config_files, git_root):
         action=argparse.BooleanOptionalAction,
         default=None,
         help=(
-            "Attribute cecli code changes in the git author name (default: True). If explicitly set"
+            "Attribute crewsaidarr code changes in the git author name (default: True). If explicitly set"
             " to True, overrides --attribute-co-authored-by precedence."
         ),
     )
@@ -926,28 +926,28 @@ def get_parser(default_config_files, git_root):
         action=argparse.BooleanOptionalAction,
         default=None,
         help=(
-            "Attribute cecli commits in the git committer name (default: True). If explicitly set"
-            " to True, overrides --attribute-co-authored-by precedence for cecli edits."
+            "Attribute crewsaidarr commits in the git committer name (default: True). If explicitly set"
+            " to True, overrides --attribute-co-authored-by precedence for crewsaidarr edits."
         ),
     )
     group.add_argument(
         "--attribute-commit-message-author",
         action=argparse.BooleanOptionalAction,
         default=False,
-        help="Prefix commit messages with 'cecli: ' if cecli authored the changes (default: False)",
+        help="Prefix commit messages with 'crewsaidarr: ' if crewsaidarr authored the changes (default: False)",
     )
     group.add_argument(
         "--attribute-commit-message-committer",
         action=argparse.BooleanOptionalAction,
         default=False,
-        help="Prefix all commit messages with 'cecli: ' (default: False)",
+        help="Prefix all commit messages with 'crewsaidarr: ' (default: False)",
     )
     group.add_argument(
         "--attribute-co-authored-by",
         action=argparse.BooleanOptionalAction,
         default=True,
         help=(
-            "Attribute cecli edits using the Co-authored-by trailer in the commit message"
+            "Attribute crewsaidarr edits using the Co-authored-by trailer in the commit message"
             " (default: True). If True, this takes precedence over default --attribute-author and"
             " --attribute-committer behavior unless they are explicitly set to True."
         ),
@@ -1038,7 +1038,7 @@ def get_parser(default_config_files, git_root):
     group.add_argument(
         "--check-update",
         action=argparse.BooleanOptionalAction,
-        help="Check for new cecli versions on launch",
+        help="Check for new crewsaidarr versions on launch",
         default=True,
     )
     group.add_argument(
@@ -1051,7 +1051,7 @@ def get_parser(default_config_files, git_root):
         "--upgrade",
         "--update",
         action="store_true",
-        help="Upgrade cecli to the latest version from PyPI",
+        help="Upgrade crewsaidarr to the latest version from PyPI",
         default=False,
     )
     group.add_argument(
@@ -1085,7 +1085,7 @@ def get_parser(default_config_files, git_root):
         "--copy-paste",
         action=argparse.BooleanOptionalAction,
         default=False,
-        help="Enable automatic copy/paste of chat between cecli and web UI (default: False)",
+        help="Enable automatic copy/paste of chat between crewsaidarr and web UI (default: False)",
     )
     group.add_argument(
         "--apply",
@@ -1244,10 +1244,10 @@ def get_parser(default_config_files, git_root):
         "-c",
         "--config",
         is_config_file=True,
-        env_var="CECLI_CONFIG_FILE",
+        env_var="CREWSAIDARR_CONFIG_FILE",
         metavar="CONFIG_FILE",
         help=(
-            "Specify the config file (default: search for .cecli.conf.yml in git root, cwd"
+            "Specify the config file (default: search for .crewsaidarr.conf.yml in git root, cwd"
             " or home directory)"
         ),
     ).complete = shtab.FILE
@@ -1328,7 +1328,7 @@ def get_parser(default_config_files, git_root):
         choices=supported_shells_list,
         help=(
             "Print shell completion script for the specified SHELL and exit. Supported shells:"
-            f" {', '.join(supported_shells_list)}. Example: cecli --shell-completions bash"
+            f" {', '.join(supported_shells_list)}. Example: crewsaidarr --shell-completions bash"
         ),
     )
 
@@ -1408,7 +1408,7 @@ def get_parser(default_config_files, git_root):
 
 def get_md_help():
     os.environ["COLUMNS"] = "70"
-    sys.argv = ["cecli"]
+    sys.argv = ["crewsaidarr"]
     parser = get_parser([], None)
 
     # This instantiates all the action.env_var values
@@ -1421,7 +1421,7 @@ def get_md_help():
 
 def get_sample_yaml():
     os.environ["COLUMNS"] = "100"
-    sys.argv = ["cecli"]
+    sys.argv = ["crewsaidarr"]
     parser = get_parser([], None)
 
     # This instantiates all the action.env_var values
@@ -1434,7 +1434,7 @@ def get_sample_yaml():
 
 def get_sample_dotenv():
     os.environ["COLUMNS"] = "120"
-    sys.argv = ["cecli"]
+    sys.argv = ["crewsaidarr"]
     parser = get_parser([], None)
 
     # This instantiates all the action.env_var values
@@ -1468,7 +1468,7 @@ def main():
                 )
                 sys.exit(1)
             parser = get_parser([], None)
-            parser.prog = "cecli"  # Set the program name on the parser
+            parser.prog = "crewsaidarr"  # Set the program name on the parser
             print(shtab.complete(parser, shell=shell))
         else:
             print("Error: Please specify a shell for completion.", file=sys.stderr)

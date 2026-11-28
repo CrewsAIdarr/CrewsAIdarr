@@ -1,8 +1,8 @@
 from typing import List
 
-import cecli.models as models
-from cecli.commands.utils.base_command import BaseCommand
-from cecli.commands.utils.helpers import format_command_result
+import crewsaidarr.models as models
+from crewsaidarr.commands.utils.base_command import BaseCommand
+from crewsaidarr.commands.utils.helpers import format_command_result
 
 
 class ModelsCommand(BaseCommand):

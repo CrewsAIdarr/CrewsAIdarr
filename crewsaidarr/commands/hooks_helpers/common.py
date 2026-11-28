@@ -3,7 +3,7 @@
 
 def hook_names(coder):
     """Return the names of every registered hook."""
-    from cecli.hooks.service import HookService
+    from crewsaidarr.hooks.service import HookService
 
     hook_manager = HookService.get_manager(coder)
     all_hooks = hook_manager.get_all_hooks()

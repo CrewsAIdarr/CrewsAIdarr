@@ -14,8 +14,8 @@ from __future__ import annotations
 
 from typing import Any
 
-from cecli.helpers import nested, responses
-from cecli.helpers.orchestration.tool_proxy import ToolProxy
+from crewsaidarr.helpers import nested, responses
+from crewsaidarr.helpers.orchestration.tool_proxy import ToolProxy
 
 
 class AgentProxy:
@@ -36,7 +36,7 @@ class AgentProxy:
         self._env = None  # Set by AgentExecutionEnv after creation
 
     def get_tool(self, tool_name: str) -> ToolProxy:
-        from cecli.tools.utils.registry import ToolRegistry
+        from crewsaidarr.tools.utils.registry import ToolRegistry
 
         name_lower = tool_name.lower()
 
@@ -166,7 +166,7 @@ class AgentProxy:
 
         Returns *default* if the path does not exist.
         """
-        from cecli.helpers import nested
+        from crewsaidarr.helpers import nested
 
         # SECURITY: Reject paths that access private/dunder attributes
         # (unless disable_security is active)
@@ -174,7 +174,7 @@ class AgentProxy:
             for segment in path.replace("[", ".").replace("]", "").split("."):
                 segment = segment.strip()
                 if segment.startswith("_") and segment != "_":
-                    from cecli.helpers.orchestration.security import SecurityError
+                    from crewsaidarr.helpers.orchestration.security import SecurityError
 
                     raise SecurityError(f"Access to private attribute '{segment}' is forbidden")
 
@@ -320,9 +320,9 @@ class AgentProxy:
         import os
         import re
 
-        from cecli.helpers.hashline import resolve_content_to_hashline_ids
-        from cecli.helpers.hashpos.hashpos import HASH_DELIMITER, HashPos
-        from cecli.tools.utils.helpers import resolve_paths
+        from crewsaidarr.helpers.hashline import resolve_content_to_hashline_ids
+        from crewsaidarr.helpers.hashpos.hashpos import HASH_DELIMITER, HashPos
+        from crewsaidarr.tools.utils.helpers import resolve_paths
 
         abs_path, rel_path = resolve_paths(self._coder, file_path)
         if not os.path.isfile(abs_path):
@@ -347,7 +347,7 @@ class AgentProxy:
 
         # Content ID passthrough: already looks like a content ID
         if HashPos.FRAGMENT_RE.match(line_content):
-            from cecli.helpers.hashline import ContentHashError, normalize_hashline
+            from crewsaidarr.helpers.hashline import ContentHashError, normalize_hashline
 
             try:
                 normalized = normalize_hashline(line_content)
@@ -396,7 +396,7 @@ class AgentProxy:
 
             await Agent.sleep(1)  # pause for 1 second
         """
-        from cecli.helpers.orchestration.safe_methods import _safe_sleep
+        from crewsaidarr.helpers.orchestration.safe_methods import _safe_sleep
 
         await _safe_sleep(seconds)
 
@@ -407,7 +407,7 @@ class AgentProxy:
 
             tools = Agent.allowed_tools()
         """
-        from cecli.helpers import nested
+        from crewsaidarr.helpers import nested
 
         tool_names = []
         tool_list = self._coder.get_tool_list()

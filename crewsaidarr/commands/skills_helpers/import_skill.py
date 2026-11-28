@@ -1,4 +1,4 @@
-from cecli.commands.utils.helpers import format_command_result
+from crewsaidarr.commands.utils.helpers import format_command_result
 
 
 async def cmd_import(io, coder, args):
@@ -25,7 +25,7 @@ async def cmd_import(io, coder, args):
         io.tool_output("Skills manager is not initialized. Skills may not be configured.")
         return format_command_result(io, "import-skill", "Skills manager is not initialized")
 
-    from cecli.helpers.extensions.skills_importer import (
+    from crewsaidarr.helpers.extensions.skills_importer import (
         add_skill_to_config,
         install_skill,
     )
@@ -55,7 +55,7 @@ def get_completions(io, coder):
     candidates = ["--global"]
 
     try:
-        from cecli.helpers.extensions.skills_importer import get_registry_skills
+        from crewsaidarr.helpers.extensions.skills_importer import get_registry_skills
 
         candidates.extend(get_registry_skills())
     except Exception:

@@ -11,11 +11,11 @@ nav_order: 900
 Model foobar: Unknown context window size and costs, using sane defaults.
 ```
 
-If you specify a model that cecli has never heard of, you will get
+If you specify a model that crewsaidarr has never heard of, you will get
 this warning.
-This means cecli doesn't know the context window size and token costs
+This means crewsaidarr doesn't know the context window size and token costs
 for that model.
-Cecli will use an unlimited context window and assume the model is free,
+Crewsaidarr will use an unlimited context window and assume the model is free,
 so this is not usually a significant problem.
 
 See the docs on 
@@ -27,7 +27,7 @@ for details on how to remove this warning.
 
 ## Did you mean?
 
-If cecli isn't familiar with the model you've specified,
+If crewsaidarr isn't familiar with the model you've specified,
 it will suggest similarly named models.
 This helps
 in the case where you made a typo or mistake when specifying the model name.
@@ -61,11 +61,11 @@ Model azure/gpt-4-turbo: Missing these environment variables:
 Model gpt-5: Unknown which environment variables are required.
 ```
 
-Cecli is unable verify the environment because it doesn't know
+Crewsaidarr is unable verify the environment because it doesn't know
 which variables are required for the model.
 If required variables are missing,
 you may get errors when you attempt to chat with the model.
-You can look in the [cecli's LLM documentation](../llms.html)
+You can look in the [crewsaidarr's LLM documentation](../llms.html)
 or the
 provider pages in this section
 to see if the required variables are listed there.

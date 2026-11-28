@@ -1,14 +1,14 @@
-"""Persistent desktop workspace configuration backed by cecli YAML files.
+"""Persistent desktop workspace configuration backed by crewsaidarr YAML files.
 
-Workspaces live in `~/.cecli/desktop.yml` as a top-level `folders` list, kept
+Workspaces live in `~/.crewsaidarr/desktop.yml` as a top-level `folders` list, kept
 separate from the CLI config; writes go there atomically and preserve every
-unrelated key. Legacy sources (`desktop.folders` in `~/.cecli/conf.yml` and the
-project-local `<workspace>/.cecli/conf.yml`) are read only when desktop.yml has
+unrelated key. Legacy sources (`desktop.folders` in `~/.crewsaidarr/conf.yml` and the
+project-local `<workspace>/.crewsaidarr/conf.yml`) are read only when desktop.yml has
 no folders. Other settings still merge global then project (project wins).
 
-`CECLI_DESKTOP_CONF_FILE` overrides the project config path,
-`CECLI_DESKTOP_GLOBAL_CONF` overrides the global config path, and
-`CECLI_DESKTOP_FOLDERS_FILE` overrides the desktop.yml path (used by tests).
+`CREWSAIDARR_DESKTOP_CONF_FILE` overrides the project config path,
+`CREWSAIDARR_DESKTOP_GLOBAL_CONF` overrides the global config path, and
+`CREWSAIDARR_DESKTOP_FOLDERS_FILE` overrides the desktop.yml path (used by tests).
 """
 
 from __future__ import annotations
@@ -22,24 +22,24 @@ import yaml
 
 
 def _default_global_path() -> Path:
-    override = os.environ.get("CECLI_DESKTOP_GLOBAL_CONF")
+    override = os.environ.get("CREWSAIDARR_DESKTOP_GLOBAL_CONF")
     if override:
         return Path(override).expanduser()
-    return Path.home() / ".cecli" / "conf.yml"
+    return Path.home() / ".crewsaidarr" / "conf.yml"
 
 
 def _default_desktop_path() -> Path:
-    override = os.environ.get("CECLI_DESKTOP_FOLDERS_FILE")
+    override = os.environ.get("CREWSAIDARR_DESKTOP_FOLDERS_FILE")
     if override:
         return Path(override).expanduser()
-    return Path.home() / ".cecli" / "desktop.yml"
+    return Path.home() / ".crewsaidarr" / "desktop.yml"
 
 
 def _default_project_path(workspace: Path) -> Path:
-    override = os.environ.get("CECLI_DESKTOP_CONF_FILE")
+    override = os.environ.get("CREWSAIDARR_DESKTOP_CONF_FILE")
     if override:
         return Path(override).expanduser()
-    return workspace / ".cecli" / "conf.yml"
+    return workspace / ".crewsaidarr" / "conf.yml"
 
 
 def _read_yaml(path: Path) -> dict[str, Any]:
@@ -59,7 +59,7 @@ def _atomic_dump(path: Path, data: dict[str, Any]) -> None:
     is tightened to 0600 after the rename, so a pre-existing world-readable
     config file is repaired on the next write (C-M1).
     """
-    from cecli.helpers.secure_files import tighten_file_mode
+    from crewsaidarr.helpers.secure_files import tighten_file_mode
 
     path.parent.mkdir(parents=True, exist_ok=True)
     handle = tempfile.NamedTemporaryFile(
@@ -90,7 +90,7 @@ def _string_mapping(value: Any) -> dict[str, str]:
 
 
 def _key_bindings_from_config(config: dict[str, Any]) -> dict[str, str]:
-    """Find the TUI key bindings nested in one merged cecli config."""
+    """Find the TUI key bindings nested in one merged crewsaidarr config."""
     for section_name in ("tui-config", "tui_config", "tui"):
         section = config.get(section_name)
         if not isinstance(section, dict):
@@ -136,7 +136,7 @@ def workspace_state(entry: dict[str, Any]) -> dict[str, Any]:
 
 
 class ConfStore:
-    """Read and mutate the `folders` list in `~/.cecli/desktop.yml`."""
+    """Read and mutate the `folders` list in `~/.crewsaidarr/desktop.yml`."""
 
     def __init__(
         self,
@@ -352,7 +352,7 @@ class ConfStore:
         self._write_workspaces(entries)
 
     def _write_workspaces(self, entries: list[dict[str, Any]]) -> None:
-        """Persist exactly the given entries to `~/.cecli/desktop.yml`."""
+        """Persist exactly the given entries to `~/.crewsaidarr/desktop.yml`."""
         data = _read_yaml_for_write(self.desktop_path)
         if data is None:
             raise ValueError("desktop.yml is not valid YAML; refusing to overwrite it")

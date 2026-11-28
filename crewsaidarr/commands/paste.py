@@ -10,8 +10,8 @@ from typing import List
 import pyperclip
 from PIL import Image, ImageGrab
 
-from cecli.commands.utils.base_command import BaseCommand
-from cecli.commands.utils.helpers import format_command_result
+from crewsaidarr.commands.utils.base_command import BaseCommand
+from crewsaidarr.commands.utils.helpers import format_command_result
 
 
 class PasteCommand(BaseCommand):

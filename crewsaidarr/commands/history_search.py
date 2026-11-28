@@ -1,10 +1,10 @@
 import os
 from typing import List
 
-from cecli.commands.utils.base_command import BaseCommand
-from cecli.commands.utils.helpers import format_command_result
-from cecli.decoding import safe_open
-from cecli.utils import run_fzf
+from crewsaidarr.commands.utils.base_command import BaseCommand
+from crewsaidarr.commands.utils.helpers import format_command_result
+from crewsaidarr.decoding import safe_open
+from crewsaidarr.utils import run_fzf
 
 
 class HistorySearchCommand(BaseCommand):

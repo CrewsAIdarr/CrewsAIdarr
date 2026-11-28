@@ -4,8 +4,8 @@ from types import SimpleNamespace
 
 import pytest
 
-from cecli.helpers.workflows.hooks import WorkflowRunContext, run_task_hooks
-from cecli.helpers.workflows.models import WorkflowConfig
+from crewsaidarr.helpers.workflows.hooks import WorkflowRunContext, run_task_hooks
+from crewsaidarr.helpers.workflows.models import WorkflowConfig
 
 STEPS = {"start": "start prompt", "fix": "fix prompt"}
 

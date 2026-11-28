@@ -4,9 +4,9 @@ import tempfile
 
 import yaml
 
-from cecli.args import get_parser
-from cecli.helpers import config_utils
-from cecli.main import YAML_TO_JSON_ARG_KEYS, convert_yaml_to_json_string
+from crewsaidarr.args import get_parser
+from crewsaidarr.helpers import config_utils
+from crewsaidarr.main import YAML_TO_JSON_ARG_KEYS, convert_yaml_to_json_string
 
 
 def test_cli_agent_config_merges_with_config_file():
@@ -67,15 +67,15 @@ def test_main_async_pipeline_preserves_file_keys(tmp_path):
     Guards against regressing to the broken baseline (re-parsing argv after
     the temp config file was already unlinked yields no config-file values).
     """
-    conf = tmp_path / ".cecli.conf.yml"
+    conf = tmp_path / ".crewsaidarr.conf.yml"
     conf.write_text(
         "agent-config: |\n"
-        '  {"skills_paths": ["./.cecli/skills"], "skills_init": ["android-cli"]}\n'
+        '  {"skills_paths": ["./.crewsaidarr/skills"], "skills_init": ["android-cli"]}\n'
     )
     paths = [str(conf)]
     merged_config = config_utils.read_and_merge_all_configs(paths, [], paths)
 
-    fd, tmp = tempfile.mkstemp(suffix=".yml", prefix="cecli_merged_")
+    fd, tmp = tempfile.mkstemp(suffix=".yml", prefix="crewsaidarr_merged_")
     os.close(fd)
     with open(tmp, "w") as f:
         yaml.dump(merged_config, f)
@@ -92,7 +92,7 @@ def test_main_async_pipeline_preserves_file_keys(tmp_path):
 
     merged = json.loads(args.agent_config)
     assert merged["command_timeout"] == 0
-    assert merged["skills_paths"] == ["./.cecli/skills"]
+    assert merged["skills_paths"] == ["./.crewsaidarr/skills"]
     assert merged["skills_init"] == ["android-cli"]
 
 
@@ -143,7 +143,7 @@ def test_workflows_file_list_survives_cli_override(tmp_path):
     merged_config (per-name deep-merge with the CLI value is done by
     load_workflows, which receives both).
     """
-    conf = tmp_path / ".cecli.conf.yml"
+    conf = tmp_path / ".crewsaidarr.conf.yml"
     conf.write_text(
         "workflows:\n"
         "  - name: nightly\n"
@@ -156,7 +156,7 @@ def test_workflows_file_list_survives_cli_override(tmp_path):
     paths = [str(conf)]
     merged_config = config_utils.read_and_merge_all_configs(paths, [], paths)
 
-    fd, tmp = tempfile.mkstemp(suffix=".yml", prefix="cecli_merged_")
+    fd, tmp = tempfile.mkstemp(suffix=".yml", prefix="crewsaidarr_merged_")
     os.close(fd)
     with open(tmp, "w") as f:
         yaml.dump(merged_config, f)
@@ -184,8 +184,8 @@ def test_workflows_file_list_survives_cli_override(tmp_path):
 
 def test_args_generators_mention_workflows():
     """Case 58: the yaml/md/dotenv doc generators emit the workflows entry."""
-    from cecli.args import get_md_help, get_sample_dotenv, get_sample_yaml
+    from crewsaidarr.args import get_md_help, get_sample_dotenv, get_sample_yaml
 
     assert "workflows" in get_sample_yaml().lower()
     assert "--workflows" in get_md_help()
-    assert "CECLI_WORKFLOWS" in get_sample_dotenv()
+    assert "CREWSAIDARR_WORKFLOWS" in get_sample_dotenv()

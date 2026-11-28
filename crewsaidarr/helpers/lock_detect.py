@@ -6,7 +6,7 @@ import threading
 import time
 import traceback
 
-from cecli.decoding import safe_open
+from crewsaidarr.decoding import safe_open
 
 # Set up logging to catch asyncio framework logs
 logging.basicConfig(level=logging.INFO)
@@ -20,7 +20,7 @@ _async_loops: dict = {}
 _async_state_providers: dict = {}
 
 
-def dump_stacks_to_file(filename=".cecli/logs/threads.log", interval=5, max_prints=10):
+def dump_stacks_to_file(filename=".crewsaidarr/logs/threads.log", interval=5, max_prints=10):
     """Periodically writes stack traces to a file, resetting it after max_prints."""
     print_count = 0
 
@@ -131,7 +131,7 @@ def _schedule_async_dump(name, filename) -> None:
 # Start the monitor in a background daemon thread
 monitor_thread = threading.Thread(
     target=dump_stacks_to_file,
-    args=(".cecli/logs/threads.log", 5, 10),  # Clears every 10 prints
+    args=(".crewsaidarr/logs/threads.log", 5, 10),  # Clears every 10 prints
     daemon=True,
 )
 monitor_thread.start()

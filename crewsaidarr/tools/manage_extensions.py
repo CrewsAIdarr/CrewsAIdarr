@@ -1,10 +1,10 @@
-"""ManageExtensions tool - persists cecli extensions into the session's creator.yml files."""
+"""ManageExtensions tool - persists crewsaidarr extensions into the session's creator.yml files."""
 
 import json
 import shutil
 from pathlib import Path
 
-from cecli.helpers.creator import (
+from crewsaidarr.helpers.creator import (
     app_recipe_helpers,
     config_helpers,
     custom_command_helpers,
@@ -14,11 +14,11 @@ from cecli.helpers.creator import (
     skills_helpers,
     workflow_helpers,
 )
-from cecli.tools.utils.base_tool import BaseTool
-from cecli.tools.utils.helpers import ToolError, is_creator_coder
-from cecli.tools.utils.output import color_markers, tool_footer, tool_header
-from cecli.tools.utils.responses import ToolResponse
-from cecli.tools.validations import ToolValidations
+from crewsaidarr.tools.utils.base_tool import BaseTool
+from crewsaidarr.tools.utils.helpers import ToolError, is_creator_coder
+from crewsaidarr.tools.utils.output import color_markers, tool_footer, tool_header
+from crewsaidarr.tools.utils.responses import ToolResponse
+from crewsaidarr.tools.validations import ToolValidations
 
 ACTIONS = ("add", "update", "remove", "list")
 TYPES = (
@@ -53,10 +53,10 @@ class Tool(BaseTool):
         "function": {
             "name": "ManageExtensions",
             "description": (
-                "Manage persisted cecli extensions and config in creator.yml so they "
+                "Manage persisted crewsaidarr extensions and config in creator.yml so they "
                 "survive sessions. One action per call: add/update entries of a given "
-                "type into the global (~/.cecli/creator.yml) or local "
-                "(<root>/.cecli/creator.yml) file, remove entries, or list current "
+                "type into the global (~/.crewsaidarr/creator.yml) or local "
+                "(<root>/.crewsaidarr/creator.yml) file, remove entries, or list current "
                 "contents. Scoped to the creator sub-agent."
             ),
             "parameters": {
@@ -147,7 +147,7 @@ class Tool(BaseTool):
             One of mcp_server, hook, skill, custom_tool, custom_command, workflow,
             app_recipe, config.
         scope: str
-            'global' writes ~/.cecli/creator.yml, 'local' writes <root>/.cecli/creator.yml.
+            'global' writes ~/.crewsaidarr/creator.yml, 'local' writes <root>/.crewsaidarr/creator.yml.
         name: str
             Entry name; a dotted key path when type is 'config'.
         config: any
@@ -381,7 +381,7 @@ class Tool(BaseTool):
     def _refresh_agent_overrides(cls, coder) -> list:
         """Re-read creator.yml so later spawns see per-agent overrides immediately."""
         try:
-            from cecli.helpers.agents.overrides import refresh_agent_overrides
+            from crewsaidarr.helpers.agents.overrides import refresh_agent_overrides
         except Exception as exc:
             return [f"Agent overrides take effect on restart (refresh unavailable: {exc})"]
 

@@ -14,13 +14,13 @@ from google.cloud import bigquery
 from google.oauth2 import service_account
 
 # Badge tooltip texts
-GITHUB_STARS_TOOLTIP = "Total number of GitHub stars the cecli project has received"
+GITHUB_STARS_TOOLTIP = "Total number of GitHub stars the crewsaidarr project has received"
 PYPI_DOWNLOADS_TOOLTIP = "Total number of installations via pip from PyPI"
-OPENROUTER_TOOLTIP = "cecli's ranking among applications on the OpenRouter platform"
-SINGULARITY_TOOLTIP = "Percentage of the new code in cecli's last release written by cecli itself"
+OPENROUTER_TOOLTIP = "crewsaidarr's ranking among applications on the OpenRouter platform"
+SINGULARITY_TOOLTIP = "Percentage of the new code in crewsaidarr's last release written by crewsaidarr itself"
 
 # Cache settings
-CACHE_DIR = os.path.expanduser("~/.cache/cecli-badges")
+CACHE_DIR = os.path.expanduser("~/.cache/crewsaidarr-badges")
 CACHE_DURATION = 24 * 60 * 60  # 24 hours in seconds
 
 
@@ -82,7 +82,7 @@ def write_to_cache(package_name, downloads):
         return False
 
 
-def get_downloads_from_bigquery(credentials_path=None, package_name="cecli-dev"):
+def get_downloads_from_bigquery(credentials_path=None, package_name="crewsaidarr"):
     """
     Fetch download statistics for a package from Google BigQuery PyPI dataset
     Uses a 24-hour cache to avoid unnecessary API calls
@@ -148,7 +148,7 @@ def get_downloads_from_bigquery(credentials_path=None, package_name="cecli-dev")
 
 
 def get_total_downloads(
-    api_key=None, package_name="cecli-dev", use_bigquery=False, credentials_path=None
+    api_key=None, package_name="crewsaidarr", use_bigquery=False, credentials_path=None
 ):
     """
     Fetch total downloads for a Python package
@@ -182,7 +182,7 @@ def get_total_downloads(
         sys.exit(1)
 
 
-def get_github_stars(repo="dwash96/cecli"):
+def get_github_stars(repo="dwash96/crewsaidarr"):
     """
     Fetch the number of GitHub stars for a repository
     """
@@ -202,14 +202,14 @@ def get_github_stars(repo="dwash96/cecli"):
         return None
 
 
-def get_latest_release_cecli_percentage():
+def get_latest_release_crewsaidarr_percentage():
     """
-    Get the percentage of code written by cecli in the LATEST release
+    Get the percentage of code written by crewsaidarr in the LATEST release
     from the blame.yml file
     """
     blame_path = os.path.join(
         os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
-        "cecli",
+        "crewsaidarr",
         "website",
         "_data",
         "blame.yml",
@@ -242,7 +242,7 @@ def get_latest_release_cecli_percentage():
                 continue
 
         if latest_release:
-            percentage = latest_release.get("cecli_percentage", 0)
+            percentage = latest_release.get("crewsaidarr_percentage", 0)
             version = latest_release.get("end_tag", "unknown")
             return percentage, version
 
@@ -269,16 +269,16 @@ def format_number(number):
         return str(number)
 
 
-def generate_badges_md(downloads, stars, cecli_percentage):
+def generate_badges_md(downloads, stars, crewsaidarr_percentage):
     """
     Generate markdown for badges with updated values
     """
     # Format downloads to 1 decimal place with M suffix
     downloads_formatted = format_number(downloads)
 
-    markdown = f"""  <a href="https://github.com/Aider-AI/cecli/stargazers"><img alt="GitHub Stars" title="{GITHUB_STARS_TOOLTIP}"
-src="https://img.shields.io/github/stars/Aider-AI/cecli?style=flat-square&logo=github&color=f1c40f&labelColor=555555"/></a>
-  <a href="https://pypi.org/project/cecli-dev/"><img alt="PyPI Downloads" title="{PYPI_DOWNLOADS_TOOLTIP}"
+    markdown = f"""  <a href="https://github.com/CrewsAIdarr/CrewsAIdarr/stargazers"><img alt="GitHub Stars" title="{GITHUB_STARS_TOOLTIP}"
+src="https://img.shields.io/github/stars/CrewsAIdarr/CrewsAIdarr?style=flat-square&logo=github&color=f1c40f&labelColor=555555"/></a>
+  <a href="https://pypi.org/project/crewsaidarr/"><img alt="PyPI Downloads" title="{PYPI_DOWNLOADS_TOOLTIP}"
 src="https://img.shields.io/badge/📦%20Installs-{downloads_formatted}-2ecc71?style=flat-square&labelColor=555555"/></a>
   <a href="https://openrouter.ai/#options-menu">"""  # noqa
 
@@ -312,13 +312,13 @@ def get_badges_md():
             sys.exit(1)
 
     # Get PyPI downloads for the default package
-    total_downloads = get_total_downloads(api_key, "cecli-dev", use_bigquery, credentials_path)
+    total_downloads = get_total_downloads(api_key, "crewsaidarr", use_bigquery, credentials_path)
 
     # Get GitHub stars for the default repo
-    stars = get_github_stars("dwash96/cecli")
+    stars = get_github_stars("dwash96/crewsaidarr")
 
-    # Get cecli contribution percentage in latest release
-    percentage, _ = get_latest_release_cecli_percentage()
+    # Get crewsaidarr contribution percentage in latest release
+    percentage, _ = get_latest_release_crewsaidarr_percentage()
 
     # Generate and return badges markdown
     return generate_badges_md(total_downloads, stars, percentage)
@@ -351,10 +351,10 @@ def get_badges_html():
             sys.exit(1)
 
     # Get PyPI downloads for the default package
-    total_downloads = get_total_downloads(api_key, "cecli-dev", use_bigquery, credentials_path)
+    total_downloads = get_total_downloads(api_key, "crewsaidarr", use_bigquery, credentials_path)
 
     # Get GitHub stars for the default repo
-    stars = get_github_stars("dwash96/cecli")
+    stars = get_github_stars("dwash96/crewsaidarr")
 
     # Format values
     downloads_formatted = format_number(total_downloads)
@@ -371,11 +371,11 @@ def get_badges_html():
         stars_formatted = str(int(round(stars)))
 
     # Generate HTML badges
-    html = f"""<a href="https://github.com/Aider-AI/cecli" class="github-badge badge-stars" title="{GITHUB_STARS_TOOLTIP}">
+    html = f"""<a href="https://github.com/CrewsAIdarr/CrewsAIdarr" class="github-badge badge-stars" title="{GITHUB_STARS_TOOLTIP}">
     <span class="badge-label">⭐ GitHub Stars</span>
     <span class="badge-value">{stars_formatted}</span>
 </a>
-<a href="https://pypi.org/project/cecli-dev/" class="github-badge badge-installs" title="{PYPI_DOWNLOADS_TOOLTIP}">
+<a href="https://pypi.org/project/crewsaidarr/" class="github-badge badge-installs" title="{PYPI_DOWNLOADS_TOOLTIP}">
     <span class="badge-label">📦 Installs</span>
     <span class="badge-value">{downloads_formatted}</span>
 </a>"""  # noqa
@@ -507,7 +507,7 @@ def main():
     # Ensure cache directory exists
     ensure_cache_dir()
 
-    parser = argparse.ArgumentParser(description="Get total downloads and GitHub stars for cecli")
+    parser = argparse.ArgumentParser(description="Get total downloads and GitHub stars for crewsaidarr")
     parser.add_argument(
         "--api-key",
         help=(
@@ -515,11 +515,11 @@ def main():
             " variable)"
         ),
     )
-    parser.add_argument("--package", default="cecli-dev", help="Package name (default: cecli-dev)")
+    parser.add_argument("--package", default="crewsaidarr", help="Package name (default: crewsaidarr)")
     parser.add_argument(
         "--github-repo",
-        default="dwash96/cecli",
-        help="GitHub repository (default: dwash96/cecli)",
+        default="dwash96/crewsaidarr",
+        help="GitHub repository (default: dwash96/crewsaidarr)",
     )
     parser.add_argument("--markdown", action="store_true", help="Generate markdown badges block")
     parser.add_argument(
@@ -576,9 +576,9 @@ def main():
     if stars is not None:
         print(f"GitHub stars for {args.github_repo}: {stars:,}")
 
-    # Get cecli contribution percentage in latest release
-    percentage, version = get_latest_release_cecli_percentage()
-    print(f"cecli wrote {percentage:.2f}% of code in the LATEST release ({version})")
+    # Get crewsaidarr contribution percentage in latest release
+    percentage, version = get_latest_release_crewsaidarr_percentage()
+    print(f"crewsaidarr wrote {percentage:.2f}% of code in the LATEST release ({version})")
 
     # Get testimonials JavaScript
     testimonials_js = get_testimonials_js()

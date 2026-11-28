@@ -1,4 +1,4 @@
-# This needs to sync with cecli/help_pats.py
+# This needs to sync with crewsaidarr/help_pats.py
 
 include requirements/requirements.in
 include requirements/requirements-dev.in
@@ -6,19 +6,19 @@ include requirements/requirements-help.in
 
 global-exclude .DS_Store
 
-recursive-exclude cecli/website/examples *
-recursive-exclude cecli/website/_posts *
+recursive-exclude crewsaidarr/website/examples *
+recursive-exclude crewsaidarr/website/_posts *
 
-exclude cecli/website/HISTORY.md
-exclude cecli/website/docs/benchmarks*.md
-exclude cecli/website/docs/ctags.md
-exclude cecli/website/docs/unified-diffs.md
+exclude crewsaidarr/website/HISTORY.md
+exclude crewsaidarr/website/docs/benchmarks*.md
+exclude crewsaidarr/website/docs/ctags.md
+exclude crewsaidarr/website/docs/unified-diffs.md
 
-exclude cecli/website/install.ps1
-exclude cecli/website/install.sh
+exclude crewsaidarr/website/install.ps1
+exclude crewsaidarr/website/install.sh
 
-recursive-exclude cecli/website/docs/leaderboards *
-recursive-exclude cecli/website/assets *
-recursive-exclude cecli/website *.js
-recursive-exclude cecli/website *.html
-recursive-exclude cecli/website *.yml
+recursive-exclude crewsaidarr/website/docs/leaderboards *
+recursive-exclude crewsaidarr/website/assets *
+recursive-exclude crewsaidarr/website *.js
+recursive-exclude crewsaidarr/website *.html
+recursive-exclude crewsaidarr/website *.yml

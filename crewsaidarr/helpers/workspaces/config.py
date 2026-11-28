@@ -1,6 +1,6 @@
 """Workspace configuration loading and validation (local, path-based).
 
-Workspaces are defined by a local ``.cecli.workspaces.yml`` file listing
+Workspaces are defined by a local ``.crewsaidarr.workspaces.yml`` file listing
 existing git roots via ``path:`` entries. There is no ``repo:``/clone mode:
 every project must point at an on-disk git root.
 """
@@ -13,17 +13,17 @@ from typing import Any, Dict, Optional
 
 import yaml
 
-from cecli.decoding import safe_open
+from crewsaidarr.decoding import safe_open
 
-WORKSPACE_FILENAMES = (".cecli.workspaces.yml", ".cecli.workspaces.yaml")
+WORKSPACE_FILENAMES = (".crewsaidarr.workspaces.yml", ".crewsaidarr.workspaces.yaml")
 
 
 def resolve_workspace_config(config_arg: Optional[str] = None) -> Optional[Any]:
     """Resolve the raw workspace config from the same hierarchy as before:
 
     1. ``config_arg`` (JSON/YAML string or path to a file)
-    2. Local ``.cecli.workspaces.yml`` / ``.cecli.workspaces.yaml``
-    3. Global ``~/.cecli/workspaces.yml`` / ``.cecli/workspaces.yaml``
+    2. Local ``.crewsaidarr.workspaces.yml`` / ``.crewsaidarr.workspaces.yaml``
+    3. Global ``~/.crewsaidarr/workspaces.yml`` / ``.crewsaidarr/workspaces.yaml``
     """
     workspace_conf = None
 
@@ -44,7 +44,7 @@ def resolve_workspace_config(config_arg: Optional[str] = None) -> Optional[Any]:
 
     if not workspace_conf:
         for name in ("workspaces.yml", "workspaces.yaml"):
-            global_path = Path.home() / ".cecli" / name
+            global_path = Path.home() / ".crewsaidarr" / name
             if global_path.is_file():
                 workspace_conf = _load_yaml_file(global_path)
                 if workspace_conf:
@@ -80,7 +80,7 @@ def _parse_workspace_string(config_arg: str) -> Optional[Any]:
 
 
 def load_workspace_config_file(path: Path) -> Dict[str, Any]:
-    """Load and validate a repo-local ``.cecli.workspaces.yml`` file."""
+    """Load and validate a repo-local ``.crewsaidarr.workspaces.yml`` file."""
     from .paths import load_workspace_file
 
     config = load_workspace_file(path)

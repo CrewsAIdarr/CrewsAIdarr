@@ -5,7 +5,7 @@ description: Agent Mode enables autonomous codebase exploration and modification
 ---
 # Agent Mode
 
-Agent Mode is an operational mode in cecli that enables autonomous codebase exploration and modification using local tools. Instead of relying on traditional edit formats, Agent Mode uses a tool-based approach where the LLM can discover, analyze, and modify files through a series of tool calls.
+Agent Mode is an operational mode in crewsaidarr that enables autonomous codebase exploration and modification using local tools. Instead of relying on traditional edit formats, Agent Mode uses a tool-based approach where the LLM can discover, analyze, and modify files through a series of tool calls.
 
 Agent Mode can be activated in the following ways
 
@@ -18,7 +18,7 @@ In the interface:
 In the command line:
 
 ```
-cecli ... --agent
+crewsaidarr ... --agent
 ```
 
 In the configuration files:
@@ -163,7 +163,7 @@ Agent Mode can also be configured directly in your configuration file. See the [
 - **`servers_includelist`**: Array of MCP server names to allow. `servers_whitelist` is accepted as an alias.
 - **`servers_excludelist`**: Array of MCP server names to exclude. `servers_blacklist` is accepted as an alias.
 - **`show_lint_errors`**: When enabled, linting errors found during editing are displayed in tool output (default: `false`)
-- **`subagent_paths`**: Array of directories to search for sub-agent definition `.md` files. `~/.cecli/subagents` and the built-in defaults directory are also scanned.
+- **`subagent_paths`**: Array of directories to search for sub-agent definition `.md` files. `~/.crewsaidarr/subagents` and the built-in defaults directory are also scanned.
 - **`max_sub_agents`**: Maximum number of active sub-agents (default: `30`; `-1` means effectively unlimited)
 - **`allow_nested_delegation`**: Allow sub-agents to delegate tasks to further sub-agents (default: `false`)
 - **`include_context_blocks`**: Array of context block names to include, replacing the default set
@@ -234,7 +234,7 @@ The registry also supports **Custom Tools** that can be loaded from specified di
 Custom tools can be created by writing Python files that follow this structure:
 
 ```python
-from cecli.tools.utils.base_tool import BaseTool
+from crewsaidarr.tools.utils.base_tool import BaseTool
 
 class Tool(BaseTool):
     NORM_NAME = "mycustomtool"
@@ -326,7 +326,7 @@ use-enhanced-map: true
 
 #### Complete Configuration Example
 
-Complete configuration example in YAML configuration file (`.cecli.conf.yml` or `~/.cecli.conf.yml`):
+Complete configuration example in YAML configuration file (`.crewsaidarr.conf.yml` or `~/.crewsaidarr.conf.yml`):
 
 ```yaml
 # Enable Agent Mode
@@ -344,7 +344,7 @@ agent-config:
   servers_excludelist: []
 
   # Sub-agent configuration
-  subagent_paths: [".cecli/subagents"]
+  subagent_paths: [".crewsaidarr/subagents"]
   max_sub_agents: 30  # -1 means effectively unlimited
   allow_nested_delegation: false
 
@@ -393,7 +393,7 @@ agent-config:
   skills_init: ["python-refactoring"]
 ```
 
-For complete documentation on creating and using skills, including skill directory structure, SKILL.md format, and best practices, see the [Skills documentation](https://github.com/cecli-dev/cecli/blob/main/cecli/website/docs/config/skills.md).
+For complete documentation on creating and using skills, including skill directory structure, SKILL.md format, and best practices, see the [Skills documentation](https://github.com/CrewsAIdarr/CrewsAIdarr/blob/main/crewsaidarr/website/docs/config/skills.md).
 
 ### Benefits
 - **Autonomous operation**: Reduces need for manual file management
@@ -402,4 +402,4 @@ For complete documentation on creating and using skills, including skill directo
 - **Scalable exploration**: Can handle large codebases through strategic context management
 - **Recovery mechanisms**: Built-in undo and safety features
 
-Agent Mode represents a significant evolution in cecli's capabilities, enabling more sophisticated and autonomous codebase manipulation while maintaining safety and control through the tool-based architecture.
+Agent Mode represents a significant evolution in crewsaidarr's capabilities, enabling more sophisticated and autonomous codebase manipulation while maintaining safety and control through the tool-based architecture.

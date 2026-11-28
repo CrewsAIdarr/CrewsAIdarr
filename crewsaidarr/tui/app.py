@@ -1,4 +1,4 @@
-"""Main Textual application for cecli TUI."""
+"""Main Textual application for crewsaidarr TUI."""
 
 import concurrent.futures
 import json
@@ -20,15 +20,15 @@ from textual.css.query import NoMatches
 from textual.theme import Theme
 from textual.widgets import Static
 
-from cecli import __version__
-from cecli.decoding import safe_open
-from cecli.editor import pipe_editor
-from cecli.helpers import queues
-from cecli.helpers.agents.service import AgentService
-from cecli.helpers.completion import find_at_mention
-from cecli.helpers.coroutines import is_active
-from cecli.helpers.file_system import FileSystemService
-from cecli.io import CommandCompletionException
+from crewsaidarr import __version__
+from crewsaidarr.decoding import safe_open
+from crewsaidarr.editor import pipe_editor
+from crewsaidarr.helpers import queues
+from crewsaidarr.helpers.agents.service import AgentService
+from crewsaidarr.helpers.completion import find_at_mention
+from crewsaidarr.helpers.coroutines import is_active
+from crewsaidarr.helpers.file_system import FileSystemService
+from crewsaidarr.io import CommandCompletionException
 
 from .widgets import (
     BackgroundCommandsPanel,
@@ -56,7 +56,7 @@ logger = logging.getLogger(__name__)
 
 
 class TUI(App):
-    """Main Textual application for cecli TUI."""
+    """Main Textual application for crewsaidarr TUI."""
 
     CSS_PATH = "styles.tcss"
 
@@ -80,7 +80,7 @@ class TUI(App):
     }
 
     def __init__(self, coder_worker, output_queue, input_queue, args):
-        """Initialize the cecli TUI app."""
+        """Initialize the crewsaidarr TUI app."""
         super().__init__()
 
         patch_textual_kitty_alt_modifier()
@@ -110,14 +110,14 @@ class TUI(App):
 
         self.tui_config = self._get_config()
 
-        # Register and set cecli theme using config colors
+        # Register and set crewsaidarr theme using config colors
         colors = self.tui_config.get("colors", {})
         other = self.tui_config.get("other", {})
         BASE_THEME = Theme(
-            name="cecli",
+            name="crewsaidarr",
             primary=colors.get("primary", "#00ff5f"),
             secondary=colors.get("secondary", "#888888"),
-            accent=colors.get("accent", "#00ff87"),  # Cecli green
+            accent=colors.get("accent", "#00ff87"),  # Crewsaidarr green
             foreground=colors.get("foreground", "#ffffff"),
             background=colors.get("background", "#1e1e1e"),
             success=colors.get("success", "#00aa00"),
@@ -173,7 +173,7 @@ class TUI(App):
             )
 
         self.register_theme(BASE_THEME)
-        self.theme = "cecli"
+        self.theme = "crewsaidarr"
 
     @property
     def render_markdown(self):
@@ -495,7 +495,7 @@ class TUI(App):
             # Get command description if we have a command name
             if cmd_name:
                 try:
-                    from cecli.commands.utils.registry import CommandRegistry
+                    from crewsaidarr.commands.utils.registry import CommandRegistry
 
                     description = CommandRegistry.get_command_description(cmd_name, subcommand)
                     if description:
@@ -643,7 +643,7 @@ class TUI(App):
         try:
             if not self.worker or not self.worker.coder:
                 return None  # Cannot resolve without a coder
-            from cecli.helpers.agents.service import AgentService
+            from crewsaidarr.helpers.agents.service import AgentService
 
             agent_service = AgentService.get_instance(self.worker.coder)
             if not agent_service:
@@ -775,7 +775,7 @@ class TUI(App):
 
         if coder is None:
             # Always resolve the active/foreground coder
-            from cecli.helpers.agents.service import AgentService
+            from crewsaidarr.helpers.agents.service import AgentService
 
             coder = AgentService.get_instance(self.worker.coder).foreground_coder
 
@@ -832,7 +832,7 @@ class TUI(App):
 
     def on_input_area_submit(self, message: InputArea.Submit):
         """Handle input submission."""
-        from cecli.helpers.agents.service import AgentService
+        from crewsaidarr.helpers.agents.service import AgentService
 
         user_input = message.value
 
@@ -1001,7 +1001,7 @@ class TUI(App):
             coder.io.start_spinner("Processing...", coder_uuid=coder_uuid)
 
         if coder and is_active(getattr(coder.io, "output_task", None)):
-            from cecli.helpers.conversation import ConversationService, MessageTag
+            from crewsaidarr.helpers.conversation import ConversationService, MessageTag
 
             # Check if the foreground coder is the primary coder
             is_primary = foreground_coder is coder
@@ -1056,8 +1056,8 @@ class TUI(App):
         cycle. ``/queue run`` is not intercepted; it needs the normal command
         path so the queue drain can signal correctly.
         """
-        from cecli.helpers import command_queue
-        from cecli.helpers.agents.service import AgentService
+        from crewsaidarr.helpers import command_queue
+        from crewsaidarr.helpers.agents.service import AgentService
 
         input_area = self.query_one("#input", InputArea)
         input_area.save_to_history(stripped)
@@ -1165,7 +1165,7 @@ class TUI(App):
         The spawn is scheduled on the worker's event loop so a new agent can
         be started even while the primary coder is generating.
         """
-        from cecli.commands.spawn_agent import SpawnAgentCommand
+        from crewsaidarr.commands.spawn_agent import SpawnAgentCommand
 
         parts = stripped.split(maxsplit=1)
         spawn_args = parts[1].strip() if len(parts) > 1 else ""
@@ -1193,7 +1193,7 @@ class TUI(App):
 
     def _handle_btw_command(self, user_input: str, stripped: str) -> None:
         """Dispatch /btw immediately without entering the generation queue."""
-        from cecli.commands.btw import BtwCommand
+        from crewsaidarr.commands.btw import BtwCommand
 
         parts = stripped.split(maxsplit=1)
         btw_args = parts[1].strip() if len(parts) > 1 else ""
@@ -1221,7 +1221,7 @@ class TUI(App):
 
     def _handle_creator_command(self, user_input: str, stripped: str) -> None:
         """Dispatch /creator immediately without a full generation cycle."""
-        from cecli.commands.creator import CreatorCommand
+        from crewsaidarr.commands.creator import CreatorCommand
 
         parts = stripped.split(maxsplit=1)
         creator_args = parts[1].strip() if len(parts) > 1 else ""
@@ -1249,7 +1249,7 @@ class TUI(App):
         it is scheduled on the worker's event loop to allow spawning while the
         primary coder is generating.
         """
-        from cecli.commands.workspace import WorkspaceCommand
+        from crewsaidarr.commands.workspace import WorkspaceCommand
 
         parts = stripped.split(maxsplit=1)
         spawn_args = parts[1].strip() if len(parts) > 1 else ""
@@ -1688,7 +1688,7 @@ class TUI(App):
 
     def create_sub_agent_container(self, uuid: str, name: str) -> None:
         """Create an OutputContainer for a sub-agent."""
-        from cecli.helpers.agents.service import AgentService
+        from crewsaidarr.helpers.agents.service import AgentService
 
         if uuid in self._sub_agent_containers:
             agent_service = AgentService.get_instance(self.worker.coder)
@@ -1861,7 +1861,7 @@ class TUI(App):
 
     def _get_visible_coder(self):
         """Return the currently visible coder (foreground or primary)."""
-        from cecli.helpers.agents.service import AgentService
+        from crewsaidarr.helpers.agents.service import AgentService
 
         return AgentService.get_instance(self.worker.coder).foreground_coder or self.worker.coder
 
@@ -2421,7 +2421,7 @@ class TUI(App):
 
     async def _run_voice(self, coder, stop_queue):
         """Run voice callbacks on the UI thread and release the toggle on completion."""
-        from cecli.commands.voice import VoiceCommand
+        from crewsaidarr.commands.voice import VoiceCommand
 
         try:
             self.set_voice_hint("⬤ recording")
@@ -2435,7 +2435,7 @@ class TUI(App):
 
     async def _run_paste(self, coder):
         """Run the paste command on a worker so clipboard I/O doesn't block the UI."""
-        from cecli.commands.paste import PasteCommand
+        from crewsaidarr.commands.paste import PasteCommand
 
         try:
             await PasteCommand.execute(coder.io, coder, "")
@@ -2478,7 +2478,7 @@ def patch_textual_kitty_alt_modifier():
     except ImportError:
         return
 
-    if getattr(XTermParser, "_cecli_kitty_alt_patched", False):
+    if getattr(XTermParser, "_crewsaidarr_kitty_alt_patched", False):
         return
 
     original_parse = XTermParser._parse_extended_key
@@ -2522,7 +2522,7 @@ def patch_textual_kitty_alt_modifier():
         return [events.Key(key, character)]
 
     XTermParser._parse_extended_key = lru_cache(maxsize=1024)(parse_extended_key)
-    XTermParser._cecli_kitty_alt_patched = True
+    XTermParser._crewsaidarr_kitty_alt_patched = True
 
 
 def patch_color_name_to_rgb():

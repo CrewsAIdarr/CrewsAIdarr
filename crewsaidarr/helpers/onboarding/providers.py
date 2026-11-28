@@ -39,7 +39,7 @@ _METADATA_RESOURCES = ("model-metadata.json", "model-metadata.ext.json")
 
 
 def _provider_configs() -> Dict:
-    from cecli.helpers.model_providers import PROVIDER_CONFIGS
+    from crewsaidarr.helpers.model_providers import PROVIDER_CONFIGS
 
     return PROVIDER_CONFIGS
 
@@ -49,7 +49,7 @@ def _load_metadata() -> Dict:
     data = {}
     for name in _METADATA_RESOURCES:
         try:
-            resource = importlib_resources.files("cecli.resources").joinpath(name)
+            resource = importlib_resources.files("crewsaidarr.resources").joinpath(name)
         except (FileNotFoundError, ModuleNotFoundError):
             continue
         try:
@@ -89,7 +89,7 @@ def iter_providers() -> List[Dict]:
     # Default providers from the llms config (openai, anthropic, deepseek,
     # openrouter, gemini, github_copilot, meta, chutes, opencode-*).
     try:
-        from cecli.helpers.llms.config import PROVIDER_DEFAULTS
+        from crewsaidarr.helpers.llms.config import PROVIDER_DEFAULTS
     except ImportError:
         PROVIDER_DEFAULTS = None
 
@@ -152,7 +152,7 @@ def get_models_for_provider(slug: str, modes: Optional[Collection[str]] = None) 
         return sorted(set(models))
 
     # Fall back to a live fetch for providers absent from the bundled metadata.
-    from cecli.models import model_info_manager
+    from crewsaidarr.models import model_info_manager
 
     manager = model_info_manager.provider_manager
     if manager.supports_provider(slug):
@@ -169,7 +169,7 @@ def get_models_for_provider(slug: str, modes: Optional[Collection[str]] = None) 
 def _copilot_configured() -> bool:
     """Whether Copilot's OAuth access token or cached API key exists."""
     try:
-        from cecli.helpers.llms.providers.github_copilot import CopilotAuthenticator
+        from crewsaidarr.helpers.llms.providers.github_copilot import CopilotAuthenticator
 
         auth = CopilotAuthenticator()
     except Exception:

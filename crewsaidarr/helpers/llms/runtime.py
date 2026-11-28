@@ -5,7 +5,7 @@ httpx clients so ``--no-verify-ssl`` keeps working after the litellm swap
 (litellm previously patched ``client_session``/``aclient_session`` globals).
 
 ``make_client`` additionally attaches a response hook that appends the body of
-any 4xx/5xx response to :data:`ERROR_LOG_PATH` (``.cecli/logs/requests-errors.log``)
+any 4xx/5xx response to :data:`ERROR_LOG_PATH` (``.crewsaidarr/logs/requests-errors.log``)
 so failed provider requests stay diagnosable after the fact.
 """
 
@@ -18,13 +18,13 @@ import threading
 import time
 from typing import Any
 
-from cecli.http import httpx
+from crewsaidarr.http import httpx
 
 #: Global TLS verification flag; set False for ``--no-verify-ssl``.
 VERIFY_SSL = True
 
 #: Append-only destination for 4xx/5xx response bodies.
-ERROR_LOG_PATH = ".cecli/logs/requests-errors.log"
+ERROR_LOG_PATH = ".crewsaidarr/logs/requests-errors.log"
 
 #: Serializes appends from concurrent sync/async hooks (writes are tiny).
 _ERROR_LOG_LOCK = threading.Lock()
@@ -113,7 +113,7 @@ def _append_error_record(response: Any, body: str) -> None:
     # credentials; redact registered secrets and credential-named query
     # parameters before anything reaches disk. Unregistered secrets are
     # not caught — register keys at startup (main does) for full coverage.
-    from cecli.helpers.key_detection import redact_api_keys
+    from crewsaidarr.helpers.key_detection import redact_api_keys
 
     url = _redact_credential_query_params(str(getattr(request, "url", "?")))
     body = redact_api_keys(body)

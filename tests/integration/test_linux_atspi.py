@@ -1,6 +1,6 @@
 """Linux AT-SPI acceptance checks against a GTK fixture.
 
-These tests need ``CECLI_INTEGRATION=1``, a reachable ``bridge.json`` from
+These tests need ``CREWSAIDARR_INTEGRATION=1``, a reachable ``bridge.json`` from
 ``ce-underscore --app-harness``, and a live AT-SPI bus in a graphical session.
 Without a bus the whole module skips with a reason instead of failing.
 """
@@ -22,7 +22,7 @@ from .conftest import BridgeHandle, CliRunner
 
 pytestmark = [pytest.mark.linux, pytest.mark.integration]
 
-FIXTURE_TITLE = "cecli GTK Fixture"
+FIXTURE_TITLE = "crewsaidarr GTK Fixture"
 FIXTURE_SCRIPT = Path(__file__).with_name("gtk_fixture.py")
 EXIT_OK = 0
 
@@ -34,8 +34,8 @@ def linux_platform() -> None:
     if not sys.platform.startswith("linux"):
         pytest.skip(f"Linux acceptance tests need linux, found {sys.platform}")
 
-    if os.environ.get("CECLI_INTEGRATION") != "1":
-        pytest.skip("set CECLI_INTEGRATION=1 to run the Linux acceptance suite")
+    if os.environ.get("CREWSAIDARR_INTEGRATION") != "1":
+        pytest.skip("set CREWSAIDARR_INTEGRATION=1 to run the Linux acceptance suite")
 
     available, reason = atspi_bus_state()
 

@@ -13,17 +13,17 @@ from pathlib import Path
 
 from diskcache import Cache
 
-from cecli.dump import dump
-from cecli.helpers.file_exclusions import (
+from crewsaidarr.dump import dump
+from crewsaidarr.helpers.file_exclusions import (
     DEFAULT_EXCLUDE_DIR_GLOBS,
     DEFAULT_EXCLUDE_DIRS,
 )
-from cecli.helpers.similarity import (
+from crewsaidarr.helpers.similarity import (
     cosine_similarity,
     create_bigram_vector,
     normalize_vector,
 )
-from cecli.special import filter_important_files
+from crewsaidarr.special import filter_important_files
 
 warnings.simplefilter("ignore", category=FutureWarning)
 
@@ -120,7 +120,7 @@ UPDATING_REPO_MAP_MESSAGE = "Updating repo map"
 
 
 class RepoMap:
-    TAGS_CACHE_DIR = f".cecli/tags.cache.v{CACHE_VERSION}"
+    TAGS_CACHE_DIR = f".crewsaidarr/tags.cache.v{CACHE_VERSION}"
 
     warned_files = set()
 
@@ -512,7 +512,7 @@ class RepoMap:
         Raises:
             ToolError: If the symbol is not found, not unique, or not a definition.
         """
-        from cecli.tools.utils.helpers import ToolError
+        from crewsaidarr.tools.utils.helpers import ToolError
 
         abs_path = self.io.root_abs_path(file_path)  # Assuming io has this helper or similar
         rel_path = self.get_rel_fname(abs_path)  # Ensure we use consistent relative path
@@ -606,8 +606,8 @@ class RepoMap:
         from pygments.lexers import guess_lexer_for_filename
         from pygments.token import Token
 
-        from cecli.helpers.grep_ast import filename_to_lang
-        from cecli.helpers.grep_ast.tsl import USING_TSL_PACK, get_language, get_parser
+        from crewsaidarr.helpers.grep_ast import filename_to_lang
+        from crewsaidarr.helpers.grep_ast.tsl import USING_TSL_PACK, get_language, get_parser
 
         lang = filename_to_lang(fname)
         if not lang:
@@ -1307,7 +1307,7 @@ class RepoMap:
     def render_tree(
         self, abs_fname, rel_fname, lois, line_numbers=False, start_line=None, end_line=None
     ):
-        from cecli.helpers.grep_ast import TreeContext
+        from crewsaidarr.helpers.grep_ast import TreeContext
 
         mtime = self.get_mtime(abs_fname)
         key = (rel_fname, tuple(sorted(lois)), mtime, start_line, end_line)
@@ -1494,7 +1494,7 @@ def find_src_files(directory):
 
 
 def get_scm_fname(lang):
-    from cecli.helpers.grep_ast.tsl import USING_TSL_PACK
+    from crewsaidarr.helpers.grep_ast.tsl import USING_TSL_PACK
 
     # Load the tags queries
     if USING_TSL_PACK:
@@ -1523,7 +1523,7 @@ def get_scm_fname(lang):
 
 
 def get_supported_languages_md():
-    from cecli.helpers.grep_ast.parsers import PARSERS
+    from crewsaidarr.helpers.grep_ast.parsers import PARSERS
 
     res = """
 | Language | File extension | Repo map | Linter |

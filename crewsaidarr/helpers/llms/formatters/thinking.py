@@ -1,6 +1,6 @@
 """Sectional thinking-config formatters for the llms package.
 
-Mirrors ``cecli/helpers/model_config/formatters/thinking.py``: a
+Mirrors ``crewsaidarr/helpers/model_config/formatters/thinking.py``: a
 :func:`format_thinking` dispatcher selects the per-provider thinking
 configuration builder, mapping the generic reasoning-effort/thinking shape
 onto the provider's request field (Gemini thinkingConfig, Anthropic

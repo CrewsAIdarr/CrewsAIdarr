@@ -1,28 +1,28 @@
 ---
 parent: Configuration
 nav_order: 43
-description: Use cecli as an agent inside editors that speak the Agent Client Protocol, such as Zed.
+description: Use crewsaidarr as an agent inside editors that speak the Agent Client Protocol, such as Zed.
 ---
 
 # Editor integration (ACP)
 
-`cecli --acp` runs cecli as an [Agent Client Protocol](https://agentclientprotocol.com) agent.
-The editor launches cecli as a subprocess and talks to it with JSON-RPC over stdin/stdout
-(ACP v1), so cecli's chat, tool calls and confirmations show up in the editor's agent panel.
+`crewsaidarr --acp` runs crewsaidarr as an [Agent Client Protocol](https://agentclientprotocol.com) agent.
+The editor launches crewsaidarr as a subprocess and talks to it with JSON-RPC over stdin/stdout
+(ACP v1), so crewsaidarr's chat, tool calls and confirmations show up in the editor's agent panel.
 
 This is separate from the WebSocket server described in [ACP over WebSocket](api.html), which
 streams events to custom dashboards.
 
 ## Zed
 
-Add cecli to `agent_servers` in Zed's `settings.json`:
+Add crewsaidarr to `agent_servers` in Zed's `settings.json`:
 
 ```json
 {
   "agent_servers": {
-    "cecli": {
+    "crewsaidarr": {
       "type": "custom",
-      "command": "cecli",
+      "command": "crewsaidarr",
       "args": ["--acp"],
       "env": {}
     }
@@ -30,15 +30,15 @@ Add cecli to `agent_servers` in Zed's `settings.json`:
 }
 ```
 
-Then start a new thread with cecli from the agent panel. cecli reads your usual configuration
-(`~/.cecli/conf.yml`, `.cecli.conf.yml`, `.env`), so the model and API keys are the same as on
+Then start a new thread with crewsaidarr from the agent panel. crewsaidarr reads your usual configuration
+(`~/.crewsaidarr/conf.yml`, `.crewsaidarr.conf.yml`, `.env`), so the model and API keys are the same as on
 the command line. Any other flags can go in `args`, for example `["--acp", "--model", "sonnet"]`.
-`--acp` itself has to be on the command line: it is ignored in config files and `CECLI_ACP`.
+`--acp` itself has to be on the command line: it is ignored in config files and `CREWSAIDARR_ACP`.
 
-Use `dev: open acp logs` from the command palette to see the messages exchanged with cecli.
-cecli's own diagnostics go to stderr.
+Use `dev: open acp logs` from the command palette to see the messages exchanged with crewsaidarr.
+crewsaidarr's own diagnostics go to stderr.
 
-## How cecli maps onto ACP
+## How crewsaidarr maps onto ACP
 
 - **Prompts** are handled exactly like terminal input, so slash commands work (`/add`, `/ask`,
   `/model`, ...) and are offered as completions in the editor.
@@ -50,17 +50,17 @@ cecli's own diagnostics go to stderr.
   requests. "Yes to all" lasts for the rest of the session, just as in the terminal.
   `--yes-always` skips them.
 - **Cancel** interrupts the running request.
-- **MCP servers** configured in the editor (Zed's context servers) are passed to cecli, which
+- **MCP servers** configured in the editor (Zed's context servers) are passed to crewsaidarr, which
   connects them alongside its own MCP servers before the session starts. stdio, HTTP and SSE
-  servers are supported. If cecli already has a server with the same name, cecli's wins.
+  servers are supported. If crewsaidarr already has a server with the same name, crewsaidarr's wins.
 - **Shell commands** run without a pager (`PAGER` and `GIT_PAGER` are set to `cat`), since no
   one can press a key to page through their output.
-- cecli's own status lines (commits, lint results) appear in monospace blocks. The per-request
+- crewsaidarr's own status lines (commits, lint results) appear in monospace blocks. The per-request
   token and cost line is left out, but it is still written to the chat history file.
 
 ## Mode, model and effort pickers
 
-cecli offers three pickers next to the editor's prompt box. Choosing a value runs the matching
+crewsaidarr offers three pickers next to the editor's prompt box. Choosing a value runs the matching
 command, so it behaves exactly as if you had typed it, and typing the command updates the picker.
 
 - **Mode**: code, ask, architect, context or agent (`/code`, `/ask`, ...), plus **Agent (YOLO)**:
@@ -70,7 +70,7 @@ command, so it behaves exactly as if you had typed it, and typing the command up
 - **Model**: the model that answers in the current mode. In agent mode that is the agent model
   (`/agent-model`); otherwise it is the main model (`/model`). The list starts with the models
   you configured (the startup `--model`, your `alias` entries, model tag overrides, and models in
-  `.cecli.model.settings.yml`), followed by the chat models of every provider whose API key is
+  `.crewsaidarr.model.settings.yml`), followed by the chat models of every provider whose API key is
   set, grouped by provider. Any other model can still be chosen by typing `/model`.
 - **Effort**: reasoning effort (`/reasoning-effort`) or thinking budget (`/think-tokens`),
   whichever the current model accepts. It is hidden for models that accept neither.
@@ -79,7 +79,7 @@ A key for a large provider such as OpenRouter adds hundreds of models. To list o
 them, set `acp-models` to patterns, matched the way `/models` matches its search: a plain word
 matches anywhere in the name, and `*` and `?` work as wildcards. Your configured models are
 always listed. Aliases give your favorite models short names at the top of the list. For
-example, in `.cecli.conf.yml`:
+example, in `.crewsaidarr.conf.yml`:
 
 ```yaml
 acp-models:
@@ -92,7 +92,7 @@ alias:
 
 ## Sub-agents
 
-When cecli delegates work to sub-agents (the `Delegate` tool, workspace and workflow agents),
+When crewsaidarr delegates work to sub-agents (the `Delegate` tool, workspace and workflow agents),
 editors that support ACP subagent sessions show each sub-agent as its own session under the
 thread. Its messages, tool calls and permission requests appear there instead of in the main
 thread, along with whether it is working, waiting for you or idle. The task it was given and the

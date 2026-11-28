@@ -1,6 +1,6 @@
 """Background mirror and CLI registry for the desktop bridge.
 
-The ACP child owns background commands and emits ``cecli/background/event``
+The ACP child owns background commands and emits ``crewsaidarr/background/event``
 notifications. This module keeps a synchronous, cache-only mirror of those
 events plus the raw output ring used by the SSE replay contract, and exposes a
 small registry that the HTTP layer can query without awaiting ACP requests.
@@ -215,7 +215,7 @@ class CliRegistry:
             return
         try:
             result = await asyncio.wait_for(
-                bridge.call_extension("cecli/background", {"action": "list"}), timeout=1.0
+                bridge.call_extension("crewsaidarr/background", {"action": "list"}), timeout=1.0
             )
         except Exception:
             return
@@ -225,7 +225,7 @@ class CliRegistry:
 
     async def call(self, bridge, action: str, params: dict[str, Any]) -> dict[str, Any]:
         payload = {"action": action, **params}
-        result = await bridge.call_extension("cecli/background", payload)
+        result = await bridge.call_extension("crewsaidarr/background", payload)
         mirror = self.mirror(bridge.bridge_id)
         if action == "list" and isinstance(result.get("commands"), list):
             mirror.seed(result["commands"])

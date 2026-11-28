@@ -4,8 +4,8 @@ from unittest.mock import AsyncMock, MagicMock, call, patch
 
 import pytest
 
-from cecli.coders.copypaste_coder import get_copy_paste_coder_class
-from cecli.coders.editblock_coder import EditBlockCoder
+from crewsaidarr.coders.copypaste_coder import get_copy_paste_coder_class
+from crewsaidarr.coders.editblock_coder import EditBlockCoder
 
 # Dynamically create a CopyPasteCoder class for testing purposes.
 # We use the 'diff' edit format so it inherits EditBlockCoder behavior.
@@ -20,7 +20,7 @@ def test_dynamic_class_inherits_from_target_coder():
         CopyPasteCoder, EditBlockCoder
     ), "CopyPasteCoder should inherit from EditBlockCoder for 'diff' format"
     # The fixed CopyPasteCoder marker should also be in the MRO
-    from cecli.coders.copypaste_coder import CopyPasteCoder as FixedCopyPasteCoder
+    from crewsaidarr.coders.copypaste_coder import CopyPasteCoder as FixedCopyPasteCoder
 
     assert (
         FixedCopyPasteCoder in CopyPasteCoder.__mro__
@@ -88,7 +88,7 @@ def test_copy_paste_completion_interacts_with_clipboard(monkeypatch):
     io = MagicMock()
     coder.io = io
 
-    import cecli.helpers.copypaste as copypaste
+    import crewsaidarr.helpers.copypaste as copypaste
 
     copy_mock = MagicMock()
     read_mock = MagicMock(return_value="initial value")
@@ -114,10 +114,10 @@ def test_copy_paste_completion_interacts_with_clipboard(monkeypatch):
         def __init__(self, **kwargs):
             super().__init__(**kwargs)
 
-    monkeypatch.setattr("cecli.coders.copypaste_coder.litellm.Message", DummyMessage)
-    monkeypatch.setattr("cecli.coders.copypaste_coder.litellm.Choices", DummyChoices)
-    monkeypatch.setattr("cecli.coders.copypaste_coder.litellm.ModelResponse", DummyModelResponse)
-    monkeypatch.setattr("cecli.coders.copypaste_coder.litellm.Usage", DummyUsage)
+    monkeypatch.setattr("crewsaidarr.coders.copypaste_coder.litellm.Message", DummyMessage)
+    monkeypatch.setattr("crewsaidarr.coders.copypaste_coder.litellm.Choices", DummyChoices)
+    monkeypatch.setattr("crewsaidarr.coders.copypaste_coder.litellm.ModelResponse", DummyModelResponse)
+    monkeypatch.setattr("crewsaidarr.coders.copypaste_coder.litellm.Usage", DummyUsage)
 
     class ModelStub:
         name = "cp:gpt-4o"

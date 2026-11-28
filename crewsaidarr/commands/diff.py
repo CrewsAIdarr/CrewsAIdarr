@@ -1,8 +1,8 @@
 from typing import List
 
-from cecli.commands.utils.base_command import BaseCommand
-from cecli.repo import ANY_GIT_ERROR
-from cecli.run_cmd import run_cmd
+from crewsaidarr.commands.utils.base_command import BaseCommand
+from crewsaidarr.repo import ANY_GIT_ERROR
+from crewsaidarr.run_cmd import run_cmd
 
 
 class DiffCommand(BaseCommand):

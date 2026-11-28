@@ -1,26 +1,26 @@
 ---
 parent: Configuration
 nav_order: 35
-description: Extend cecli with command and Python hooks that run at specific points in the agent's workflow.
+description: Extend crewsaidarr with command and Python hooks that run at specific points in the agent's workflow.
 ---
 
 # Hooks
 
-Hooks allow you to extend `cecli` by defining custom actions that trigger at specific points in the agent's workflow. You can use hooks to automate tasks, integrate with external systems, or add custom validation logic.
+Hooks allow you to extend `crewsaidarr` by defining custom actions that trigger at specific points in the agent's workflow. You can use hooks to automate tasks, integrate with external systems, or add custom validation logic.
 
 ## Per-Agent Architecture
 
-Hooks in `cecli` use a **per-agent** architecture. Each coder instance (primary agent and sub-agents) has its own isolated `HookManager` with its own set of registered hooks and enabled/disabled states.
+Hooks in `crewsaidarr` use a **per-agent** architecture. Each coder instance (primary agent and sub-agents) has its own isolated `HookManager` with its own set of registered hooks and enabled/disabled states.
 
 Key design points:
 
 - **Isolated hook state**: Each agent gets its own `HookManager`. Enabling or disabling a hook on one agent does not affect others.
 - **No inheritance**: Sub-agents do **not** inherit hooks from their parent. Each sub-agent defines its own hooks (if any) in its definition file.
 - **Independent lifecycle**: Hooks are created when their owning coder is created and cleaned up when the coder is destroyed.
-- **Global configuration**: The `--hooks` CLI flag and `.cecli.conf.yml` hooks configuration only affect the **primary agent**.
+- **Global configuration**: The `--hooks` CLI flag and `.crewsaidarr.conf.yml` hooks configuration only affect the **primary agent**.
 - **Per-agent hooks**: Sub-agents can define their own hooks via the `hooks` field in their YAML front matter definition.
 
-Hooks are configured in your `.cecli.conf.yml` file under the `hooks` section. You can define two types of hooks:
+Hooks are configured in your `.crewsaidarr.conf.yml` file under the `hooks` section. You can define two types of hooks:
 1. **Command Hooks**: Execute shell commands or scripts.
 2. **Python Hooks**: Execute custom Python code by providing a path to a Python file.
 
@@ -30,7 +30,7 @@ Hooks are configured in your `.cecli.conf.yml` file under the `hooks` section. Y
 hooks:
   start:
     - name: log_session_start
-      command: "echo 'Session started at {timestamp}' >> .cecli/hooks_log.txt"
+      command: "echo 'Session started at {timestamp}' >> .crewsaidarr/hooks_log.txt"
       priority: 10
       enabled: true
       description: "Logs session start to file"
@@ -89,10 +89,10 @@ Python hooks allow for more complex logic. To create a Python hook, create a `.p
 
 ### Example Python Hook
 
-**File**: `.cecli/hooks/my_hook.py`
+**File**: `.crewsaidarr/hooks/my_hook.py`
 ```python
-from cecli.hooks import BaseHook, HookHelpers
-from cecli.hooks.types import HookType
+from crewsaidarr.hooks import BaseHook, HookHelpers
+from crewsaidarr.hooks.types import HookType
 
 class MyCustomHook(BaseHook):
     type = HookType.PRE_TOOL
@@ -116,18 +116,18 @@ class MyCustomHook(BaseHook):
 hooks:
   pre_tool:
     - name: MyCustomHook
-      file: .cecli/hooks/my_hook.py
+      file: .crewsaidarr/hooks/my_hook.py
 ```
 
-For Python file hooks, the `name` **must match the hook class name** defined in the file (here `MyCustomHook`). `cecli` imports the file, instantiates every `BaseHook` subclass, and registers each one under its class name, then applies this entry's `priority`, `enabled`, and `description`. If `name` does not match a class in the file, the hook is skipped with a `Hook '<name>' not found in file` warning.
+For Python file hooks, the `name` **must match the hook class name** defined in the file (here `MyCustomHook`). `crewsaidarr` imports the file, instantiates every `BaseHook` subclass, and registers each one under its class name, then applies this entry's `priority`, `enabled`, and `description`. If `name` does not match a class in the file, the hook is skipped with a `Hook '<name>' not found in file` warning.
 
 ## Hook Helpers
 
-The ``HookHelpers`` class provides a higher-level API for writing Python hooks. All helpers are accessed through a single import — ``from cecli.hooks import HookHelpers`` — giving you convenient access to conversation history, model calls, sub-agent invocation, and instant [System One](system-one.md) decisions from within any hook's ``execute()`` method.
+The ``HookHelpers`` class provides a higher-level API for writing Python hooks. All helpers are accessed through a single import — ``from crewsaidarr.hooks import HookHelpers`` — giving you convenient access to conversation history, model calls, sub-agent invocation, and instant [System One](system-one.md) decisions from within any hook's ``execute()`` method.
 
 ```python
-from cecli.hooks import BaseHook, HookHelpers
-from cecli.hooks.types import HookType
+from crewsaidarr.hooks import BaseHook, HookHelpers
+from crewsaidarr.hooks.types import HookType
 
 class MyHook(BaseHook):
     type = HookType.POST_TOOL
@@ -232,8 +232,8 @@ Single-question shorthands come back under fixed ids: `decision` (`decide`), `ju
 #### Example: using every form
 
 ```python
-from cecli.hooks import BaseHook, HookHelpers
-from cecli.hooks.types import HookType
+from crewsaidarr.hooks import BaseHook, HookHelpers
+from crewsaidarr.hooks.types import HookType
 
 
 class TriageHook(BaseHook):
@@ -327,7 +327,7 @@ class InjectionGuard(BaseHook):
         return True
 ```
 
-The endpoint comes from `--system-one` or the `system-one` key in `.cecli.conf.yml`. With no configuration the helper targets a local server on `http://127.0.0.1:8000`. See [System One](system-one.md) for the environment variables and for the same API outside of hooks (`cecli.helpers.system_one`).
+The endpoint comes from `--system-one` or the `system-one` key in `.crewsaidarr.conf.yml`. With no configuration the helper targets a local server on `http://127.0.0.1:8000`. See [System One](system-one.md) for the environment variables and for the same API outside of hooks (`crewsaidarr.helpers.system_one`).
 
 ## Managing Hooks
 
@@ -339,6 +339,6 @@ You can manage hooks during an active session using the following slash commands
 
 ## Best Practices
 
-- **Security**: Hooks run with the same permissions as `cecli`. Be careful when running scripts from untrusted sources.
+- **Security**: Hooks run with the same permissions as `crewsaidarr`. Be careful when running scripts from untrusted sources.
 - **Performance**: Avoid long-running tasks in hooks, as they can block the agent's loop.
-- **Error Handling**: If a hook fails, `cecli` will generally log the error and continue, except for `pre_tool` hooks which can abort execution.
+- **Error Handling**: If a hook fails, `crewsaidarr` will generally log the error and continue, except for `pre_tool` hooks which can abort execution.

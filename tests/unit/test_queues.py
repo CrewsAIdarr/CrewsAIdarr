@@ -1,4 +1,4 @@
-"""Unit tests for cecli/helpers/queues.py — Global per-coder queue registry."""
+"""Unit tests for crewsaidarr/helpers/queues.py — Global per-coder queue registry."""
 
 from __future__ import annotations
 
@@ -6,7 +6,7 @@ import asyncio
 import contextlib
 import queue
 
-from cecli.helpers import queues
+from crewsaidarr.helpers import queues
 
 
 class TestRegisterAndUnregister:

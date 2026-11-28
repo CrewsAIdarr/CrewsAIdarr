@@ -6,8 +6,8 @@ from unittest.mock import AsyncMock, MagicMock, call, patch
 
 import pytest
 
-from cecli.commands.voice import VoiceCommand
-from cecli.voice import SoundDeviceError
+from crewsaidarr.commands.voice import VoiceCommand
+from crewsaidarr.voice import SoundDeviceError
 
 
 @pytest.fixture
@@ -31,7 +31,7 @@ async def test_tui_command_delegates_before_initialization(voice_context):
     tui = MagicMock()
     coder.tui = MagicMock(return_value=tui)
 
-    with patch("cecli.commands.voice.voice.Voice") as voice_class:
+    with patch("crewsaidarr.commands.voice.voice.Voice") as voice_class:
         result = await VoiceCommand.execute(io, coder, "")
 
     assert result == ""
@@ -131,7 +131,7 @@ async def test_recorder_ownership_and_cleanup(voice_context, owned, outcome):
 
     with (
         patch.dict(sys.modules, {"moonshine_voice": MagicMock()}),
-        patch("cecli.commands.voice.voice.Voice", return_value=recorder) as voice_class,
+        patch("crewsaidarr.commands.voice.voice.Voice", return_value=recorder) as voice_class,
     ):
         kwargs = {} if owned else {"voice_instance": recorder}
 
@@ -164,7 +164,7 @@ async def test_missing_moonshine_reports_dependency(voice_context):
 
     with (
         patch.dict(sys.modules, {"moonshine_voice": None}),
-        patch("cecli.commands.voice.voice.Voice") as voice_class,
+        patch("crewsaidarr.commands.voice.voice.Voice") as voice_class,
     ):
         await VoiceCommand.execute(io, coder, "")
 
@@ -179,7 +179,7 @@ async def test_sound_device_initialization_failure_is_reported(voice_context):
 
     with (
         patch.dict(sys.modules, {"moonshine_voice": MagicMock()}),
-        patch("cecli.commands.voice.voice.Voice", side_effect=SoundDeviceError("no portaudio")),
+        patch("crewsaidarr.commands.voice.voice.Voice", side_effect=SoundDeviceError("no portaudio")),
     ):
         await VoiceCommand.execute(io, coder, "")
 

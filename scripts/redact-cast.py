@@ -5,7 +5,7 @@ import sys
 import pyte
 from tqdm import tqdm
 
-from cecli.dump import dump  # noqa
+from crewsaidarr.dump import dump  # noqa
 
 
 def main():

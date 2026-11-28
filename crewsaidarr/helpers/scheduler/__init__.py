@@ -1,7 +1,7 @@
 """Cross-instance scheduler for workflows.
 
 An in-session async driver ticks, decides which workflows are due, and
-dispatches them, coordinating multiple concurrently-running cecli instances
+dispatches them, coordinating multiple concurrently-running crewsaidarr instances
 through a global SQLite DB (atomic slot claims + lease timeouts) so a
 scheduled job never runs twice.
 
@@ -12,11 +12,11 @@ services at package-import time.
 from typing import Any
 
 _EXPORTS = {
-    "SchedulerService": "cecli.helpers.scheduler.service",
-    "SchedulerDB": "cecli.helpers.scheduler.db",
-    "JobLease": "cecli.helpers.scheduler.lock",
-    "parse_schedule": "cecli.helpers.scheduler.cron",
-    "next_run": "cecli.helpers.scheduler.cron",
+    "SchedulerService": "crewsaidarr.helpers.scheduler.service",
+    "SchedulerDB": "crewsaidarr.helpers.scheduler.db",
+    "JobLease": "crewsaidarr.helpers.scheduler.lock",
+    "parse_schedule": "crewsaidarr.helpers.scheduler.cron",
+    "next_run": "crewsaidarr.helpers.scheduler.cron",
 }
 
 __all__ = sorted(_EXPORTS)

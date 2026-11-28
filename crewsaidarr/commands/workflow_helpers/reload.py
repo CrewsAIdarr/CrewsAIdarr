@@ -4,7 +4,7 @@
 def cmd_reload(io, coder) -> None:
     """Re-read workflow definitions and refresh the wf: agent registrations."""
     try:
-        from cecli.helpers.workflows import load_workflows
+        from crewsaidarr.helpers.workflows import load_workflows
 
         workflows = load_workflows(
             config_arg=getattr(coder, "workflows_config_arg", None),
@@ -15,7 +15,7 @@ def cmd_reload(io, coder) -> None:
         io.tool_error(f"Error reloading workflows: {exc}")
         return
 
-    from cecli.helpers.workflows.subagents import (
+    from crewsaidarr.helpers.workflows.subagents import (
         get_workflow_configs,
         register_workflow_subagents,
         unregister_workflow_subagents,

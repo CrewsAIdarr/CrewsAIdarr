@@ -1,4 +1,4 @@
-from cecli.commands.utils.base_command import BaseCommand
+from crewsaidarr.commands.utils.base_command import BaseCommand
 
 
 class WorkspaceCommand(BaseCommand):
@@ -51,7 +51,7 @@ class WorkspaceCommand(BaseCommand):
           index. The folder list is ranked with rapidfuzz + ngram so prefix
           matches surface first.
         """
-        from cecli.helpers.agents.service import AgentService
+        from crewsaidarr.helpers.agents.service import AgentService
 
         partial = (args or "").strip()
 
@@ -63,7 +63,7 @@ class WorkspaceCommand(BaseCommand):
     @classmethod
     def _list_workspace_subagents(cls, io) -> None:
         """Print the registered ``ws:{name}`` workspace sub-agents and their roots."""
-        from cecli.helpers.agents.service import AgentService
+        from crewsaidarr.helpers.agents.service import AgentService
 
         registry = AgentService.get_registry()
         ws_agents = sorted((name, cfg) for name, cfg in registry.items() if name.startswith("ws:"))
@@ -83,7 +83,7 @@ class WorkspaceCommand(BaseCommand):
     @classmethod
     async def _open_existing(cls, io, coder, name) -> None:
         """Open an already-registered workspace sub-agent, mirroring /spawn-agent."""
-        from cecli.helpers.agents.service import AgentService
+        from crewsaidarr.helpers.agents.service import AgentService
 
         if not name.startswith("ws:"):
             io.tool_error(f"Error: '{name}' is not a registered workspace sub-agent.")
@@ -124,8 +124,8 @@ class WorkspaceCommand(BaseCommand):
         """Register a ``ws:{name}`` sub-agent rooted at ``<path>`` and open it."""
         from pathlib import Path
 
-        from cecli.helpers.agents.service import AgentService
-        from cecli.helpers.workspaces.subagents import register_workspace_subagents
+        from crewsaidarr.helpers.agents.service import AgentService
+        from crewsaidarr.helpers.workspaces.subagents import register_workspace_subagents
 
         project_name = name[3:] if name.startswith("ws:") else name
         agent_name = f"ws:{project_name}"

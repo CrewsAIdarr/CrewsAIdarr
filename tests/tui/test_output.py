@@ -1,6 +1,6 @@
 from rich.color import Color
 
-from cecli.tui.widgets.thin_scrollbar import ThinScrollBarRenderer
+from crewsaidarr.tui.widgets.thin_scrollbar import ThinScrollBarRenderer
 
 
 def test_horizontal_scrollbar_uses_glyph_thumb_on_blank_track():

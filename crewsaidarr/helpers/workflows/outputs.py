@@ -2,7 +2,7 @@
 
 Runs store nothing in any database (the project-facts / memorizer DB is not
 an output sink): each run gets its own directory under
-``~/.cecli/workflows/outputs/{workflow}/``, named ``run-{id}`` for scheduler
+``~/.crewsaidarr/workflows/outputs/{workflow}/``, named ``run-{id}`` for scheduler
 runs or by the run's start timestamp for manual ones. A task with ``save_to``
 writes the run's final summary into ``{key}`` inside that directory, and the
 resulting path is recorded in the run log (and ``/workflows last``).
@@ -21,7 +21,7 @@ _SAFE_RE = re.compile(r"[^A-Za-z0-9._-]+")
 
 def outputs_root() -> Path:
     """Directory holding the per-workflow output trees."""
-    return Path(os.path.expanduser("~/.cecli/workflows/outputs"))
+    return Path(os.path.expanduser("~/.crewsaidarr/workflows/outputs"))
 
 
 def save_output(

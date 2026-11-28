@@ -33,49 +33,49 @@ from typing import List
 from urllib.parse import urlparse
 from uuid import uuid4 as generate_unique_id
 
-import cecli.prompts.utils.system as prompts
-from cecli import __version__, models, urls, utils
-from cecli.commands import Commands, SwitchCoderSignal
-from cecli.decoding import safe_open
-from cecli.exceptions import LiteLLMExceptions
-from cecli.helpers import command_parser, command_queue, coroutines, nested, responses
-from cecli.helpers.conversation import (
+import crewsaidarr.prompts.utils.system as prompts
+from crewsaidarr import __version__, models, urls, utils
+from crewsaidarr.commands import Commands, SwitchCoderSignal
+from crewsaidarr.decoding import safe_open
+from crewsaidarr.exceptions import LiteLLMExceptions
+from crewsaidarr.helpers import command_parser, command_queue, coroutines, nested, responses
+from crewsaidarr.helpers.conversation import (
     ConversationService,
     MessageTag,
     mark_untrusted_content,
     mark_untrusted_harness_tags,
     wrap_context,
 )
-from cecli.helpers.file_system import FileSystemService
-from cecli.helpers.io_proxy import IOProxy
-from cecli.helpers.loop_detect import (
+from crewsaidarr.helpers.file_system import FileSystemService
+from crewsaidarr.helpers.io_proxy import IOProxy
+from crewsaidarr.helpers.loop_detect import (
     LoopDetectedError,
     LoopDetector,
     LoopThresholdTracker,
 )
-from cecli.helpers.memory_control import trim_memory
-from cecli.helpers.observations.service import ObservationService
-from cecli.helpers.profiler import TokenProfiler
-from cecli.helpers.sessions import SessionManager
-from cecli.helpers.threading import ThreadSafeEvent
-from cecli.history import ChatSummary
-from cecli.hooks import HookIntegration
-from cecli.io import ConfirmGroup, InputOutput
-from cecli.linter import Linter
-from cecli.llm import litellm
-from cecli.mcp import LocalServer
-from cecli.reasoning_tags import (
+from crewsaidarr.helpers.memory_control import trim_memory
+from crewsaidarr.helpers.observations.service import ObservationService
+from crewsaidarr.helpers.profiler import TokenProfiler
+from crewsaidarr.helpers.sessions import SessionManager
+from crewsaidarr.helpers.threading import ThreadSafeEvent
+from crewsaidarr.history import ChatSummary
+from crewsaidarr.hooks import HookIntegration
+from crewsaidarr.io import ConfirmGroup, InputOutput
+from crewsaidarr.linter import Linter
+from crewsaidarr.llm import litellm
+from crewsaidarr.mcp import LocalServer
+from crewsaidarr.reasoning_tags import (
     REASONING_TAG,
     format_reasoning_content,
     remove_reasoning_content,
     replace_reasoning_tags,
 )
-from cecli.repo import ANY_GIT_ERROR, GitRepoProxy
-from cecli.repomap import RepoMap
-from cecli.run_cmd import run_cmd_async
-from cecli.tools.utils.output import print_tool_response
-from cecli.tools.utils.registry import ToolRegistry
-from cecli.utils import copy_tool_call, format_tokens, is_image_file, safe_relpath
+from crewsaidarr.repo import ANY_GIT_ERROR, GitRepoProxy
+from crewsaidarr.repomap import RepoMap
+from crewsaidarr.run_cmd import run_cmd_async
+from crewsaidarr.tools.utils.output import print_tool_response
+from crewsaidarr.tools.utils.registry import ToolRegistry
+from crewsaidarr.utils import copy_tool_call, format_tokens, is_image_file, safe_relpath
 
 from ..dump import dump  # noqa: F401
 from ..prompts.utils.registry import PromptObject, PromptRegistry
@@ -342,7 +342,7 @@ class Coder(metaclass=UsageMeta):
         args=None,
         **kwargs,
     ):
-        import cecli.coders as coders
+        import crewsaidarr.coders as coders
 
         if not main_model:
             if from_coder:
@@ -532,7 +532,7 @@ class Coder(metaclass=UsageMeta):
         primary_root=None,
         init_metadata={},
     ):
-        from cecli.helpers.agents.service import AgentService
+        from crewsaidarr.helpers.agents.service import AgentService
 
         # initialize from args.map_cache_dir
         self.coroutines = coroutines
@@ -689,7 +689,7 @@ class Coder(metaclass=UsageMeta):
         # Prompt queue for CLI-33: in-memory FIFO queue for deferred prompt
         # processing. The queue lives on the coder so primary agents and
         # sub-agents each have their own independent queue, managed by
-        # cecli.helpers.command_queue.
+        # crewsaidarr.helpers.command_queue.
         self.prompt_queue = []
         self._queue_counter = 0
         self._queue_lock = threading.Lock()
@@ -724,7 +724,7 @@ class Coder(metaclass=UsageMeta):
                 continue
 
             if self.repo and self.repo.ignored_file(fname) and not self.add_gitignore_files:
-                self.io.tool_warning(f"Skipping {fname} that matches cecli.ignore spec.")
+                self.io.tool_warning(f"Skipping {fname} that matches crewsaidarr.ignore spec.")
                 continue
 
             if not fname.exists():
@@ -1048,7 +1048,7 @@ class Coder(metaclass=UsageMeta):
             env_items.append(f"{rel_repo_dir} ({num_files:,} files)")
             if num_files > 1000 and self.verbose:
                 env_items.append(
-                    "Warning: For large repos, consider using --subtree-only and .cecli.ignore"
+                    "Warning: For large repos, consider using --subtree-only and .crewsaidarr.ignore"
                 )
         else:
             env_items.append("no git repo")
@@ -1066,7 +1066,7 @@ class Coder(metaclass=UsageMeta):
 
         # Sub-agents
         try:
-            from cecli.helpers.agents.service import AgentService
+            from crewsaidarr.helpers.agents.service import AgentService
 
             registry = AgentService.get_registry()
             # Workflow agents belong to isolated trees, so they are not
@@ -1110,7 +1110,7 @@ class Coder(metaclass=UsageMeta):
 
         # Version line (CLI only; TUI has its own banner)
         if not self.args.tui:
-            lines.append(f"cecli v{__version__}")
+            lines.append(f"crewsaidarr v{__version__}")
 
         for name, section in sections.items():
             if "items" in section:
@@ -1871,7 +1871,7 @@ class Coder(metaclass=UsageMeta):
                 " queued; use /queue run to resume."
             )
 
-        from cecli.helpers.agents.service import AgentService
+        from crewsaidarr.helpers.agents.service import AgentService
 
         self._processing_queue = True
         try:
@@ -1945,7 +1945,7 @@ class Coder(metaclass=UsageMeta):
             coroutines.fire_and_forget(asyncio.to_thread(trim_memory))
             # Fire memorizer after each user request
             # if self.auto_memory and self.edit_format not in ["subagent"]:
-            #    from cecli.helpers.memory.utils import invoke_memorizer
+            #    from crewsaidarr.helpers.memory.utils import invoke_memorizer
             #
             #    context = "If the user has stated any preferences, please remember them"
             #    asyncio.create_task(invoke_memorizer(self, additional_context=context))
@@ -2284,7 +2284,7 @@ class Coder(metaclass=UsageMeta):
 
                     # Fire memorizer after successful compaction
                     if self.auto_memory and self.edit_format not in ["subagent"]:
-                        from cecli.helpers.memory.utils import invoke_memorizer
+                        from crewsaidarr.helpers.memory.utils import invoke_memorizer
 
                         coroutines.fire_and_forget(invoke_memorizer(self, additional_context=text))
 
@@ -2561,7 +2561,7 @@ class Coder(metaclass=UsageMeta):
             return
 
         delay = 5 * 60 - 5
-        delay = float(os.environ.get("CECLI_CACHE_KEEPALIVE_DELAY", delay))
+        delay = float(os.environ.get("CREWSAIDARR_CACHE_KEEPALIVE_DELAY", delay))
         self.next_cache_warm = time.time() + delay
         self.warming_pings_left = self.num_cache_warming_pings
         self.cache_warming_chunks = chunks
@@ -3164,7 +3164,7 @@ class Coder(metaclass=UsageMeta):
 
     async def _execute_mcp_tools(self, server, tool_calls):
         """Execute MCP tools via LiteLLM."""
-        from cecli.http import httpx
+        from crewsaidarr.http import httpx
 
         tool_responses = []
         try:
@@ -4020,7 +4020,7 @@ class Coder(metaclass=UsageMeta):
         try:
             async for chunk in stream:
                 if self.args.debug:
-                    with safe_open(".cecli/logs/chunks.log", "a") as f:
+                    with safe_open(".crewsaidarr/logs/chunks.log", "a") as f:
                         print(chunk, file=f)
 
                 # Check if confirmation is in progress and wait if needed
@@ -5148,7 +5148,7 @@ class Coder(metaclass=UsageMeta):
         if not self.commit_before_message:
             return
         if self.commit_before_message[-1] != self.repo.get_head_commit_sha():
-            self.io.tool_output("You can use /undo to undo and discard each cecli commit.")
+            self.io.tool_output("You can use /undo to undo and discard each crewsaidarr commit.")
 
     async def dirty_commit(self):
         if not self.need_commit_before_edits:
@@ -5178,9 +5178,9 @@ class Coder(metaclass=UsageMeta):
         stripped = path.lstrip("/")
 
         if self.uuid == primary_uuid:
-            rel_dir = f"{primary_root}/.cecli/agents/{GLOBAL_DATE}/{primary_uuid}"
+            rel_dir = f"{primary_root}/.crewsaidarr/agents/{GLOBAL_DATE}/{primary_uuid}"
         else:
-            rel_dir = f"{primary_root}/.cecli/agents/{GLOBAL_DATE}/{primary_uuid}/s/{self.uuid}"
+            rel_dir = f"{primary_root}/.crewsaidarr/agents/{GLOBAL_DATE}/{primary_uuid}/s/{self.uuid}"
 
         os.makedirs(
             self.abs_root_path(rel_dir),
@@ -5202,7 +5202,7 @@ class Coder(metaclass=UsageMeta):
 
         primary_uuid = self.uuid
         try:
-            from cecli.helpers.agents.service import AgentService
+            from crewsaidarr.helpers.agents.service import AgentService
 
             primary_uuid = AgentService.get_primary_uuid() or self.uuid
         except Exception:

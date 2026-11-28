@@ -1,4 +1,4 @@
-"""Tests for the ACP v1 agent (``cecli --acp``)."""
+"""Tests for the ACP v1 agent (``crewsaidarr --acp``)."""
 
 from __future__ import annotations
 
@@ -9,26 +9,26 @@ from types import SimpleNamespace
 
 import pytest
 
-from cecli import models
-from cecli.helpers.server.acp.agent import config as acp_config
-from cecli.helpers.server.acp.agent.agent import (
+from crewsaidarr import models
+from crewsaidarr.helpers.server.acp.agent import config as acp_config
+from crewsaidarr.helpers.server.acp.agent.agent import (
     AcpAgent,
     _remove_context_path,
     _todo_entries,
     prompt_to_text,
 )
-from cecli.helpers.server.acp.agent.config import SessionConfig, current_value
-from cecli.helpers.server.acp.agent.io import AcpInputOutput
-from cecli.helpers.server.acp.agent.mcp import ClientMcpServers, to_cecli_configs
-from cecli.helpers.server.acp.agent.transport import (
+from crewsaidarr.helpers.server.acp.agent.config import SessionConfig, current_value
+from crewsaidarr.helpers.server.acp.agent.io import AcpInputOutput
+from crewsaidarr.helpers.server.acp.agent.mcp import ClientMcpServers, to_crewsaidarr_configs
+from crewsaidarr.helpers.server.acp.agent.transport import (
     EOF,
     INTERNAL_ERROR,
     INVALID_PARAMS,
     METHOD_NOT_FOUND,
 )
-from cecli.helpers.server.acp.agent.updates import UpdateEmitter
-from cecli.io import InputOutput
-from cecli.reasoning_tags import REASONING_END, REASONING_START
+from crewsaidarr.helpers.server.acp.agent.updates import UpdateEmitter
+from crewsaidarr.io import InputOutput
+from crewsaidarr.reasoning_tags import REASONING_END, REASONING_START
 
 
 @pytest.fixture(autouse=True)
@@ -206,7 +206,7 @@ def test_permission_target_prefers_the_obvious_tool():
 
     emitter.tool_event("t2", "pending", name="Grep", arguments="{}")
     tool_id, synthetic = emitter.permission_target("Run tools?", None)
-    assert synthetic and tool_id.startswith("cecli-confirm-")
+    assert synthetic and tool_id.startswith("crewsaidarr-confirm-")
 
     # Rejecting a group prompt fails every tool waiting behind it
     emitter.permission_resolved(tool_id, True, allowed=False)
@@ -233,7 +233,7 @@ def test_permission_question_shows_until_answered():
     # Output printed later replaces the content as usual
     emitter.block("a.py")
     assert "a.py" in updates[-1]["content"][0]["content"]["text"]
-    assert emitter.permission_prompt("cecli-confirm-9", "Run?") == {"toolCallId": "cecli-confirm-9"}
+    assert emitter.permission_prompt("crewsaidarr-confirm-9", "Run?") == {"toolCallId": "crewsaidarr-confirm-9"}
 
 
 # ── Prompt conversion ──────────────────────────────────────────
@@ -444,7 +444,7 @@ async def test_state_scope_pushes_after_context_change(tmp_path):
     coder = make_coder(tmp_path)
     agent._coder_ref = lambda: coder
 
-    result = agent._on_cecli_context({"action": "add", "path": "a.py"}, 7)
+    result = agent._on_crewsaidarr_context({"action": "add", "path": "a.py"}, 7)
 
     assert result["contextFiles"][0]["path"] == "a.py"
     assert transport.updates()[-1] == {
@@ -466,7 +466,7 @@ async def test_steer_injects_into_the_running_turn(tmp_path, monkeypatch):
             queued.append(kwargs)
 
     monkeypatch.setattr(
-        "cecli.helpers.conversation.service.ConversationService.get_manager",
+        "crewsaidarr.helpers.conversation.service.ConversationService.get_manager",
         lambda coder: Manager(),
     )
 
@@ -479,7 +479,7 @@ async def test_steer_injects_into_the_running_turn(tmp_path, monkeypatch):
         {
             "jsonrpc": "2.0",
             "id": 7,
-            "method": "cecli/steer",
+            "method": "crewsaidarr/steer",
             "params": {"sessionId": "s1", "prompt": [{"type": "text", "text": "more"}]},
         }
     )
@@ -512,7 +512,7 @@ async def test_steer_runs_reap_agent_instead_of_queueing(tmp_path, monkeypatch):
             queued.append(kwargs)
 
     monkeypatch.setattr(
-        "cecli.helpers.conversation.service.ConversationService.get_manager",
+        "crewsaidarr.helpers.conversation.service.ConversationService.get_manager",
         lambda coder: Manager(),
     )
 
@@ -525,7 +525,7 @@ async def test_steer_runs_reap_agent_instead_of_queueing(tmp_path, monkeypatch):
         {
             "jsonrpc": "2.0",
             "id": 7,
-            "method": "cecli/steer",
+            "method": "crewsaidarr/steer",
             "params": {
                 "sessionId": "s1",
                 "prompt": [{"type": "text", "text": "/reap-agent"}],
@@ -559,7 +559,7 @@ async def test_steer_runs_generation_time_commands(tmp_path, monkeypatch):
             queued.append(kwargs)
 
     monkeypatch.setattr(
-        "cecli.helpers.conversation.service.ConversationService.get_manager",
+        "crewsaidarr.helpers.conversation.service.ConversationService.get_manager",
         lambda coder: Manager(),
     )
 
@@ -580,7 +580,7 @@ async def test_steer_runs_generation_time_commands(tmp_path, monkeypatch):
             {
                 "jsonrpc": "2.0",
                 "id": 7 + index,
-                "method": "cecli/steer",
+                "method": "crewsaidarr/steer",
                 "params": {"sessionId": "s1", "prompt": [{"type": "text", "text": text}]},
             }
         )
@@ -622,7 +622,7 @@ async def test_steer_keeps_queue_run_as_text(tmp_path, monkeypatch):
             queued.append(kwargs)
 
     monkeypatch.setattr(
-        "cecli.helpers.conversation.service.ConversationService.get_manager",
+        "crewsaidarr.helpers.conversation.service.ConversationService.get_manager",
         lambda coder: Manager(),
     )
 
@@ -635,7 +635,7 @@ async def test_steer_keeps_queue_run_as_text(tmp_path, monkeypatch):
         {
             "jsonrpc": "2.0",
             "id": 7,
-            "method": "cecli/steer",
+            "method": "crewsaidarr/steer",
             "params": {
                 "sessionId": "s1",
                 "prompt": [{"type": "text", "text": "/queue run"}],
@@ -702,7 +702,7 @@ async def test_permission_roundtrip_through_confirm_ask(tmp_path):
 async def test_confirm_outside_a_prompt_declines(tmp_path):
     agent, transport = await ready_agent(tmp_path)
     io = AcpInputOutput(agent=agent)
-    assert await io.confirm_ask("Add .cecli* to .gitignore?") is False
+    assert await io.confirm_ask("Add .crewsaidarr* to .gitignore?") is False
     assert not any(m.get("method") == "session/request_permission" for m in transport.sent)
 
 
@@ -801,7 +801,7 @@ async def delegating_agent(tmp_path, subagents=True):
     transport.feed(prompt(4, "delegate this"))
     await waiting
     transport.sent.clear()
-    # The agent holds the coder weakly; the caller keeps it alive, as cecli's loop would
+    # The agent holds the coder weakly; the caller keeps it alive, as crewsaidarr's loop would
     return agent, transport, AcpInputOutput(agent=agent), coder
 
 
@@ -934,7 +934,7 @@ async def test_subagent_asks_permission_in_its_own_session(tmp_path):
 
 
 async def test_cancelling_a_subagent_leaves_the_rest_running(tmp_path, monkeypatch):
-    from cecli.helpers.agents.service import AgentService
+    from crewsaidarr.helpers.agents.service import AgentService
 
     cancelled = []
     service = SimpleNamespace(cancel_sub_agent=cancelled.append)
@@ -959,7 +959,7 @@ async def test_cancelling_a_subagent_leaves_the_rest_running(tmp_path, monkeypat
 
 
 async def test_subagent_message_runs_reap_agent_while_running(tmp_path, monkeypatch):
-    from cecli.helpers.agents.service import AgentService
+    from crewsaidarr.helpers.agents.service import AgentService
 
     agent, transport, io, _coder = await delegating_agent(tmp_path)
     io.subagent_event("w1", "created", parent_uuid="primary", name="worker")
@@ -985,7 +985,7 @@ async def test_subagent_message_runs_reap_agent_while_running(tmp_path, monkeypa
         {
             "jsonrpc": "2.0",
             "id": 9,
-            "method": "cecli/subagent/message",
+            "method": "crewsaidarr/subagent/message",
             "params": {"sessionId": child, "text": "/reap-agent"},
         }
     )
@@ -1125,7 +1125,7 @@ def config_request(request_id, config_id, value, session_id="s1"):
     }
 
 
-async def test_set_config_option_runs_the_cecli_command(tmp_path):
+async def test_set_config_option_runs_the_crewsaidarr_command(tmp_path):
     agent, transport = await ready_agent(tmp_path)
     waiting = asyncio.create_task(agent.next_input(StubCoder(tmp_path)))
     await settle()
@@ -1237,8 +1237,8 @@ ZED_SERVERS = [
 ]
 
 
-def test_client_mcp_servers_become_cecli_configs():
-    configs = to_cecli_configs(ZED_SERVERS)
+def test_client_mcp_servers_become_crewsaidarr_configs():
+    configs = to_crewsaidarr_configs(ZED_SERVERS)
     assert set(configs) == {"github", "docs", "events"}
     assert configs["github"] == {
         "transport": "stdio",
@@ -1290,7 +1290,7 @@ class FakeMcpManager:
 async def test_client_mcp_servers_sync_with_the_manager():
     logged = []
     servers = ClientMcpServers(logged.append)
-    manager = FakeMcpManager("docs")  # cecli's own config already has "docs"
+    manager = FakeMcpManager("docs")  # crewsaidarr's own config already has "docs"
 
     servers.want(ZED_SERVERS)
     await servers.sync(manager)
@@ -1298,7 +1298,7 @@ async def test_client_mcp_servers_sync_with_the_manager():
         ("add", "github", "McpServer"),
         ("add", "events", "SseServer"),
     ]
-    assert any("cecli has one by that name" in line for line in logged)
+    assert any("crewsaidarr has one by that name" in line for line in logged)
 
     # A later session drops one server and keeps the other
     manager.calls.clear()
@@ -1361,7 +1361,7 @@ async def test_get_input_logs_prompt_while_confirmation_is_pending(tmp_path):
 
 
 def test_path_completions_preserve_ranked_order():
-    from cecli.helpers.server.acp.agent.agent import _complete
+    from crewsaidarr.helpers.server.acp.agent.agent import _complete
 
     class RankedFs:
         trie = False

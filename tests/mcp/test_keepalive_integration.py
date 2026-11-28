@@ -4,7 +4,7 @@ import asyncio
 
 import pytest
 
-from cecli.mcp.server import ConnectionState
+from crewsaidarr.mcp.server import ConnectionState
 from tests.mcp.conftest import ServerStateInspector
 
 

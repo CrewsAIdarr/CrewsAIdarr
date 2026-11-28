@@ -5,11 +5,11 @@ from typing import Any, Dict, List, Optional, Tuple
 
 import xxhash
 
-from cecli.helpers.hashline import (
+from crewsaidarr.helpers.hashline import (
     get_hashline_content_diff,
     hashline_formatted,
 )
-from cecli.repomap import RepoMap
+from crewsaidarr.repomap import RepoMap
 
 from .service import ConversationService
 from .tags import MessageTag

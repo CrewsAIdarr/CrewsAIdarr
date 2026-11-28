@@ -1,9 +1,9 @@
 from typing import List
 
-from cecli.commands.utils.base_command import BaseCommand
-from cecli.commands.utils.helpers import format_command_result
-from cecli.helpers.conversation import ConversationService
-from cecli.helpers.observations.service import ObservationService
+from crewsaidarr.commands.utils.base_command import BaseCommand
+from crewsaidarr.commands.utils.helpers import format_command_result
+from crewsaidarr.helpers.conversation import ConversationService
+from crewsaidarr.helpers.observations.service import ObservationService
 
 
 class ResetCommand(BaseCommand):

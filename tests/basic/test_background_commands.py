@@ -48,7 +48,7 @@ def _install_stubs():
 
 _install_stubs()
 
-from cecli.helpers.background_commands import (  # noqa: E402
+from crewsaidarr.helpers.background_commands import (  # noqa: E402
     BackgroundCommandManager,
     BackgroundProcess,
     CircularBuffer,
@@ -294,7 +294,7 @@ def test_tail_background_command_reports_output_and_pages(monkeypatch):
     """The tail action reports status, page roster, and new output."""
     import asyncio
 
-    from cecli.tools.shell import Tool as ShellTool
+    from crewsaidarr.tools.shell import Tool as ShellTool
 
     monkeypatch.setattr(
         BackgroundCommandManager,
@@ -325,7 +325,7 @@ def test_tail_background_command_reports_output_and_pages(monkeypatch):
 def test_tail_background_command_missing_key(monkeypatch):
     import asyncio
 
-    from cecli.tools.shell import Tool as ShellTool
+    from crewsaidarr.tools.shell import Tool as ShellTool
 
     monkeypatch.setattr(BackgroundCommandManager, "list_background_commands", lambda: {})
 
@@ -336,7 +336,7 @@ def test_tail_background_command_missing_key(monkeypatch):
 
 def test_get_background_command_output_roster_incremental_and_pages(monkeypatch):
     """Injection lists a stable roster, new output, and page guidance."""
-    from cecli.coders.agent_coder import AgentCoder
+    from crewsaidarr.coders.agent_coder import AgentCoder
 
     monkeypatch.setattr(
         BackgroundCommandManager,
@@ -378,7 +378,7 @@ def test_get_background_command_output_roster_incremental_and_pages(monkeypatch)
 
 def test_get_background_command_output_stops_finished_commands(monkeypatch):
     """Finished commands stay out of injection but remain until TTL."""
-    from cecli.coders.agent_coder import AgentCoder
+    from crewsaidarr.coders.agent_coder import AgentCoder
 
     monkeypatch.setattr(
         BackgroundCommandManager,

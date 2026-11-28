@@ -19,7 +19,7 @@ import sqlite3
 import threading
 from pathlib import Path
 
-from cecli.helpers.secure_files import ensure_private_dir, tighten_file_mode
+from crewsaidarr.helpers.secure_files import ensure_private_dir, tighten_file_mode
 
 logger = logging.getLogger(__name__)
 
@@ -46,11 +46,11 @@ def get_db_path(root: Path | str | None = None) -> Path:
     """Return the filesystem path of the SQLite database.
 
     If *root* is provided (e.g. ``coder.root``), the database lives at
-    ``{root}/.cecli/memory.{SCHEMA_VERSION}.db``.  Otherwise the current
+    ``{root}/.crewsaidarr/memory.{SCHEMA_VERSION}.db``.  Otherwise the current
     working directory is used.
     """
     base = Path(root) if root is not None else Path.cwd()
-    return base / ".cecli" / f"memory.v{SCHEMA_VERSION}" / "cache.db"
+    return base / ".crewsaidarr" / f"memory.v{SCHEMA_VERSION}" / "cache.db"
 
 
 def _get_connection(root: Path | None = None) -> sqlite3.Connection:

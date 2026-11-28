@@ -9,7 +9,7 @@ tests lock in:
 - ``ollama`` / ``ollama_chat`` resolve to the ``chat`` family but their own
   provider adapter
 - the native base/URL and payload mapping (api-block params -> ``options``)
-- native responses/chunks normalize into the shared cecli types
+- native responses/chunks normalize into the shared crewsaidarr types
 - the litellm shim forwards extra params instead of dropping them
 
 No network: the payload builders, normalizers and URL/body construction are
@@ -19,12 +19,12 @@ exercised offline.
 import asyncio
 from unittest.mock import patch
 
-import cecli.helpers.llms as llms_pkg
-from cecli.helpers.llms.config import resolve_model_config
-from cecli.helpers.llms.domains.chat import chat_complete
-from cecli.helpers.llms.litellm_compat import litellm
-from cecli.helpers.llms.providers import get_provider_adapter
-from cecli.helpers.llms.providers.ollama import (
+import crewsaidarr.helpers.llms as llms_pkg
+from crewsaidarr.helpers.llms.config import resolve_model_config
+from crewsaidarr.helpers.llms.domains.chat import chat_complete
+from crewsaidarr.helpers.llms.litellm_compat import litellm
+from crewsaidarr.helpers.llms.providers import get_provider_adapter
+from crewsaidarr.helpers.llms.providers.ollama import (
     OllamaChatProvider,
     OllamaProvider,
     normalize_ollama_response,
@@ -32,7 +32,7 @@ from cecli.helpers.llms.providers.ollama import (
     ollama_payload,
     parse_ollama_chunk,
 )
-from cecli.helpers.llms.types import CompletionResponse
+from crewsaidarr.helpers.llms.types import CompletionResponse
 
 MSGS = [{"role": "user", "content": "hi"}]
 
@@ -229,7 +229,7 @@ def test_chat_domain_posts_to_native_endpoint_via_provider():
             captured["json"] = json
             return _Resp()
 
-    with patch("cecli.helpers.llms.domains.chat.make_client", return_value=_Client()):
+    with patch("crewsaidarr.helpers.llms.domains.chat.make_client", return_value=_Client()):
         response = asyncio.run(chat_complete(resolved, MSGS, None, None, {}, {"num_ctx": 57000}))
 
     assert captured["url"] == "http://localhost:11434/api/chat"

@@ -4,7 +4,7 @@ import unittest
 
 import yaml
 
-from cecli.helpers.nested import (  # noqa: E402
+from crewsaidarr.helpers.nested import (  # noqa: E402
     deep_merge_config_dicts,
 )
 
@@ -16,11 +16,11 @@ class TestConfigLoading(unittest.TestCase):
         self.conf_dir = "temp_test_conf"
         os.makedirs(self.conf_dir, exist_ok=True)
 
-        self.git_root_conf_path = os.path.join(self.conf_dir, ".cecli.conf.yml")
+        self.git_root_conf_path = os.path.join(self.conf_dir, ".crewsaidarr.conf.yml")
         self.user_conf_dir = os.path.join(self.conf_dir, "user")
         os.makedirs(self.user_conf_dir, exist_ok=True)
-        self.user_conf_path = os.path.join(self.user_conf_dir, ".cecli.conf.yml")
-        self.legacy_conf_path = os.path.join(self.conf_dir, ".cecli", "conf.yml")
+        self.user_conf_path = os.path.join(self.user_conf_dir, ".crewsaidarr.conf.yml")
+        self.legacy_conf_path = os.path.join(self.conf_dir, ".crewsaidarr", "conf.yml")
         os.makedirs(os.path.dirname(self.legacy_conf_path), exist_ok=True)
 
     def tearDown(self):
@@ -42,8 +42,8 @@ class TestConfigLoading(unittest.TestCase):
             yaml.dump(git_root_content, f)
 
         # 2. Simulate the loading and merging process from main.py.
-        # The fix reads ALL config files (both .cecli/conf.yml and
-        # .cecli.conf.yml) from disk and deep-merges them together,
+        # The fix reads ALL config files (both .crewsaidarr/conf.yml and
+        # .crewsaidarr.conf.yml) from disk and deep-merges them together,
         # replacing configargparse's shallow-merged result for array fields.
 
         all_config_dicts = [
@@ -59,8 +59,8 @@ class TestConfigLoading(unittest.TestCase):
 
         # 3. Assert the final merged config is correct
         # skills_paths: all three sources concatenated (deep merge)
-        # model: last .cecli.conf.yml wins (scalar overwrite)
-        # temperature: last .cecli.conf.yml wins (scalar overwrite)
+        # model: last .crewsaidarr.conf.yml wins (scalar overwrite)
+        # temperature: last .crewsaidarr.conf.yml wins (scalar overwrite)
         expected = {
             "skills_paths": ["/legacy/skills", "/user/skills", "./project/skills"],
             "model": "gpt-4",
@@ -72,7 +72,7 @@ class TestConfigLoading(unittest.TestCase):
 
     def test_config_precedence_order(self):
         # Files are loaded in order, later files override earlier ones
-        # .cecli/conf.yml (shallow) < .cecli.conf.yml (deep) < git_root/.cecli.conf.yml (deep)
+        # .crewsaidarr/conf.yml (shallow) < .crewsaidarr.conf.yml (deep) < git_root/.crewsaidarr.conf.yml (deep)
 
         # Create files
         with open(self.legacy_conf_path, "w") as f:
@@ -119,7 +119,7 @@ class TestConfigLoading(unittest.TestCase):
             "agent_config": {"skills_paths": ["/path2"], "tools_includelist": ["tool-b", "tool-a"]}
         }
 
-        # Simulate loading from two .cecli.conf.yml files
+        # Simulate loading from two .crewsaidarr.conf.yml files
         merged = deep_merge_config_dicts([conf1, conf2])
 
         # The result is a Python dict. In main.py, this would be re-serialized to JSON.

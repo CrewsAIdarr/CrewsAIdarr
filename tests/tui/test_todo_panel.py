@@ -5,8 +5,8 @@ from unittest.mock import patch
 from textual.app import App, ComposeResult
 from textual.widgets import RichLog, Static, Tab, Tabs
 
-from cecli.helpers.agents.service import AgentService, SubAgentInfo, SubAgentStatus
-from cecli.tui.widgets.todo_panel import TodoPanel
+from crewsaidarr.helpers.agents.service import AgentService, SubAgentInfo, SubAgentStatus
+from crewsaidarr.tui.widgets.todo_panel import TodoPanel
 
 PRIMARY_UUID = "primary-uuid-1234"
 SUB_UUID = "sub-uuid-5678abcd"

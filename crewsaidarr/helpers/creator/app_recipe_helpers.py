@@ -4,15 +4,15 @@ from pathlib import Path
 
 import yaml
 
-from cecli.helpers.app_harness.recipes.defaults import DEFAULT_RECIPES
-from cecli.helpers.app_harness.recipes.schema import AppRecipe, recipe_from_mapping
-from cecli.helpers.creator import config_helpers
+from crewsaidarr.helpers.app_harness.recipes.defaults import DEFAULT_RECIPES
+from crewsaidarr.helpers.app_harness.recipes.schema import AppRecipe, recipe_from_mapping
+from crewsaidarr.helpers.creator import config_helpers
 
 
 def build_app_recipe_fragment(coder, scope_dir, name, config, content) -> tuple:
     """Write a validated YAML app recipe into the scope's app-recipes directory."""
 
-    from cecli.tools.utils.helpers import ToolError
+    from crewsaidarr.tools.utils.helpers import ToolError
 
     try:
         file_path = default_file(scope_dir, name)
@@ -57,7 +57,7 @@ def default_file(scope_dir, name):
 def _payload(name, config, content) -> dict:
     """Return the recipe mapping from ``content`` or ``config``."""
 
-    from cecli.tools.utils.helpers import ToolError
+    from crewsaidarr.tools.utils.helpers import ToolError
 
     if content is not None:
         parsed = config_helpers.parse_mapping(content)

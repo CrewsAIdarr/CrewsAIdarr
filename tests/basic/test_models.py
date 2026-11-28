@@ -2,7 +2,7 @@ from unittest.mock import ANY, MagicMock, patch
 
 import pytest
 
-from cecli.models import (
+from crewsaidarr.models import (
     ANTHROPIC_BETA_HEADER,
     Model,
     ModelInfoManager,
@@ -16,7 +16,7 @@ class TestModels:
     @pytest.fixture(autouse=True)
     def setup_and_teardown(self):
         """Reset MODEL_SETTINGS before each test and restore after"""
-        from cecli.models import MODEL_SETTINGS
+        from crewsaidarr.models import MODEL_SETTINGS
 
         self._original_settings = MODEL_SETTINGS.copy()
         yield
@@ -35,7 +35,7 @@ class TestModels:
         upstream vendor for known model names, which previously made a
         user-defined provider's supports_stream flag invisible.
         """
-        from cecli import models as models_module
+        from crewsaidarr import models as models_module
 
         provider_manager = MagicMock()
         provider_manager.supports_provider.side_effect = lambda provider: provider == "my-provider"
@@ -125,7 +125,7 @@ class TestModels:
         assert mock_io.tool_warning.call_count >= 1
         assert any("bogus-model" in msg for msg in warning_messages)
 
-    @patch("cecli.models.check_for_dependencies")
+    @patch("crewsaidarr.models.check_for_dependencies")
     async def test_sanity_check_model_calls_check_dependencies(self, mock_check_deps):
         """Test that sanity_check_model calls check_for_dependencies"""
         mock_io = MagicMock()
@@ -137,7 +137,7 @@ class TestModels:
         await sanity_check_model(mock_io, model)
         mock_check_deps.assert_called_once_with(mock_io, "test-model")
 
-    @patch("cecli.models.check_for_dependencies")
+    @patch("crewsaidarr.models.check_for_dependencies")
     async def test_sanity_check_model_known_model_without_context(self, mock_check_deps):
         """A known model with unknown limits should not be suggested as its own typo."""
         mock_io = MagicMock()
@@ -149,7 +149,7 @@ class TestModels:
 
         matches = [model.name, "openrouter/~openai/gpt-luna"]
 
-        with patch("cecli.models.fuzzy_match_models", return_value=matches):
+        with patch("crewsaidarr.models.fuzzy_match_models", return_value=matches):
             await sanity_check_model(mock_io, model)
 
         warnings = [call.args[0] for call in mock_io.tool_warning.call_args_list]
@@ -233,26 +233,26 @@ class TestModels:
         model.set_thinking_tokens("0.5M")
         assert model.extra_params["extra_body"]["thinking"]["budget_tokens"] == 0.5 * 1024 * 1024
 
-    @patch("cecli.models.check_pip_install_extra")
+    @patch("crewsaidarr.models.check_pip_install_extra")
     async def test_check_for_dependencies_bedrock(self, mock_check_pip):
         """Test that check_for_dependencies calls check_pip_install_extra for Bedrock models"""
-        from cecli.io import InputOutput
+        from crewsaidarr.io import InputOutput
 
         io = InputOutput()
-        from cecli.models import check_for_dependencies
+        from crewsaidarr.models import check_for_dependencies
 
         await check_for_dependencies(io, "bedrock/anthropic.claude-3-sonnet-20240229-v1:0")
         mock_check_pip.assert_called_once_with(
             io, "boto3", "AWS Bedrock models require the boto3 package.", ["boto3"]
         )
 
-    @patch("cecli.models.check_pip_install_extra")
+    @patch("crewsaidarr.models.check_pip_install_extra")
     async def test_check_for_dependencies_vertex_ai(self, mock_check_pip):
         """Test that check_for_dependencies calls check_pip_install_extra for Vertex AI models"""
-        from cecli.io import InputOutput
+        from crewsaidarr.io import InputOutput
 
         io = InputOutput()
-        from cecli.models import check_for_dependencies
+        from crewsaidarr.models import check_for_dependencies
 
         await check_for_dependencies(io, "vertex_ai/gemini-1.5-pro")
         mock_check_pip.assert_called_once_with(
@@ -262,13 +262,13 @@ class TestModels:
             ["google-cloud-aiplatform"],
         )
 
-    @patch("cecli.models.check_pip_install_extra")
+    @patch("crewsaidarr.models.check_pip_install_extra")
     async def test_check_for_dependencies_other_model(self, mock_check_pip):
         """Test that check_for_dependencies doesn't call check_pip_install_extra for other models"""
-        from cecli.io import InputOutput
+        from crewsaidarr.io import InputOutput
 
         io = InputOutput()
-        from cecli.models import check_for_dependencies
+        from crewsaidarr.models import check_for_dependencies
 
         await check_for_dependencies(io, "gpt-4")
         mock_check_pip.assert_not_called()
@@ -390,14 +390,14 @@ class TestModels:
         assert model.editor_edit_format == "editor-diff"
         assert model.use_repo_map
 
-    def test_cecli_extra_model_settings(self):
+    def test_crewsaidarr_extra_model_settings(self):
         import tempfile
 
         import yaml
 
         test_settings = [
             {
-                "name": "cecli/extra_params",
+                "name": "crewsaidarr/extra_params",
                 "extra_params": {"extra_headers": {"Foo": "bar"}, "some_param": "some value"},
             }
         ]
@@ -423,7 +423,7 @@ class TestModels:
             except OSError:
                 pass
 
-    @patch("cecli.models.litellm.acompletion")
+    @patch("crewsaidarr.models.litellm.acompletion")
     @patch.object(Model, "token_count")
     async def test_ollama_num_ctx_set_when_missing(self, mock_token_count, mock_completion):
         mock_token_count.return_value = 1000
@@ -447,7 +447,7 @@ class TestModels:
             allowed_openai_params=["tools", "tool_choice"],
         )
 
-    @patch("cecli.models.litellm.acompletion")
+    @patch("crewsaidarr.models.litellm.acompletion")
     async def test_modern_tool_call_propagation(self, mock_completion):
         model = Model("gpt-4")
         messages = [{"role": "user", "content": "Hello"}]
@@ -463,7 +463,7 @@ class TestModels:
         assert call_kwargs["model"] == model.name
         assert call_kwargs["stream"] is False
 
-    @patch("cecli.models.litellm.acompletion")
+    @patch("crewsaidarr.models.litellm.acompletion")
     async def test_legacy_tool_call_propagation(self, mock_completion):
         model = Model("gpt-4")
         messages = [{"role": "user", "content": "Hello"}]
@@ -474,7 +474,7 @@ class TestModels:
         assert call_kwargs["model"] == model.name
         assert call_kwargs["stream"] is False
 
-    @patch("cecli.models.litellm.acompletion")
+    @patch("crewsaidarr.models.litellm.acompletion")
     async def test_ollama_uses_existing_num_ctx(self, mock_completion):
         model = Model("ollama/llama3")
         model.extra_params = {"num_ctx": 4096}
@@ -495,7 +495,7 @@ class TestModels:
             allowed_openai_params=["tools", "tool_choice"],
         )
 
-    @patch("cecli.models.litellm.acompletion")
+    @patch("crewsaidarr.models.litellm.acompletion")
     async def test_non_ollama_no_num_ctx(self, mock_completion):
         model = Model("gpt-4")
         model.extra_params = {}
@@ -530,7 +530,7 @@ class TestModels:
         model.use_temperature = 0.7
         assert model.use_temperature == 0.7
 
-    @patch("cecli.models.litellm.acompletion")
+    @patch("crewsaidarr.models.litellm.acompletion")
     async def test_use_temperature_false_omits_temperature(self, mock_completion):
         model = Model("github/o1-mini")
         model.extra_params = {}
@@ -542,7 +542,7 @@ class TestModels:
 
         assert "temperature" not in mock_completion.call_args.kwargs
 
-    @patch("cecli.models.litellm.acompletion")
+    @patch("crewsaidarr.models.litellm.acompletion")
     async def test_request_timeout_default(self, mock_completion):
         model = Model("gpt-4")
         model.extra_params = {}
@@ -561,7 +561,7 @@ class TestModels:
             allowed_openai_params=["tools", "tool_choice"],
         )
 
-    @patch("cecli.models.litellm.acompletion")
+    @patch("crewsaidarr.models.litellm.acompletion")
     async def test_request_timeout_from_extra_params(self, mock_completion):
         # Test timeout from extra_params overrides default
         model = Model("gpt-4")
@@ -581,7 +581,7 @@ class TestModels:
             allowed_openai_params=["tools", "tool_choice"],
         )
 
-    @patch("cecli.models.litellm.acompletion")
+    @patch("crewsaidarr.models.litellm.acompletion")
     async def test_use_temperature_in_send_completion(self, mock_completion):
         # Test use_temperature=True sends temperature=0
         model = Model("gpt-4")
@@ -626,10 +626,10 @@ class TestModels:
             allowed_openai_params=["tools", "tool_choice"],
         )
 
-    @patch("cecli.models.litellm.acompletion")
+    @patch("crewsaidarr.models.litellm.acompletion")
     async def test_send_completion_retry_with_debug(self, mock_completion):
-        from cecli.io import InputOutput
-        from cecli.llm import litellm
+        from crewsaidarr.io import InputOutput
+        from crewsaidarr.llm import litellm
 
         io = InputOutput()
         model = Model("gpt-4", io=io, debug=True)
@@ -705,7 +705,7 @@ class TestModels:
             except OSError:
                 pass
 
-    @patch("cecli.models.litellm.acompletion")
+    @patch("crewsaidarr.models.litellm.acompletion")
     async def test_send_completion_with_override_kwargs(self, mock_completion):
         """Test that override kwargs are passed to acompletion."""
         # Create model with override kwargs
@@ -778,11 +778,11 @@ class TestModels:
 
     def test_print_matching_models_with_pricing(self):
         """Test that print_matching_models displays pricing information correctly."""
-        from cecli.io import InputOutput
-        from cecli.models import print_matching_models
+        from crewsaidarr.io import InputOutput
+        from crewsaidarr.models import print_matching_models
 
         # Mock model_info_manager to return pricing data
-        with patch("cecli.models.model_info_manager") as mock_manager:
+        with patch("crewsaidarr.models.model_info_manager") as mock_manager:
             mock_manager.get_model_info.return_value = {
                 "input_cost_per_token": 0.000005,  # $5 per 1M tokens
                 "output_cost_per_token": 0.000015,  # $15 per 1M tokens
@@ -804,11 +804,11 @@ class TestModels:
 
     def test_print_matching_models_with_cache_pricing(self):
         """Test that print_matching_models displays cache pricing when available."""
-        from cecli.io import InputOutput
-        from cecli.models import print_matching_models
+        from crewsaidarr.io import InputOutput
+        from crewsaidarr.models import print_matching_models
 
         # Mock model_info_manager to return pricing data with cache
-        with patch("cecli.models.model_info_manager") as mock_manager:
+        with patch("crewsaidarr.models.model_info_manager") as mock_manager:
             mock_manager.get_model_info.return_value = {
                 "input_cost_per_token": 0.000003,  # $3 per 1M tokens
                 "output_cost_per_token": 0.000012,  # $12 per 1M tokens
@@ -830,11 +830,11 @@ class TestModels:
 
     def test_print_matching_models_without_pricing(self):
         """Test that print_matching_models works when no pricing info is available."""
-        from cecli.io import InputOutput
-        from cecli.models import print_matching_models
+        from crewsaidarr.io import InputOutput
+        from crewsaidarr.models import print_matching_models
 
         # Mock model_info_manager to return no pricing data
-        with patch("cecli.models.model_info_manager") as mock_manager:
+        with patch("crewsaidarr.models.model_info_manager") as mock_manager:
             mock_manager.get_model_info.return_value = {}
 
             io = InputOutput(pretty=False, fancy_input=False, yes=True)
@@ -851,11 +851,11 @@ class TestModels:
 
     def test_print_matching_models_partial_pricing(self):
         """Test that print_matching_models displays only available pricing info."""
-        from cecli.io import InputOutput
-        from cecli.models import print_matching_models
+        from crewsaidarr.io import InputOutput
+        from crewsaidarr.models import print_matching_models
 
         # Mock model_info_manager to return only input pricing
-        with patch("cecli.models.model_info_manager") as mock_manager:
+        with patch("crewsaidarr.models.model_info_manager") as mock_manager:
             mock_manager.get_model_info.return_value = {
                 "input_cost_per_token": 0.000002,  # $2 per 1M tokens
                 # No output or cache pricing
@@ -874,11 +874,11 @@ class TestModels:
 
     def test_print_matching_models_no_matches(self):
         """Test that print_matching_models handles no matches correctly."""
-        from cecli.io import InputOutput
-        from cecli.models import print_matching_models
+        from crewsaidarr.io import InputOutput
+        from crewsaidarr.models import print_matching_models
 
         # Mock fuzzy_match_models to return no matches
-        with patch("cecli.models.fuzzy_match_models") as mock_fuzzy:
+        with patch("crewsaidarr.models.fuzzy_match_models") as mock_fuzzy:
             mock_fuzzy.return_value = []
 
             io = InputOutput(pretty=False, fancy_input=False, yes=True)
@@ -890,15 +890,15 @@ class TestModels:
 
     def test_print_matching_models_price_formatting(self):
         """Test that pricing is formatted correctly with 2 decimal places."""
-        from cecli.io import InputOutput
-        from cecli.models import print_matching_models
+        from crewsaidarr.io import InputOutput
+        from crewsaidarr.models import print_matching_models
 
         # Mock fuzzy_match_models to return a test model
-        with patch("cecli.models.fuzzy_match_models") as mock_fuzzy:
+        with patch("crewsaidarr.models.fuzzy_match_models") as mock_fuzzy:
             mock_fuzzy.return_value = ["test-model"]
 
             # Mock model_info_manager to return pricing with various values
-            with patch("cecli.models.model_info_manager") as mock_manager:
+            with patch("crewsaidarr.models.model_info_manager") as mock_manager:
                 mock_manager.get_model_info.return_value = {
                     "input_cost_per_token": 0.0000025,  # $2.50 per 1M tokens
                     "output_cost_per_token": 0.0000105,  # $10.50 per 1M tokens
@@ -915,7 +915,7 @@ class TestModels:
                     assert input_found, "Input pricing format incorrect"
                     assert output_found, "Output pricing format incorrect"
 
-    @patch("cecli.models.litellm.acompletion")
+    @patch("crewsaidarr.models.litellm.acompletion")
     async def test_tool_description_escaping(self, mock_acompletion):
         """
         Test that tool descriptions with special characters are properly escaped.

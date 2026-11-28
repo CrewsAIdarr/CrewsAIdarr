@@ -18,7 +18,7 @@ In the TUI you can start a recording at any time by pressing `ctrl+r`.
 
 ## Audio setup in WSL
 
-If you run cecli from WSL (Windows Subsystem for Linux), `/voice` needs a little extra setup to reach your Windows microphone. WSLg bridges audio through PulseAudio, but `sounddevice` (via PortAudio) talks to ALSA, so we route ALSA through Pulse to WSLg's `RDPSource`. On a native Linux or Windows install this isn't needed.
+If you run crewsaidarr from WSL (Windows Subsystem for Linux), `/voice` needs a little extra setup to reach your Windows microphone. WSLg bridges audio through PulseAudio, but `sounddevice` (via PortAudio) talks to ALSA, so we route ALSA through Pulse to WSLg's `RDPSource`. On a native Linux or Windows install this isn't needed.
 
 1. **Check the Windows mic.** Verify your microphone is set as the **default input device** (Settings → System → Sound → Input) and that apps may access it (Settings → Privacy & security → Microphone).
 

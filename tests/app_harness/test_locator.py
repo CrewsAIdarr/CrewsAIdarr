@@ -9,9 +9,9 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
-from cecli.helpers.app_harness.client import AppClient, AppHarnessError  # noqa: E402
-from cecli.helpers.app_harness.locator import compile_match, parse, select  # noqa: E402
-from cecli.helpers.app_harness.models import ActionResult, Element  # noqa: E402
+from crewsaidarr.helpers.app_harness.client import AppClient, AppHarnessError  # noqa: E402
+from crewsaidarr.helpers.app_harness.locator import compile_match, parse, select  # noqa: E402
+from crewsaidarr.helpers.app_harness.models import ActionResult, Element  # noqa: E402
 
 
 def _elements() -> list[Element]:

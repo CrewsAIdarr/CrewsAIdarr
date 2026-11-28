@@ -8,9 +8,9 @@ from typing import Optional
 from pathspec import PathSpec
 from pathspec.patterns import GitWildMatchPattern
 
-from cecli.decoding import safe_open
-from cecli.dump import dump  # noqa
-from cecli.watch_prompts import watch_ask_prompt, watch_code_prompt
+from crewsaidarr.decoding import safe_open
+from crewsaidarr.dump import dump  # noqa
+from crewsaidarr.watch_prompts import watch_ask_prompt, watch_code_prompt
 
 
 def load_gitignores(gitignore_paths: list[Path]) -> Optional[PathSpec]:
@@ -19,7 +19,7 @@ def load_gitignores(gitignore_paths: list[Path]) -> Optional[PathSpec]:
         return None
 
     always_ignore = [
-        ".cecli*",
+        ".crewsaidarr*",
         ".git",
         ".git/",  # Git metadata
         # Common editor backup/temp files
@@ -210,7 +210,7 @@ class FileWatcher:
 
     def process_changes(self):
         """Get any detected file changes"""
-        from cecli.helpers.grep_ast import TreeContext
+        from crewsaidarr.helpers.grep_ast import TreeContext
 
         has_action = None
         added = False

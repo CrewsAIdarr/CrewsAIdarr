@@ -1,8 +1,8 @@
 import traceback
 
-from cecli.tools.utils.base_tool import BaseTool
-from cecli.tools.utils.helpers import enforce_path_within_root
-from cecli.tools.utils.responses import ToolResponse
+from crewsaidarr.tools.utils.base_tool import BaseTool
+from crewsaidarr.tools.utils.helpers import enforce_path_within_root
+from crewsaidarr.tools.utils.responses import ToolResponse
 
 
 class Tool(BaseTool):
@@ -37,7 +37,7 @@ class Tool(BaseTool):
 
         Returns a result message.
         """
-        from cecli.helpers.conversation import ConversationService
+        from crewsaidarr.helpers.conversation import ConversationService
 
         # Note: Undo does not have a dry_run parameter as it's inherently about reverting a previous action.
         coder.edit_allowed = False

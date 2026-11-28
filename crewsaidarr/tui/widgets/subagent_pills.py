@@ -75,7 +75,7 @@ class SubAgentPills(Horizontal):
     def _get_service(self):
         """Get the AgentService from the primary coder via the TUI app."""
         try:
-            from cecli.helpers.agents.service import AgentService
+            from crewsaidarr.helpers.agents.service import AgentService
 
             return AgentService.get_instance(self.app.worker.coder)
         except Exception:

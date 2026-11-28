@@ -6,7 +6,7 @@ from typing import Any, Dict, Optional, Tuple
 
 import xxhash
 
-from cecli.helpers.key_detection import redact_api_keys
+from crewsaidarr.helpers.key_detection import redact_api_keys
 
 
 @dataclass

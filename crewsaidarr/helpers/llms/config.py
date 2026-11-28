@@ -1,6 +1,6 @@
 """Model config resolution for the llms package.
 
-Reuses cecli's ``model_config`` pipeline (``get_default_config``) and
+Reuses crewsaidarr's ``model_config`` pipeline (``get_default_config``) and
 ``model_providers`` (``ModelProviderManager`` + ``PROVIDER_CONFIGS``) as the
 source of truth for base URL / api-key env / extra headers, with hardcoded
 fallbacks for the built-in providers.
@@ -11,13 +11,13 @@ from __future__ import annotations
 import os
 from typing import Any, Dict, Optional
 
-from cecli.helpers.model_config.pipeline import get_default_config
-from cecli.helpers.model_providers import ModelProviderManager
+from crewsaidarr.helpers.model_config.pipeline import get_default_config
+from crewsaidarr.helpers.model_providers import ModelProviderManager
 
 from .identifiers import is_gemini_4
 
 #: Built-in provider defaults (base URLs / key env). Custom providers (chutes,
-#: ...) are resolved from cecli PROVIDER_CONFIGS.
+#: ...) are resolved from crewsaidarr PROVIDER_CONFIGS.
 PROVIDER_DEFAULTS: Dict[str, Dict[str, Any]] = {
     "openai": {"api_base": "https://api.openai.com/v1", "api_key_env": "OPENAI_API_KEY"},
     "anthropic": {"api_base": "https://api.anthropic.com", "api_key_env": "ANTHROPIC_API_KEY"},
@@ -44,7 +44,7 @@ PROVIDER_DEFAULTS: Dict[str, Dict[str, Any]] = {
 def resolve_model_config(model: str) -> Dict[str, Any]:
     """Resolve provider/api-base/api-key/API-family for a model.
 
-    Priority for api_base: explicit env ``{PROVIDER}_API_BASE`` > cecli
+    Priority for api_base: explicit env ``{PROVIDER}_API_BASE`` > crewsaidarr
     ``PROVIDER_CONFIGS[provider].api_base`` > built-in default.
     """
     cfg = get_default_config(model)

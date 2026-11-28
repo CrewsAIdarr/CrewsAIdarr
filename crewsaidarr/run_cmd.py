@@ -43,7 +43,7 @@ def get_windows_parent_process_name(names=("pwsh.exe", "powershell.exe", "cmd.ex
 
 
 def get_shell_info():
-    """Return a human-readable description of the shell cecli is running in."""
+    """Return a human-readable description of the shell crewsaidarr is running in."""
     if platform.system() == "Windows":
         parent_process = get_windows_parent_process_name()
         if parent_process in ("powershell.exe", "pwsh.exe"):

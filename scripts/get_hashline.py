@@ -4,10 +4,10 @@ import sys
 import traceback
 from pathlib import Path
 
-# Add the current directory to sys.path to allow importing from cecli
+# Add the current directory to sys.path to allow importing from crewsaidarr
 sys.path.append(os.getcwd())
 
-from cecli.helpers.hashpos import HashPos  # noqa
+from crewsaidarr.helpers.hashpos import HashPos  # noqa
 
 
 def main():

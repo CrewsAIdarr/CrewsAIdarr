@@ -1,7 +1,7 @@
 """Process-wide registry of per-model reasoning/thinking defaults.
 
 The model config pipeline writes a ``{reasoning, thinking}`` entry per model
-name so :func:`derive_api_config` and :mod:`cecli.models` agree on the default
+name so :func:`derive_api_config` and :mod:`crewsaidarr.models` agree on the default
 effort/budget, even after a user overrides it with ``set_reasoning_effort`` /
 ``set_thinking_tokens``.
 """

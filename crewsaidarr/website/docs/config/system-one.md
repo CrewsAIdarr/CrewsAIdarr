@@ -11,7 +11,7 @@ no tokens are streamed, and what comes back is a probability distribution rather
 the fast, cheap complement to a chat model - routing, triage, gating, scoring and other "which one
 of these?" decisions.
 
-`cecli` speaks the `POST {api_base}/v1/systemone` wire format, so any server implementing it works:
+`crewsaidarr` speaks the `POST {api_base}/v1/systemone` wire format, so any server implementing it works:
 a self-hosted decision server (`von serve`), a gateway, or a hosted evaluation API.
 
 ## Configuration
@@ -28,7 +28,7 @@ The endpoint is described with the same keys as a [model provider](model-provide
 | `timeout` | No | `30` | Request timeout in seconds. |
 | `max_retries` | No | `2` | Retries for `429`/`529` responses, with exponential backoff. |
 
-In `~/.cecli/conf.yml` or `.cecli.conf.yml`:
+In `~/.crewsaidarr/conf.yml` or `.crewsaidarr.conf.yml`:
 
 ```yaml
 system-one:
@@ -43,7 +43,7 @@ system-one:
 Or on the command line as a JSON/YAML string:
 
 ```bash
-cecli --system-one '{"api_base": "http://127.0.0.1:8000", "model_name": "von-1.3.0"}'
+crewsaidarr --system-one '{"api_base": "http://127.0.0.1:8000", "model_name": "von-1.3.0"}'
 ```
 
 CLI values are deep-merged over the config file, so a `--system-one` flag overrides individual keys
@@ -83,7 +83,7 @@ The module mirrors the shape of the decision-model SDKs: one call per decision.
 
 ```python
 import asyncio
-from cecli.helpers import system_one
+from crewsaidarr.helpers import system_one
 
 async def triage(message):
     owner = await system_one.decide(
@@ -137,9 +137,9 @@ response.to_dict()            # plain nested dicts
 Anything other than `2xx` raises `system_one.SystemOneError` (with `.status_code` when the request
 itself succeeded); `429` and `529` are retried first, per `max_retries`.
 
-`cecli.helpers.system_one.integrations` holds the shorthand vocabulary on top of
+`crewsaidarr.helpers.system_one.integrations` holds the shorthand vocabulary on top of
 these calls - `evaluate(state, questions=…, decide=…, judge=…, rate=…)` and its
-`build_questions()` translator - so cecli's own subsystems stay one-liners. Use it
+`build_questions()` translator - so crewsaidarr's own subsystems stay one-liners. Use it
 when you want dict results keyed by question id rather than typed answer objects.
 itself succeeded); `429` and `529` are retried first, per `max_retries`.
 
@@ -150,8 +150,8 @@ Python hooks get the same decisions through
 which returns plain dicts and defaults its state to the recent conversation:
 
 ```python
-from cecli.hooks import BaseHook, HookHelpers
-from cecli.hooks.types import HookType
+from crewsaidarr.hooks import BaseHook, HookHelpers
+from crewsaidarr.hooks.types import HookType
 
 class TriageHook(BaseHook):
     type = HookType.POST_TOOL

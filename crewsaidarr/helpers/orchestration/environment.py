@@ -19,10 +19,10 @@ import re
 import traceback
 from typing import Any
 
-from cecli.helpers import nested, responses
-from cecli.helpers.conversation import wrap_context
-from cecli.helpers.orchestration.agent_proxy import AgentProxy
-from cecli.helpers.orchestration.safe_methods import (
+from crewsaidarr.helpers import nested, responses
+from crewsaidarr.helpers.conversation import wrap_context
+from crewsaidarr.helpers.orchestration.agent_proxy import AgentProxy
+from crewsaidarr.helpers.orchestration.safe_methods import (
     GatherResult,
     _escape_newlines_in_strings,
     _HelpfulBuiltins,
@@ -40,14 +40,14 @@ from cecli.helpers.orchestration.safe_methods import (
     _SafeTraceback,
     _strip_allowed_imports,
 )
-from cecli.helpers.orchestration.security import (
+from crewsaidarr.helpers.orchestration.security import (
     LoopYieldInjector,
     SecurityError,
     SecurityFilter,
     _cooperative_yield,
     _security_raise,
 )
-from cecli.helpers.orchestration.tool_proxy import ToolProxy
+from crewsaidarr.helpers.orchestration.tool_proxy import ToolProxy
 
 logger = logging.getLogger(__name__)
 
@@ -57,7 +57,7 @@ logger = logging.getLogger(__name__)
 # config carrying them can come from repo-supplied data (sub-agent front
 # matter, workflow metadata). Config alone therefore never widens the
 # sandbox: the user must also set this variable in their own environment.
-SANDBOX_WIDENING_ENV_VAR = "CECLI_ALLOW_ORCHESTRATION_DISABLE_SECURITY"
+SANDBOX_WIDENING_ENV_VAR = "CREWSAIDARR_ALLOW_ORCHESTRATION_DISABLE_SECURITY"
 
 
 def _sandbox_widening_allowed() -> bool:
@@ -79,7 +79,7 @@ def _effective_widening(config: dict) -> dict:
     ``eval``/``exec``/``open``/``__import__`` and skips the filter entirely
     — needs the explicit env opt-in, because the config carrying it can
     come from repo-supplied data (see the ``orchestration`` strip in
-    ``cecli.helpers.agents.config``).
+    ``crewsaidarr.helpers.agents.config``).
     """
     allowed = _sandbox_widening_allowed()
     return {

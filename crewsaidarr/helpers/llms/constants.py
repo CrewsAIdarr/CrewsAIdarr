@@ -8,7 +8,7 @@ from __future__ import annotations
 
 from typing import FrozenSet
 
-#: litellm/cecli runtime kwargs consumed by the shim or the pipeline (routing,
+#: litellm/crewsaidarr runtime kwargs consumed by the shim or the pipeline (routing,
 #: auth, timeouts, cache plumbing) that must never be sent as request params.
 CONTROL_KWARGS: FrozenSet[str] = frozenset(
     {

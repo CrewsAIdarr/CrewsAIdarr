@@ -13,7 +13,7 @@ steps and their encrypted ``signature`` values. This adapter therefore:
 - maps streamed ``step.start`` / ``step.delta`` / ``step.stop`` events onto
   :class:`CompletionChunk`, accumulating tool arguments and signatures.
 
-:func:`cecli.helpers.llms.config.resolve_model_config` selects this adapter for
+:func:`crewsaidarr.helpers.llms.config.resolve_model_config` selects this adapter for
 ``gemini/gemini-4-*`` routes; Gemini 3 and older models keep using the
 generateContent adapter.
 """

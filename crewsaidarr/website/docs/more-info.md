@@ -5,11 +5,11 @@ nav_order: 85
 
 # More info
 
-See below for more info about cecli, including some advanced topics.
+See below for more info about crewsaidarr, including some advanced topics.
 
 - [Git integration](../git/)
 - [Repository map](../repomap/)
-- [Scripting cecli](../scripting/)
+- [Scripting crewsaidarr](../scripting/)
 - [Supported languages](../languages/)
 
 - [Infinite output](../more/infinite-output/)

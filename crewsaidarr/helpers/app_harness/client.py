@@ -135,7 +135,7 @@ class BridgeFile:
 def discover_bridge_file() -> Path | None:
     """Return the ``bridge.json`` path for this user, or ``None`` when absent."""
 
-    override = os.environ.get("CECLI_BRIDGE_FILE")
+    override = os.environ.get("CREWSAIDARR_BRIDGE_FILE")
 
     if override:
         return Path(override).expanduser()
@@ -152,7 +152,7 @@ def load_bridge_file(path: Path | None = None) -> BridgeFile:
 
     Raises :class:`BridgeUnavailable` when the file is missing or unreadable and
     :class:`VersionMismatch` when the bridge version differs from the client.
-    Set ``CECLI_BRIDGE_VERSION_SKIP=1`` to bypass the version check in tests.
+    Set ``CREWSAIDARR_BRIDGE_VERSION_SKIP=1`` to bypass the version check in tests.
     """
 
     bridge_path = Path(path).expanduser() if path is not None else discover_bridge_file()
@@ -184,7 +184,7 @@ def load_bridge_file(path: Path | None = None) -> BridgeFile:
             f"bridge.json at {bridge_path} names a non-loopback host; refusing to send the token"
         )
 
-    if os.environ.get("CECLI_BRIDGE_VERSION_SKIP") != "1":
+    if os.environ.get("CREWSAIDARR_BRIDGE_VERSION_SKIP") != "1":
         if bridge.version != EXPECTED_BRIDGE_VERSION:
             raise VersionMismatch(bridge.version, EXPECTED_BRIDGE_VERSION)
 
@@ -1020,7 +1020,7 @@ class AppClient:
 
         if binary is None:
             raise BridgeUnavailable(
-                f"{original}; ce-underscore was not found, install it or set CECLI_CE_UNDERSCORE"
+                f"{original}; ce-underscore was not found, install it or set CREWSAIDARR_CE_UNDERSCORE"
             ) from original
 
         try:
@@ -1083,7 +1083,7 @@ class AppClient:
             data=data,
             method=method,
             headers={
-                "X-Cecli-Token": self.bridge.token,
+                "X-Crewsaidarr-Token": self.bridge.token,
                 "Content-Type": "application/json",
                 "Accept": "application/json, image/png",
             },
@@ -1316,18 +1316,18 @@ class AppClient:
 def _bridge_file_candidates() -> list[Path]:
     if sys.platform == "win32":
         local_app_data = os.environ.get("LOCALAPPDATA")
-        return [Path(local_app_data) / "cecli" / "bridge.json"] if local_app_data else []
+        return [Path(local_app_data) / "crewsaidarr" / "bridge.json"] if local_app_data else []
 
     if sys.platform == "darwin":
-        return [Path.home() / "Library" / "Application Support" / "cecli" / "bridge.json"]
+        return [Path.home() / "Library" / "Application Support" / "crewsaidarr" / "bridge.json"]
 
     candidates: list[Path] = []
     runtime_dir = os.environ.get("XDG_RUNTIME_DIR")
 
     if runtime_dir:
-        candidates.append(Path(runtime_dir) / "cecli" / "bridge.json")
+        candidates.append(Path(runtime_dir) / "crewsaidarr" / "bridge.json")
 
-    candidates.append(Path.home() / ".cache" / "cecli" / "bridge.json")
+    candidates.append(Path.home() / ".cache" / "crewsaidarr" / "bridge.json")
     return candidates
 
 
@@ -1335,7 +1335,7 @@ def _resolve_timeout_ms(timeout_ms: int | None) -> int:
     if timeout_ms is not None:
         return max(1, timeout_ms)
 
-    override = os.environ.get("CECLI_APP_TIMEOUT_MS")
+    override = os.environ.get("CREWSAIDARR_APP_TIMEOUT_MS")
 
     if override:
         try:
@@ -1347,7 +1347,7 @@ def _resolve_timeout_ms(timeout_ms: int | None) -> int:
 
 
 def _find_binary() -> Path | None:
-    override = os.environ.get("CECLI_CE_UNDERSCORE")
+    override = os.environ.get("CREWSAIDARR_CE_UNDERSCORE")
 
     if override:
         return Path(override).expanduser()
@@ -1363,14 +1363,14 @@ def _find_binary() -> Path | None:
             # ``%LOCALAPPDATA%\<productName>``; older per-user layouts used
             # ``Programs\<productName>``.  The bundle's product name is not
             # guaranteed to match the binary, which is ``mainBinaryName``.
-            for folder in ("cecli", "ce-underscore"):
+            for folder in ("crewsaidarr", "ce-underscore"):
                 candidates.append(base / folder / "ce-underscore.exe")
                 candidates.append(base / "Programs" / folder / "ce-underscore.exe")
 
-        candidates.append(Path("C:/Program Files/cecli/ce-underscore.exe"))
+        candidates.append(Path("C:/Program Files/crewsaidarr/ce-underscore.exe"))
         candidates.append(Path("C:/Program Files/ce-underscore/ce-underscore.exe"))
     elif sys.platform == "darwin":
-        for app in ("cecli", "ce-underscore"):
+        for app in ("crewsaidarr", "ce-underscore"):
             candidates.append(Path(f"/Applications/{app}.app/Contents/MacOS/ce-underscore"))
 
     for candidate in candidates:

@@ -1,6 +1,6 @@
 """Per-run JSON-lines audit logs for workflow executions.
 
-Every run appends to ``~/.cecli/workflows/runs/<YYYY-MM-DD>/<name>.<id>.jsonl``
+Every run appends to ``~/.crewsaidarr/workflows/runs/<YYYY-MM-DD>/<name>.<id>.jsonl``
 with a ``start`` line (including the definition hash for drift detection),
 one ``task`` line per workflow task and a final ``finish`` line. All
 operations are best-effort: logging must never fail a workflow run.
@@ -120,7 +120,7 @@ def read_log_lines(path: str, limit: int = 50) -> list:
 
 def _runs_root() -> Path:
     """Directory holding the per-day run-log folders."""
-    return Path(os.path.expanduser("~/.cecli/workflows/runs"))
+    return Path(os.path.expanduser("~/.crewsaidarr/workflows/runs"))
 
 
 def _append(handle: LogHandle, data: Dict[str, Any]) -> None:

@@ -6,7 +6,7 @@ description: Drive native desktop apps like Excel, LibreOffice, and Notepad thro
 
 # App Harness
 
-App Harness lets cecli drive a real desktop application the way a person would: read its accessibility tree, click and type into real controls, and verify the result. It works when an app has no usable API or file format - spreadsheets, native dialogs, line-of-business tools, and anything else that only exists as a window.
+App Harness lets crewsaidarr drive a real desktop application the way a person would: read its accessibility tree, click and type into real controls, and verify the result. It works when an app has no usable API or file format - spreadsheets, native dialogs, line-of-business tools, and anything else that only exists as a window.
 
 Use it when the work is GUI-only. For web pages use `browser-harness`; for HTTP APIs or files on disk use the normal tools.
 
@@ -90,15 +90,15 @@ Why recipes matter:
 
 Recipes are loaded from these directories, in order. Later files override earlier ones with the same `key`:
 
-1. `~/.cecli/app-recipes/`
+1. `~/.crewsaidarr/app-recipes/`
 2. `~/.agents/app-recipes/`
-3. `<project>/cecli/app-recipes/`
-4. `<project>/.cecli/app-recipes/`
+3. `<project>/crewsaidarr/app-recipes/`
+4. `<project>/.crewsaidarr/app-recipes/`
 5. `<project>/.agents/app-recipes/`
 
-Use `CECLI_APP_RECIPES_DIRS` to override the search path (`os.pathsep`-separated); an empty value disables external recipes.
+Use `CREWSAIDARR_APP_RECIPES_DIRS` to override the search path (`os.pathsep`-separated); an empty value disables external recipes.
 
-Bundled recipes are `.yml` files under `cecli/helpers/app_harness/recipes/defaults/`. External recipes are read from `.yml` (preferred), `.yaml`, or `.json`.
+Bundled recipes are `.yml` files under `crewsaidarr/helpers/app_harness/recipes/defaults/`. External recipes are read from `.yml` (preferred), `.yaml`, or `.json`.
 
 ### Recipe format
 
@@ -146,7 +146,7 @@ gotchas:
 ### Read recipes from Python
 
 ```python
-from cecli.helpers.app_harness import recipes
+from crewsaidarr.helpers.app_harness import recipes
 
 recipes.list_apps()              # ['excel', 'libreoffice', ...]
 recipes.get_recipe("calc")       # alias -> LibreOffice Calc
@@ -157,7 +157,7 @@ print(recipes.help_text("excel"))  # selectors, keys, sections, gotchas
 Bundled defaults are importable per app:
 
 ```python
-from cecli.helpers.app_harness.recipes.defaults import DEFAULT_RECIPES
+from crewsaidarr.helpers.app_harness.recipes.defaults import DEFAULT_RECIPES
 
 excel = DEFAULT_RECIPES["excel"]
 ```
@@ -177,11 +177,11 @@ Ask the creator to add a recipe and it writes a `.yml` file into the selected sc
 /creator add an app-harness recipe for Slack
 ```
 
-That creates `.cecli/app-recipes/slack.yml` in the project (or `~/.cecli/app-recipes/slack.yml` for `scope: global`) using `ManageExtensions(type="app_recipe")`. The file is validated against the same schema before it is written, and the recipe registry reloads immediately.
+That creates `.crewsaidarr/app-recipes/slack.yml` in the project (or `~/.crewsaidarr/app-recipes/slack.yml` for `scope: global`) using `ManageExtensions(type="app_recipe")`. The file is validated against the same schema before it is written, and the recipe registry reloads immediately.
 
 ### Contributing a default recipe
 
-To ship support for an app with App Harness, add `cecli/helpers/app_harness/recipes/defaults/<app>.yml`. It is loaded automatically, included in the wheel through package data, and appears in `help --list-apps`. Keep it declarative: selectors and notes only.
+To ship support for an app with App Harness, add `crewsaidarr/helpers/app_harness/recipes/defaults/<app>.yml`. It is loaded automatically, included in the wheel through package data, and appears in `help --list-apps`. Keep it declarative: selectors and notes only.
 
 ## Tips for writing selectors
 

@@ -1,7 +1,7 @@
-"""Shorthand decision calls for cecli subsystems.
+"""Shorthand decision calls for crewsaidarr subsystems.
 
-The application api in :mod:`cecli.helpers.system_one.api` takes an explicit
-wire-format question map. Subsystems inside cecli - hooks today, likely tools
+The application api in :mod:`crewsaidarr.helpers.system_one.api` takes an explicit
+wire-format question map. Subsystems inside crewsaidarr - hooks today, likely tools
 and commands next - would rather ask in a smaller vocabulary: one of
 ``questions``, ``decide``, ``judge`` or ``rate`` over a state. This module owns
 that translation so call sites stay one-liners instead of duplicating the
@@ -15,13 +15,13 @@ from __future__ import annotations
 
 from typing import Any, Dict, List, Mapping, Optional, Union
 
-from cecli.helpers.system_one.api import (
+from crewsaidarr.helpers.system_one.api import (
     DECIDE_QUESTION_ID,
     JUDGE_QUESTION_ID,
     RATE_QUESTION_ID,
     ask,
 )
-from cecli.helpers.system_one.types import choice, noul, score
+from crewsaidarr.helpers.system_one.types import choice, noul, score
 
 #: Instructions used when a shorthand omits an explicit question.
 DEFAULT_DECIDE_INSTRUCTIONS = "Which option best describes the state?"

@@ -17,7 +17,7 @@ import { matches_key_binding } from '../core/key-bindings.js';
 import { session } from '../core/session.js';
 import { StoreController, store } from '../core/store.js';
 
-export class CecliApp extends LitElement {
+export class CrewsaidarrApp extends LitElement {
   constructor() {
     super();
     this._store = new StoreController(this, store);
@@ -114,13 +114,13 @@ export class CecliApp extends LitElement {
 
     if (matches_key_binding(bindings, 'panel_cycle', event)) {
       event.preventDefault();
-      document.dispatchEvent(new CustomEvent('cecli:cycle-session-panels'));
+      document.dispatchEvent(new CustomEvent('crewsaidarr:cycle-session-panels'));
       return;
     }
 
     if (matches_key_binding(bindings, 'panels', event)) {
       event.preventDefault();
-      document.dispatchEvent(new CustomEvent('cecli:cycle-registry'));
+      document.dispatchEvent(new CustomEvent('crewsaidarr:cycle-registry'));
     }
   }
 
@@ -177,4 +177,4 @@ export class CecliApp extends LitElement {
   }
 }
 
-customElements.define('cecli-app', CecliApp);
+customElements.define('crewsaidarr-app', CrewsaidarrApp);

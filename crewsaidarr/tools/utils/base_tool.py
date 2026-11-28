@@ -1,9 +1,9 @@
 from abc import ABC, abstractmethod
 
-from cecli.tools.utils.helpers import handle_tool_error
-from cecli.tools.utils.output import print_tool_response
-from cecli.tools.utils.responses import ToolResponse
-from cecli.tools.validations import ToolValidations
+from crewsaidarr.tools.utils.helpers import handle_tool_error
+from crewsaidarr.tools.utils.output import print_tool_response
+from crewsaidarr.tools.utils.responses import ToolResponse
+from crewsaidarr.tools.validations import ToolValidations
 
 
 class BaseTool(ABC):

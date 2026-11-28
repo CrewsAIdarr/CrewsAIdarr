@@ -5,7 +5,7 @@ from textual.binding import Binding
 from textual.containers import Vertical
 from textual.widgets import RichLog, Static
 
-from cecli.helpers.asides import Asides
+from crewsaidarr.helpers.asides import Asides
 
 from .overlay import OVERLAY_BINDINGS, OverlayPanelActions, refresh_overlay_subtitles
 

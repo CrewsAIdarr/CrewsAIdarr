@@ -14,7 +14,7 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from typing import Any, Dict, Iterable, List, Mapping, Optional, Union
 
-from cecli.helpers.system_one.config import DEFAULT_MODEL_NAME
+from crewsaidarr.helpers.system_one.config import DEFAULT_MODEL_NAME
 
 #: Question types accepted by the endpoint.
 NOUL = "noul"

@@ -8,13 +8,13 @@ models keep their own caching semantics and receive no such field.
 No network: only the offline payload builder and helpers are exercised.
 """
 
-from cecli.helpers.llms.config import resolve_model_config
-from cecli.helpers.llms.domains.messages import (
+from crewsaidarr.helpers.llms.config import resolve_model_config
+from crewsaidarr.helpers.llms.domains.messages import (
     _anthropic_usage,
     anthropic_payload,
 )
 
-SYS = "You are cecli, an agentic coding assistant. " * 30
+SYS = "You are crewsaidarr, an agentic coding assistant. " * 30
 
 MULTI_TURN = [
     {"role": "system", "content": SYS},

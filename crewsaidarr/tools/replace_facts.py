@@ -3,8 +3,8 @@
 Only accessible to the memorizer sub-agent.
 """
 
-from cecli.tools.utils.base_tool import BaseTool
-from cecli.tools.utils.responses import ToolResponse
+from crewsaidarr.tools.utils.base_tool import BaseTool
+from crewsaidarr.tools.utils.responses import ToolResponse
 
 
 class Tool(BaseTool):
@@ -63,7 +63,7 @@ class Tool(BaseTool):
 
     @classmethod
     async def execute(cls, coder, **kwargs):
-        from cecli.helpers.memory.utils import add_fact, remove_facts
+        from crewsaidarr.helpers.memory.utils import add_fact, remove_facts
 
         response = ToolResponse(cls.NORM_NAME, result_type=cls.RESULT_TYPE)
         inserts = kwargs.get("inserts", [])

@@ -37,7 +37,7 @@ use crate::protocol::{
 };
 use crate::Backend;
 
-/// Default budget for AT-SPI calls; `CECLI_ATSPI_TIMEOUT_MS` overrides it.
+/// Default budget for AT-SPI calls; `CREWSAIDARR_ATSPI_TIMEOUT_MS` overrides it.
 const DEFAULT_CALL_TIMEOUT: Duration = Duration::from_secs(10);
 /// Short budget used by health and registry probes.
 const PROBE_TIMEOUT: Duration = Duration::from_secs(3);
@@ -2012,7 +2012,7 @@ fn call_timeout() -> Duration {
     static TIMEOUT: OnceLock<Duration> = OnceLock::new();
 
     *TIMEOUT.get_or_init(|| {
-        std::env::var("CECLI_ATSPI_TIMEOUT_MS")
+        std::env::var("CREWSAIDARR_ATSPI_TIMEOUT_MS")
             .ok()
             .and_then(|value| value.trim().parse::<u64>().ok())
             .filter(|value| *value > 0)
@@ -2312,13 +2312,13 @@ fn deadline_reached(deadline: Instant) -> bool {
     Instant::now() >= deadline
 }
 
-/// Per-request snapshot budget; `CECLI_ATSPI_SNAPSHOT_MS` overrides the call
+/// Per-request snapshot budget; `CREWSAIDARR_ATSPI_SNAPSHOT_MS` overrides the call
 /// timeout so one request can opt into more or less time.
 fn snapshot_budget() -> Duration {
     static BUDGET: OnceLock<Duration> = OnceLock::new();
 
     *BUDGET.get_or_init(|| {
-        std::env::var("CECLI_ATSPI_SNAPSHOT_MS")
+        std::env::var("CREWSAIDARR_ATSPI_SNAPSHOT_MS")
             .ok()
             .and_then(|value| value.trim().parse::<u64>().ok())
             .filter(|value| *value > 0)

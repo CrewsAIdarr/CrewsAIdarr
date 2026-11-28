@@ -40,13 +40,13 @@ except ImportError:  # pragma: no cover - the module also runs as a script
     from parent_death import child_parent_death_hook
 
 try:
-    from cecli.helpers.secure_files import write_private_text as _write_private_text
+    from crewsaidarr.helpers.secure_files import write_private_text as _write_private_text
 except ImportError:  # pragma: no cover - the module also runs as a script
     _write_private_text = None  # type: ignore[assignment]
 
 DEFAULT_PORT = 9222
 PORT_CANDIDATES = (9222, 9223, 9224, 9225, 9334)
-PORT_FILE = ".cecli-browser-port"
+PORT_FILE = ".crewsaidarr-browser-port"
 FRAME_INTERVAL = 0.04
 FRAME_QUALITY = 70
 MAX_DPR = 1.5
@@ -122,7 +122,7 @@ BROWSER_COMMANDS = (
     "brave",
 )
 
-WINDOW_MODE_ENV = "CECLI_BROWSER_WINDOW_MODE"
+WINDOW_MODE_ENV = "CREWSAIDARR_BROWSER_WINDOW_MODE"
 WINDOW_MODES = ("auto", "offscreen", "minimized", "headless", "hidden", "visible")
 WINDOW_SIZE_FLAG = "--window-size=1280,900"
 OFFSCREEN_POSITION_FLAG = "--window-position=-32000,-32000"
@@ -145,12 +145,12 @@ GRANTED_PERMISSIONS = (
 
 PAGE_HOOK_SCRIPT = r"""
 (() => {
-  if (window.__cecliHooksInstalled) return;
-  window.__cecliHooksInstalled = true;
+  if (window.__crewsaidarrHooksInstalled) return;
+  window.__crewsaidarrHooksInstalled = true;
 
   const notifyCursor = (value) => {
     try {
-      if (typeof window.cecliCursor === 'function') window.cecliCursor(String(value || ''));
+      if (typeof window.crewsaidarrCursor === 'function') window.crewsaidarrCursor(String(value || ''));
     } catch (error) {}
   };
   let lastCursor = '';
@@ -173,8 +173,8 @@ PAGE_HOOK_SCRIPT = r"""
 
   const notifyClipboard = (payload) => {
     try {
-      if (typeof window.cecliClipboard === 'function') {
-        window.cecliClipboard(JSON.stringify(payload));
+      if (typeof window.crewsaidarrClipboard === 'function') {
+        window.crewsaidarrClipboard(JSON.stringify(payload));
       }
     } catch (error) {}
   };
@@ -541,11 +541,11 @@ class BrowserBridge:
         self._theme = _normalize_theme(theme)
         profile_value = (
             profile
-            or os.environ.get("CECLI_BROWSER_PROFILE")
-            or os.path.join("~", ".cecli", "desktop", "browser-profile")
+            or os.environ.get("CREWSAIDARR_BROWSER_PROFILE")
+            or os.path.join("~", ".crewsaidarr", "desktop", "browser-profile")
         )
         self._profile = Path(os.path.expanduser(str(profile_value)))
-        env_port = os.environ.get("CECLI_BROWSER_CDP_PORT")
+        env_port = os.environ.get("CREWSAIDARR_BROWSER_CDP_PORT")
         self._port_explicit = port is not None or bool(env_port)
         try:
             self._preferred_port = int(port if port is not None else env_port or DEFAULT_PORT)
@@ -965,7 +965,7 @@ class BrowserBridge:
 
         resolved = await session.send(
             "DOM.resolveNode",
-            {"backendNodeId": chooser["backendNodeId"], "objectGroup": "cecli-upload"},
+            {"backendNodeId": chooser["backendNodeId"], "objectGroup": "crewsaidarr-upload"},
             timeout=5.0,
         )
         object_id = (resolved.get("object") or {}).get("objectId")
@@ -1264,7 +1264,7 @@ class BrowserBridge:
 
         if not executable:
             raise BrowserError(
-                "no Chrome, Edge, Chromium or Brave browser was found; set CECLI_BROWSER_BIN"
+                "no Chrome, Edge, Chromium or Brave browser was found; set CREWSAIDARR_BROWSER_BIN"
             )
         if not os.path.isfile(executable):
             raise BrowserError(f"browser executable not found: {executable}")
@@ -1522,7 +1522,7 @@ class BrowserBridge:
     async def _install_page_hooks(self, session: _CdpSession) -> None:
         """Install dialog, file, clipboard and cursor hooks on one page."""
 
-        for name in ("cecliCursor", "cecliClipboard"):
+        for name in ("crewsaidarrCursor", "crewsaidarrClipboard"):
             await self._safe_send(session, "Runtime.addBinding", {"name": name})
         await self._safe_send(session, "DOM.enable")
         await self._safe_send(session, "Page.setInterceptFileChooserDialog", {"enabled": True})
@@ -1630,11 +1630,11 @@ class BrowserBridge:
         payload = params.get("payload")
         if not isinstance(payload, str):
             return
-        if name == "cecliCursor":
+        if name == "crewsaidarrCursor":
             self._cursor = payload[:64]
             self._publish_event({"type": "cursor", "cursor": self._cursor})
             return
-        if name != "cecliClipboard":
+        if name != "crewsaidarrClipboard":
             return
         try:
             message = json.loads(payload)
@@ -2136,7 +2136,7 @@ def browser_name(executable: str | None) -> str | None:
 def find_browser() -> str | None:
     """Resolve an installed Chromium browser, preferring Chrome."""
 
-    override = os.environ.get("CECLI_BROWSER_BIN", "").strip()
+    override = os.environ.get("CREWSAIDARR_BROWSER_BIN", "").strip()
     if override:
         expanded = os.path.expanduser(override)
         if os.path.isfile(expanded):
@@ -2218,7 +2218,7 @@ def _resolve_window_mode(executable: str | None = None, requested: str | None = 
     ignores window positioning and cannot minimize, but unmapping the window
     keeps a full windowed browser running invisibly. Without X11 it falls back
     to headless. Other Linux desktops minimize, while macOS and Windows keep
-    the historical off-screen placement. A user-supplied ``CECLI_BROWSER_BIN``
+    the historical off-screen placement. A user-supplied ``CREWSAIDARR_BROWSER_BIN``
     keeps the off-screen default so wrapper scripts that need a display are not
     forced into a minimized window.
     """
@@ -2228,7 +2228,7 @@ def _resolve_window_mode(executable: str | None = None, requested: str | None = 
         value = "auto"
     if value != "auto":
         return value
-    if os.environ.get("CECLI_BROWSER_BIN", "").strip():
+    if os.environ.get("CREWSAIDARR_BROWSER_BIN", "").strip():
         return "offscreen"
     if _is_wsl():
         return "hidden" if _x11_hide_supported() else "headless"

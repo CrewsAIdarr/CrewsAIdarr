@@ -1,6 +1,6 @@
 """GitHub Copilot auth key flow tests (offline; no network).
 
-Drives :mod:`cecli.helpers.llms.providers.github_copilot` through its full
+Drives :mod:`crewsaidarr.helpers.llms.providers.github_copilot` through its full
 auth lifecycle without touching the network or the real
 ``~/.config/litellm/github_copilot`` cache:
 
@@ -22,10 +22,10 @@ import time
 
 import pytest
 
-import cecli.helpers.llms.pipeline as pipeline
-from cecli.helpers.llms import config as llms_config
-from cecli.helpers.llms.providers import github_copilot as copilot
-from cecli.helpers.llms.providers.github_copilot import (
+import crewsaidarr.helpers.llms.pipeline as pipeline
+from crewsaidarr.helpers.llms import config as llms_config
+from crewsaidarr.helpers.llms.providers import github_copilot as copilot
+from crewsaidarr.helpers.llms.providers.github_copilot import (
     COPILOT_ACCESS_TOKEN_URL,
     COPILOT_DEFAULT_API_BASE,
     COPILOT_DEVICE_CODE_URL,

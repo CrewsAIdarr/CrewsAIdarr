@@ -2,8 +2,8 @@
 
 from pathlib import Path
 
-from cecli.helpers.creator import config_helpers
-from cecli.helpers.creator import utils as creator_utils
+from crewsaidarr.helpers.creator import config_helpers
+from crewsaidarr.helpers.creator import utils as creator_utils
 
 
 def build_skill_fragment(coder, scope_dir, name, config, content, apply_to=None) -> tuple:

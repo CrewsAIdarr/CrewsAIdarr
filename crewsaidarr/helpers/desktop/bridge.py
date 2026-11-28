@@ -1,4 +1,4 @@
-"""Localhost HTTP/SSE bridge between the desktop UI and ``cecli --acp``.
+"""Localhost HTTP/SSE bridge between the desktop UI and ``crewsaidarr --acp``.
 
 Only the Python standard library is used. The module serves the static UI,
 exposes a small JSON API, and supervises one ACP child process over
@@ -34,10 +34,10 @@ import webbrowser
 from pathlib import Path
 from typing import Any, AsyncIterator
 
-from cecli.helpers.server.acp.agent.transport import EOF
+from crewsaidarr.helpers.server.acp.agent.transport import EOF
 
 try:
-    from cecli.helpers.secure_files import open_private as _open_private
+    from crewsaidarr.helpers.secure_files import open_private as _open_private
 
     from .browser_bridge import BrowserBridge, BrowserError
     from .cli_registry import CliRegistry, error_code
@@ -62,14 +62,14 @@ DIRECTORY_LIMIT = 50
 SSE_QUEUE_SIZE = 512
 
 # State scopes whose payload lives in the details snapshot (kept in sync with
-# ``cecli.helpers.server.acp.events.DETAIL_SCOPES``)
+# ``crewsaidarr.helpers.server.acp.events.DETAIL_SCOPES``)
 DETAIL_SCOPES = frozenset({"skills", "hooks", "mcp", "workflows", "context"})
 MAX_LINE_BYTES = 32 * 1024 * 1024
 STREAM_LIMIT = 10 * 1024 * 1024
 HEARTBEAT_SECONDS = 15.0
 WS_MAX_MESSAGE = 1024 * 1024
 WS_HEARTBEAT_SECONDS = 15.0
-WS_SUBPROTOCOL = "cecli.desktop.v1"
+WS_SUBPROTOCOL = "crewsaidarr.desktop.v1"
 WS_GUID = "258EAFA5-E914-47DA-95CA-C5AB0DC85B11"
 WS_PROTOCOL = WS_SUBPROTOCOL
 # Paths whose authentication is the WebSocket subprotocol token, checked by
@@ -80,7 +80,7 @@ WS_UPGRADE_PATHS = frozenset({"/ws", "/api/browser/ws", "/api/terminal/ws"})
 SSE_PATHS = frozenset(
     {"/api/events", "/api/browser/stream", "/api/terminal/stream", "/api/cli/stream"}
 )
-MAX_SESSIONS = max(1, int(os.environ.get("CECLI_DESKTOP_MAX_SESSIONS", "8")))
+MAX_SESSIONS = max(1, int(os.environ.get("CREWSAIDARR_DESKTOP_MAX_SESSIONS", "8")))
 INITIALIZE_TIMEOUT = 20.0
 SESSION_TIMEOUT = 300.0
 SHUTDOWN_TIMEOUT = 5.0
@@ -144,7 +144,7 @@ class AcpBridge:
 
     def __init__(
         self,
-        cecli: str,
+        crewsaidarr: str,
         extra_args: list[str],
         workspace: str,
         bridge_id: str | None = None,
@@ -152,7 +152,7 @@ class AcpBridge:
         primary: bool = False,
         connection_factory: Any = None,
     ) -> None:
-        self.cecli = cecli
+        self.crewsaidarr = crewsaidarr
         self.extra_args = extra_args
         self.workspace = workspace
         self.connection_factory = connection_factory
@@ -181,7 +181,7 @@ class AcpBridge:
         self._session_pending = False
         self._stopping = False
         self.bridge_id = bridge_id or "primary"
-        self.title = title or os.path.basename(workspace.rstrip(os.sep)) or "cecli"
+        self.title = title or os.path.basename(workspace.rstrip(os.sep)) or "crewsaidarr"
         self.primary = primary
         self.created_at = time.time()
         self.activity = "starting"
@@ -276,7 +276,7 @@ class AcpBridge:
             raise BridgeError(409, "The agent is not ready")
         try:
             result = await self._request(
-                "cecli/steer",
+                "crewsaidarr/steer",
                 {
                     "sessionId": self.session_id,
                     "prompt": [{"type": "text", "text": text}],
@@ -334,10 +334,10 @@ class AcpBridge:
     async def call_extension(
         self, method: str, params: dict[str, Any], apply_details: bool = True
     ) -> dict[str, Any]:
-        """Call one ``cecli/*`` extension on the live child and cache details.
+        """Call one ``crewsaidarr/*`` extension on the live child and cache details.
 
         ``apply_details=False`` skips the cache for extensions that return bulk
-        conversation data (``cecli/history``) instead of a registry snapshot.
+        conversation data (``crewsaidarr/history``) instead of a registry snapshot.
         """
         if self.status != "ready" or self.session_id is None:
             raise BridgeError(409, "The agent is not ready")
@@ -371,7 +371,7 @@ class AcpBridge:
 
         payload = {"sessionId": self.session_id, **endpoint}
         try:
-            await self._request("cecli/browser", payload, timeout=10.0)
+            await self._request("crewsaidarr/browser", payload, timeout=10.0)
             self._browser_announced = True
         except (AcpError, asyncio.TimeoutError):
             return
@@ -386,22 +386,22 @@ class AcpBridge:
 
         try:
             await self._request(
-                "cecli/browser", {"sessionId": self.session_id, "action": "clear"}, timeout=10.0
+                "crewsaidarr/browser", {"sessionId": self.session_id, "action": "clear"}, timeout=10.0
             )
         except (AcpError, asyncio.TimeoutError):
             return
 
     async def set_skill(self, action: str, name: str) -> dict[str, Any]:
         """Load, remove, include or exclude one skill."""
-        return await self.call_extension("cecli/skill", {"action": action, "name": name})
+        return await self.call_extension("crewsaidarr/skill", {"action": action, "name": name})
 
     async def set_mcp(self, action: str, name: str) -> dict[str, Any]:
         """Connect or disconnect one MCP server."""
-        return await self.call_extension("cecli/mcp", {"action": action, "name": name})
+        return await self.call_extension("crewsaidarr/mcp", {"action": action, "name": name})
 
     async def set_hook(self, action: str, name: str) -> dict[str, Any]:
         """Enable (``load``) or disable (``remove``) one configured hook."""
-        return await self.call_extension("cecli/hook", {"action": action, "name": name})
+        return await self.call_extension("crewsaidarr/hook", {"action": action, "name": name})
 
     async def run_workflow(self, name: str) -> dict[str, Any]:
         """Run a workflow as a normal slash command in the primary session.
@@ -429,7 +429,7 @@ class AcpBridge:
         params = {"text": text}
         if agent_session_id:
             params["agentSessionId"] = agent_session_id
-        return await self.call_extension("cecli/complete", params)
+        return await self.call_extension("crewsaidarr/complete", params)
 
     async def history(self) -> dict[str, Any]:
         """Return each coder's conversation stream for transcript replay."""
@@ -437,7 +437,7 @@ class AcpBridge:
             raise BridgeError(409, "The agent is not ready")
 
         # Never fold this into the cached tree: it carries full conversations.
-        result = await self.call_extension("cecli/history", {}, apply_details=False)
+        result = await self.call_extension("crewsaidarr/history", {}, apply_details=False)
         diffs = result.get("diffs")
         messages = result.get("messages")
         subagents = result.get("subagents")
@@ -449,7 +449,7 @@ class AcpBridge:
 
     async def session_panels(self) -> dict[str, Any]:
         """Return the active session's agent todos and aside exchanges."""
-        return await self.call_extension("cecli/panels", {})
+        return await self.call_extension("crewsaidarr/panels", {})
 
     async def set_context(
         self,
@@ -466,7 +466,7 @@ class AcpBridge:
         params = {"action": action, "path": path, "readOnly": read_only}
         if agent_session_id:
             params["agentSessionId"] = agent_session_id
-        return await self.call_extension("cecli/context", params)
+        return await self.call_extension("crewsaidarr/context", params)
 
     async def send_subagent_message(self, child_session_id: str, text: str) -> dict[str, Any]:
         """Deliver a message to one sub-agent session."""
@@ -474,7 +474,7 @@ class AcpBridge:
             raise BridgeError(409, "The agent is not ready")
         try:
             result = await self._request(
-                "cecli/subagent/message",
+                "crewsaidarr/subagent/message",
                 {"sessionId": child_session_id, "text": text},
                 timeout=30.0,
             )
@@ -572,7 +572,7 @@ class AcpBridge:
                 asyncio.create_task(self._read_connection(generation, connection)),
             ]
         else:
-            command = [self.cecli, "--acp"] + self.extra_args
+            command = [self.crewsaidarr, "--acp"] + self.extra_args
             spawn_kwargs: dict[str, Any] = {}
             if os.name == "posix":
                 # Own process group so terminate()/kill() reach tool subprocesses too
@@ -598,7 +598,7 @@ class AcpBridge:
                 self.activity = "idle"
                 self.activity_detail = ""
                 self.status_detail = (
-                    f"could not start {self.cecli}: {str(err) or err.__class__.__name__}"
+                    f"could not start {self.crewsaidarr}: {str(err) or err.__class__.__name__}"
                 )
                 await self._broadcast({"type": "error", "message": self.status_detail})
                 await self._broadcast(self._status_event())
@@ -619,7 +619,7 @@ class AcpBridge:
             )
             info = (initialized or {}).get("agentInfo") or {}
             self.agent = {
-                "name": info.get("name", "cecli"),
+                "name": info.get("name", "crewsaidarr"),
                 "version": info.get("version", ""),
             }
             session = await self._request(
@@ -817,7 +817,7 @@ class AcpBridge:
 
     async def _handle_notification(self, message: dict[str, Any]) -> None:
         method = message.get("method")
-        if method == "cecli/background/event":
+        if method == "crewsaidarr/background/event":
             sink = self.background_event_sink
             if sink is not None:
                 try:
@@ -934,7 +934,7 @@ class AcpBridge:
             return self.details
         try:
             result = await self._request(
-                "cecli/state", {"sessionId": self.session_id}, timeout=10.0
+                "crewsaidarr/state", {"sessionId": self.session_id}, timeout=10.0
             )
         except (AcpError, asyncio.TimeoutError):
             return self.details
@@ -978,7 +978,7 @@ class AcpBridge:
                 key = str(child_id)
                 entry = self.subagents.setdefault(key, {"sessionId": key})
                 was_removed = entry.get("removed", False)
-                # Transcripts are replayed from ``cecli/history`` on demand, so
+                # Transcripts are replayed from ``crewsaidarr/history`` on demand, so
                 # never cache them in the sidebar tree.
                 entry.update(
                     {
@@ -1282,7 +1282,7 @@ class AcpBridge:
             try:
                 sink(event)
             except Exception as err:
-                print(f"cecli desktop event sink failed: {err}", file=sys.stderr, flush=True)
+                print(f"crewsaidarr desktop event sink failed: {err}", file=sys.stderr, flush=True)
 
     def _cancel_task(self, task: asyncio.Task[Any] | None) -> None:
         if task is not None and not task.done():
@@ -1324,24 +1324,24 @@ class WsClient:
 
 
 class SessionManager:
-    """Own every parent cecli child; one child serves one ACP session."""
+    """Own every parent crewsaidarr child; one child serves one ACP session."""
 
     def __init__(
         self,
-        cecli: str,
+        crewsaidarr: str,
         extra_args: list[str],
         default_workspace: str,
         max_sessions: int = MAX_SESSIONS,
         token: str = "",
         connection_factory: Any = None,
     ) -> None:
-        self.cecli = cecli
+        self.crewsaidarr = crewsaidarr
         self.extra_args = _sanitize_extra_args(extra_args)
         self.default_workspace = default_workspace
         self.max_sessions = max_sessions
         self.token = token
         self.connection_factory = connection_factory
-        roots = os.environ.get("CECLI_DESKTOP_ALLOWED_ROOTS", "")
+        roots = os.environ.get("CREWSAIDARR_DESKTOP_ALLOWED_ROOTS", "")
         self.allowed_roots = [_canonical_workspace(default_workspace)] + [
             _canonical_workspace(item) for item in roots.split(os.pathsep) if item.strip()
         ]
@@ -1371,12 +1371,12 @@ class SessionManager:
         ):
             raise BridgeError(403, "Workspace is outside the allowed roots")
         bridge = AcpBridge(
-            self.cecli,
+            self.crewsaidarr,
             self.extra_args,
             workspace,
             bridge_id=bridge_id,
             primary=not self.sessions,
-            title=title or os.path.basename(workspace.rstrip(os.sep)) or "cecli",
+            title=title or os.path.basename(workspace.rstrip(os.sep)) or "crewsaidarr",
             connection_factory=self.connection_factory,
         )
         self.connection_factory = None
@@ -1568,7 +1568,7 @@ class DesktopServer:
         # Fail closed: the bridge never runs without a token. A caller that
         # passes "" gets a fresh per-run token instead of an unauthenticated
         # server; the desktop launcher supplies its own token (via
-        # CECLI_DESKTOP_TOKEN / --token) and injects it into the webview.
+        # CREWSAIDARR_DESKTOP_TOKEN / --token) and injects it into the webview.
         self.token = token or secrets.token_urlsafe(24)
         self.root = root
         self.host = host
@@ -2149,7 +2149,7 @@ class DesktopServer:
         target = os.path.abspath(target)
         # Containment (C-H3): only create folders inside an allowed root.
         # A brand-new workspace outside the current roots is created by the
-        # user (or via CECLI_DESKTOP_ALLOWED_ROOTS) and then added with
+        # user (or via CREWSAIDARR_DESKTOP_ALLOWED_ROOTS) and then added with
         # /api/workspaces, which extends the roots explicitly.
         contained = self._contained_path(target)
         if contained is None:
@@ -3076,7 +3076,7 @@ class DesktopServer:
             params["key"] = key
         try:
             bridge = self.sessions.get(data.get("bridgeId"))
-            result = await bridge.call_extension("cecli/background", params)
+            result = await bridge.call_extension("crewsaidarr/background", params)
         except BridgeError as err:
             return self._json(err.status, {"ok": False, "error": str(err)})
         if action == "list":
@@ -3192,9 +3192,9 @@ class DesktopServer:
             "ascii"
         )
         selected = next(
-            (item for item in protocols if item == "cecli.browser.v1"),
+            (item for item in protocols if item == "crewsaidarr.browser.v1"),
             next(
-                (item for item in protocols if item.startswith("cecli.")),
+                (item for item in protocols if item.startswith("crewsaidarr.")),
                 protocols[0] if protocols else WS_SUBPROTOCOL,
             ),
         )
@@ -3512,7 +3512,7 @@ class DesktopServer:
             "ascii"
         )
         selected = next(
-            (item for item in protocols if item == WS_SUBPROTOCOL or item.startswith("cecli.")),
+            (item for item in protocols if item == WS_SUBPROTOCOL or item.startswith("crewsaidarr.")),
             WS_SUBPROTOCOL,
         )
         writer.write(
@@ -3752,7 +3752,7 @@ class DesktopServer:
         selected = next(
             (item for item in protocols if item == WS_SUBPROTOCOL),
             next(
-                (item for item in protocols if item.startswith("cecli.")),
+                (item for item in protocols if item.startswith("crewsaidarr.")),
                 protocols[0] if protocols else WS_SUBPROTOCOL,
             ),
         )
@@ -3956,7 +3956,7 @@ class DesktopServer:
                 if not isinstance(key, str):
                     raise BridgeError(400, "key is required")
                 payload["key"] = key
-            result = await background.call_extension("cecli/background", payload)
+            result = await background.call_extension("crewsaidarr/background", payload)
             if action == "list":
                 commands = result.get("commands")
                 return {"commands": commands if isinstance(commands, list) else []}
@@ -4041,7 +4041,7 @@ class DesktopServer:
         The per-run token is deliberately NOT injected here: any loopback
         client could fetch ``GET /`` and read it out of the page. The
         desktop launcher injects the token into the webview directly (Tauri
-        initialization script), so the UI reads ``window.__CECLI_TOKEN__``
+        initialization script), so the UI reads ``window.__CREWSAIDARR_TOKEN__``
         without it ever crossing HTTP.
         """
         path = self.root / "static" / "index.html"
@@ -4054,7 +4054,7 @@ class DesktopServer:
         snippets = []
         theme = self.conf.theme() if self.conf is not None else None
         if theme:
-            snippets.append(f'<script>window.__CECLI_THEME__="{theme}";</script>')
+            snippets.append(f'<script>window.__CREWSAIDARR_THEME__="{theme}";</script>')
         if snippets:
             page = page.replace("</head>", "".join(snippets) + "</head>", 1)
         return 200, page.encode("utf-8"), "text/html; charset=utf-8"
@@ -4185,14 +4185,14 @@ class DesktopServer:
     ) -> bool:
         """True when the request presents this bridge's per-run token.
 
-        Accepted as ``X-Cecli-Token`` or ``Authorization: Bearer <token>``.
+        Accepted as ``X-Crewsaidarr-Token`` or ``Authorization: Bearer <token>``.
         EventSource streams cannot set headers, so those routes may also
         pass ``?token=`` (see SSE_PATHS). Fail-closed: an empty server token
         never authorizes anything, and comparisons are constant-time.
         """
         if not self.token:
             return False
-        presented = headers.get("x-cecli-token")
+        presented = headers.get("x-crewsaidarr-token")
         if presented and hmac.compare_digest(presented, self.token):
             return True
         auth = headers.get("authorization", "")
@@ -4335,7 +4335,7 @@ class ServerConfig:
         host: str,
         port: int,
         workspace: str,
-        cecli: str,
+        crewsaidarr: str,
         extra_args: list[str],
         open_browser: bool,
         token: str = "",
@@ -4348,7 +4348,7 @@ class ServerConfig:
         self.host = host
         self.port = port
         self.workspace = workspace
-        self.cecli = cecli
+        self.crewsaidarr = crewsaidarr
         self.extra_args = extra_args
         self.open_browser = open_browser
         self.token = token
@@ -4360,18 +4360,18 @@ class ServerConfig:
 
 
 def parse_args(argv: list[str]) -> ServerConfig:
-    """Parse server flags, splitting cecli passthrough arguments after ``--``."""
+    """Parse server flags, splitting crewsaidarr passthrough arguments after ``--``."""
     if "--" in argv:
         split = argv.index("--")
         argv, extra_args = argv[:split], argv[split + 1 :]
     else:
         extra_args = []
 
-    parser = argparse.ArgumentParser(description="Serve the cecli desktop bridge")
+    parser = argparse.ArgumentParser(description="Serve the crewsaidarr desktop bridge")
     parser.add_argument("--host", default="127.0.0.1", help="bind address (loopback by default)")
     parser.add_argument("--port", type=int, default=8765, help="bind port")
     parser.add_argument("--workspace", default=os.getcwd(), help="workspace directory")
-    parser.add_argument("--cecli", default=None, help="cecli executable")
+    parser.add_argument("--crewsaidarr", default=None, help="crewsaidarr executable")
     parser.add_argument("--open", action="store_true", help="open the UI in a browser")
     parser.add_argument(
         "--no-terminal",
@@ -4380,12 +4380,12 @@ def parse_args(argv: list[str]) -> ServerConfig:
     )
     parser.add_argument(
         "--terminal-shell",
-        default=os.environ.get("CECLI_DESKTOP_TERMINAL_SHELL") or None,
+        default=os.environ.get("CREWSAIDARR_DESKTOP_TERMINAL_SHELL") or None,
         help="shell used for the interactive terminal",
     )
     parser.add_argument(
         "--token",
-        default=os.environ.get("CECLI_DESKTOP_TOKEN") or secrets.token_urlsafe(24),
+        default=os.environ.get("CREWSAIDARR_DESKTOP_TOKEN") or secrets.token_urlsafe(24),
         help="WebSocket bearer token (generated per run by default)",
     )
     parser.add_argument(
@@ -4396,16 +4396,16 @@ def parse_args(argv: list[str]) -> ServerConfig:
     )
     parser.add_argument(
         "--static-root",
-        default=os.environ.get("CECLI_DESKTOP_STATIC") or None,
+        default=os.environ.get("CREWSAIDARR_DESKTOP_STATIC") or None,
         help="directory holding the built static UI (defaults to this file's directory)",
     )
     parser.add_argument(
         "--install-root",
-        default=os.environ.get("CECLI_DESKTOP_INSTALL_ROOT") or None,
+        default=os.environ.get("CREWSAIDARR_DESKTOP_INSTALL_ROOT") or None,
         help="installation directory the launcher runs from (ignored as a workspace)",
     )
     args = parser.parse_args(argv)
-    terminal_disabled = os.environ.get("CECLI_DESKTOP_TERMINAL", "").lower() in (
+    terminal_disabled = os.environ.get("CREWSAIDARR_DESKTOP_TERMINAL", "").lower() in (
         "0",
         "false",
         "no",
@@ -4414,14 +4414,14 @@ def parse_args(argv: list[str]) -> ServerConfig:
     terminal_enabled = not (args.no_terminal or terminal_disabled)
 
     suffix = ".exe" if os.name == "nt" else ""
-    sibling = default_cecli(suffix)
-    cecli = args.cecli or os.environ.get("CECLI_BIN") or sibling or shutil.which("cecli") or "cecli"
+    sibling = default_crewsaidarr(suffix)
+    crewsaidarr = args.crewsaidarr or os.environ.get("CREWSAIDARR_BIN") or sibling or shutil.which("crewsaidarr") or "crewsaidarr"
     workspace = os.path.abspath(os.path.expanduser(args.workspace))
     return ServerConfig(
         args.host,
         args.port,
         workspace,
-        cecli,
+        crewsaidarr,
         extra_args,
         args.open,
         args.token,
@@ -4446,7 +4446,7 @@ def _is_install_workspace(workspace: str, config: ServerConfig) -> bool:
     if config.install_root:
         return _canonical_workspace(config.install_root) == target
 
-    markers = ("_up_", "uninstall.exe", "ce-underscore.exe", "cecli-desktop.exe")
+    markers = ("_up_", "uninstall.exe", "ce-underscore.exe", "crewsaidarr-desktop.exe")
     try:
         entries = os.listdir(workspace)
     except OSError:
@@ -4477,7 +4477,7 @@ async def run_server(
         else Path(__file__).resolve().parent
     )
     manager = SessionManager(
-        config.cecli,
+        config.crewsaidarr,
         config.extra_args,
         config.workspace,
         max_sessions=config.max_sessions,
@@ -4501,7 +4501,7 @@ async def run_server(
         conf=conf,
         onboarding=onboarding,
         terminal=terminal,
-        cli_enabled=os.environ.get("CECLI_DESKTOP_CLI_PANE", "").lower()
+        cli_enabled=os.environ.get("CREWSAIDARR_DESKTOP_CLI_PANE", "").lower()
         not in ("0", "false", "no", "off"),
     )
     server = await asyncio.start_server(app.handle_connection, config.host, config.port)
@@ -4550,7 +4550,7 @@ async def run_server(
                     flush=True,
                 )
     url = f"http://{display_host}:{port}/"
-    print(f"cecli desktop bridge listening on {url}", flush=True)
+    print(f"crewsaidarr desktop bridge listening on {url}", flush=True)
 
     if not is_loopback_host(config.host):
         print(
@@ -4757,11 +4757,11 @@ def _history_root(workspace: str) -> Path:
 
 def _prompt_history_path(workspace: str) -> Path:
     """The workspace input history file, matching the CLI default location."""
-    override = os.environ.get("CECLI_DESKTOP_PROMPT_HISTORY")
+    override = os.environ.get("CREWSAIDARR_DESKTOP_PROMPT_HISTORY")
     if override:
         return Path(override).expanduser()
 
-    return _history_root(workspace) / ".cecli" / "input.history"
+    return _history_root(workspace) / ".crewsaidarr" / "input.history"
 
 
 def _read_prompt_history(workspace: str, limit: int = PROMPT_HISTORY_LIMIT) -> list[str]:
@@ -4822,7 +4822,7 @@ def _write_pasted_image(encoded: str, mime_type: str) -> Path:
     if not payload:
         raise ValueError("image data is empty")
 
-    directory = Path(tempfile.mkdtemp(prefix="cecli-paste-"))
+    directory = Path(tempfile.mkdtemp(prefix="crewsaidarr-paste-"))
     path = directory / f"clipboard_image-{uuid.uuid4().hex}{suffix}"
     path.write_bytes(payload)
     return path
@@ -4830,11 +4830,11 @@ def _write_pasted_image(encoded: str, mime_type: str) -> Path:
 
 def _grab_clipboard_paste() -> tuple[Path | None, str]:
     """Mirror the TUI /paste command: image to a temp file, else clipboard text."""
-    from cecli.commands.paste import PasteCommand
+    from crewsaidarr.commands.paste import PasteCommand
 
     image = PasteCommand._grab_clipboard_image(None)
     if image is not None and hasattr(image, "save"):
-        directory = Path(tempfile.mkdtemp(prefix="cecli-paste-"))
+        directory = Path(tempfile.mkdtemp(prefix="crewsaidarr-paste-"))
         path = directory / f"clipboard_image-{uuid.uuid4().hex}.png"
         image.save(path, "PNG")
         return path, ""
@@ -4908,13 +4908,13 @@ def main(argv: list[str] | None = None) -> int:
     return 0
 
 
-def default_cecli(suffix: str) -> str | None:
-    """Return a ``cecli`` binary next to the interpreter or bridge script, if any."""
-    candidates = [Path(sys.executable).with_name(f"cecli{suffix}")]
+def default_crewsaidarr(suffix: str) -> str | None:
+    """Return a ``crewsaidarr`` binary next to the interpreter or bridge script, if any."""
+    candidates = [Path(sys.executable).with_name(f"crewsaidarr{suffix}")]
 
     if sys.argv and sys.argv[0]:
         # A frozen bridge sets sys.executable to its extraction interpreter.
-        candidates.append(Path(sys.argv[0]).resolve().with_name(f"cecli{suffix}"))
+        candidates.append(Path(sys.argv[0]).resolve().with_name(f"crewsaidarr{suffix}"))
 
     for candidate in candidates:
         if candidate.is_file():

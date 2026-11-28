@@ -6,10 +6,10 @@ from unittest.mock import AsyncMock, MagicMock
 
 import pytest
 
-from cecli.coders import Coder
-from cecli.coders.wholefile_coder import WholeFileCoder
-from cecli.dump import dump  # noqa: F401
-from cecli.io import InputOutput
+from crewsaidarr.coders import Coder
+from crewsaidarr.coders.wholefile_coder import WholeFileCoder
+from crewsaidarr.dump import dump  # noqa: F401
+from crewsaidarr.io import InputOutput
 
 
 class TestWholeFileCoder:

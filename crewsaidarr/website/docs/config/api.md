@@ -1,26 +1,26 @@
 ---
 parent: Configuration
 nav_order: 42
-description: Pseudo-ACP (Agent Client Protocol) WebSocket API for connecting external tools and UIs to cecli's event stream.
+description: Pseudo-ACP (Agent Client Protocol) WebSocket API for connecting external tools and UIs to crewsaidarr's event stream.
 ---
 
 # Agent Client Protocol (ACP)
 
-Cecli includes an optional WebSocket server that broadcasts real-time events and accepts input from external clients. This enables custom UIs, dashboards, and integrations to observe and interact with cecli sessions programmatically.
+Crewsaidarr includes an optional WebSocket server that broadcasts real-time events and accepts input from external clients. This enables custom UIs, dashboards, and integrations to observe and interact with crewsaidarr sessions programmatically.
 
 The server implements a **pseudo-ACP (Agent Client Protocol)** JSON-RPC 2.0 interface. All events (tool calls, streaming, state changes, usage, etc.) are broadcast as `session/update` notifications matching the ACP v2 spec.
 
 > **Reference:** [ACP v2 — Tool Invocation & Status Reporting](
 >   https://agentclientprotocol.com/protocol/v2/prompt-lifecycle#5-tool-invocation-and-status-reporting
 > )
-> The cecli implementation is pseudo-ACP: it follows the general shape of ACP session/update notifications but may not cover every edge case of the formal specification.
+> The crewsaidarr implementation is pseudo-ACP: it follows the general shape of ACP session/update notifications but may not cover every edge case of the formal specification.
 
 ## Activation
 
 The server is controlled by the `--server-config` flag, which accepts a JSON or YAML string with the following fields:
 
 ```
-cecli --server-config '{"host": "127.0.0.1", "port": 23254}'
+crewsaidarr --server-config '{"host": "127.0.0.1", "port": 23254}'
 ```
 
 | Field | Default | Description |
@@ -32,7 +32,7 @@ cecli --server-config '{"host": "127.0.0.1", "port": 23254}'
 You can also set it via your config file:
 
 ```yaml
-# ~/.cecli/conf.yml
+# ~/.crewsaidarr/conf.yml
 server-config:
   port: 23254
   host: "127.0.0.1"
@@ -210,8 +210,8 @@ Response:
       "session": {}
     },
     "info": {
-      "name": "cecli",
-      "title": "CECLI Coding Agent",
+      "name": "crewsaidarr",
+      "title": "CREWSAIDARR Coding Agent",
       "version": "2.0.0"
     },
     "authMethods": []

@@ -24,8 +24,8 @@ import json
 
 import json_repair
 
-from cecli.helpers import responses
-from cecli.tools.utils.helpers import ToolError
+from crewsaidarr.helpers import responses
+from crewsaidarr.tools.utils.helpers import ToolError
 
 
 class ToolValidations:

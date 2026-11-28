@@ -7,7 +7,7 @@ Subcommands: list, load, remove. The ``list`` flags (``--type``,
 
 from typing import List
 
-from cecli.commands.utils.base_command import BaseCommand
+from crewsaidarr.commands.utils.base_command import BaseCommand
 
 
 class HooksCommand(BaseCommand):
@@ -17,9 +17,9 @@ class HooksCommand(BaseCommand):
     SUBCOMMANDS = ("list", "load", "remove")
     NAME_SUBCOMMANDS = ("load", "remove")
     HELPER_MODULES = {
-        "list": "cecli.commands.hooks_helpers.list",
-        "load": "cecli.commands.hooks_helpers.load",
-        "remove": "cecli.commands.hooks_helpers.remove",
+        "list": "crewsaidarr.commands.hooks_helpers.list",
+        "load": "crewsaidarr.commands.hooks_helpers.load",
+        "remove": "crewsaidarr.commands.hooks_helpers.remove",
     }
     ALIASES = {
         "list-hooks": "list",
@@ -97,7 +97,7 @@ class HooksCommand(BaseCommand):
         if sub not in cls.NAME_SUBCOMMANDS:
             return []
 
-        from cecli.commands.hooks_helpers.common import hook_names
+        from crewsaidarr.commands.hooks_helpers.common import hook_names
 
         current = "" if not rest or rest.endswith(" ") else rest.rsplit(" ", 1)[-1]
         return [name for name in hook_names(coder) if name.startswith(current)]

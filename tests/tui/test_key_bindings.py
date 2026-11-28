@@ -3,13 +3,13 @@
 import pytest
 from textual.binding import BindingsMap
 
-from cecli.tui.app import TUI
+from crewsaidarr.tui.app import TUI
 
 
 @pytest.fixture
 def tui_instance(monkeypatch):
     """Create a TUI instance without running Textual's App init."""
-    monkeypatch.setattr("cecli.tui.app.TUI.__init__", lambda *args, **kwargs: None)
+    monkeypatch.setattr("crewsaidarr.tui.app.TUI.__init__", lambda *args, **kwargs: None)
     tui = TUI(coder_worker=None, output_queue=None, input_queue=None, args=None)
     tui._bindings = BindingsMap()
     tui.tui_config = {"key_bindings": {}}
@@ -59,7 +59,7 @@ def test_kitty_alt_modifier_is_restored_for_associated_text():
     """Kitty sequences with associated text must keep the alt modifier."""
     from textual._xterm_parser import XTermParser
 
-    from cecli.tui.app import patch_textual_kitty_alt_modifier
+    from crewsaidarr.tui.app import patch_textual_kitty_alt_modifier
 
     patch_textual_kitty_alt_modifier()
 

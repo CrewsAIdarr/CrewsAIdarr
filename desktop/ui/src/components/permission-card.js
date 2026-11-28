@@ -30,7 +30,7 @@ export class PermissionCard extends LitElement {
           </div>
         </div>
         <p class="perm-question">
-          ${entry.detail || 'cecli is asking for permission to continue.'}
+          ${entry.detail || 'crewsaidarr is asking for permission to continue.'}
         </p>
         <div class="perm-options">
           ${options.length

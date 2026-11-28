@@ -11,7 +11,7 @@ nav_exclude: true
 
 ## Updated
 
-Cecli no longer uses ctags to build a repo map. Please see the newer article about [using tree-sitter to build a better repo map](repomap.html).
+Crewsaidarr no longer uses ctags to build a repo map. Please see the newer article about [using tree-sitter to build a better repo map](repomap.html).
 
 -------
 
@@ -24,15 +24,15 @@ can decifer the meaning of code with complex dependencies and generate new code 
   - Convey all of this "code context" to GPT in an
 efficient manner that fits within the 8k-token context window.
 
-To address these issues, `cecli` now sends GPT a **concise map of your whole git repository** that includes all declared variables and functions with call signatures. This *repo map* is built automatically using `ctags`, which extracts symbol definitions from source files. Historically, ctags were generated and indexed by IDEs and editors to help humans search and navigate large codebases. Instead, we're going to use ctags to help GPT better comprehend, navigate and edit code in larger repos.
+To address these issues, `crewsaidarr` now sends GPT a **concise map of your whole git repository** that includes all declared variables and functions with call signatures. This *repo map* is built automatically using `ctags`, which extracts symbol definitions from source files. Historically, ctags were generated and indexed by IDEs and editors to help humans search and navigate large codebases. Instead, we're going to use ctags to help GPT better comprehend, navigate and edit code in larger repos.
 
-To get a sense of how effective this can be, this [chat transcript](https://cecli.dev/examples/add-test.html) shows GPT-4 creating a black box test case, **without being given access to the source code of the function being tested or any of the other code in the repo.** Using only the meta-data in the repo map, GPT is able to figure out how to call the method to be tested, as well as how to instantiate multiple class objects that are required to prepare for the test.
+To get a sense of how effective this can be, this [chat transcript](https://crewsaidarr.github.io/CrewsAIdarr/examples/add-test.html) shows GPT-4 creating a black box test case, **without being given access to the source code of the function being tested or any of the other code in the repo.** Using only the meta-data in the repo map, GPT is able to figure out how to call the method to be tested, as well as how to instantiate multiple class objects that are required to prepare for the test.
 
 To code with GPT-4 using the techniques discussed here:
 
-  - Install [cecli](install.html).
+  - Install [crewsaidarr](install.html).
   - Install universal ctags.
-  - Run `cecli` inside your repo, and it should say "Repo-map: universal-ctags using 1024 tokens".
+  - Run `crewsaidarr` inside your repo, and it should say "Repo-map: universal-ctags using 1024 tokens".
 
 ## The problem: code context
 
@@ -42,18 +42,18 @@ Most real code is not pure and self-contained, it is intertwined with and depend
 
 A simple solution is to **send the entire codebase** to GPT along with each change request. Now GPT has all the context! But this won't work for even moderately sized repos, because they won't fit into the 8k-token context window.
 
-A better approach is to be selective, and **hand pick which files to send**. For the example above, you could send the file that contains the Foo class and the file that contains the BarLog logging subsystem. This works pretty well, and is supported by `cecli` -- you can manually specify which files to "add to the chat" you are having with GPT.
+A better approach is to be selective, and **hand pick which files to send**. For the example above, you could send the file that contains the Foo class and the file that contains the BarLog logging subsystem. This works pretty well, and is supported by `crewsaidarr` -- you can manually specify which files to "add to the chat" you are having with GPT.
 
 But it's not ideal to have to manually identify the right set of files to add to the chat. And sending whole files is a bulky way to send code context, wasting the precious 8k context window. GPT doesn't need to see the entire implementation of BarLog, it just needs to understand it well enough to use it. You may quickly run out of context window if you send many files worth of code just to convey context.
 
 ## Using a repo map to provide context
 
-The latest version of `cecli` sends a **repo map** to GPT along with each change request. The map contains a list of all the files in the repo, along with the symbols which are defined in each file. Callables like functions and methods also include their signatures.
+The latest version of `crewsaidarr` sends a **repo map** to GPT along with each change request. The map contains a list of all the files in the repo, along with the symbols which are defined in each file. Callables like functions and methods also include their signatures.
 
-Here's a sample of the map of the cecli repo, just showing the maps of [main.py](https://github.com/cecli-dev/cecli/blob/main/cecli/main.py) and [io.py](https://github.com/cecli-dev/cecli/blob/main/cecli/io.py) :
+Here's a sample of the map of the crewsaidarr repo, just showing the maps of [main.py](https://github.com/CrewsAIdarr/CrewsAIdarr/blob/main/crewsaidarr/main.py) and [io.py](https://github.com/CrewsAIdarr/CrewsAIdarr/blob/main/crewsaidarr/io.py) :
 
 ```
-cecli/
+crewsaidarr/
    ...
    main.py:
       function
@@ -85,13 +85,13 @@ cecli/
 Mapping out the repo like this provides some benefits:
 
   - GPT can see variables, classes, methods and function signatures from everywhere in the repo. This alone may give it enough context to solve many tasks. For example, it can probably figure out how to use the API exported from a module just based on the details shown in the map.
-  - If it needs to see more code, GPT can use the map to figure out by itself which files it needs to look at. GPT will then ask to see these specific files, and `cecli` will automatically add them to the chat context (with user approval).
+  - If it needs to see more code, GPT can use the map to figure out by itself which files it needs to look at. GPT will then ask to see these specific files, and `crewsaidarr` will automatically add them to the chat context (with user approval).
 
 Of course, for large repositories even just the map might be too large for the context window.  However, this mapping approach opens up the ability to collaborate with GPT-4 on larger codebases than previous methods.  It also reduces the need to manually curate which files to add to the chat context, empowering GPT to autonomously identify relevant files for the task at hand.
 
 ## Using ctags to make the map
 
-Under the hood, `cecli` uses [universal ctags](https://github.com/universal-ctags/ctags) to build the map. Universal ctags can scan source code written in many languages, and extract data about all the symbols defined in each file.
+Under the hood, `crewsaidarr` uses [universal ctags](https://github.com/universal-ctags/ctags) to build the map. Universal ctags can scan source code written in many languages, and extract data about all the symbols defined in each file.
 
 Historically, ctags were generated and indexed by IDEs or code editors to make it easier for a human to search and navigate a codebase, find the implementation of functions, etc. Instead, we're going to use ctags to help GPT navigate and understand the codebase.
 
@@ -101,7 +101,7 @@ Here is the type of output you get when you run ctags on source code. Specifical
 {
   "_type": "tag",
   "name": "main",
-  "path": "cecli/main.py",
+  "path": "crewsaidarr/main.py",
   "pattern": "/^def main(args=None, input=None, output=None):$/",
   "kind": "function",
   "signature": "(args=None, input=None, output=None)"
@@ -109,7 +109,7 @@ Here is the type of output you get when you run ctags on source code. Specifical
 {
   "_type": "tag",
   "name": "status",
-  "path": "cecli/main.py",
+  "path": "crewsaidarr/main.py",
   "pattern": "/^    status = main()$/",
   "kind": "variable"
 }
@@ -119,7 +119,7 @@ The repo map is built using this type of `ctags` data, but formatted into the sp
 
 ## Example chat transcript
 
-This [chat transcript](https://cecli.dev/examples/add-test.html) shows GPT-4 creating a black box test case, **without being given access to the source code of the function being tested or any of the other code in the repo.** Instead, GPT is operating solely off the repo map.
+This [chat transcript](https://crewsaidarr.github.io/CrewsAIdarr/examples/add-test.html) shows GPT-4 creating a black box test case, **without being given access to the source code of the function being tested or any of the other code in the repo.** Instead, GPT is operating solely off the repo map.
 
 Using only the meta-data in the map, GPT is able to figure out how to call the method to be tested, as well as how to instantiate multiple class objects that are required to prepare for the test.
 
@@ -127,7 +127,7 @@ GPT makes one reasonable mistake writing the first version of the test, but is a
 
 ## Future work
 
-Just as "send the whole codebase to GPT with every request" is not an efficient solution to this problem, there are probably better approaches than "send the whole repo map with every request". Sending an appropriate subset of the repo map would help `cecli` work better with even larger repositories which have large maps.
+Just as "send the whole codebase to GPT with every request" is not an efficient solution to this problem, there are probably better approaches than "send the whole repo map with every request". Sending an appropriate subset of the repo map would help `crewsaidarr` work better with even larger repositories which have large maps.
 
 Some possible approaches to reducing the amount of map data are:
 
@@ -141,6 +141,6 @@ One key goal is to prefer solutions which are language agnostic or which can be 
 
 To use this experimental repo map feature:
 
-  - Install [cecli](install.html).
+  - Install [crewsaidarr](install.html).
   - Install ctags.
-  - Run `cecli` inside your repo, and it should say "Repo-map: universal-ctags using 1024 tokens".
+  - Run `crewsaidarr` inside your repo, and it should say "Repo-map: universal-ctags using 1024 tokens".

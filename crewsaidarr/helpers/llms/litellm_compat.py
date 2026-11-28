@@ -1,6 +1,6 @@
-"""LiteLLM-shaped compat facade backed by the litellm-free ``cecli.helpers.llms`` dispatcher.
+"""LiteLLM-shaped compat facade backed by the litellm-free ``crewsaidarr.helpers.llms`` dispatcher.
 
-cecli historically routed every model request through ``litellm.acompletion`` and
+crewsaidarr historically routed every model request through ``litellm.acompletion`` and
 consumed litellm's response objects (``ModelResponse``, streaming chunks,
 ``types.utils`` tool-call types, the ``litellm.*Error`` exception taxonomy,
 ``model_cost``, ``encode``/``token_counter``, ``validate_environment`` and
@@ -8,9 +8,9 @@ consumed litellm's response objects (``ModelResponse``, streaming chunks,
 
 This module replaces that dependency with a thin, lazily-loaded facade that
 keeps the same public attribute surface while delegating the actual HTTP work
-to :mod:`cecli.helpers.llms` (a ~35 MB import footprint vs litellm's ~205 MB).
+to :mod:`crewsaidarr.helpers.llms` (a ~35 MB import footprint vs litellm's ~205 MB).
 
-The shims below are intentionally **mutable dataclasses**: cecli's callers
+The shims below are intentionally **mutable dataclasses**: crewsaidarr's callers
 reassign fields in place (``response.usage = ...``, ``message.tool_calls = ...``,
 ``chunk._hidden_params["created_at"] = ...``).
 """
@@ -27,8 +27,8 @@ from dataclasses import dataclass, field
 from types import SimpleNamespace
 from typing import Any, Dict, List, Optional
 
-from cecli.dump import dump  # noqa: F401
-from cecli.http import httpx
+from crewsaidarr.dump import dump  # noqa: F401
+from crewsaidarr.http import httpx
 
 from .constants import CONTROL_KWARGS
 from .identifiers import is_ollama
@@ -36,8 +36,8 @@ from .runtime import log_error_response
 
 warnings.filterwarnings("ignore", category=UserWarning, module="pydantic")
 
-SITE_URL = "https://cecli.dev"
-APP_NAME = "cecli"
+SITE_URL = "https://crewsaidarr.github.io/CrewsAIdarr"
+APP_NAME = "crewsaidarr"
 
 os.environ["OR_SITE_URL"] = SITE_URL
 os.environ["OR_APP_NAME"] = APP_NAME
@@ -167,7 +167,7 @@ class ModelResponse:
 
         litellm responses are pydantic models that accept a wide range of keys
         (``object``, ``system_fingerprint``, provider-specific extras). Tests
-        and cecli callers construct ``ModelResponse(**raw_dict)``, so unknown
+        and crewsaidarr callers construct ``ModelResponse(**raw_dict)``, so unknown
         keys are stashed in ``_extra`` instead of raising and nested raw dicts
         are converted into their shim classes.
         """
@@ -359,7 +359,7 @@ def _coerce_usage(value: Any) -> Optional[Usage]:
 # ---------------------------------------------------------------------------
 
 #: Names exposed on the facade as ``litellm.<Name>``. Must match the EXCEPTIONS
-#: list in ``cecli/exceptions.py`` exactly (the strict check iterates
+#: list in ``crewsaidarr/exceptions.py`` exactly (the strict check iterates
 #: ``dir(litellm)`` for every name ending in "Error").
 _EXCEPTION_NAMES = [
     "APIConnectionError",
@@ -550,7 +550,7 @@ def _translate_http_error(err: httpx.HTTPStatusError) -> _FacadeException:
 
 
 def _tool_call_from_pkg(index: int, tc: Any) -> ChatCompletionMessageToolCall:
-    """Convert a ``cecli.helpers.llms.ToolCall`` into a litellm-shaped tool call.
+    """Convert a ``crewsaidarr.helpers.llms.ToolCall`` into a litellm-shaped tool call.
 
     Streaming tool calls arrive with ``arguments`` set to a ``{"_fragment":
     <partial_json>}`` marker (see the domain stream parsers in ``domains/``).
@@ -753,7 +753,7 @@ class _LiteLLMFacade:
     """Lazily-built implementation object behind :class:`LazyLiteLLM`.
 
     Holds litellm-compatible settings/attributes and the translation methods
-    that delegate the actual HTTP work to :mod:`cecli.helpers.llms`.
+    that delegate the actual HTTP work to :mod:`crewsaidarr.helpers.llms`.
     """
 
     #: litellm-compatible settings (accepted; most are no-ops after the swap).
@@ -795,12 +795,12 @@ class _LiteLLMFacade:
     # -- completions ------------------------------------------------------
 
     async def acompletion(self, **kwargs: Any) -> Any:
-        """Send a completion through ``cecli.helpers.llms.acompletion``.
+        """Send a completion through ``crewsaidarr.helpers.llms.acompletion``.
 
         Returns a litellm-shaped :class:`ModelResponse` (non-stream) or an
         async generator of :class:`StreamChunk` (stream).
         """
-        from cecli.helpers.llms import acompletion as dispatch
+        from crewsaidarr.helpers.llms import acompletion as dispatch
 
         model = kwargs.get("model")
         messages = kwargs.get("messages", [])
@@ -1013,7 +1013,7 @@ class _LiteLLMFacade:
         )
 
     def completion_cost(self, completion_response: Optional[Any] = None, **kwargs: Any) -> float:
-        """Estimate cost from usage tokens and cecli's own model metadata.
+        """Estimate cost from usage tokens and crewsaidarr's own model metadata.
 
         Mirrors ``base_coder.compute_costs_from_tokens`` so normalized usage
         (``prompt_tokens`` = full input including cache read/write) is billed
@@ -1063,7 +1063,7 @@ class _LiteLLMFacade:
     # -- model metadata ---------------------------------------------------
 
     def get_model_info(self, model: Optional[str] = None, **kwargs: Any) -> Dict[str, Any]:
-        """Resolve model cost/context metadata from cecli's provider manager.
+        """Resolve model cost/context metadata from crewsaidarr's provider manager.
 
         The generic llm block (mode, ``supports_*`` flags, ...) is merged into
         ``Model.info`` by ``Model.__init__`` from the config pipeline, so this
@@ -1071,7 +1071,7 @@ class _LiteLLMFacade:
         Returns ``{}`` for unknown models, matching the litellm fallback
         contract that ``ModelInfoManager.get_model_info`` relies on.
         """
-        from cecli.helpers.model_providers import ModelProviderManager
+        from crewsaidarr.helpers.model_providers import ModelProviderManager
 
         info: Dict[str, Any] = {}
         if not model:
@@ -1086,7 +1086,7 @@ class _LiteLLMFacade:
         return info
 
     def model_cost_items(self) -> List[Any]:
-        """Return the accumulated model-cost entries (cecli's own metadata)."""
+        """Return the accumulated model-cost entries (crewsaidarr's own metadata)."""
         return list(self.model_cost.items())
 
     # -- token helpers ----------------------------------------------------
@@ -1138,7 +1138,7 @@ class _LiteLLMFacade:
 
     def validate_environment(self, model: Optional[str] = None, **kwargs: Any) -> Dict[str, Any]:
         """Return ``{keys_in_environment, missing_keys}`` for a model."""
-        from cecli.helpers.model_providers import ModelProviderManager
+        from crewsaidarr.helpers.model_providers import ModelProviderManager
 
         if not model:
             return {"keys_in_environment": True, "missing_keys": []}
@@ -1152,7 +1152,7 @@ class _LiteLLMFacade:
                 envs = list(config.get("api_key_env") or [])
 
         if not envs and provider:
-            from cecli.helpers.llms.config import PROVIDER_DEFAULTS
+            from crewsaidarr.helpers.llms.config import PROVIDER_DEFAULTS
 
             env = (PROVIDER_DEFAULTS.get(provider) or {}).get("api_key_env")
             if env:
@@ -1200,7 +1200,7 @@ class _LiteLLMFacade:
     def add_known_models(
         self, model_cost_map: Optional[Dict[str, Any]] = None, **kwargs: Any
     ) -> None:
-        """No-op kept for litellm API compatibility (costs live in cecli metadata)."""
+        """No-op kept for litellm API compatibility (costs live in crewsaidarr metadata)."""
         return None
 
 

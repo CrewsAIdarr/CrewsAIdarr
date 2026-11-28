@@ -1,4 +1,4 @@
-from cecli.commands.utils.helpers import format_command_result
+from crewsaidarr.commands.utils.helpers import format_command_result
 
 
 async def cmd_remove(io, coder, args):

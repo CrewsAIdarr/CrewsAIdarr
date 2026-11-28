@@ -281,18 +281,18 @@ class FloatingPanels(Vertical):
     def _command_for(self, category, name, active):
         """Return (command class, argument string) for an item click."""
         if category == "subagents":
-            from cecli.commands.spawn_agent import SpawnAgentCommand
+            from crewsaidarr.commands.spawn_agent import SpawnAgentCommand
 
             return SpawnAgentCommand, name
 
         if category == "skills":
-            from cecli.commands.skills import SkillsCommand
+            from crewsaidarr.commands.skills import SkillsCommand
 
             sub = "remove" if active else "load"
             return SkillsCommand, f"{sub} {name}"
 
         if category == "servers":
-            from cecli.commands.mcp import McpCommand
+            from crewsaidarr.commands.mcp import McpCommand
 
             sub = "remove" if active else "load"
             return McpCommand, f"{sub} {name}"
@@ -313,7 +313,7 @@ class FloatingPanels(Vertical):
             return None
 
         try:
-            from cecli.helpers.agents.service import AgentService
+            from crewsaidarr.helpers.agents.service import AgentService
 
             return AgentService.get_instance(primary).foreground_coder or primary
         except Exception:
@@ -326,7 +326,7 @@ class FloatingPanels(Vertical):
             return []
 
         try:
-            from cecli.helpers.agents.service import AgentService
+            from crewsaidarr.helpers.agents.service import AgentService
 
             service = AgentService.get_instance(primary)
             # Workflow agents run in isolated trees and are not spawnable from

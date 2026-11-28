@@ -10,15 +10,15 @@ from unittest.mock import AsyncMock, MagicMock
 
 import pytest
 
-from cecli.helpers import crypto as session_crypto
-from cecli.helpers.sessions import SessionManager
-from cecli.io import InputOutput
+from crewsaidarr.helpers import crypto as session_crypto
+from crewsaidarr.helpers.sessions import SessionManager
+from crewsaidarr.io import InputOutput
 
 
 def _prepare_workspace(coder, tmp_path) -> Path:
     root = Path(tmp_path)
     coder.abs_root_path.side_effect = lambda x: str(root / x)
-    (root / ".cecli" / "sessions").mkdir(parents=True, exist_ok=True)
+    (root / ".crewsaidarr" / "sessions").mkdir(parents=True, exist_ok=True)
     (root / "file1.py").write_text("", encoding="utf-8")
     return root
 
@@ -38,15 +38,15 @@ def mock_coder(monkeypatch):
     conv_manager.get_messages_dict.return_value = []
     files_manager = MagicMock()
     monkeypatch.setattr(
-        "cecli.helpers.sessions.payload.ConversationService.get_manager",
+        "crewsaidarr.helpers.sessions.payload.ConversationService.get_manager",
         lambda _coder: conv_manager,
     )
     monkeypatch.setattr(
-        "cecli.helpers.sessions.payload.ConversationService.get_files",
+        "crewsaidarr.helpers.sessions.payload.ConversationService.get_files",
         lambda _coder: files_manager,
     )
     monkeypatch.setattr(
-        "cecli.helpers.sessions.payload.models.Model",
+        "crewsaidarr.helpers.sessions.payload.models.Model",
         lambda *args, **kwargs: main_model,
     )
 
@@ -64,7 +64,7 @@ def mock_coder(monkeypatch):
     coder.edit_format = "diff"
     coder.format_chat_chunks = MagicMock()
     coder.get_rel_fname.side_effect = lambda x: os.path.basename(x)
-    coder.local_agent_folder.side_effect = lambda x: f".cecli/{x}"
+    coder.local_agent_folder.side_effect = lambda x: f".crewsaidarr/{x}"
     coder.io = MagicMock(spec=InputOutput)
     coder.agent_config = {}
     coder.mcp_manager = None
@@ -106,7 +106,7 @@ def encrypt_coder(mock_coder, session_key_env):
 def test_save_plaintext_json(session_manager, mock_coder, tmp_path):
     root = _prepare_workspace(mock_coder, tmp_path)
     assert session_manager.save_session("plain", output=False)
-    path = root / ".cecli" / "sessions" / "plain.json"
+    path = root / ".crewsaidarr" / "sessions" / "plain.json"
     raw = path.read_bytes()
     assert raw.startswith(b"{")
     data = json.loads(raw.decode("utf-8"))
@@ -118,7 +118,7 @@ def test_save_encrypted_blob(encrypt_coder, session_key32, tmp_path):
     manager = SessionManager(encrypt_coder, encrypt_coder.io)
     root = _prepare_workspace(encrypt_coder, tmp_path)
     assert manager.save_session("secret", output=False)
-    path = root / ".cecli" / "sessions" / "secret.json"
+    path = root / ".crewsaidarr" / "sessions" / "secret.json"
     raw = path.read_bytes()
     assert session_crypto.is_encrypted_payload(raw)
     assert session_crypto.decrypt_session_bytes(raw, session_key32)["session_name"] == "secret"
@@ -174,7 +174,7 @@ def test_list_encrypted_placeholder_without_key(encrypt_coder, monkeypatch, tmp_
 def test_read_legacy_plaintext_when_encrypt_enabled(encrypt_coder, tmp_path):
     manager = SessionManager(encrypt_coder, encrypt_coder.io)
     root = _prepare_workspace(encrypt_coder, tmp_path)
-    legacy = root / ".cecli" / "sessions" / "legacy.json"
+    legacy = root / ".crewsaidarr" / "sessions" / "legacy.json"
     legacy.write_text(
         json.dumps({"version": 1, "session_name": "legacy", "model": "test_model"}),
         encoding="utf-8",
@@ -191,7 +191,7 @@ async def test_load_encrypted_without_switch(encrypt_coder, session_key32, tmp_p
     encrypt_coder.edit_format = "ask"
     assert manager.save_session("enc", output=False)
     encrypt_coder.edit_format = "diff"
-    path = root / ".cecli" / "sessions" / "enc.json"
+    path = root / ".crewsaidarr" / "sessions" / "enc.json"
     assert await manager.load_session(str(path), switch=False) is True
     loaded = session_crypto.decrypt_session_bytes(path.read_bytes(), session_key32)
     assert loaded["edit_format"] == "ask"
@@ -213,7 +213,7 @@ async def test_load_encrypted_using_env_key_only(encrypt_coder, session_key_env,
         session_encrypt=False,
         session_key_file=None,
     )
-    path = root / ".cecli" / "sessions" / "env.json"
+    path = root / ".crewsaidarr" / "sessions" / "env.json"
     assert await manager.load_session(str(path), switch=False) is True
     loaded = session_crypto.decrypt_session_bytes(path.read_bytes(), session_key_env)
     assert loaded["edit_format"] == "architect"
@@ -224,7 +224,7 @@ def test_save_agent_folder_writes_reference(session_manager, mock_coder, tmp_pat
     root = _prepare_workspace(mock_coder, tmp_path)
     assert session_manager.save_session("auto-save", output=False, to_agent_folder=True)
 
-    reference_file = root / ".cecli" / "sessions" / "auto-save.json"
+    reference_file = root / ".crewsaidarr" / "sessions" / "auto-save.json"
     reference = json.loads(reference_file.read_text(encoding="utf-8"))
     assert reference["type"] == SessionManager.SESSION_REFERENCE_TYPE
     assert reference["session_name"] == "auto-save"
@@ -250,7 +250,7 @@ async def test_load_agent_folder_reference(session_manager, mock_coder, tmp_path
     root = _prepare_workspace(mock_coder, tmp_path)
     assert session_manager.save_session("auto-save", output=False, to_agent_folder=True)
 
-    reference_file = root / ".cecli" / "sessions" / "auto-save.json"
+    reference_file = root / ".crewsaidarr" / "sessions" / "auto-save.json"
     assert await session_manager.load_session(str(reference_file), switch=False) is True
 
 
@@ -260,13 +260,13 @@ def test_sub_agent_save_keeps_primary_reference(mock_coder, monkeypatch, tmp_pat
     manager = SessionManager(mock_coder, mock_coder.io)
     assert manager.save_session("auto-save", output=False, to_agent_folder=True)
 
-    reference_file = root / ".cecli" / "sessions" / "auto-save.json"
+    reference_file = root / ".crewsaidarr" / "sessions" / "auto-save.json"
     original_reference = reference_file.read_text(encoding="utf-8")
 
     # Sub-agents write to their own agent folder; the reference stays put.
-    sub_dir = root / ".cecli" / "agents" / "sub456"
+    sub_dir = root / ".crewsaidarr" / "agents" / "sub456"
     sub_dir.mkdir(parents=True, exist_ok=True)
-    mock_coder.local_agent_folder.side_effect = lambda x: f".cecli/agents/sub456/{x}"
+    mock_coder.local_agent_folder.side_effect = lambda x: f".crewsaidarr/agents/sub456/{x}"
     monkeypatch.setattr(manager, "_sub_agent_name", lambda: "worker")
 
     assert manager.save_session("auto-save", output=False, to_agent_folder=True)
@@ -283,9 +283,9 @@ def test_sub_agent_save_keeps_primary_reference(mock_coder, monkeypatch, tmp_pat
 def test_sub_agent_save_records_workspace_root(mock_coder, monkeypatch, tmp_path):
     """Workspace sub-agents persist their type and root for later restoration."""
     root = _prepare_workspace(mock_coder, tmp_path)
-    sub_dir = root / ".cecli" / "agents" / "sub789"
+    sub_dir = root / ".crewsaidarr" / "agents" / "sub789"
     sub_dir.mkdir(parents=True, exist_ok=True)
-    mock_coder.local_agent_folder.side_effect = lambda x: f".cecli/agents/sub789/{x}"
+    mock_coder.local_agent_folder.side_effect = lambda x: f".crewsaidarr/agents/sub789/{x}"
     mock_coder.root = "/workspace/app"
 
     manager = SessionManager(mock_coder, mock_coder.io)
@@ -296,7 +296,7 @@ def test_sub_agent_save_records_workspace_root(mock_coder, monkeypatch, tmp_path
     data = json.loads((sub_dir / "auto-save.json").read_text(encoding="utf-8"))
     assert data["agent_name"] == "ws:app"
     assert data["agent_root"] == "/workspace/app"
-    assert not (root / ".cecli" / "sessions" / "auto-save.json").exists()
+    assert not (root / ".crewsaidarr" / "sessions" / "auto-save.json").exists()
 
 
 @pytest.mark.asyncio
@@ -307,7 +307,7 @@ async def test_load_primary_reference_reloads_sub_agents(mock_coder, monkeypatch
     assert manager.save_session("auto-save", output=False, to_agent_folder=True)
 
     # Sub-agent payloads live in the "s/{uuid}/" directory next to the primary.
-    sub_dir = root / ".cecli" / "s" / "sub123"
+    sub_dir = root / ".crewsaidarr" / "s" / "sub123"
     sub_dir.mkdir(parents=True, exist_ok=True)
     (sub_dir / "auto-save.json").write_text(
         json.dumps({"version": 1, "session_name": "auto-save", "agent_name": "worker"}),
@@ -317,16 +317,16 @@ async def test_load_primary_reference_reloads_sub_agents(mock_coder, monkeypatch
     fake_service = MagicMock()
     fake_service.spawn = AsyncMock(return_value=(MagicMock(), MagicMock()))
     monkeypatch.setattr(
-        "cecli.helpers.agents.service.AgentService.get_instance",
+        "crewsaidarr.helpers.agents.service.AgentService.get_instance",
         classmethod(lambda cls, coder: fake_service),
     )
     monkeypatch.setattr(
-        "cecli.helpers.agents.service.AgentService.get_registry",
+        "crewsaidarr.helpers.agents.service.AgentService.get_registry",
         classmethod(lambda cls: {"worker": object()}),
     )
     monkeypatch.setattr(SessionManager, "_apply_session_data", AsyncMock(return_value=(True, None)))
 
-    reference_file = root / ".cecli" / "sessions" / "auto-save.json"
+    reference_file = root / ".crewsaidarr" / "sessions" / "auto-save.json"
     assert await manager.load_session(str(reference_file), switch=False) is True
 
     fake_service.spawn.assert_awaited_once_with(
@@ -336,9 +336,9 @@ async def test_load_primary_reference_reloads_sub_agents(mock_coder, monkeypatch
 
 def test_resolve_reload_agent_name_registers_workspace_agent(mock_coder, tmp_path):
     """A stored ``ws:`` agent is re-registered from its persisted root."""
-    from cecli.helpers.agents.service import AgentService
-    from cecli.helpers.sessions import subagents
-    from cecli.utils import make_repo
+    from crewsaidarr.helpers.agents.service import AgentService
+    from crewsaidarr.helpers.sessions import subagents
+    from crewsaidarr.utils import make_repo
 
     project = tmp_path / "app"
     project.mkdir(parents=True, exist_ok=True)
@@ -365,7 +365,7 @@ def _fake_sub_coder():
 
 def _fake_sub_services(monkeypatch, sub_agents):
     monkeypatch.setattr(
-        "cecli.helpers.sessions.subagents.live_sub_agents", lambda coder: sub_agents
+        "crewsaidarr.helpers.sessions.subagents.live_sub_agents", lambda coder: sub_agents
     )
 
 
@@ -375,7 +375,7 @@ def test_save_session_with_sub_agents_writes_bundle(mock_coder, monkeypatch, tmp
     manager = SessionManager(mock_coder, mock_coder.io)
     _fake_sub_services(monkeypatch, [("worker", _fake_sub_coder()), ("ws:app", _fake_sub_coder())])
     monkeypatch.setattr(
-        "cecli.helpers.sessions.subagents.build_payload",
+        "crewsaidarr.helpers.sessions.subagents.build_payload",
         lambda coder, io, name, agent_name=None: {
             "version": 1,
             "session_name": name,
@@ -385,11 +385,11 @@ def test_save_session_with_sub_agents_writes_bundle(mock_coder, monkeypatch, tmp
 
     assert manager.save_session("team", output=False)
 
-    bundle = root / ".cecli" / "sessions" / "team"
+    bundle = root / ".crewsaidarr" / "sessions" / "team"
     assert (bundle / "primary.json").is_file()
     assert (bundle / "s" / "worker" / "agent.json").is_file()
     assert (bundle / "s" / "ws_app" / "agent.json").is_file()
-    assert not (root / ".cecli" / "sessions" / "team.json").exists()
+    assert not (root / ".crewsaidarr" / "sessions" / "team.json").exists()
 
     data = json.loads((bundle / "s" / "ws_app" / "agent.json").read_text(encoding="utf-8"))
     assert data["agent_name"] == "ws:app"
@@ -403,15 +403,15 @@ def test_save_session_without_sub_agents_writes_file(mock_coder, monkeypatch, tm
 
     assert manager.save_session("solo", output=False)
 
-    assert (root / ".cecli" / "sessions" / "solo.json").is_file()
-    assert not (root / ".cecli" / "sessions" / "solo").exists()
+    assert (root / ".crewsaidarr" / "sessions" / "solo.json").is_file()
+    assert not (root / ".crewsaidarr" / "sessions" / "solo").exists()
 
 
 @pytest.mark.asyncio
 async def test_load_session_bundle_reloads_sub_agents(mock_coder, monkeypatch, tmp_path):
     """Loading a folder-bundle session rebuilds its sub-agents."""
     root = _prepare_workspace(mock_coder, tmp_path)
-    bundle = root / ".cecli" / "sessions" / "team"
+    bundle = root / ".crewsaidarr" / "sessions" / "team"
     sub_dir = bundle / "s" / "worker"
     sub_dir.mkdir(parents=True, exist_ok=True)
     (bundle / "primary.json").write_text(
@@ -425,11 +425,11 @@ async def test_load_session_bundle_reloads_sub_agents(mock_coder, monkeypatch, t
     fake_service = MagicMock()
     fake_service.spawn = AsyncMock(return_value=(MagicMock(), MagicMock()))
     monkeypatch.setattr(
-        "cecli.helpers.agents.service.AgentService.get_instance",
+        "crewsaidarr.helpers.agents.service.AgentService.get_instance",
         classmethod(lambda cls, coder: fake_service),
     )
     monkeypatch.setattr(
-        "cecli.helpers.agents.service.AgentService.get_registry",
+        "crewsaidarr.helpers.agents.service.AgentService.get_registry",
         classmethod(lambda cls: {"worker": object()}),
     )
     monkeypatch.setattr(SessionManager, "_apply_session_data", AsyncMock(return_value=(True, None)))
@@ -446,7 +446,7 @@ async def test_load_session_bundle_reloads_sub_agents(mock_coder, monkeypatch, t
 async def test_load_bundle_restores_only_relevant_sub_agents(mock_coder, monkeypatch, tmp_path):
     """Finished dependent and memorizer payloads are skipped; others are restored."""
     root = _prepare_workspace(mock_coder, tmp_path)
-    bundle = root / ".cecli" / "sessions" / "team"
+    bundle = root / ".crewsaidarr" / "sessions" / "team"
     bundle.mkdir(parents=True, exist_ok=True)
     (bundle / "primary.json").write_text(
         json.dumps({"version": 1, "session_name": "team"}), encoding="utf-8"
@@ -469,11 +469,11 @@ async def test_load_bundle_restores_only_relevant_sub_agents(mock_coder, monkeyp
     fake_service = MagicMock()
     fake_service.spawn = AsyncMock(return_value=(MagicMock(), MagicMock()))
     monkeypatch.setattr(
-        "cecli.helpers.agents.service.AgentService.get_instance",
+        "crewsaidarr.helpers.agents.service.AgentService.get_instance",
         classmethod(lambda cls, coder: fake_service),
     )
     monkeypatch.setattr(
-        "cecli.helpers.agents.service.AgentService.get_registry",
+        "crewsaidarr.helpers.agents.service.AgentService.get_registry",
         classmethod(lambda cls: {"worker": object(), "reviewer": object(), "tester": object()}),
     )
     monkeypatch.setattr(SessionManager, "_apply_session_data", AsyncMock(return_value=(True, None)))
@@ -489,7 +489,7 @@ async def test_load_bundle_restores_only_relevant_sub_agents(mock_coder, monkeyp
 
 def test_should_restore_sub_agent_rules():
     """Independent agents always restore; dependent ones only while in flight."""
-    from cecli.helpers.sessions import subagents
+    from crewsaidarr.helpers.sessions import subagents
 
     assert subagents.should_restore_sub_agent({"agent_name": "worker"}) is True
     assert (
@@ -529,8 +529,8 @@ def test_sub_agent_state_reads_service(monkeypatch):
     """The stored lifecycle flags are read back from the AgentService."""
     from types import SimpleNamespace
 
-    from cecli.helpers.agents.service import AgentService, SubAgentStatus
-    from cecli.helpers.sessions import subagents
+    from crewsaidarr.helpers.agents.service import AgentService, SubAgentStatus
+    from crewsaidarr.helpers.sessions import subagents
 
     info = SimpleNamespace(independent=False, status=SubAgentStatus.RUNNING)
     service = SimpleNamespace(sub_agents={"sub1": info})
@@ -551,8 +551,8 @@ def test_build_payload_records_sub_agent_state(mock_coder, monkeypatch):
     """build_payload stores independence and status for sub-agents."""
     from types import SimpleNamespace
 
-    from cecli.helpers.agents.service import AgentService, SubAgentStatus
-    from cecli.helpers.sessions import payload as payload_module
+    from crewsaidarr.helpers.agents.service import AgentService, SubAgentStatus
+    from crewsaidarr.helpers.sessions import payload as payload_module
 
     mock_coder.uuid = "sub1"
     info = SimpleNamespace(independent=True, status=SubAgentStatus.FINISHED)
@@ -571,7 +571,7 @@ def test_build_payload_records_sub_agent_state(mock_coder, monkeypatch):
 def test_list_sessions_discovers_bundle(mock_coder, tmp_path):
     """Folder-bundle sessions show up in listings with a sub-agent count."""
     root = _prepare_workspace(mock_coder, tmp_path)
-    bundle = root / ".cecli" / "sessions" / "team"
+    bundle = root / ".crewsaidarr" / "sessions" / "team"
     (bundle / "s" / "worker").mkdir(parents=True, exist_ok=True)
     (bundle / "primary.json").write_text(
         json.dumps(

@@ -1,6 +1,6 @@
 """Creator helpers for MCP server entries."""
 
-from cecli.helpers.creator import config_helpers
+from crewsaidarr.helpers.creator import config_helpers
 
 
 def build_mcp_fragment(coder, scope_dir, name, config, content, apply_to=None) -> tuple:

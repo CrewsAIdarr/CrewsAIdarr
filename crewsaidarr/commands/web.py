@@ -1,11 +1,11 @@
 from typing import List
 
-from cecli.commands.utils.base_command import BaseCommand
-from cecli.commands.utils.helpers import format_command_result
-from cecli.helpers.browser import is_browser_harness_available
-from cecli.helpers.conversation import ConversationService, MessageTag
-from cecli.helpers.conversation.wrapper import mark_untrusted_content
-from cecli.scrape import Scraper
+from crewsaidarr.commands.utils.base_command import BaseCommand
+from crewsaidarr.commands.utils.helpers import format_command_result
+from crewsaidarr.helpers.browser import is_browser_harness_available
+from crewsaidarr.helpers.conversation import ConversationService, MessageTag
+from crewsaidarr.helpers.conversation.wrapper import mark_untrusted_content
+from crewsaidarr.scrape import Scraper
 
 
 class WebCommand(BaseCommand):
@@ -74,7 +74,7 @@ class WebCommand(BaseCommand):
         help_text += "  /web <url>  # Scrape a webpage and add its content to the chat\n"
         help_text += "\nExamples:\n"
         help_text += "  /web https://example.com  # Scrape example.com\n"
-        help_text += "  /web https://github.com/dwash96/aider-ce  # Scrape cecli GitHub page\n"
+        help_text += "  /web https://github.com/dwash96/aider-ce  # Scrape crewsaidarr GitHub page\n"
         help_text += (
             "\nThis command scrapes a webpage, converts it to markdown, and adds it to the chat.\n"
         )

@@ -7,11 +7,11 @@ from unittest.mock import AsyncMock, MagicMock, patch
 import pytest
 
 # Import the actual classes to test
-from cecli.commands.core import Commands
-from cecli.commands.queue import QueueCommand
-from cecli.commands.utils.registry import CommandRegistry
-from cecli.helpers import command_queue
-from cecli.signals import ReloadProgramSignal, SwitchCoderSignal
+from crewsaidarr.commands.core import Commands
+from crewsaidarr.commands.queue import QueueCommand
+from crewsaidarr.commands.utils.registry import CommandRegistry
+from crewsaidarr.helpers import command_queue
+from crewsaidarr.signals import ReloadProgramSignal, SwitchCoderSignal
 
 
 def _make_coder():
@@ -53,7 +53,7 @@ def _reset_agent_service():
     "primary" and every later test is routed to that coder's queue, causing
     cross-test pollution.
     """
-    from cecli.helpers.agents.service import AgentService
+    from crewsaidarr.helpers.agents.service import AgentService
 
     AgentService._instances = {}
     AgentService._primary_agent_uuid = None
@@ -652,7 +652,7 @@ class TestRunOneCommandPathDrain:
     @pytest.mark.asyncio
     async def test_itc_30_run_one_idle_command_does_not_start_drain(self, mock_io):
         """An idle command must not start a queue drain from run_one()."""
-        from cecli.coders.base_coder import Coder
+        from crewsaidarr.coders.base_coder import Coder
 
         coder = _make_coder_with_commands()
         coder.io = mock_io
@@ -678,7 +678,7 @@ class TestRunOneCommandPathDrain:
     @pytest.mark.asyncio
     async def test_itc_31_run_one_queued_command_continues_active_drain(self, mock_io):
         """A command processed from the queue must let the active drain continue."""
-        from cecli.coders.base_coder import Coder
+        from crewsaidarr.coders.base_coder import Coder
 
         coder = _make_coder_with_commands(("queued prompt",))
         coder.io = mock_io
@@ -709,7 +709,7 @@ class TestRunOneCommandPathDrain:
     @pytest.mark.asyncio
     async def test_itc_32_staged_workflow_command_drains_queue(self, mock_io):
         """A workflow-staged command drains the tasks queued behind it."""
-        from cecli.coders.base_coder import Coder
+        from crewsaidarr.coders.base_coder import Coder
 
         coder = _make_coder_with_commands(("queued prompt",))
         coder.io = mock_io
@@ -768,7 +768,7 @@ class TestQueueRequeue:
 
     @pytest.mark.asyncio
     async def test_process_prompt_queue_requeues_on_interrupt(self, mock_io):
-        from cecli.coders.base_coder import Coder
+        from crewsaidarr.coders.base_coder import Coder
 
         coder = _make_coder_with_commands(("first", "second"))
         coder.io = mock_io
@@ -789,7 +789,7 @@ class TestQueueRequeue:
 
     @pytest.mark.asyncio
     async def test_process_prompt_queue_requeues_when_interrupt_event_is_set(self, mock_io):
-        from cecli.coders.base_coder import Coder
+        from crewsaidarr.coders.base_coder import Coder
 
         coder = _make_coder_with_commands(("first", "second"))
         coder.io = mock_io
@@ -816,7 +816,7 @@ class TestSubAgentCoderSwitch:
     @pytest.mark.asyncio
     async def test_process_prompt_queue_moves_queue_to_replacement_coder(self, mock_io):
         """A SwitchCoderSignal from a queued command switches only the sub-agent."""
-        from cecli.coders.base_coder import Coder
+        from crewsaidarr.coders.base_coder import Coder
 
         coder = _make_coder_with_commands(("raises-switch", "second", "third"))
         coder.uuid = "sub-uuid"
@@ -833,7 +833,7 @@ class TestSubAgentCoderSwitch:
         new_coder.uuid = "sub-uuid"
         new_coder.process_prompt_queue = AsyncMock()
 
-        from cecli.helpers.agents.service import AgentService, SubAgentInfo
+        from crewsaidarr.helpers.agents.service import AgentService, SubAgentInfo
 
         parent = MagicMock()
         parent.uuid = "primary-uuid"
@@ -843,9 +843,9 @@ class TestSubAgentCoderSwitch:
         service._sub_agent_order.append("sub-uuid")
 
         with (
-            patch("cecli.coders.Coder.create", AsyncMock(return_value=new_coder)) as create,
+            patch("crewsaidarr.coders.Coder.create", AsyncMock(return_value=new_coder)) as create,
             patch(
-                "cecli.helpers.agents.service.AgentService.get_instance",
+                "crewsaidarr.helpers.agents.service.AgentService.get_instance",
                 return_value=service,
             ),
         ):
@@ -865,7 +865,7 @@ class TestSubAgentCoderSwitch:
     @pytest.mark.asyncio
     async def test_process_prompt_queue_reraises_switch_for_primary(self, mock_io):
         """A primary coder still propagates its own SwitchCoderSignal."""
-        from cecli.coders.base_coder import Coder
+        from crewsaidarr.coders.base_coder import Coder
 
         coder = _make_coder_with_commands(("raises-switch",))
         coder.uuid = "primary-uuid"
@@ -888,7 +888,7 @@ class TestTUICompletionApplication:
     """Applying nested completions must preserve the host and inner command."""
 
     def _app(self, coder):
-        from cecli.tui.app import TUI
+        from crewsaidarr.tui.app import TUI
 
         app = TUI.__new__(TUI)
         app.worker = MagicMock()
@@ -1108,8 +1108,8 @@ class TestRegression:
         assert callable(mock_coder.commands.execute)
 
     def test_rtc_04_init_py_imports_all_commands(self):
-        """RTC-04: cecli/commands/__init__.py imports the queue dispatcher."""
-        from cecli.commands import CommandRegistry, QueueCommand
+        """RTC-04: crewsaidarr/commands/__init__.py imports the queue dispatcher."""
+        from crewsaidarr.commands import CommandRegistry, QueueCommand
 
         assert CommandRegistry.get_command("queue") is QueueCommand
 
@@ -1199,7 +1199,7 @@ class TestHelpers:
 
     def test_format_command_result_success(self, mock_io):
         """Test format_command_result for successful execution."""
-        from cecli.commands.utils.helpers import format_command_result
+        from crewsaidarr.commands.utils.helpers import format_command_result
 
         result = format_command_result(mock_io, "test", "Success message")
         assert result == "Successfully executed test."
@@ -1207,7 +1207,7 @@ class TestHelpers:
 
     def test_format_command_result_error(self, mock_io):
         """Test format_command_result for error case."""
-        from cecli.commands.utils.helpers import format_command_result
+        from crewsaidarr.commands.utils.helpers import format_command_result
 
         result = format_command_result(mock_io, "test", "Success", error="Something went wrong")
         assert "Error" in result
@@ -1249,7 +1249,7 @@ class TestCompleterPlumbing:
 
     def test_tcp_01_queue_add_trailing_space_delegates_empty_inner_args(self, monkeypatch):
         """TCP-01: /queue /add <tab> reaches AddCommand with "" (trailing space)."""
-        from cecli.commands.add import AddCommand
+        from crewsaidarr.commands.add import AddCommand
 
         coder = _make_coder_with_commands()
         seen = []
@@ -1267,7 +1267,7 @@ class TestCompleterPlumbing:
 
     def test_tcp_02_queue_add_partial_word_delegates_partial(self, monkeypatch):
         """TCP-02: /queue /add s reaches AddCommand with "s"."""
-        from cecli.commands.add import AddCommand
+        from crewsaidarr.commands.add import AddCommand
 
         coder = _make_coder_with_commands()
         seen = []
@@ -1294,7 +1294,7 @@ class TestCompleterPlumbing:
 
     def test_tcp_04_queue_save_session_delegates_session_names(self, monkeypatch):
         """TCP-04: /queue add /sessions save pre reaches SessionsCommand."""
-        from cecli.commands.sessions import SessionsCommand
+        from crewsaidarr.commands.sessions import SessionsCommand
 
         coder = _make_coder_with_commands()
         seen = []
@@ -1318,7 +1318,7 @@ class TestCompleterPlumbing:
 
     def test_tcp_06_insert_queue_delegates_after_index(self, monkeypatch):
         """TCP-06: /queue insert1 /add <tab> delegates to AddCommand after index."""
-        from cecli.commands.add import AddCommand
+        from crewsaidarr.commands.add import AddCommand
 
         coder = _make_coder_with_commands()
         seen = []
@@ -1339,7 +1339,7 @@ class TestCompleterPlumbing:
         the FULL nested text ("" after a trailing space, "s" for "/add s") and
         forwards the full nested text (trailing space preserved) to the command.
         """
-        from cecli.io import AutoCompleter
+        from crewsaidarr.io import AutoCompleter
 
         completer = AutoCompleter.__new__(AutoCompleter)
         captured = []

@@ -2,12 +2,12 @@ import json
 import textwrap
 from unittest.mock import MagicMock, patch
 
-from cecli.coders.base_coder import Coder
-from cecli.dump import dump  # noqa
-from cecli.io import InputOutput
-from cecli.llm import litellm
-from cecli.models import Model
-from cecli.reasoning_tags import (
+from crewsaidarr.coders.base_coder import Coder
+from crewsaidarr.dump import dump  # noqa
+from crewsaidarr.io import InputOutput
+from crewsaidarr.llm import litellm
+from crewsaidarr.models import Model
+from crewsaidarr.reasoning_tags import (
     REASONING_END,
     REASONING_START,
     remove_reasoning_content,
@@ -228,7 +228,7 @@ class TestReasoning:
         with (
             patch.object(model, "send_completion", return_value=(mock_hash, async_chunks())),
             patch.object(model, "token_count", return_value=10),
-            patch("cecli.llm.litellm.stream_chunk_builder", return_value=None),
+            patch("crewsaidarr.llm.litellm.stream_chunk_builder", return_value=None),
         ):  # Mock token count and stream_chunk_builder to avoid serialization issues
             # Set mdstream directly on the coder object
             coder.mdstream = mock_mdstream
@@ -384,7 +384,7 @@ class TestReasoning:
         # Mock the model's send_completion to return the hash and completion
         with (
             patch.object(model, "send_completion", return_value=(mock_hash, async_chunks())),
-            patch("cecli.llm.litellm.stream_chunk_builder", return_value=None),
+            patch("crewsaidarr.llm.litellm.stream_chunk_builder", return_value=None),
         ):
             # Set mdstream directly on the coder object
             coder.mdstream = mock_mdstream
@@ -570,7 +570,7 @@ End"""
         with (
             patch.object(model, "send_completion", return_value=(mock_hash, async_chunks())),
             patch.object(model, "token_count", return_value=10),
-            patch("cecli.llm.litellm.stream_chunk_builder", return_value=None),
+            patch("crewsaidarr.llm.litellm.stream_chunk_builder", return_value=None),
         ):  # Mock token count and stream_chunk_builder to avoid serialization issues
             # Set mdstream directly on the coder object
             coder.mdstream = mock_mdstream

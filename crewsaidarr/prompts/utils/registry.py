@@ -15,7 +15,7 @@ from typing import Any, Dict, List, Optional
 import importlib_resources
 import yaml
 
-from cecli.decoding import safe_open
+from crewsaidarr.decoding import safe_open
 
 
 class PromptObject:
@@ -37,7 +37,7 @@ class PromptRegistry:
         try:
             # Use importlib_resources to access package files
             file_content = (
-                importlib_resources.files("cecli.prompts")
+                importlib_resources.files("crewsaidarr.prompts")
                 .joinpath(file_name)
                 .read_text(encoding="utf-8")
             )
@@ -110,7 +110,7 @@ class PromptRegistry:
         prompt_file_name = f"{prompt_name}.yml"
         try:
             # Check if file exists by trying to access it
-            importlib_resources.files("cecli.prompts").joinpath(prompt_file_name).read_text(
+            importlib_resources.files("crewsaidarr.prompts").joinpath(prompt_file_name).read_text(
                 encoding="utf-8"
             )
         except FileNotFoundError:
@@ -195,7 +195,7 @@ class PromptRegistry:
     def list_available_prompts() -> list[str]:
         """List all available prompt types."""
         prompts = []
-        for path in importlib_resources.files("cecli.prompts").iterdir():
+        for path in importlib_resources.files("crewsaidarr.prompts").iterdir():
             if path.is_file() and path.name.endswith(".yml") and path.name != "base.yml":
                 prompts.append(path.stem)
         return sorted(prompts)

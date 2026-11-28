@@ -8,8 +8,8 @@ Managed layout::
         _sources/<source-slug>-<sha8>/       # bare caches for remote sources
         <repo-slug>/<agent-slug>-<uuid>/     # one directory per worktree
 
-``BASE`` defaults to ``~/.cecli/worktrees`` and can be overridden with the
-``CECLI_WORKTREES_DIR`` environment variable.
+``BASE`` defaults to ``~/.crewsaidarr/worktrees`` and can be overridden with the
+``CREWSAIDARR_WORKTREES_DIR`` environment variable.
 """
 
 from __future__ import annotations
@@ -19,8 +19,8 @@ import os
 import re
 from pathlib import Path
 
-DEFAULT_BASE = "~/.cecli/worktrees"
-BRANCH_PREFIX = "cecli"
+DEFAULT_BASE = "~/.crewsaidarr/worktrees"
+BRANCH_PREFIX = "crewsaidarr"
 AGENT_SLUG_MAX = 40
 REPO_SLUG_MAX = 48
 LOCK_NAME_MAX = 80
@@ -31,8 +31,8 @@ _SLUG_DASHES = re.compile(r"-{2,}")
 
 
 def managed_root() -> Path:
-    """Return the managed worktree root, honoring ``CECLI_WORKTREES_DIR``."""
-    override = os.environ.get("CECLI_WORKTREES_DIR")
+    """Return the managed worktree root, honoring ``CREWSAIDARR_WORKTREES_DIR``."""
+    override = os.environ.get("CREWSAIDARR_WORKTREES_DIR")
     raw = override if override else DEFAULT_BASE
     return Path(raw).expanduser().resolve()
 

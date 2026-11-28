@@ -3,7 +3,7 @@ name: Docker Build Test
 on:
   push:
     paths-ignore:
-      - 'cecli/website/**'
+      - 'crewsaidarr/website/**'
       - 'README.md'
       - 'HISTORY.md'
       - '.github/workflows/*'
@@ -12,7 +12,7 @@ on:
       - main
   pull_request:
     paths-ignore:
-      - 'cecli/website/**'
+      - 'crewsaidarr/website/**'
       - 'README.md'
       - 'HISTORY.md'
       - '.github/workflows/*'
@@ -56,7 +56,7 @@ jobs:
         file: ./docker/Dockerfile
         platforms: linux/amd64,linux/arm64
         push: false
-        target: cecli
+        target: crewsaidarr
         # D-M4: GitHub Actions cache, not a mutable registry cache ref.
         cache-from: type=gha
 
@@ -70,9 +70,9 @@ jobs:
         platforms: linux/amd64,linux/arm64
         push: true
         tags: |
-          ${{ secrets.DOCKERHUB_USERNAME }}/cecli:dev
+          ${{ secrets.DOCKERHUB_USERNAME }}/crewsaidarr:dev
           ${{ secrets.DOCKERHUB_USERNAME }}/aider-ce:dev
-        target: cecli
+        target: crewsaidarr
         cache-from: type=gha
         cache-to: type=gha,mode=max
 

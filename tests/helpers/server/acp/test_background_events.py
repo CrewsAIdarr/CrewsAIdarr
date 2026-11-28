@@ -3,7 +3,7 @@
 import base64
 import time
 
-from cecli.helpers.server.acp.agent.background_events import BackgroundEventEmitter
+from crewsaidarr.helpers.server.acp.agent.background_events import BackgroundEventEmitter
 
 
 def _make_emitter(max_queue=64):
@@ -25,7 +25,7 @@ def test_publish_output_coalesces_per_key():
     assert output[0]["key"] == "bg_1"
     assert output[0]["seq"] == 6
     assert base64.b64decode(output[0]["data"]) == b"abcdef"
-    assert sent[0]["method"] == "cecli/background/event"
+    assert sent[0]["method"] == "crewsaidarr/background/event"
     assert sent[0]["jsonrpc"] == "2.0"
 
 

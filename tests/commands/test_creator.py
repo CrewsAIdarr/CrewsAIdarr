@@ -5,8 +5,8 @@ from unittest.mock import AsyncMock, MagicMock
 
 import pytest
 
-from cecli.commands.creator import CreatorCommand
-from cecli.helpers.agents.service import AgentService
+from crewsaidarr.commands.creator import CreatorCommand
+from crewsaidarr.helpers.agents.service import AgentService
 
 
 def _service(new_coder):

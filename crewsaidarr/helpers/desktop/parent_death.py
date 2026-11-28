@@ -15,7 +15,7 @@ import sys
 from typing import Callable
 
 _PR_SET_PDEATHSIG = 1
-KEEP_ON_PARENT_EXIT = "CECLI_DESKTOP_KEEP_ON_PARENT_EXIT"
+KEEP_ON_PARENT_EXIT = "CREWSAIDARR_DESKTOP_KEEP_ON_PARENT_EXIT"
 
 
 def arm_parent_death() -> None:

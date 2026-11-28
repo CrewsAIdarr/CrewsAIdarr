@@ -46,7 +46,7 @@ class _SafePath:
         if name.startswith("_"):
             raise AttributeError(f"Cannot access private attribute {name!r} on Path wrapper")
         if name in self._BLOCKED_METHODS:
-            from cecli.helpers.orchestration.security import SecurityError
+            from crewsaidarr.helpers.orchestration.security import SecurityError
 
             raise SecurityError(
                 f"Cannot call '{name}' on Path objects in the sandbox. "
@@ -275,7 +275,7 @@ def _safe_typeof(obj: Any) -> type:
     """
     result = type(obj)
     if result is type:
-        from cecli.helpers.orchestration.security import SecurityError
+        from crewsaidarr.helpers.orchestration.security import SecurityError
 
         raise SecurityError(
             "Access to the 'type' metaclass is forbidden in the sandbox. "
@@ -993,14 +993,14 @@ class _SafeModuleProxy:
                 "Cannot access private attribute " + repr(name) + " on module proxy"
             )
         if name in self._BLOCKED_METHODS and not object.__getattribute__(self, "_disable_security"):
-            from cecli.helpers.orchestration.security import SecurityError
+            from crewsaidarr.helpers.orchestration.security import SecurityError
 
             raise SecurityError(
                 f"Cannot access '{name}' on module proxy. "
                 f"Frame introspection methods are blocked in the sandbox."
             )
         if name == "modules" and not object.__getattribute__(self, "_disable_security"):
-            from cecli.helpers.orchestration.security import SecurityError
+            from crewsaidarr.helpers.orchestration.security import SecurityError
 
             raise SecurityError(
                 f"Cannot access '{name}' on module proxy. "

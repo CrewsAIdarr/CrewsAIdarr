@@ -1,7 +1,7 @@
 from abc import ABC, ABCMeta, abstractmethod
 from typing import List
 
-from cecli.helpers.conversation import ConversationService
+from crewsaidarr.helpers.conversation import ConversationService
 
 
 class CommandMeta(ABCMeta):
@@ -128,11 +128,11 @@ class BaseCommand(ABC, metaclass=CommandMeta):
         """
         if not args.strip():
             # Switch to the corresponding chat mode
-            from cecli.commands import SwitchCoderSignal
+            from crewsaidarr.commands import SwitchCoderSignal
 
             raise SwitchCoderSignal(edit_format=edit_format)
 
-        from cecli.coders.base_coder import Coder
+        from crewsaidarr.coders.base_coder import Coder
 
         user_msg = args
 
@@ -175,7 +175,7 @@ class BaseCommand(ABC, metaclass=CommandMeta):
             preserve_tags=True,
         )
 
-        from cecli.commands import SwitchCoderSignal
+        from crewsaidarr.commands import SwitchCoderSignal
 
         raise SwitchCoderSignal(
             main_model=original_main_model,

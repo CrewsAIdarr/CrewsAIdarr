@@ -3,7 +3,7 @@
 The bridge exposes a ``cell_at`` action that resolves one grid cell by row and
 column; this module adds A1 parsing, Name Box navigation, range selection and
 clipboard-based bulk writes on top. Application-specific selectors and key
-chords live in :mod:`cecli.helpers.app_harness.recipes` so the two supported apps stay
+chords live in :mod:`crewsaidarr.helpers.app_harness.recipes` so the two supported apps stay
 in one place.
 
 Rows and columns are one-based everywhere, matching both A1 notation and the
@@ -297,7 +297,7 @@ class Spreadsheet:
         """Return whether a cell editor appears to be open.
 
         This is a best-effort probe built on recipe-provided formula-bar
-        indicators; see :mod:`cecli.helpers.app_harness.recipes` for the per-app
+        indicators; see :mod:`crewsaidarr.helpers.app_harness.recipes` for the per-app
         selectors.
         """
 

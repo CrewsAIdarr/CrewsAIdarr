@@ -10,10 +10,10 @@
 #   Agree        - checkbox, Toggle pattern
 #   Status Label - read-only text updated by Save
 #
-# Set CECLI_FIXTURE_LOG to a writable file to record each Save click.
+# Set CREWSAIDARR_FIXTURE_LOG to a writable file to record each Save click.
 
 param(
-    [string]$Title = "cecli Harness Fixture"
+    [string]$Title = "crewsaidarr Harness Fixture"
 )
 
 Add-Type -AssemblyName System.Windows.Forms
@@ -30,7 +30,7 @@ $form.MaximizeBox = $false
 $form.MinimizeBox = $true
 
 $heading = New-Object System.Windows.Forms.Label
-$heading.Text = "cecli app-harness fixture"
+$heading.Text = "crewsaidarr app-harness fixture"
 $heading.AccessibleName = "Fixture Heading"
 $heading.Location = New-Object System.Drawing.Point(16, 12)
 $heading.Size = New-Object System.Drawing.Size(420, 20)
@@ -100,10 +100,10 @@ $save.Add_Click({
     $script:saveCount++
     $status.Text = "Saved $script:saveCount"
 
-    if ($env:CECLI_FIXTURE_LOG) {
+    if ($env:CREWSAIDARR_FIXTURE_LOG) {
         try {
             [System.IO.File]::AppendAllText(
-                $env:CECLI_FIXTURE_LOG,
+                $env:CREWSAIDARR_FIXTURE_LOG,
                 "save=$script:saveCount`n"
             )
         } catch {
@@ -114,7 +114,7 @@ $save.Add_Click({
 
 $form.Add_Shown({
     $edit.Focus()
-    Write-Output "cecli-fixture:$Title"
+    Write-Output "crewsaidarr-fixture:$Title"
     [Console]::Out.Flush()
 })
 

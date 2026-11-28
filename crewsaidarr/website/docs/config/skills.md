@@ -77,13 +77,13 @@ Skills are configured through the `agent-config` parameter in the YAML configura
 - **`skills_includelist`**: Array of skill names to include (whitelist)
 - **`skills_excludelist`**: Array of skill names to exclude (blacklist)
 
-> **Duplicate skill names**: When the same skill name is found in more than one configured directory, only one copy is loaded. Directories are scanned in priority order: local project directories (e.g. `./.cecli/skills` and `./.agents/skills`) first, then other configured directories in the order they are listed, with home directories (e.g. `~/skills`, `~/.cecli/skills`,and `~/.agents/skills`) last. If no `skills_paths` are configured, the directories searched are `~/.cecli/skills` and `~/.agents/skills`. 
+> **Duplicate skill names**: When the same skill name is found in more than one configured directory, only one copy is loaded. Directories are scanned in priority order: local project directories (e.g. `./.crewsaidarr/skills` and `./.agents/skills`) first, then other configured directories in the order they are listed, with home directories (e.g. `~/skills`, `~/.crewsaidarr/skills`,and `~/.agents/skills`) last. If no `skills_paths` are configured, the directories searched are `~/.crewsaidarr/skills` and `~/.agents/skills`. 
 >
-> Within the same locality, cecli's own `.cecli/skills` directories are scanned before the `.agents/skills` standard directories; local directories always take priority over global ones.
+> Within the same locality, crewsaidarr's own `.crewsaidarr/skills` directories are scanned before the `.agents/skills` standard directories; local directories always take priority over global ones.
 >
-> Skills placed in the standard `.agents/skills` directories (`~/.agents/skills` globally or `{root}/.agents/skills` per project) are discovered automatically alongside cecli's own `.cecli/skills` directories.
+> Skills placed in the standard `.agents/skills` directories (`~/.agents/skills` globally or `{root}/.agents/skills` per project) are discovered automatically alongside crewsaidarr's own `.crewsaidarr/skills` directories.
 
-Complete configuration example in YAML configuration file (`.cecli.conf.yml` or `~/.cecli.conf.yml`):
+Complete configuration example in YAML configuration file (`.crewsaidarr.conf.yml` or `~/.crewsaidarr.conf.yml`):
 
 ```yaml
 # Enable Agent Mode
@@ -104,19 +104,19 @@ agent-config: |
 
 ## Importing Skills
 
-You can import a skills from the cecli community registry or from [skills.sh](https://www.skills.sh). Importing is only available in Agent Mode.
+You can import a skills from the crewsaidarr community registry or from [skills.sh](https://www.skills.sh). Importing is only available in Agent Mode.
 
 In the chat, use the `/skills import` command:
 
 ```
-/skills import <skill-name>          # Import into the project's .cecli/skills
-/skills import --global <skill-name> # Import into ~/.cecli/skills
+/skills import <skill-name>          # Import into the project's .crewsaidarr/skills
+/skills import --global <skill-name> # Import into ~/.crewsaidarr/skills
 ```
 
-The skill name may be a path within the registry, for example `web/browser-harness`, `files/docx`, or `pdf`. cecli looks the skill up in the community registry (`cecli-dev/community-resources`) first and falls back to skills.sh if it is not found there.
+The skill name may be a path within the registry, for example `web/browser-harness`, `files/docx`, or `pdf`. crewsaidarr looks the skill up in the community registry (`cecli-dev/community-resources`) first and falls back to skills.sh if it is not found there.
 
-- `/skills import <skill-name>` downloads the skill into the project's `.cecli/skills` directory.
-- `/skills import --global <skill-name>` (or `-g`) downloads the skill into `~/.cecli/skills`, making it available across all projects.
+- `/skills import <skill-name>` downloads the skill into the project's `.crewsaidarr/skills` directory.
+- `/skills import --global <skill-name>` (or `-g`) downloads the skill into `~/.crewsaidarr/skills`, making it available across all projects.
 
 For example:
 

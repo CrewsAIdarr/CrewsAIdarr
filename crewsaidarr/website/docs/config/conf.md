@@ -1,12 +1,12 @@
 ---
 parent: Configuration
 nav_order: 15
-description: How to configure cecli with a YAML config file.
+description: How to configure crewsaidarr with a YAML config file.
 ---
 
 # YAML Config File
 
-Most of cecli's options can be set in an `.cecli.conf.yml` file. cecli will look for a this file in these locations:
+Most of crewsaidarr's options can be set in an `.crewsaidarr.conf.yml` file. crewsaidarr will look for a this file in these locations:
 
 - Your home directory.
 - The root of your git repo.
@@ -14,7 +14,7 @@ Most of cecli's options can be set in an `.cecli.conf.yml` file. cecli will look
 
 If the files above exist, they will be loaded in that order. Files loaded last will take priority.
 
-Two additional `creator.yml` files are loaded after every `.cecli.conf.yml` file: the global `~/.cecli/creator.yml` and the project-local `<git_root>/.cecli/creator.yml`. They are written by [creator mode](creator.html) on your behalf, not by hand, and they have the highest config-file precedence. See the `creator.yml` section below.
+Two additional `creator.yml` files are loaded after every `.crewsaidarr.conf.yml` file: the global `~/.crewsaidarr/creator.yml` and the project-local `<git_root>/.crewsaidarr/creator.yml`. They are written by [creator mode](creator.html) on your behalf, not by hand, and they have the highest config-file precedence. See the `creator.yml` section below.
 
 You can also specify the `--config <filename>` parameter, which will only load the one config file.
 
@@ -27,41 +27,41 @@ Lists of values can be specified either as a bulleted list:
 
 ## Merge Precedence
 
-Cecli reads three kinds of YAML config files, with different merge behaviors:
+Crewsaidarr reads three kinds of YAML config files, with different merge behaviors:
 
 | Config File | Merge Behavior | Array Fields |
 |-------------|----------------|--------------|
-| `.cecli/conf.yml` | Shallow merge (later values replace earlier) | All fields |
-| `.cecli.conf.yml` | Deep merge (and arrays are concatenated with deduplication) | Array fields only |
+| `.crewsaidarr/conf.yml` | Shallow merge (later values replace earlier) | All fields |
+| `.crewsaidarr.conf.yml` | Deep merge (and arrays are concatenated with deduplication) | Array fields only |
 | `creator.yml` | Deep merge, applied last (global first, then local) | Array fields only |
 
 ### creator.yml files
 
 The creator sub-agent persists extensions and configuration into two machine-managed files:
 
-- `~/.cecli/creator.yml` — global extensions and settings.
-- `<git_root>/.cecli/creator.yml` — project-local extensions and settings; wins over the global file.
+- `~/.crewsaidarr/creator.yml` — global extensions and settings.
+- `<git_root>/.crewsaidarr/creator.yml` — project-local extensions and settings; wins over the global file.
 
 Both files are deep-merged **last** among config files, so they have the highest config-file precedence. Command-line switches and environment variables still win. Do not hand-edit them directly: [creator mode](creator.html) writes the backing extension files, records the required entries, and reloads the affected extensions.
 
 Keys nested inside `agent-config` (for example `skills_paths`, `skills_includelist`, `tools_paths`, `tools_includelist`, `servers_includelist`, and `servers_excludelist`) merge like the same arrays in other config files: values are concatenated and deduplicated, with the project-local `creator.yml` entries last.
 
-A `creator.yml` may also contain a top-level `agents:` map with per-agent overrides and dynamic `creator:<name>` definitions. It is not a command-line option, and it is read **only** from the two `creator.yml` files (global first, project-local on top) when sub-agents spawn; an `agents:` key in `.cecli.conf.yml` or `.cecli/conf.yml` is ignored. `apply_to` scopes which agents' config references an entry, not the extension's physical location: shared backing files and top-level hook/server definitions can still be discovered or loaded by unfiltered agents. See [Creator Mode](creator.html) for the `agents:` shape and `apply_to` semantics.
+A `creator.yml` may also contain a top-level `agents:` map with per-agent overrides and dynamic `creator:<name>` definitions. It is not a command-line option, and it is read **only** from the two `creator.yml` files (global first, project-local on top) when sub-agents spawn; an `agents:` key in `.crewsaidarr.conf.yml` or `.crewsaidarr/conf.yml` is ignored. `apply_to` scopes which agents' config references an entry, not the extension's physical location: shared backing files and top-level hook/server definitions can still be discovered or loaded by unfiltered agents. See [Creator Mode](creator.html) for the `agents:` shape and `apply_to` semantics.
 
 ### How deep merge works
 
-When you have multiple `.cecli.conf.yml` files (e.g., in your home directory and git root), array fields are **concatenated** rather than replaced. Duplicate values are automatically removed, and the order of entries is preserved (earlier config files keep their position).
+When you have multiple `.crewsaidarr.conf.yml` files (e.g., in your home directory and git root), array fields are **concatenated** rather than replaced. Duplicate values are automatically removed, and the order of entries is preserved (earlier config files keep their position).
 
 ```yaml
-# ~/.cecli.conf.yml
+# ~/.crewsaidarr.conf.yml
 read:
-  - ~/.cecli/rules/global.txt
+  - ~/.crewsaidarr/rules/global.txt
 
-# project/.cecli.conf.yml
+# project/.crewsaidarr.conf.yml
 read:
   - ./project-rules.txt
 
-# Result: ["~/.cecli/rules/global.txt", "./project-rules.txt"]
+# Result: ["~/.crewsaidarr/rules/global.txt", "./project-rules.txt"]
 ```
 
 ### Array fields that support deep merge
@@ -112,24 +112,24 @@ The following fields are stored as JSON/YAML strings but are **internally deep-m
 #### Adding skills directories
 
 ```yaml
-# ~/.cecli.conf.yml
-agent-config: '{"skills_paths": [".cecli/skills"]}'
+# ~/.crewsaidarr.conf.yml
+agent-config: '{"skills_paths": [".crewsaidarr/skills"]}'
 
-# project/.cecli.conf.yml
+# project/.crewsaidarr.conf.yml
 agent-config: '{"skills_paths": ["./project-skills"]}'
 
-# Result: skills_paths contains both ".cecli/skills" and "./project-skills"
+# Result: skills_paths contains both ".crewsaidarr/skills" and "./project-skills"
 ```
 
 #### Extending allowed commands
 
 ```yaml
-# ~/.cecli.conf.yml
+# ~/.crewsaidarr.conf.yml
 allowed-commands:
   - git
   - npm
 
-# project/.cecli.conf.yml
+# project/.crewsaidarr.conf.yml
 allowed-commands:
   - docker
   - git
@@ -140,11 +140,11 @@ allowed-commands:
 #### Adding lint commands
 
 ```yaml
-# ~/.cecli.conf.yml
+# ~/.crewsaidarr.conf.yml
 lint-cmd:
   - python: flake8
 
-# project/.cecli.conf.yml
+# project/.crewsaidarr.conf.yml
 lint-cmd:
   - javascript: eslint
 
@@ -184,18 +184,18 @@ read: [CONVENTIONS.md, anotherfile.txt, thirdfile.py]
 
 ## Sample YAML config file
 
-Below is a sample of the YAML config file, which you can also [download from GitHub](https://github.com/cecli-dev/cecli/blob/main/cecli/website/assets/sample.cecli.conf.yml).
+Below is a sample of the YAML config file, which you can also [download from GitHub](https://github.com/CrewsAIdarr/CrewsAIdarr/blob/main/crewsaidarr/website/assets/sample.crewsaidarr.conf.yml).
 
 ```
 ##########################################################
-# Sample .cecli.conf.yml
+# Sample .crewsaidarr.conf.yml
 # This file lists *all* the valid configuration entries.
 # Place in your home dir, or at the root of your git repo.
 ##########################################################
 
 # Note: You can only put OpenAI and Anthropic API keys in the YAML
 # config file. Keys for all APIs can be stored in a .env file
-# https://cecli.dev/docs/config/dotenv.html
+# https://crewsaidarr.github.io/CrewsAIdarr/docs/config/dotenv.html
 
 ##########
 # options:
@@ -255,11 +255,11 @@ Below is a sample of the YAML config file, which you can also [download from Git
 ## List known models which match the (partial) MODEL name
 #list-models: xxx
 
-## Specify a file with cecli model settings for unknown models
-#model-settings-file: .cecli.model.settings.yml
+## Specify a file with crewsaidarr model settings for unknown models
+#model-settings-file: .crewsaidarr.model.settings.yml
 
 ## Specify a file with context window and costs for unknown models
-#model-metadata-file: .cecli.model.metadata.json
+#model-metadata-file: .crewsaidarr.model.metadata.json
 
 ## Add a model alias (can be used multiple times)
 #alias: xxx
@@ -344,16 +344,16 @@ Below is a sample of the YAML config file, which you can also [download from Git
 ################
 # History Files:
 
-## Specify the chat input history file (default: .cecli.input.history)
-#input-history-file: .cecli.input.history
+## Specify the chat input history file (default: .crewsaidarr.input.history)
+#input-history-file: .crewsaidarr.input.history
 
-## Specify the chat history file (default: .cecli.dev.history.md)
-#chat-history-file: .cecli.dev.history.md
+## Specify the chat history file (default: .crewsaidarr.dev.history.md)
+#chat-history-file: .crewsaidarr.dev.history.md
 
 ## Restore the previous chat history messages (default: False)
 #restore-chat-history: false
 
-## Log the conversation with the LLM to this file (for example, .cecli.llm.history)
+## Log the conversation with the LLM to this file (for example, .crewsaidarr.llm.history)
 #llm-history-file: xxx
 
 ##################
@@ -413,14 +413,14 @@ Below is a sample of the YAML config file, which you can also [download from Git
 ## Enable/disable looking for a git repo (default: True)
 #git: true
 
-## Enable/disable adding .cecli* to .gitignore (default: True)
+## Enable/disable adding .crewsaidarr* to .gitignore (default: True)
 #gitignore: true
 
-## Enable/disable the addition of files listed in .gitignore to cecli's editing scope.
+## Enable/disable the addition of files listed in .gitignore to crewsaidarr's editing scope.
 #add-gitignore-files: false
 
-## Specify the cecli ignore file (default: .cecli.ignore in git root)
-#cecli-ignore: .cecli.ignore
+## Specify the crewsaidarr ignore file (default: .crewsaidarr.ignore in git root)
+#crewsaidarr-ignore: .crewsaidarr.ignore
 
 ## Only consider files in the current subtree of the git repository
 #subtree-only: false
@@ -431,19 +431,19 @@ Below is a sample of the YAML config file, which you can also [download from Git
 ## Enable/disable commits when repo is found dirty (default: True)
 #dirty-commits: true
 
-## Attribute cecli code changes in the git author name (default: True). If explicitly set to True, overrides --attribute-co-authored-by precedence.
+## Attribute crewsaidarr code changes in the git author name (default: True). If explicitly set to True, overrides --attribute-co-authored-by precedence.
 #attribute-author: xxx
 
-## Attribute cecli commits in the git committer name (default: True). If explicitly set to True, overrides --attribute-co-authored-by precedence for cecli edits.
+## Attribute crewsaidarr commits in the git committer name (default: True). If explicitly set to True, overrides --attribute-co-authored-by precedence for crewsaidarr edits.
 #attribute-committer: xxx
 
-## Prefix commit messages with 'cecli: ' if cecli authored the changes (default: False)
+## Prefix commit messages with 'crewsaidarr: ' if crewsaidarr authored the changes (default: False)
 #attribute-commit-message-author: false
 
-## Prefix all commit messages with 'cecli: ' (default: False)
+## Prefix all commit messages with 'crewsaidarr: ' (default: False)
 #attribute-commit-message-committer: false
 
-## Attribute cecli edits using the Co-authored-by trailer in the commit message (default: True). If True, this takes precedence over default --attribute-author and --attribute-committer behavior unless they are explicitly set to True.
+## Attribute crewsaidarr edits using the Co-authored-by trailer in the commit message (default: True). If True, this takes precedence over default --attribute-author and --attribute-committer behavior unless they are explicitly set to True.
 #attribute-co-authored-by: true
 
 ## Enable/disable git pre-commit hooks with --no-verify (default: False)
@@ -514,7 +514,7 @@ Below is a sample of the YAML config file, which you can also [download from Git
 ## Check for updates and return status in the exit code
 #just-check-update: false
 
-## Check for new cecli versions on launch
+## Check for new crewsaidarr versions on launch
 #check-update: true
 
 ## Show release notes on first run of new version (default: None, ask user)
@@ -523,7 +523,7 @@ Below is a sample of the YAML config file, which you can also [download from Git
 ## Install the latest version from the main branch
 #install-main-branch: false
 
-## Upgrade cecli to the latest version from PyPI
+## Upgrade crewsaidarr to the latest version from PyPI
 #upgrade: false
 
 ## Show the version number and exit
@@ -538,7 +538,7 @@ Below is a sample of the YAML config file, which you can also [download from Git
 ## Specify a file containing the message to send the LLM, process reply, then exit (disables chat mode)
 #message-file: xxx
 
-## Enable automatic copy/paste of chat between cecli and web UI (default: False)
+## Enable automatic copy/paste of chat between crewsaidarr and web UI (default: False)
 #copy-paste: false
 
 ## Apply the changes from the given file instead of running the chat (debug)
@@ -617,7 +617,7 @@ Below is a sample of the YAML config file, which you can also [download from Git
 ## Line endings to use when writing files (default: platform)
 #line-endings: platform
 
-## Specify the config file (default: search for .cecli.conf.yml in git root, cwd or home directory)
+## Specify the config file (default: search for .crewsaidarr.conf.yml in git root, cwd or home directory)
 #config: xxx
 
 ## Specify the .env file to load (default: .env in git root)
@@ -644,7 +644,7 @@ Below is a sample of the YAML config file, which you can also [download from Git
 ## Specify which editor to use for the /editor command
 #editor: xxx
 
-## Print shell completion script for the specified SHELL and exit. Supported shells: bash, tcsh, zsh. Example: cecli --shell-completions bash
+## Print shell completion script for the specified SHELL and exit. Supported shells: bash, tcsh, zsh. Example: crewsaidarr --shell-completions bash
 #shell-completions: xxx
 
 ```

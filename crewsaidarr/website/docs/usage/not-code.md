@@ -1,19 +1,19 @@
 ---
 parent: Usage
 nav_order: 901
-description: Use cecli to edit configuration files, documentation, and other text-based formats.
+description: Use crewsaidarr to edit configuration files, documentation, and other text-based formats.
 ---
 
 
 # Editing config & text files
 
-Cecli isn't just for code, it can be very helpful when editing almost any text file. You can use cecli to make changes to your shell & ssh settings, Dockerfiles or pretty much any configuration or documentation file.
+Crewsaidarr isn't just for code, it can be very helpful when editing almost any text file. You can use crewsaidarr to make changes to your shell & ssh settings, Dockerfiles or pretty much any configuration or documentation file.
 
 Here are some practical examples of modifying common config/text files:
 
 ## Shell Configuration
 
-$ cecli .bashrc
+$ crewsaidarr .bashrc
 
 Added .bashrc to the chat.
 
@@ -27,7 +27,7 @@ Added .bashrc to the chat.
 
 ## SSH Configurations
 
-$ cecli ~/.ssh/config
+$ crewsaidarr ~/.ssh/config
 
 Added config to the chat.
 
@@ -44,7 +44,7 @@ Added config to the chat.
 
 ## Docker Setup
 
-$ cecli Dockerfile docker-compose.yml
+$ crewsaidarr Dockerfile docker-compose.yml
 
 Added Dockerfile and docker-compose.yml to the chat.
 
@@ -70,7 +70,7 @@ Added Dockerfile and docker-compose.yml to the chat.
 
 ## Git Configuration
 
-$ cecli .gitconfig
+$ crewsaidarr .gitconfig
 
 Added .gitconfig to the chat.
 
@@ -84,7 +84,7 @@ Added .gitconfig to the chat.
 ```
 
 ## System Configuration
-$ cecli /etc/hosts  # May need sudo
+$ crewsaidarr /etc/hosts  # May need sudo
 
 Added hosts to the chat.
 
@@ -97,7 +97,7 @@ Added hosts to the chat.
 
 
 ## Editor Configs
-$ cecli .vimrc
+$ crewsaidarr .vimrc
 
 Added .vimrc to the chat.
 
@@ -109,7 +109,7 @@ Added .vimrc to the chat.
 ```
 
 ## VSCode Configuration
-$ cecli settings.json
+$ crewsaidarr settings.json
 
 Added settings.json to the chat.
 
@@ -121,7 +121,7 @@ Added settings.json to the chat.
 ```
 
 ## Markdown Documentation
-$ cecli README.md
+$ crewsaidarr README.md
 
 Added README.md to the chat.
 
@@ -140,7 +140,7 @@ Added README.md to the chat.
 ```
 
 ## XML Configuration
-$ cecli pom.xml
+$ crewsaidarr pom.xml
 
 Added pom.xml to the chat.
 #### Add JUnit 5 dependency with test scope

@@ -1,8 +1,8 @@
 from typing import List
 
-from cecli.commands.utils.base_command import BaseCommand
-from cecli.commands.utils.helpers import format_command_result
-from cecli.commands.utils.save_load_manager import SaveLoadManager
+from crewsaidarr.commands.utils.base_command import BaseCommand
+from crewsaidarr.commands.utils.helpers import format_command_result
+from crewsaidarr.commands.utils.save_load_manager import SaveLoadManager
 
 
 class LoadCommand(BaseCommand):
@@ -32,7 +32,7 @@ class LoadCommand(BaseCommand):
 
         if not commands_instance:
             # Create a minimal Commands instance if not provided
-            from cecli.commands import Commands
+            from crewsaidarr.commands import Commands
 
             commands_instance = Commands(io, coder)
 

@@ -2,8 +2,8 @@ from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
 
-from cecli.helpers.llms.domains.gemini import gemini_complete
-from cecli.helpers.llms.providers.gemini import GeminiProvider
+from crewsaidarr.helpers.llms.domains.gemini import gemini_complete
+from crewsaidarr.helpers.llms.providers.gemini import GeminiProvider
 
 
 def test_gemini_provider_build_headers():
@@ -54,7 +54,7 @@ async def test_gemini_complete_sends_x_goog_api_key_header():
     mock_make_client = MagicMock()
     mock_make_client.return_value.__aenter__.return_value = mock_client
 
-    with patch("cecli.helpers.llms.domains.gemini.make_client", mock_make_client):
+    with patch("crewsaidarr.helpers.llms.domains.gemini.make_client", mock_make_client):
         resolved = {
             "api_base": "https://generativelanguage.googleapis.com",
             "route": "gemini-2.0-flash",

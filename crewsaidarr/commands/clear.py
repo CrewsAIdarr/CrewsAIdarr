@@ -1,8 +1,8 @@
 from typing import List
 
-from cecli.commands.utils.base_command import BaseCommand
-from cecli.commands.utils.helpers import format_command_result
-from cecli.helpers.observations.service import ObservationService
+from crewsaidarr.commands.utils.base_command import BaseCommand
+from crewsaidarr.commands.utils.helpers import format_command_result
+from crewsaidarr.helpers.observations.service import ObservationService
 
 
 class ClearCommand(BaseCommand):
@@ -13,7 +13,7 @@ class ClearCommand(BaseCommand):
     @classmethod
     async def execute(cls, io, coder, args, **kwargs):
         # Clear chat history using ConversationManager
-        from cecli.helpers.conversation import ConversationService, MessageTag
+        from crewsaidarr.helpers.conversation import ConversationService, MessageTag
 
         ConversationService.get_manager(coder).clear_tag(MessageTag.CUR)
         ConversationService.get_manager(coder).clear_tag(MessageTag.DONE)

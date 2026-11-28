@@ -1,5 +1,5 @@
 """
-Tests for cecli/coders/sub_agent_coder.py — SubAgentCoder.
+Tests for crewsaidarr/coders/sub_agent_coder.py — SubAgentCoder.
 """
 
 from unittest.mock import MagicMock, patch
@@ -10,19 +10,19 @@ class TestSubAgentCoder:
 
     def test_edit_format_is_subagent(self):
         """Class-level edit_format is 'subagent'."""
-        from cecli.coders.sub_agent_coder import SubAgentCoder
+        from crewsaidarr.coders.sub_agent_coder import SubAgentCoder
 
         assert SubAgentCoder.edit_format == "subagent"
 
     def test_prompt_format_is_subagent(self):
         """Class-level prompt_format is 'subagent'."""
-        from cecli.coders.sub_agent_coder import SubAgentCoder
+        from crewsaidarr.coders.sub_agent_coder import SubAgentCoder
 
         assert SubAgentCoder.prompt_format == "subagent"
 
     def test_parent_uuid_extracted_from_kwargs(self):
         """parent_uuid popped from kwargs during init."""
-        from cecli.coders.sub_agent_coder import SubAgentCoder
+        from crewsaidarr.coders.sub_agent_coder import SubAgentCoder
 
         # Create minimal mock - we just test the __init__ behavior
         # by directly testing the extracted kwarg
@@ -32,7 +32,7 @@ class TestSubAgentCoder:
 
     def test_parent_uuid_none_when_omitted(self):
         """When no parent_uuid in kwargs, it defaults based on parent class."""
-        from cecli.coders.sub_agent_coder import SubAgentCoder
+        from crewsaidarr.coders.sub_agent_coder import SubAgentCoder
 
         # __new__ doesn't call __init__, but parent classes may set parent_uuid
         coder = SubAgentCoder.__new__(SubAgentCoder)
@@ -42,7 +42,7 @@ class TestSubAgentCoder:
 
     def test_get_local_tool_schemas_excludes_delegate(self):
         """get_local_tool_schemas() returns all schemas; delegate exclusion happens in get_tool_list()."""
-        from cecli.coders.sub_agent_coder import SubAgentCoder
+        from crewsaidarr.coders.sub_agent_coder import SubAgentCoder
 
         # Mock registry returning tools including delegate
         mock_explore = MagicMock(SCHEMA={"name": "ExploreCode"})
@@ -60,7 +60,7 @@ class TestSubAgentCoder:
         dummy_coder = MagicMock()
         dummy_coder.agent_config = {}
 
-        with patch("cecli.coders.agent_coder.ToolRegistry") as MockReg:
+        with patch("crewsaidarr.coders.agent_coder.ToolRegistry") as MockReg:
             MockReg.get_registered_tools.return_value = list(tool_map.keys())
             MockReg.get_tool.side_effect = lambda name: tool_map[name]
 
@@ -76,12 +76,12 @@ class TestSubAgentCoder:
 
     def test_get_local_tool_schemas_empty_registry(self):
         """Empty registry returns empty list."""
-        from cecli.coders.sub_agent_coder import SubAgentCoder
+        from crewsaidarr.coders.sub_agent_coder import SubAgentCoder
 
         dummy_coder = MagicMock()
         dummy_coder.agent_config = {}
 
-        with patch("cecli.coders.agent_coder.ToolRegistry") as MockReg:
+        with patch("crewsaidarr.coders.agent_coder.ToolRegistry") as MockReg:
             MockReg.get_registered_tools.return_value = []
             schemas = SubAgentCoder.get_local_tool_schemas(dummy_coder)
 
@@ -89,7 +89,7 @@ class TestSubAgentCoder:
 
     def test_get_local_tool_schemas_skips_none_schemas(self):
         """Tools with SCHEMA=None are still returned (hasattr passes)."""
-        from cecli.coders.sub_agent_coder import SubAgentCoder
+        from crewsaidarr.coders.sub_agent_coder import SubAgentCoder
 
         mock_has_schema = MagicMock(SCHEMA={"name": "HasSchema"})
         mock_no_schema = MagicMock(SCHEMA=None)
@@ -102,7 +102,7 @@ class TestSubAgentCoder:
         dummy_coder = MagicMock()
         dummy_coder.agent_config = {}
 
-        with patch("cecli.coders.agent_coder.ToolRegistry") as MockReg:
+        with patch("crewsaidarr.coders.agent_coder.ToolRegistry") as MockReg:
             MockReg.get_registered_tools.return_value = list(tool_map.keys())
             MockReg.get_tool.side_effect = lambda name: tool_map[name]
             schemas = SubAgentCoder.get_local_tool_schemas(dummy_coder)
@@ -113,12 +113,12 @@ class TestSubAgentCoder:
 
     def test_format_chat_chunks_enhanced_calls_services(self):
         """Enhanced context calls ConversationService methods."""
-        from cecli.coders.sub_agent_coder import SubAgentCoder
+        from crewsaidarr.coders.sub_agent_coder import SubAgentCoder
 
         coder = SubAgentCoder.__new__(SubAgentCoder)
         coder.choose_fence = MagicMock()
 
-        with patch("cecli.coders.agent_coder.ConversationService") as MockCS:
+        with patch("crewsaidarr.coders.agent_coder.ConversationService") as MockCS:
             mock_chunks = MagicMock()
             mock_manager = MagicMock()
             MockCS.get_chunks.return_value = mock_chunks

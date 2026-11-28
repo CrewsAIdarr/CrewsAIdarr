@@ -73,7 +73,7 @@ export class OnboardingDialog extends LitElement {
     if (this._step === 'configure') return `Connect ${this._provider?.display_name || 'provider'}`;
     if (this._step === 'copilot') return 'Connect GitHub Copilot';
     if (this._step === 'models') return 'Choose a default model';
-    return 'Set up cecli';
+    return 'Set up crewsaidarr';
   }
 
   _render_step() {
@@ -86,7 +86,7 @@ export class OnboardingDialog extends LitElement {
 
   _render_providers() {
     return html`
-      <p class="modal-hint">Pick a provider. Keys are saved to ~/.cecli/.env; the model goes to conf.yml.</p>
+      <p class="modal-hint">Pick a provider. Keys are saved to ~/.crewsaidarr/.env; the model goes to conf.yml.</p>
       <ul class="registry-modal-list onboarding-list">
         ${this._providers.map(
           (provider) => html`

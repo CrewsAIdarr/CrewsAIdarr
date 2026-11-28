@@ -1,9 +1,9 @@
-"""Textual onboarding wizard for cecli.
+"""Textual onboarding wizard for crewsaidarr.
 
 Runs an inline full-screen picker that lets a user choose a model provider,
 enter the relevant API key(s), and pick a default model. The collected values
-are returned to :func:`cecli.helpers.onboarding.run_onboarding` for
-persistence to ``~/.cecli/.env`` and ``~/.cecli/conf.yml``.
+are returned to :func:`crewsaidarr.helpers.onboarding.run_onboarding` for
+persistence to ``~/.crewsaidarr/.env`` and ``~/.crewsaidarr/conf.yml``.
 """
 
 import os
@@ -333,7 +333,7 @@ def patch_textual_strip_render_with_cache():
     """Monkey-patch Textual's ANSI renderer to ignore background colors.
 
     Applied permanently at import time so the inline onboarding wizard keeps the
-    terminal's own background rather than cecli's dark theme painting over it.
+    terminal's own background rather than crewsaidarr's dark theme painting over it.
     """
 
     def modified_render_ansi(cls, style: Style, color_system: ColorSystem) -> str:

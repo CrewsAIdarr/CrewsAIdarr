@@ -1,6 +1,6 @@
 from typing import List
 
-from cecli.commands.utils.base_command import BaseCommand
+from crewsaidarr.commands.utils.base_command import BaseCommand
 
 
 class ArchitectCommand(BaseCommand):
@@ -21,7 +21,7 @@ class ArchitectCommand(BaseCommand):
         """Get completion options for architect command."""
         # The original completions_architect raises CommandCompletionException
         # This is handled by the completion system
-        from cecli.io import CommandCompletionException
+        from crewsaidarr.io import CommandCompletionException
 
         raise CommandCompletionException()
 

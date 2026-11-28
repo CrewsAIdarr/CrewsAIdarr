@@ -1,6 +1,6 @@
 import pytest
 
-from cecli.commands.utils.base_command import BaseCommand
+from crewsaidarr.commands.utils.base_command import BaseCommand
 
 
 class TestCommandMeta:

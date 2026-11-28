@@ -9,29 +9,29 @@ from pathlib import Path
 
 import pytest
 
-from cecli.helpers.workflows import models
-from cecli.helpers.workflows.config import (
+from crewsaidarr.helpers.workflows import models
+from crewsaidarr.helpers.workflows.config import (
     WORKFLOW_FILENAMES,
     load_workflows,
     resolve_workflow_configs,
     validate_workflow_config,
 )
 
-logger_name = "cecli.helpers.workflows.config"
+logger_name = "crewsaidarr.helpers.workflows.config"
 
 
 @pytest.fixture
 def isolated(tmp_path, monkeypatch):
     """Point HOME and the cwd at empty temp dirs so no real config leaks in."""
     home = tmp_path / "home"
-    (home / ".cecli" / "workflows").mkdir(parents=True)
+    (home / ".crewsaidarr" / "workflows").mkdir(parents=True)
     repo = tmp_path / "repo"
     repo.mkdir()
 
     monkeypatch.setattr(Path, "home", lambda: home)
     monkeypatch.chdir(repo)
 
-    return {"home": home, "repo": repo, "wdir": home / ".cecli" / "workflows"}
+    return {"home": home, "repo": repo, "wdir": home / ".crewsaidarr" / "workflows"}
 
 
 def _home_workflow(wdir: Path, filename: str, text: str) -> Path:
@@ -53,7 +53,7 @@ def _mapping_text(name: str, prompt: str) -> str:
 
 
 def _local_dir_workflow(repo: Path, filename: str, text: str) -> Path:
-    wdir = repo / ".cecli" / "workflows"
+    wdir = repo / ".crewsaidarr" / "workflows"
     wdir.mkdir(parents=True, exist_ok=True)
     path = wdir / filename
     path.write_text(text, encoding="utf-8")
@@ -72,7 +72,7 @@ def _agents_dir_workflow(repo: Path, filename: str, text: str) -> Path:
 
 
 def test_workflow_filenames_cover_both_extensions():
-    assert WORKFLOW_FILENAMES == (".cecli.workflows.yml", ".cecli.workflows.yaml")
+    assert WORKFLOW_FILENAMES == (".crewsaidarr.workflows.yml", ".crewsaidarr.workflows.yaml")
 
 
 def test_single_mapping_file_yields_defaults(isolated):
@@ -132,13 +132,13 @@ def test_home_agents_dir_files_are_loaded(isolated):
     )
 
 
-def test_home_cecli_dir_wins_over_home_agents_dir(isolated):
+def test_home_crewsaidarr_dir_wins_over_home_agents_dir(isolated):
     _home_agents_workflow(isolated["home"], "dup.yml", _mapping_text("dup", "agents"))
-    _home_workflow(isolated["wdir"], "dup.yml", _mapping_text("dup", "cecli"))
+    _home_workflow(isolated["wdir"], "dup.yml", _mapping_text("dup", "crewsaidarr"))
 
     configs = load_workflows()
 
-    assert [wf.tasks[0].prompt for wf in configs] == ["cecli"]
+    assert [wf.tasks[0].prompt for wf in configs] == ["crewsaidarr"]
 
 
 # ── Case 3: hyphen-case keys normalize ──────────────────────────────────────
@@ -508,7 +508,7 @@ def test_local_dir_files_are_loaded(isolated):
 
     assert [wf.name for wf in configs] == ["local-dir"]
     assert configs[0].source_path == str(
-        isolated["repo"] / ".cecli" / "workflows" / "pipelines.yml"
+        isolated["repo"] / ".crewsaidarr" / "workflows" / "pipelines.yml"
     )
 
 
@@ -561,13 +561,13 @@ def test_agents_dir_files_are_loaded(isolated):
     )
 
 
-def test_cecli_dir_wins_over_agents_dir(isolated):
+def test_crewsaidarr_dir_wins_over_agents_dir(isolated):
     _agents_dir_workflow(isolated["repo"], "dup.yml", _mapping_text("dup", "agents"))
-    _local_dir_workflow(isolated["repo"], "dup.yml", _mapping_text("dup", "cecli"))
+    _local_dir_workflow(isolated["repo"], "dup.yml", _mapping_text("dup", "crewsaidarr"))
 
     configs = load_workflows(git_root=isolated["repo"])
 
-    assert [wf.tasks[0].prompt for wf in configs] == ["cecli"]
+    assert [wf.tasks[0].prompt for wf in configs] == ["crewsaidarr"]
 
 
 def test_agents_dir_wins_over_merged_config_and_home(isolated):

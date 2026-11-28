@@ -5,16 +5,16 @@ import shutil
 import subprocess
 from pathlib import Path
 
-from cecli.helpers.file_exclusions import DEFAULT_EXCLUDE_DIRS as SHARED_EXCLUDE_DIRS
-from cecli.helpers.file_exclusions import GREP_EXTRA_EXCLUDE_DIRS
-from cecli.helpers.hashline import strip_hashline
-from cecli.run_cmd import run_cmd_subprocess
-from cecli.tools.utils.base_tool import BaseTool
-from cecli.tools.utils.helpers import ToolError, is_creator_coder, redact_tool_text
-from cecli.tools.utils.output import color_markers, tool_footer, tool_header
-from cecli.tools.utils.responses import ToolResponse
-from cecli.tools.validations import ToolValidations
-from cecli.utils import safe_relpath
+from crewsaidarr.helpers.file_exclusions import DEFAULT_EXCLUDE_DIRS as SHARED_EXCLUDE_DIRS
+from crewsaidarr.helpers.file_exclusions import GREP_EXTRA_EXCLUDE_DIRS
+from crewsaidarr.helpers.hashline import strip_hashline
+from crewsaidarr.run_cmd import run_cmd_subprocess
+from crewsaidarr.tools.utils.base_tool import BaseTool
+from crewsaidarr.tools.utils.helpers import ToolError, is_creator_coder, redact_tool_text
+from crewsaidarr.tools.utils.output import color_markers, tool_footer, tool_header
+from crewsaidarr.tools.utils.responses import ToolResponse
+from crewsaidarr.tools.validations import ToolValidations
+from crewsaidarr.utils import safe_relpath
 
 # Default directories to exclude from search results across various languages.
 # The canonical noise list is shared; grep additionally hides source-like dirs.
@@ -144,10 +144,10 @@ def _grep_supports_pcre(tool_path):
     return supported
 
 
-def _build_exclude_args(tool_name, cmd_args, exclude_cecli=True):
+def _build_exclude_args(tool_name, cmd_args, exclude_crewsaidarr=True):
     """Add exclusion arguments for common build/artifact dirs and history files."""
     for exclude_dir in DEFAULT_EXCLUDE_DIRS:
-        if exclude_dir == ".cecli" and not exclude_cecli:
+        if exclude_dir == ".crewsaidarr" and not exclude_crewsaidarr:
             continue
         if tool_name == "rg":
             cmd_args.extend(["-g", f"!{exclude_dir}"])
@@ -421,7 +421,7 @@ def _extract_file_entries(abs_path, content):
     return entries
 
 
-def _build_powershell_exclude_regex(exclude_dirs=None, exclude_files=None, exclude_cecli=True):
+def _build_powershell_exclude_regex(exclude_dirs=None, exclude_files=None, exclude_crewsaidarr=True):
     """Build a PowerShell -notmatch regex that skips default build/artifact dirs.
 
     Also skips default history files (matched by basename suffix).
@@ -432,7 +432,7 @@ def _build_powershell_exclude_regex(exclude_dirs=None, exclude_files=None, exclu
         exclude_files = DEFAULT_EXCLUDE_FILES
     fragments = []
     for entry in exclude_dirs:
-        if entry == ".cecli" and not exclude_cecli:
+        if entry == ".crewsaidarr" and not exclude_crewsaidarr:
             continue
         # Escape the literal text, then turn * globs into path-segment wildcards.
         frag = re.escape(entry).replace(r"\*", r"[^\\/]*")
@@ -454,7 +454,7 @@ def _build_powershell_search_script(
     context_before,
     context_after,
     count_only,
-    exclude_cecli=True,
+    exclude_crewsaidarr=True,
 ):
     """Build a PowerShell pipeline that mimics rg/ag/grep via Select-String."""
 
@@ -472,7 +472,7 @@ def _build_powershell_search_script(
             name_filter = " -or ".join(f"$_.Name -like {_ps_quote(glob)}" for glob in globs)
             parts.extend(["|", "Where-Object", "{", name_filter, "}"])
 
-    exclude_regex = _build_powershell_exclude_regex(exclude_cecli=exclude_cecli)
+    exclude_regex = _build_powershell_exclude_regex(exclude_crewsaidarr=exclude_crewsaidarr)
     if exclude_regex:
         parts.extend(
             [
@@ -963,7 +963,7 @@ class Tool(BaseTool):
                             context_before=context_before,
                             context_after=context_after,
                             count_only=False,
-                            exclude_cecli=not creator,
+                            exclude_crewsaidarr=not creator,
                         ),
                         tool_path,
                     )
@@ -1006,7 +1006,7 @@ class Tool(BaseTool):
 
                         # Exclusions
                         exclude_args = []
-                        _build_exclude_args(tool_name, exclude_args, exclude_cecli=not creator)
+                        _build_exclude_args(tool_name, exclude_args, exclude_crewsaidarr=not creator)
 
                         null_flag = []
                         if tool_name == "rg":

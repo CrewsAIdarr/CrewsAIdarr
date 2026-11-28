@@ -1,36 +1,36 @@
 ---
 parent: Configuration
 nav_order: 16
-description: Connect cecli to a real browser for automation and JavaScript-rendered pages.
+description: Connect crewsaidarr to a real browser for automation and JavaScript-rendered pages.
 ---
 
 # Browser
 
-cecli can drive a real Chrome or Chromium browser through the
+crewsaidarr can drive a real Chrome or Chromium browser through the
 [browser-harness](https://github.com/browser-use/browser-harness) CLI. This is useful when a page
 needs JavaScript, an existing login, or normal browser interaction. The `/web` command also uses it
 to scrape JavaScript-rendered pages before falling back to plain HTTP.
 
-browser-harness ships with cecli on Python 3.11 and newer. You only need a supported browser
+browser-harness ships with crewsaidarr on Python 3.11 and newer. You only need a supported browser
 installed on the machine. On older Python versions, `/web` falls back to plain HTTP.
 
 ## Quick start
 
-Most users do not need to configure anything. When the agent runs a browser-harness command, cecli
+Most users do not need to configure anything. When the agent runs a browser-harness command, crewsaidarr
 connects to a browser that is already available for automation. If none is found, it launches a
-dedicated Chrome profile at `~/.cecli/browser-profile`. Whenever a live browser is already running,
-cecli exports `BU_CDP_URL` so shell commands and browser-harness can attach to it.
+dedicated Chrome profile at `~/.crewsaidarr/browser-profile`. Whenever a live browser is already running,
+crewsaidarr exports `BU_CDP_URL` so shell commands and browser-harness can attach to it.
 
 To connect to a browser you are already running, start Chrome with remote debugging enabled:
 
 ```bash
-google-chrome --remote-debugging-port=9222 --user-data-dir="$HOME/.cecli/browser-profile"
+google-chrome --remote-debugging-port=9222 --user-data-dir="$HOME/.crewsaidarr/browser-profile"
 ```
 
 You can also open `chrome://inspect/#remote-debugging` and allow remote debugging for the current
 browser instance.
 
-Then tell cecli to use it without launching another browser:
+Then tell crewsaidarr to use it without launching another browser:
 
 ```yaml
 browser:
@@ -44,7 +44,7 @@ Set browser options with the `--browser` command-line option or the top-level `b
 config file. `--browser` accepts a JSON/YAML string or a path to a file:
 
 ```bash
-cecli --browser '{"cdp_url": "http://127.0.0.1:9222", "launch": false}'
+crewsaidarr --browser '{"cdp_url": "http://127.0.0.1:9222", "launch": false}'
 ```
 
 ## Defaults
@@ -52,15 +52,15 @@ cecli --browser '{"cdp_url": "http://127.0.0.1:9222", "launch": false}'
 | Option | Default | Description |
 |--------|---------|-------------|
 | `cdp_url` | not set | Connect to this browser instead of searching for one. |
-| `port` | `9222` | Port used when cecli launches a browser. |
-| `user_data_dir` | `~/.cecli/browser-profile` | Profile directory used for launched browsers. |
+| `port` | `9222` | Port used when crewsaidarr launches a browser. |
+| `user_data_dir` | `~/.crewsaidarr/browser-profile` | Profile directory used for launched browsers. |
 | `launch_command` | auto-detected | Custom browser launch command. |
 | `launch` | `true` | Launch a browser when a browser-harness command needs one. |
 | `headless` | `false` | Run launched browsers without a visible window. The scraper always requests a headless launch. |
 | `launch_timeout` | `10` | Seconds to wait for a launched browser to become ready. |
 | `harness_timeout` | `30` | Seconds allowed for a browser-harness scrape. |
 
-cecli looks for common Chrome, Chromium, Edge, Brave, and Vivaldi installations. It also checks the
+crewsaidarr looks for common Chrome, Chromium, Edge, Brave, and Vivaldi installations. It also checks the
 usual local debugging ports when `cdp_url` is not set.
 
 ## Examples
@@ -70,7 +70,7 @@ usual local debugging ports when `cdp_url` is not set.
 ```yaml
 browser:
   port: 9333
-  user_data_dir: ~/.cecli/browser-profile-work
+  user_data_dir: ~/.crewsaidarr/browser-profile-work
 ```
 
 ### Run launched browsers headless
@@ -99,7 +99,7 @@ browser:
   launch: false
 ```
 
-With `launch: false`, cecli only uses an existing browser. If none is available, browser-harness
+With `launch: false`, crewsaidarr only uses an existing browser. If none is available, browser-harness
 commands fail instead of opening a new window.
 
 ## Scraping

@@ -10,7 +10,7 @@ import json
 import logging
 from typing import Any
 
-from cecli import __version__ as cecli_version
+from crewsaidarr import __version__ as crewsaidarr_version
 
 logger = logging.getLogger(__name__)
 
@@ -68,9 +68,9 @@ def make_initialize_result() -> dict:
             "session": {},
         },
         "info": {
-            "name": "cecli",
-            "title": "CECLI Coding Agent",
-            "version": cecli_version if isinstance(cecli_version, str) else "2.0.0",
+            "name": "crewsaidarr",
+            "title": "CREWSAIDARR Coding Agent",
+            "version": crewsaidarr_version if isinstance(crewsaidarr_version, str) else "2.0.0",
         },
         "authMethods": [],
     }
@@ -104,7 +104,7 @@ def make_state_update(
     stop_reason: str | None = None,
 ) -> dict:
     """Build a ``state_update`` payload (canonical shape lives in ``events``)."""
-    from cecli.helpers.server.acp.events import state_update as _state_update
+    from crewsaidarr.helpers.server.acp.events import state_update as _state_update
 
     return _state_update(state, stop_reason=stop_reason)
 
@@ -258,7 +258,7 @@ async def _handle_session_prompt(
     primary_coder_id: str | None,
 ) -> list[dict]:
     """Handle session/prompt — accept text and route to coder queue."""
-    from cecli.helpers import queues
+    from crewsaidarr.helpers import queues
 
     sid = params.get("sessionId", "") or session_id or primary_coder_id or ""
     prompt_blocks = params.get("prompt", [])
@@ -282,7 +282,7 @@ async def _handle_session_prompt(
     outbound.append(build_response(msg_id, make_session_prompt_response()))
 
     # 2. Send user_message notification
-    from cecli.helpers.server.acp.bridge import make_message_id
+    from crewsaidarr.helpers.server.acp.bridge import make_message_id
 
     user_msg_id = make_message_id("user", sid, str(hash(full_text)))
     outbound.append(
@@ -329,7 +329,7 @@ def _handle_session_resume(msg_id: int | str | None, params: dict) -> list[dict]
 
 def _handle_session_list(msg_id: int | str | None) -> list[dict]:
     """Handle session/list — return active coders as session info."""
-    from cecli.helpers.agents.service import AgentService
+    from crewsaidarr.helpers.agents.service import AgentService
 
     agents = AgentService.get_all_agents()
     sessions = []

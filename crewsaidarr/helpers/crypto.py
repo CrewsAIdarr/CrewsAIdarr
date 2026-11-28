@@ -1,4 +1,4 @@
-"""Simplified AES-256-GCM encryption for cecli session files.
+"""Simplified AES-256-GCM encryption for crewsaidarr session files.
 
 Key improvements over PR #533's session_crypto.py:
   1. Raw binary format instead of base64-encoded payloads
@@ -14,8 +14,8 @@ import os
 from pathlib import Path
 from typing import Any
 
-MAGIC = b"CECLI_ENCRYPTED_SESSION_v1\n"
-KEY_ENV = "CECLI_SESSION_KEY"
+MAGIC = b"CREWSAIDARR_ENCRYPTED_SESSION_v1\n"
+KEY_ENV = "CREWSAIDARR_SESSION_KEY"
 KEY_BYTES = 32
 
 
@@ -29,7 +29,7 @@ def is_encrypted_payload(data: bytes) -> bool:
 
 
 def resolve_key(*, key_file: str | Path | None = None) -> bytes | None:
-    """Load a 32-byte key from CECLI_SESSION_KEY (urlsafe base64) or a key file.
+    """Load a 32-byte key from CREWSAIDARR_SESSION_KEY (urlsafe base64) or a key file.
 
     Returns None when no key is configured or the value is invalid.
     """
@@ -66,7 +66,7 @@ def _decode_key_b64(text: str) -> bytes | None:
 def encrypt_session_dict(session_data: dict[str, Any], key: bytes) -> bytes:
     """Encrypt *session_data* and return bytes ready to write to disk.
 
-    Format: CECLI_ENCRYPTED_SESSION_v1\n || 12-byte nonce || AES-256-GCM ciphertext
+    Format: CREWSAIDARR_ENCRYPTED_SESSION_v1\n || 12-byte nonce || AES-256-GCM ciphertext
     """
     if len(key) != KEY_BYTES:
         raise SessionCryptoError(f"Session key must be {KEY_BYTES} bytes.")

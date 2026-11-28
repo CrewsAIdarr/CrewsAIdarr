@@ -1,4 +1,4 @@
-"""Utility functions for cecli."""
+"""Utility functions for crewsaidarr."""
 
 from .similarity import cosine_similarity, create_bigram_vector, normalize_vector
 

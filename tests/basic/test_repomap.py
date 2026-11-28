@@ -5,10 +5,10 @@ from pathlib import Path
 import git
 import pytest
 
-from cecli.dump import dump  # noqa: F401
-from cecli.io import InputOutput
-from cecli.repomap import RepoMap, _is_excluded_rel_path
-from cecli.utils import GitTemporaryDirectory, IgnorantTemporaryDirectory
+from crewsaidarr.dump import dump  # noqa: F401
+from crewsaidarr.io import InputOutput
+from crewsaidarr.repomap import RepoMap, _is_excluded_rel_path
+from crewsaidarr.utils import GitTemporaryDirectory, IgnorantTemporaryDirectory
 
 
 class TestRepoMap:

@@ -2,21 +2,21 @@ import os
 import re
 import time
 
-from cecli.commands.utils.helpers import (
+from crewsaidarr.commands.utils.helpers import (
     is_server_globally_excluded,
     iter_all_coders,
     update_server_registration,
 )
-from cecli.decoding import safe_open
-from cecli.tools.utils.base_tool import BaseTool
-from cecli.tools.utils.helpers import (
+from crewsaidarr.decoding import safe_open
+from crewsaidarr.tools.utils.base_tool import BaseTool
+from crewsaidarr.tools.utils.helpers import (
     ToolError,
     enforce_path_within_root,
     parse_arg_as_list,
 )
-from cecli.tools.utils.output import color_markers, tool_footer, tool_header
-from cecli.tools.utils.responses import ToolResponse
-from cecli.tools.validations import ToolValidations
+from crewsaidarr.tools.utils.output import color_markers, tool_footer, tool_header
+from crewsaidarr.tools.utils.responses import ToolResponse
+from crewsaidarr.tools.validations import ToolValidations
 
 
 class Tool(BaseTool):
@@ -331,7 +331,7 @@ class Tool(BaseTool):
     @classmethod
     def _remove(cls, coder, file_path):
         """Remove a file from the coder's context."""
-        from cecli.helpers.conversation import ConversationService
+        from crewsaidarr.helpers.conversation import ConversationService
 
         try:
             abs_path = cls._resolve_file_path(coder, file_path)

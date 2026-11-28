@@ -1,6 +1,6 @@
 """``/workflows show`` — dump a workflow definition."""
 
-from cecli.commands.workflow_helpers.common import require
+from crewsaidarr.commands.workflow_helpers.common import require
 
 
 def cmd_show(io, coder, name) -> None:

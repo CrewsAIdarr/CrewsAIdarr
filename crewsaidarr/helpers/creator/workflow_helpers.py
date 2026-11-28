@@ -4,7 +4,7 @@ from pathlib import Path
 
 import yaml
 
-from cecli.helpers.creator import config_helpers
+from crewsaidarr.helpers.creator import config_helpers
 
 
 def build_workflow_fragment(coder, scope_dir, name, config, content) -> tuple:

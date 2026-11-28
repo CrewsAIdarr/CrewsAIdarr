@@ -24,7 +24,7 @@ from browser_bridge import BrowserBridge  # noqa: E402
 
 
 async def main() -> int:
-    with tempfile.TemporaryDirectory(prefix="cecli-browser-smoke-") as profile:
+    with tempfile.TemporaryDirectory(prefix="crewsaidarr-browser-smoke-") as profile:
         bridge = BrowserBridge(profile=profile, port=9351)
         try:
             state = await bridge.start()
@@ -35,7 +35,7 @@ async def main() -> int:
 
             queue = bridge.subscribe()
             state = await bridge.open(
-                "data:text/html,<title>Smoke</title><h1>cecli browser smoke</h1>"
+                "data:text/html,<title>Smoke</title><h1>crewsaidarr browser smoke</h1>"
             )
             print(f"opened {state['url']} title={state['title']!r}")
 
@@ -55,7 +55,7 @@ async def main() -> int:
             await bridge.set_viewport(800, 600, 1.0)
             await bridge.send_input({"kind": "mouse", "type": "mousePressed", "x": 20, "y": 20})
             await bridge.send_input({"kind": "mouse", "type": "mouseReleased", "x": 20, "y": 20})
-            await bridge.send_input({"kind": "text", "text": "cecli"})
+            await bridge.send_input({"kind": "text", "text": "crewsaidarr"})
             await bridge.send_input({"kind": "key", "type": "keyDown", "key": "Enter"})
             await bridge.action("reload")
             print("viewport, input and reload commands accepted")

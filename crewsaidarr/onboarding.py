@@ -8,10 +8,10 @@ from urllib.parse import parse_qs, urlparse
 
 import requests
 
-from cecli import urls
-from cecli.decoding import safe_open
-from cecli.io import InputOutput
-from cecli.mcp import find_available_port, generate_pkce_codes
+from crewsaidarr import urls
+from crewsaidarr.decoding import safe_open
+from crewsaidarr.io import InputOutput
+from crewsaidarr.mcp import find_available_port, generate_pkce_codes
 
 
 def check_openrouter_tier(api_key):
@@ -104,7 +104,7 @@ async def select_default_model(args, io):
     Returns:
         The name of the selected model, or None if no suitable default is found.
     """
-    from cecli.helpers.onboarding import run_onboarding
+    from crewsaidarr.helpers.onboarding import run_onboarding
 
     configure_provider = getattr(args, "configure_provider", False)
     onboarded = False
@@ -174,7 +174,7 @@ def start_openrouter_oauth_flow(io):
         io.tool_error("Could not find an available port between 8484 and 8584.")
         io.tool_error("Please ensure a port in this range is free, or configure manually.")
         return None
-    callback_url = f"http://localhost:{port}/callback/cecli"
+    callback_url = f"http://localhost:{port}/callback/crewsaidarr"
     auth_code = None
     server_error = None
     server_started = threading.Event()
@@ -184,7 +184,7 @@ def start_openrouter_oauth_flow(io):
         def do_GET(self):
             nonlocal auth_code, server_error  # noqa
             parsed_path = urlparse(self.path)
-            if parsed_path.path == "/callback/cecli":
+            if parsed_path.path == "/callback/crewsaidarr":
                 query_params = parse_qs(parsed_path.query)
                 if "code" in query_params:
                     auth_code = query_params["code"][0]
@@ -192,7 +192,7 @@ def start_openrouter_oauth_flow(io):
                     self.send_header("Content-type", "text/html")
                     self.end_headers()
                     self.wfile.write(
-                        b"<html><body><h1>Success!</h1><p>cecli has received the authentication"
+                        b"<html><body><h1>Success!</h1><p>crewsaidarr has received the authentication"
                         b" code. You can close this browser tab.</p></body></html>"
                     )
                     shutdown_server.set()
@@ -244,7 +244,7 @@ def start_openrouter_oauth_flow(io):
         "code_challenge_method": "S256",
     }
     auth_url = f"{auth_url_base}?{'&'.join(f'{k}={v}' for k, v in auth_params.items())}"
-    io.tool_output("\nPlease open this URL in your browser to connect cecli with OpenRouter:")
+    io.tool_output("\nPlease open this URL in your browser to connect crewsaidarr with OpenRouter:")
     io.tool_output()
     print(auth_url)
     MINUTES = 5
@@ -275,12 +275,12 @@ def start_openrouter_oauth_flow(io):
     if api_key:
         os.environ["OPENROUTER_API_KEY"] = api_key
         try:
-            config_dir = os.path.expanduser("~/.cecli")
+            config_dir = os.path.expanduser("~/.crewsaidarr")
             os.makedirs(config_dir, exist_ok=True)
             key_file = os.path.join(config_dir, "oauth-keys.env")
             with safe_open(key_file, "a") as f:
                 f.write(f'OPENROUTER_API_KEY="{api_key}"\n')
-            io.tool_warning("cecli will load the OpenRouter key automatically in future sessions.")
+            io.tool_warning("crewsaidarr will load the OpenRouter key automatically in future sessions.")
             io.tool_output()
             return api_key
         except Exception as e:

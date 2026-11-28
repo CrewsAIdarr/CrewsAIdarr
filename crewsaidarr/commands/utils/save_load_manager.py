@@ -2,7 +2,7 @@ import os
 from pathlib import Path
 from typing import List
 
-from cecli.decoding import safe_open
+from crewsaidarr.decoding import safe_open
 
 
 class SaveLoadManager:
@@ -14,7 +14,7 @@ class SaveLoadManager:
 
     def get_saves_directory(self) -> Path:
         """Get the saves directory, creating it if necessary."""
-        saves_dir = Path(self.coder.abs_root_path(".cecli/saves"))
+        saves_dir = Path(self.coder.abs_root_path(".crewsaidarr/saves"))
         os.makedirs(saves_dir, exist_ok=True)
         return saves_dir
 
@@ -22,7 +22,7 @@ class SaveLoadManager:
         """Resolve a filename to an absolute path, using saves directory if needed."""
         filepath = Path(filename)
 
-        # If it's a simple filename (no directory separators), save to .cecli/saves/
+        # If it's a simple filename (no directory separators), save to .crewsaidarr/saves/
         if not filepath.is_absolute() and str(filepath) == filepath.name:
             saves_dir = self.get_saves_directory()
             filepath = saves_dir / filepath

@@ -1,6 +1,6 @@
 """Subcommand helper for ``/sessions save``."""
 
-from cecli.commands.utils.helpers import format_command_result
+from crewsaidarr.commands.utils.helpers import format_command_result
 
 
 def cmd_save(io, coder, args):
@@ -9,7 +9,7 @@ def cmd_save(io, coder, args):
         io.tool_error("Please provide a session name to save.")
         return format_command_result(io, "save-session", "No session name provided")
 
-    from cecli.helpers import sessions
+    from crewsaidarr.helpers import sessions
 
     session_manager = sessions.SessionManager(coder, io)
     session_manager.save_session(args.strip())

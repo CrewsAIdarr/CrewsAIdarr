@@ -2,7 +2,7 @@ import os
 
 import pytest
 
-from cecli.special import filter_important_files, is_important
+from crewsaidarr.special import filter_important_files, is_important
 
 
 def test_is_important():

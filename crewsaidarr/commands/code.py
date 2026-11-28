@@ -1,6 +1,6 @@
 from typing import List
 
-from cecli.commands.utils.base_command import BaseCommand
+from crewsaidarr.commands.utils.base_command import BaseCommand
 
 
 class CodeCommand(BaseCommand):
@@ -24,7 +24,7 @@ class CodeCommand(BaseCommand):
         """Get completion options for code command."""
         # The original completions_code raises CommandCompletionException
         # This is handled by the completion system
-        from cecli.io import CommandCompletionException
+        from crewsaidarr.io import CommandCompletionException
 
         raise CommandCompletionException()
 

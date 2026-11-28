@@ -1,4 +1,4 @@
-"""Output widget for cecli TUI using Textual's RichLog widget."""
+"""Output widget for crewsaidarr TUI using Textual's RichLog widget."""
 
 import re
 import textwrap

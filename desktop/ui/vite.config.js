@@ -10,7 +10,7 @@ import { build_hash_path, source_hash } from './build-hash.mjs';
 const ui_root = dirname(fileURLToPath(import.meta.url));
 
 const stable_asset_plugin = {
-  name: 'cecli-stable-assets',
+  name: 'crewsaidarr-stable-assets',
   apply: 'build',
   enforce: 'post',
   transformIndexHtml(html) {
@@ -20,7 +20,7 @@ const stable_asset_plugin = {
 };
 
 const build_hash = {
-  name: 'cecli-build-hash',
+  name: 'crewsaidarr-build-hash',
   apply: 'build',
   writeBundle() {
     writeFileSync(build_hash_path(ui_root), `${source_hash(ui_root)}\n`);

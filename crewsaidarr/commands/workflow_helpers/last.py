@@ -1,11 +1,11 @@
 """``/workflows last`` — summarize the most recent run of a workflow."""
 
-from cecli.commands.workflow_helpers.common import find, recent_run
+from crewsaidarr.commands.workflow_helpers.common import find, recent_run
 
 
 async def cmd_last(io, coder, name) -> None:
     """Summarize the most recent run of a workflow (DB row, else run log)."""
-    from cecli.helpers.workflows import logs
+    from crewsaidarr.helpers.workflows import logs
 
     if not name:
         io.tool_error("Usage: /workflows last <name>")

@@ -2,8 +2,8 @@ import asyncio
 import weakref
 from datetime import datetime
 
-from cecli.helpers.conversation.service import ConversationService
-from cecli.helpers.coroutines import fire_and_forget
+from crewsaidarr.helpers.conversation.service import ConversationService
+from crewsaidarr.helpers.coroutines import fire_and_forget
 
 
 class ObservationService:

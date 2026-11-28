@@ -15,8 +15,8 @@ import tempfile
 
 from rich.console import Console
 
-from cecli.decoding import safe_open
-from cecli.dump import dump  # noqa
+from crewsaidarr.decoding import safe_open
+from crewsaidarr.dump import dump  # noqa
 
 DEFAULT_EDITOR_NIX = "vi"
 DEFAULT_EDITOR_OS_X = "vim"

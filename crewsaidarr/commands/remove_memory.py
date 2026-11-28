@@ -8,8 +8,8 @@ accepted (spaces, commas, semicolons, etc.) — and forwards them to the
 import re
 from typing import List
 
-from cecli.commands.utils.base_command import BaseCommand
-from cecli.commands.utils.helpers import format_command_result
+from crewsaidarr.commands.utils.base_command import BaseCommand
+from crewsaidarr.commands.utils.helpers import format_command_result
 
 
 class RemoveMemoryCommand(BaseCommand):
@@ -28,7 +28,7 @@ class RemoveMemoryCommand(BaseCommand):
         treated as a fact id and forwarded to ``remove_facts`` for
         deletion from the database.
         """
-        from cecli.helpers.memory.utils import remove_facts
+        from crewsaidarr.helpers.memory.utils import remove_facts
 
         id_facts = [int(m) for m in re.findall(r"\d+", args)]
 

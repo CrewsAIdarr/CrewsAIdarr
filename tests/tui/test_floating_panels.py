@@ -7,13 +7,13 @@ from textual.binding import Binding
 from textual.containers import Horizontal, Vertical, VerticalScroll
 from textual.widgets import Input, Static
 
-from cecli.tui.widgets.floating_panels import (
+from crewsaidarr.tui.widgets.floating_panels import (
     FloatingPanels,
     StatusColumn,
     StatusItem,
     StatusItemClicked,
 )
-from cecli.tui.widgets.input_container import InputContainer
+from crewsaidarr.tui.widgets.input_container import InputContainer
 
 
 class FakeSkill:
@@ -223,11 +223,11 @@ def test_floating_panels_layout_scroll_and_toggle():
     )
     with (
         patch(
-            "cecli.helpers.agents.service.AgentService.get_instance",
+            "crewsaidarr.helpers.agents.service.AgentService.get_instance",
             return_value=agent_service,
         ),
         patch(
-            "cecli.helpers.agents.service.AgentService.get_registry",
+            "crewsaidarr.helpers.agents.service.AgentService.get_registry",
             return_value={"tester": None, "worker": None, "wf:demo": None},
         ),
     ):
@@ -235,7 +235,7 @@ def test_floating_panels_layout_scroll_and_toggle():
 
 
 def test_floating_panels_key_registration():
-    from cecli.tui.app import TUI
+    from crewsaidarr.tui.app import TUI
 
     tui = object.__new__(TUI)
     tui.args = SimpleNamespace(tui_config=None)

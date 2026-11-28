@@ -1,6 +1,6 @@
 """``/workflows list`` — show every loaded workflow."""
 
-from cecli.commands.workflow_helpers.common import job_rows, workflows
+from crewsaidarr.commands.workflow_helpers.common import job_rows, workflows
 
 
 async def cmd_list(io, coder) -> None:
@@ -9,7 +9,7 @@ async def cmd_list(io, coder) -> None:
     if not loaded:
         io.tool_output("No workflows are loaded.")
         io.tool_output(
-            "Add YAML files to ~/.cecli/workflows/ or a 'workflows:' config"
+            "Add YAML files to ~/.crewsaidarr/workflows/ or a 'workflows:' config"
             " section, then run /workflows reload."
         )
         return

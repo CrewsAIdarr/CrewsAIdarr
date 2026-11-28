@@ -1,7 +1,7 @@
 """
 Registry for tool discovery and management.
 
-Similar to the command registry in cecli/commands/utils/registry.py,
+Similar to the command registry in crewsaidarr/commands/utils/registry.py,
 this provides centralized tool registration, discovery, and filtering
 based on agent configuration.
 """
@@ -11,8 +11,8 @@ import traceback
 from pathlib import Path
 from typing import Dict, List, Optional, Set, Type
 
-from cecli.helpers import plugin_manager
-from cecli.tools import TOOL_MODULES
+from crewsaidarr.helpers import plugin_manager
+from crewsaidarr.tools import TOOL_MODULES
 
 
 class ToolRegistry:
@@ -103,9 +103,9 @@ class ToolRegistry:
         # in the user's home and the local default under the given root. The
         # global default is scanned first, the local default next so it takes
         # precedence, and any explicitly configured tools_paths last.
-        default_tools_dirs = [Path.home() / ".cecli" / "tools"]
+        default_tools_dirs = [Path.home() / ".crewsaidarr" / "tools"]
         if base is not None:
-            default_tools_dirs.append(base / ".cecli" / "tools")
+            default_tools_dirs.append(base / ".crewsaidarr" / "tools")
         tools_paths = [str(p) for p in default_tools_dirs] + list(tools_paths)
 
         # Repo-supplied tools are unsigned arbitrary Python executed at
@@ -113,7 +113,7 @@ class ToolRegistry:
         # explicitly opts in with agent_config["allow_repo_custom_tools"];
         # the home dir and explicitly configured tools_paths are user-owned
         # and keep loading as before.
-        repo_tools_dir = str((base / ".cecli" / "tools").resolve()) if base is not None else None
+        repo_tools_dir = str((base / ".crewsaidarr" / "tools").resolve()) if base is not None else None
         allow_repo_tools = bool(agent_config.get("allow_repo_custom_tools", False))
         filtered_tools_paths = []
         for tool_path in tools_paths:

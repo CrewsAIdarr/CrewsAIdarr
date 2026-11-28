@@ -1,10 +1,10 @@
-"""Input widget for cecli TUI."""
+"""Input widget for crewsaidarr TUI."""
 
 from prompt_toolkit.history import FileHistory
 from textual.message import Message
 from textual.widgets import TextArea
 
-from cecli.helpers.completion import find_at_mention
+from crewsaidarr.helpers.completion import find_at_mention
 
 
 class InputArea(TextArea):

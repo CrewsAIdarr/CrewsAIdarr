@@ -7,10 +7,10 @@ nav_order: 200
 
 To work with Anthropic's models, you need to provide your [Anthropic API key](https://docs.anthropic.com/claude/reference/getting-started-with-the-api) either in the `ANTHROPIC_API_KEY` environment variable or via the `--anthropic-api-key` command line switch.
 
-First, install cecli:
+First, install crewsaidarr:
 
 ```bash
-uv tool install cecli-dev
+uv tool install crewsaidarr
 ```
 
 Then configure your API keys:
@@ -20,28 +20,28 @@ export ANTHROPIC_API_KEY=<key> # Mac/Linux
 setx   ANTHROPIC_API_KEY <key> # Windows, restart shell after setx
 ```
 
-Start working with cecli and Anthropic on your codebase:
+Start working with crewsaidarr and Anthropic on your codebase:
 
 ```bash
 # Change directory into your codebase
 cd /to/your/project
 
-# cecli uses Claude 3.7 Sonnet by default
-cecli
+# crewsaidarr uses Claude 3.7 Sonnet by default
+crewsaidarr
 
 # List models available from Anthropic
-cecli --list-models anthropic/
+crewsaidarr --list-models anthropic/
 ```
 
 > **Tip:** Anthropic has very low rate limits. You can access all the Anthropic models via [OpenRouter](openrouter.md) or [Google Vertex AI](vertex.md) with more generous rate limits.
 
-You can use `cecli --model <model-name>` to use any other Anthropic model. For example, if you want to use a specific version of Opus you could do `cecli --model claude-3-opus-20240229`.
+You can use `crewsaidarr --model <model-name>` to use any other Anthropic model. For example, if you want to use a specific version of Opus you could do `crewsaidarr --model claude-3-opus-20240229`.
 
 ## Thinking tokens
 
-Cecli can work with Sonnet 3.7's new thinking tokens, but does not ask Sonnet to use thinking tokens by default.
+Crewsaidarr can work with Sonnet 3.7's new thinking tokens, but does not ask Sonnet to use thinking tokens by default.
 
-Enabling thinking currently requires manual configuration. You need to add the following to your `.cecli.model.settings.yml` [model settings file](../config/adv-model-settings.html#advanced-model-settings-model-settings). Adjust the `budget_tokens` value to change the target number of thinking tokens.
+Enabling thinking currently requires manual configuration. You need to add the following to your `.crewsaidarr.model.settings.yml` [model settings file](../config/adv-model-settings.html#advanced-model-settings-model-settings). Adjust the `budget_tokens` value to change the target number of thinking tokens.
 
 ```yaml
 - name: anthropic/claude-3-7-sonnet-20250219

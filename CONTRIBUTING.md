@@ -23,8 +23,8 @@ ensure that your contributions can be integrated smoothly.
 
 ```bash
 # Clone the repository
-git clone https://github.com/cecli-dev/cecli.git
-cd cecli
+git clone https://github.com/CrewsAIdarr/CrewsAIdarr.git
+cd crewsaidarr
 
 # Make a venv
 python3 -m venv venv
@@ -41,7 +41,7 @@ uv pip install --native-tls pre-commit
 pre-commit install
 
 # Run Program
-cecli
+crewsaidarr
 
 # OR! (legacy)
 aider-ce
@@ -57,7 +57,7 @@ docker build -t aider-ce -f docker/Dockerfile .
 
 # OR!
 
-docker build -t cecli -f docker/Dockerfile .
+docker build -t crewsaidarr -f docker/Dockerfile .
 ```
 
 ## Coding Standards
@@ -68,12 +68,12 @@ In order for your PR to be accepted it must:
 2. Comply with project coding standards (including running the pre-commit formatting hooks)
 3. Include test coverage
 4. Update relevant user-facing documentation:
-   - Primary documentation will live in `cecli/website/docs/config/`
+   - Primary documentation will live in `crewsaidarr/website/docs/config/`
    - Check new cli arguments with the output of `/help` and `--help`
 
 ### Python Compatibility
 
-Cecli supports Python versions 3.10, 3.11, 3.12, 3.13, and 3.14. When contributing code, ensure compatibility with these supported Python versions.
+Crewsaidarr supports Python versions 3.10, 3.11, 3.12, 3.13, and 3.14. When contributing code, ensure compatibility with these supported Python versions.
 
 ### Code Style
 
@@ -105,7 +105,7 @@ The project uses GitHub Actions for continuous integration. The testing workflow
 - `.github/workflows/ubuntu-tests.yml`: Runs tests on Ubuntu for Python versions 3.9 through 3.12.
 - `.github/workflows/windows-tests.yml`: Runs that on Windows
 
-These workflows are triggered on push and pull request events to the `main` branch, ignoring changes to the `cecli/website/**` and `README.md` files.
+These workflows are triggered on push and pull request events to the `main` branch, ignoring changes to the `crewsaidarr/website/**` and `README.md` files.
 
 #### Docker Build and Test
 
@@ -145,7 +145,7 @@ You can also pass one argument to `pip-compile.sh`, which will flow through to `
 The project's documentation is built with [docmd](https://docmd.io) and hosted on GitHub Pages. To build the documentation locally, follow these steps:
 
 1. Install Node.js 18 or newer (the build uses `npx`).
-2. Navigate to the `cecli/website` directory.
+2. Navigate to the `crewsaidarr/website` directory.
 3. Install the required npm dependencies:
    ```
    npm install
@@ -163,6 +163,6 @@ The project's documentation is built with [docmd](https://docmd.io) and hosted o
    npm run dev
    ```
 
-Built documentation is written to `cecli/website/_site` by `scripts/docmd_build.sh` (docs land in `_site/docs`, the homepage in `_site/index.html`).
+Built documentation is written to `crewsaidarr/website/_site` by `scripts/docmd_build.sh` (docs land in `_site/docs`, the homepage in `_site/index.html`).
 
-The built documentation will be available in the `cecli/website/_site` directory.
+The built documentation will be available in the `crewsaidarr/website/_site` directory.

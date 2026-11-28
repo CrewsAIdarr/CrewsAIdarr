@@ -16,8 +16,8 @@ import logging
 import random
 from typing import Any, Dict, Mapping, Optional
 
-from cecli.helpers.system_one.config import SystemOneConfig, get_config
-from cecli.helpers.system_one.types import (
+from crewsaidarr.helpers.system_one.config import SystemOneConfig, get_config
+from crewsaidarr.helpers.system_one.types import (
     SystemOneResponse,
     build_payload,
     parse_response,
@@ -80,7 +80,7 @@ class SystemOneClient:
         return await self._post(dict(payload))
 
     async def _post(self, payload: Dict[str, Any]) -> Dict[str, Any]:
-        from cecli.http import httpx
+        from crewsaidarr.http import httpx
 
         headers = self.config.build_headers()
         url = self.config.endpoint_url

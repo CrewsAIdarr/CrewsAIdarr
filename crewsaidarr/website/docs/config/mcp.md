@@ -6,11 +6,11 @@ description: Configure Model Context Protocol (MCP) servers for enhanced AI capa
 
 # Model Context Protocol (MCP)
 
-Model Context Protocol (MCP) servers extend cecli's capabilities by providing additional tools and functionality to the AI models. MCP servers can add features like git operations, context retrieval, and other specialized tools.
+Model Context Protocol (MCP) servers extend crewsaidarr's capabilities by providing additional tools and functionality to the AI models. MCP servers can add features like git operations, context retrieval, and other specialized tools.
 
 ## Configuring MCP Servers
 
-Cecli supports configuring MCP servers using the MCP Server Configuration schema. Please see the [Model Context Protocol documentation](https://modelcontextprotocol.io/introduction) for more information.
+Crewsaidarr supports configuring MCP servers using the MCP Server Configuration schema. Please see the [Model Context Protocol documentation](https://modelcontextprotocol.io/introduction) for more information.
 
 ### Keepalive Mechanism
 
@@ -32,13 +32,13 @@ mcp-servers:
 
 ### Request Timeout
 
-`timeout`: (Optional) The per-request timeout in **seconds** for a server's connection handshake and subsequent requests. This keeps a server that accepts a connection but never responds from blocking cecli indefinitely at startup.
+`timeout`: (Optional) The per-request timeout in **seconds** for a server's connection handshake and subsequent requests. This keeps a server that accepts a connection but never responds from blocking crewsaidarr indefinitely at startup.
 
 - `timeout`: (Optional) A positive number of seconds.
   - If not provided, it defaults to **120** seconds (2 minutes) — generous enough for slow first-run bootstraps while still bounding a server that never responds.
   - It bounds the `initialize` handshake, the initial tool listing (`list_tools`), and later requests made on that server's session.
 
-A server that stays silent past its timeout is marked as failed to connect (it is retried up to **3** times) instead of hanging cecli, so increase `timeout` for servers that legitimately take a while to start — for example a first-run `uvx`/`npx` download or a Docker image pull.
+A server that stays silent past its timeout is marked as failed to connect (it is retried up to **3** times) instead of hanging crewsaidarr, so increase `timeout` for servers that legitimately take a while to start — for example a first-run `uvx`/`npx` download or a Docker image pull.
 
 Example with a longer timeout:
 
@@ -61,15 +61,15 @@ mcp-servers:
       timeout: 300 # Allow extra time for a first-run build
 ```
 
-You have two ways of sharing your MCP server configuration with cecli.
+You have two ways of sharing your MCP server configuration with crewsaidarr.
 
 
 
-> Today, CECLI/Cecli supports connecting to MCP servers using stdio, http, and sse transports.
+> Today, CREWSAIDARR/Crewsaidarr supports connecting to MCP servers using stdio, http, and sse transports.
 
 ### Config Files
 
-You can configure MCP servers in your `.cecli.conf.yml` file using either JSON or YAML format:
+You can configure MCP servers in your `.crewsaidarr.conf.yml` file using either JSON or YAML format:
 
 #### JSON Configuration
 
@@ -104,9 +104,9 @@ Or specify a configuration file:
 mcp-servers-file: /path/to/mcp.json
 ```
 
-These options are configurable in any of cecli's config file formats.
+These options are configurable in any of crewsaidarr's config file formats.
 
-Also, you are able to say if you would like an mcp enabled/disabled in the config itself via `"enabled"` key. By default MCP servers are enabled, so you MUST explicitly disable them in the config if you don't wish for them to be included when cecli starts up.
+Also, you are able to say if you would like an mcp enabled/disabled in the config itself via `"enabled"` key. By default MCP servers are enabled, so you MUST explicitly disable them in the config if you don't wish for them to be included when crewsaidarr starts up.
 
 ### Flags
 
@@ -115,13 +115,13 @@ You can specify MCP servers directly on the command line using the `--mcp-server
 #### Using a JSON String
 
 ```bash
-cecli --mcp-servers '{"mcpServers":{"git":{"transport":"http","url":"http://localhost:8000"}}}'
+crewsaidarr --mcp-servers '{"mcpServers":{"git":{"transport":"http","url":"http://localhost:8000"}}}'
 ```
 
 #### Using a YAML String
 
 ```bash
-cecli --mcp-servers 'mcpServers:
+crewsaidarr --mcp-servers 'mcpServers:
   context7:
     transport: http
     url: https://mcp.context7.com/mcp
@@ -135,7 +135,7 @@ cecli --mcp-servers 'mcpServers:
 Alternatively, you can store your MCP server configurations in a JSON or YAML file and reference it with the `--mcp-servers-file` option:
 
 ```bash
-cecli --mcp-servers-file mcp.json
+crewsaidarr --mcp-servers-file mcp.json
 ```
 
 #### Specifying the transport
@@ -143,7 +143,7 @@ cecli --mcp-servers-file mcp.json
 You can use the `--mcp-transport` flag to specify the transport for all configured MCP servers that do not have a transport specified.
 
 ```bash
-cecli --mcp-transport http
+crewsaidarr --mcp-transport http
 ```
 
 ### Environment Variables
@@ -151,13 +151,13 @@ cecli --mcp-transport http
 You can also configure MCP servers using environment variables in your `.env` file using JSON or YAML format:
 
 ```
-CECLI_MCP_SERVERS={"mcpServers":{"git":{"transport": "stdio", "command":"uvx","args":["mcp-server-git"]}}}
+CREWSAIDARR_MCP_SERVERS={"mcpServers":{"git":{"transport": "stdio", "command":"uvx","args":["mcp-server-git"]}}}
 ```
 
 Or specify a configuration file:
 
 ```
-CECLI_MCP_SERVERS_FILE=/path/to/mcp.json
+CREWSAIDARR_MCP_SERVERS_FILE=/path/to/mcp.json
 ```
 
 ## Troubleshooting
@@ -172,7 +172,7 @@ For more information about specific MCP servers and their capabilities, refer to
 
 ## Common MCP Servers
 
-Here are some commonly used MCP servers that can enhance cecli's capabilities:
+Here are some commonly used MCP servers that can enhance crewsaidarr's capabilities:
 
 ### Chrome DevTools
 
@@ -264,7 +264,7 @@ You.com MCP provides live web and news search with LLM-ready results, useful whe
 
 **Free tier — no account, no API key.** The `?profile=free` endpoint used in the configuration below is limited to 100 queries per day (rate limited per IP) and exposes the `you-search` tool only.
 
-**Paid tier.** An [API key](https://you.com/platform?utm_source=cecli-dev-cecli&utm_medium=oss_integration&utm_campaign=2026-07-oss-integrations&utm_content=docs) raises the rate limit and unlocks the remaining tools: `you-contents` (page content extraction), `you-research` (cited multi-source research), `you-finance`, `you-discover`, and `you-balance`. Usage beyond the free allowance is pay-as-you-go — see [pricing](https://you.com/pricing?utm_source=cecli-dev-cecli&utm_medium=oss_integration&utm_campaign=2026-07-oss-integrations&utm_content=docs) and the [MCP server docs](https://you.com/docs/build-with-agents/mcp-server?utm_source=cecli-dev-cecli&utm_medium=oss_integration&utm_campaign=2026-07-oss-integrations&utm_content=docs).
+**Paid tier.** An [API key](https://you.com/platform?utm_source=crewsaidarr-crewsaidarr&utm_medium=oss_integration&utm_campaign=2026-07-oss-integrations&utm_content=docs) raises the rate limit and unlocks the remaining tools: `you-contents` (page content extraction), `you-research` (cited multi-source research), `you-finance`, `you-discover`, and `you-balance`. Usage beyond the free allowance is pay-as-you-go — see [pricing](https://you.com/pricing?utm_source=crewsaidarr-crewsaidarr&utm_medium=oss_integration&utm_campaign=2026-07-oss-integrations&utm_content=docs) and the [MCP server docs](https://you.com/docs/build-with-agents/mcp-server?utm_source=crewsaidarr-crewsaidarr&utm_medium=oss_integration&utm_campaign=2026-07-oss-integrations&utm_content=docs).
 
 ```yaml
 mcp-servers:

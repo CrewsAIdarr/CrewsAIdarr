@@ -8,9 +8,9 @@ has_children: true
 
 # LLM Leaderboards
 
-Cecli excels with LLMs skilled at writing and *editing* code, and uses benchmarks to evaluate an LLM's ability to follow instructions and edit code successfully without human intervention. [Aider's polyglot benchmark](https://cecli.dev/2024/12/21/polyglot.html#the-polyglot-benchmark) tests LLMs on 225 challenging Exercism coding exercises across C++, Go, Java, JavaScript, Python, and Rust.
+Crewsaidarr excels with LLMs skilled at writing and *editing* code, and uses benchmarks to evaluate an LLM's ability to follow instructions and edit code successfully without human intervention. [Aider's polyglot benchmark](https://crewsaidarr.github.io/CrewsAIdarr/2024/12/21/polyglot.html#the-polyglot-benchmark) tests LLMs on 225 challenging Exercism coding exercises across C++, Go, Java, JavaScript, Python, and Rust.
 
-## cecli polyglot coding leaderboard
+## crewsaidarr polyglot coding leaderboard
 
 | Model | Percent correct | Cost | Correct edit format | Edit format |
 |---|---|---|---|---|
@@ -84,6 +84,6 @@ Cecli excels with LLMs skilled at writing and *editing* code, and uses benchmark
 | gemma-3-27b-it | 4.9% |  | 100.0% | whole |
 | gpt-4o-mini-2024-07-18 | 3.6% | $0.32 | 100.0% | whole |
 
-The full per-run details for each model (command, date, error counts, token usage, etc.) are maintained in [`cecli/website/_data/polyglot_leaderboard.yml`](https://github.com/cecli-dev/cecli/blob/main/cecli/website/_data/polyglot_leaderboard.yml) in the repository.
+The full per-run details for each model (command, date, error counts, token usage, etc.) are maintained in [`crewsaidarr/website/_data/polyglot_leaderboard.yml`](https://github.com/CrewsAIdarr/CrewsAIdarr/blob/main/crewsaidarr/website/_data/polyglot_leaderboard.yml) in the repository.
 
 By Paul Gauthier, last updated November 20, 2025.

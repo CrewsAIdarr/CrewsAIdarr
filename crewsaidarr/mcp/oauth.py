@@ -13,7 +13,7 @@ from urllib.parse import parse_qs, urlparse
 from mcp.client.auth import TokenStorage
 from mcp.shared.auth import OAuthClientInformationFull, OAuthToken
 
-from cecli.decoding import safe_open
+from crewsaidarr.decoding import safe_open
 
 # How long ``ensure_started`` waits for the callback listener to bind before
 # giving up so the browser redirect can't race the listener coming up.
@@ -218,10 +218,10 @@ def create_oauth_callback_server(port, path="/callback") -> Tuple[
 
 def get_token_file_path():
     """Get the path to the MCP OAuth tokens file."""
-    config_dir = Path.home() / ".cecli"
+    config_dir = Path.home() / ".crewsaidarr"
     config_dir.mkdir(parents=True, exist_ok=True)
     try:
-        # B-L2: ~/.cecli holds OAuth tokens; keep the directory private.
+        # B-L2: ~/.crewsaidarr holds OAuth tokens; keep the directory private.
         os.chmod(config_dir, 0o700)
     except OSError:
         pass

@@ -5,7 +5,7 @@ from pathlib import Path
 import pytest  # noqa: F401
 import yaml
 
-from cecli.hooks import BaseHook, HookRegistry, HookType
+from crewsaidarr.hooks import BaseHook, HookRegistry, HookType
 
 
 class MockCoder:
@@ -55,7 +55,7 @@ class TestHookRegistry:
         # Create a test hook file
         hook_file = tmp_path / "test_hook.py"
         hook_file.write_text("""
-from cecli.hooks import BaseHook, HookType
+from crewsaidarr.hooks import BaseHook, HookType
 
 class TestHook(BaseHook):
     type = HookType.START
@@ -99,7 +99,7 @@ class AnotherHook(BaseHook):
         # Create a test hook file first
         hook_file = tmp_path / "test_hook.py"
         hook_file.write_text("""
-from cecli.hooks import BaseHook, HookType
+from crewsaidarr.hooks import BaseHook, HookType
 
 class MyStartHook(BaseHook):
     type = HookType.START
@@ -281,16 +281,16 @@ class MyStartHook(BaseHook):
         mock_home = tmp_path / "home"
         mock_home.mkdir()
 
-        # Create .cecli directory structure
-        cecli_dir = mock_home / ".cecli"
-        cecli_dir.mkdir()
-        hooks_dir = cecli_dir / "hooks"
+        # Create .crewsaidarr directory structure
+        crewsaidarr_dir = mock_home / ".crewsaidarr"
+        crewsaidarr_dir.mkdir()
+        hooks_dir = crewsaidarr_dir / "hooks"
         hooks_dir.mkdir()
 
         # Create a hook file
         hook_file = hooks_dir / "my_hook.py"
         hook_file.write_text("""
-from cecli.hooks import BaseHook, HookType
+from crewsaidarr.hooks import BaseHook, HookType
 
 class MyHook(BaseHook):
     type = HookType.START
@@ -300,7 +300,7 @@ class MyHook(BaseHook):
 """)
 
         # Create YAML config
-        config_file = cecli_dir / "hooks.yml"
+        config_file = crewsaidarr_dir / "hooks.yml"
         config = {
             "hooks": {
                 "end": [
@@ -328,16 +328,16 @@ class MyHook(BaseHook):
         mock_home = tmp_path / "home"
         mock_home.mkdir()
 
-        # Create .cecli directory structure
-        cecli_dir = mock_home / ".cecli"
-        cecli_dir.mkdir()
-        hooks_dir = cecli_dir / "hooks"
+        # Create .crewsaidarr directory structure
+        crewsaidarr_dir = mock_home / ".crewsaidarr"
+        crewsaidarr_dir.mkdir()
+        hooks_dir = crewsaidarr_dir / "hooks"
         hooks_dir.mkdir()
 
         # Create a hook file
         hook_file = hooks_dir / "my_hook.py"
         hook_file.write_text("""
-from cecli.hooks import BaseHook, HookType
+from crewsaidarr.hooks import BaseHook, HookType
 
 class MyHook(BaseHook):
     type = HookType.START
@@ -356,7 +356,7 @@ class MyHook(BaseHook):
 
         # Update the hook file
         hook_file.write_text("""
-from cecli.hooks import BaseHook, HookType
+from crewsaidarr.hooks import BaseHook, HookType
 
 class NewHook(BaseHook):
     type = HookType.END

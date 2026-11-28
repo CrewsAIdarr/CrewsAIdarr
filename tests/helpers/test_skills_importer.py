@@ -1,4 +1,4 @@
-"""Tests for cecli/helpers/extensions/skills_importer.py."""
+"""Tests for crewsaidarr/helpers/extensions/skills_importer.py."""
 
 import json
 import ssl
@@ -7,7 +7,7 @@ import pytest
 import requests
 from requests.exceptions import SSLError as RequestsSSLError
 
-from cecli.helpers.extensions import skills_importer
+from crewsaidarr.helpers.extensions import skills_importer
 
 imp = skills_importer
 

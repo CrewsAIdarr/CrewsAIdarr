@@ -1,8 +1,8 @@
 from typing import List
 
-from cecli.commands.utils.base_command import BaseCommand
-from cecli.helpers.agents.service import AgentService, SubAgentInfo, SubAgentStatus
-from cecli.helpers.agents.tree import AgentTree
+from crewsaidarr.commands.utils.base_command import BaseCommand
+from crewsaidarr.helpers.agents.service import AgentService, SubAgentInfo, SubAgentStatus
+from crewsaidarr.helpers.agents.tree import AgentTree
 
 
 class TreeNode:

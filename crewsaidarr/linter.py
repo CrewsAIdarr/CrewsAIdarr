@@ -10,9 +10,9 @@ from pathlib import Path
 
 import oslex
 
-from cecli.dump import dump  # noqa: F401
-from cecli.helpers.threading import ThreadSafeEvent
-from cecli.run_cmd import run_cmd_async, run_cmd_subprocess  # noqa: F401
+from crewsaidarr.dump import dump  # noqa: F401
+from crewsaidarr.helpers.threading import ThreadSafeEvent
+from crewsaidarr.run_cmd import run_cmd_async, run_cmd_subprocess  # noqa: F401
 
 # tree_sitter is throwing a FutureWarning
 warnings.simplefilter("ignore", category=FutureWarning)
@@ -82,7 +82,7 @@ class Linter:
         if self._is_temp_path(fname):
             return
 
-        from cecli.helpers.grep_ast import filename_to_lang
+        from crewsaidarr.helpers.grep_ast import filename_to_lang
 
         rel_fname = self.get_rel_fname(fname)
         try:
@@ -174,11 +174,11 @@ class Linter:
         return self.errors_to_lint_result(rel_fname, text)
 
     def _is_temp_path(self, fname):
-        """Scratch files under .cecli/temp or the OS temp dirs are never linted."""
+        """Scratch files under .crewsaidarr/temp or the OS temp dirs are never linted."""
 
         parts = Path(fname).parts
         if any(
-            parts[index].casefold() == ".cecli" and parts[index + 1].casefold() == "temp"
+            parts[index].casefold() == ".crewsaidarr" and parts[index + 1].casefold() == "temp"
             for index in range(len(parts) - 1)
         ):
             return True
@@ -243,8 +243,8 @@ def basic_lint(fname, code):
     Use tree-sitter to look for syntax errors, display them with tree context.
     """
 
-    from cecli.helpers.grep_ast import filename_to_lang
-    from cecli.helpers.grep_ast.tsl import get_parser
+    from crewsaidarr.helpers.grep_ast import filename_to_lang
+    from crewsaidarr.helpers.grep_ast.tsl import get_parser
 
     lang = filename_to_lang(fname)
     if not lang:
@@ -275,7 +275,7 @@ def basic_lint(fname, code):
 
 
 def tree_context(fname, code, line_nums):
-    from cecli.helpers.grep_ast import TreeContext
+    from crewsaidarr.helpers.grep_ast import TreeContext
 
     context = TreeContext(
         fname,

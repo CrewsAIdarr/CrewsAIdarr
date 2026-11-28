@@ -4,9 +4,9 @@ from types import SimpleNamespace
 
 import pytest
 
-from cecli.help import get_doc
-from cecli.helpers.conversation import ConversationService
-from cecli.tools import search_docs
+from crewsaidarr.help import get_doc
+from crewsaidarr.helpers.conversation import ConversationService
+from crewsaidarr.tools import search_docs
 
 
 def _result(response):
@@ -42,7 +42,7 @@ async def test_read_returns_whole_file():
     entry = result[0]
     assert entry["_"]["type"] == "doc_file"
     assert entry["_"]["path"] == "config/hooks.md"
-    assert entry["_"]["url"] == "https://cecli.dev/docs/config/hooks/"
+    assert entry["_"]["url"] == "https://crewsaidarr.github.io/CrewsAIdarr/docs/config/hooks/"
 
     content = entry["content"]
     assert content.startswith('<doc_file path="config/hooks.md"')
@@ -56,7 +56,7 @@ async def test_read_returns_whole_file():
 @pytest.mark.asyncio
 async def test_read_accepts_omitted_suffix_and_url():
     omitted = await search_docs.Tool.execute(_coder(), path="config/hooks")
-    url = await search_docs.Tool.execute(_coder(), path="https://cecli.dev/docs/config/hooks/")
+    url = await search_docs.Tool.execute(_coder(), path="https://crewsaidarr.github.io/CrewsAIdarr/docs/config/hooks/")
 
     for response in (omitted, url):
         entry = _result(response)["result"][0]

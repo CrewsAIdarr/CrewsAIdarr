@@ -8,9 +8,9 @@ description: Quantitative benchmark of basic LLM code editing skill.
 # Code editing leaderboard
 
 
-> **Note:** This old [cecli code editing leaderboard](edit.html) has been replaced by the new, much more challenging [polyglot leaderboard](index.html).
+> **Note:** This old [crewsaidarr code editing leaderboard](edit.html) has been replaced by the new, much more challenging [polyglot leaderboard](index.html).
 
-[cecli's code editing benchmark](../benchmarks.html#gpt-code-editing-benchmarks-the-benchmark) asks the LLM to edit python source files to complete 133 small coding exercises from Exercism. This measures the LLM's coding ability, and whether it can write new code that integrates into existing code. The model also has to successfully apply all its changes to the source file without human intervention.
+[crewsaidarr's code editing benchmark](../benchmarks.html#gpt-code-editing-benchmarks-the-benchmark) asks the LLM to edit python source files to complete 133 small coding exercises from Exercism. This measures the LLM's coding ability, and whether it can write new code that integrates into existing code. The model also has to successfully apply all its changes to the source file without human intervention.
 
 | Model | Percent completed correctly | Percent using correct edit format | Command | Edit format |
 |---|---|---|---|---|
@@ -118,17 +118,17 @@ description: Quantitative benchmark of basic LLM code editing skill.
 The key benchmarking results are:
 
 - **Percent completed correctly** - Measures what percentage of the coding tasks that the LLM completed successfully. To complete a task, the LLM must solve the programming assignment *and* edit the code to implement that solution.
-- **Percent using correct edit format** - Measures the percent of coding tasks where the LLM complied with the edit format specified in the system prompt. If the LLM makes edit mistakes, cecli will give it feedback and ask for a fixed copy of the edit. The best models can reliably conform to the edit format, without making errors.
+- **Percent using correct edit format** - Measures the percent of coding tasks where the LLM complied with the edit format specified in the system prompt. If the LLM makes edit mistakes, crewsaidarr will give it feedback and ask for a fixed copy of the edit. The best models can reliably conform to the edit format, without making errors.
 
 
 ## Notes on the edit format
 
-Cecli uses different "edit formats" to collect code edits from different LLMs. The "whole" format is the easiest for an LLM to use, but it uses a lot of tokens and may limit how large a file can be edited. Models which can use one of the diff formats are much more efficient, using far fewer tokens. Models that use a diff-like format are able to edit larger files with less cost and without hitting token limits.
+Crewsaidarr uses different "edit formats" to collect code edits from different LLMs. The "whole" format is the easiest for an LLM to use, but it uses a lot of tokens and may limit how large a file can be edited. Models which can use one of the diff formats are much more efficient, using far fewer tokens. Models that use a diff-like format are able to edit larger files with less cost and without hitting token limits.
 
-Cecli is configured to use the best edit format for the popular OpenAI and Anthropic models and the [other models recommended on the LLM page](../llms.html). For lesser known models cecli will default to using the "whole" editing format since it is the easiest format for an LLM to use.
+Crewsaidarr is configured to use the best edit format for the popular OpenAI and Anthropic models and the [other models recommended on the LLM page](../llms.html). For lesser known models crewsaidarr will default to using the "whole" editing format since it is the easiest format for an LLM to use.
 
 ## Contributing benchmark results
 
-Contributions of benchmark results are welcome! See the [benchmark README](https://github.com/cecli-dev/cecli/blob/main/benchmark/README.md) for information on running cecli's code editing benchmarks. Submit results by opening a PR with edits to the [benchmark results data files](https://github.com/cecli-dev/cecli/blob/main/cecli/website/_data/).
+Contributions of benchmark results are welcome! See the [benchmark README](https://github.com/CrewsAIdarr/CrewsAIdarr/blob/main/benchmark/README.md) for information on running crewsaidarr's code editing benchmarks. Submit results by opening a PR with edits to the [benchmark results data files](https://github.com/CrewsAIdarr/CrewsAIdarr/blob/main/crewsaidarr/website/_data/).
 
 By Paul Gauthier, last updated April 12, 2025.

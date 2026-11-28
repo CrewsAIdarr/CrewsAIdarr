@@ -4,7 +4,7 @@ from unittest.mock import AsyncMock, Mock, patch
 
 import pytest
 
-from cecli.tools.manage_resources import Tool as ManageResourcesTool
+from crewsaidarr.tools.manage_resources import Tool as ManageResourcesTool
 
 
 class DummyIO:
@@ -54,7 +54,7 @@ class TestRemoveMcpTool:
     def _patch_global_exclusion(self):
         """Patch is_server_globally_excluded to prevent test isolation issues with AgentService."""
         with patch(
-            "cecli.tools.manage_resources.is_server_globally_excluded",
+            "crewsaidarr.tools.manage_resources.is_server_globally_excluded",
             return_value=True,
         ):
             yield

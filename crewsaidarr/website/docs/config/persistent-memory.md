@@ -6,7 +6,7 @@ description: Agent Memory (a.k.a. persistent memory) is a SQLite-backed fact dat
 
 # Agent Memory
 
-Agent Memory — also referred to as *persistent memory* — gives cecli the ability to remember important facts about your project, preferences, and decisions **across sessions**. Rather than relying solely on the current conversation context, cecli can store structured facts in a local SQLite database and recall them when needed.
+Agent Memory — also referred to as *persistent memory* — gives crewsaidarr the ability to remember important facts about your project, preferences, and decisions **across sessions**. Rather than relying solely on the current conversation context, crewsaidarr can store structured facts in a local SQLite database and recall them when needed.
 
 This is powered by a dedicated **memorizer** sub-agent that runs automatically in the background, extracting and maintaining a concise fact database about your project.
 
@@ -14,7 +14,7 @@ This is powered by a dedicated **memorizer** sub-agent that runs automatically i
 
 ## What It Does
 
-The memorizer sub-agent monitors activity during your cecli session and extracts **concrete, reusable facts** about:
+The memorizer sub-agent monitors activity during your crewsaidarr session and extracts **concrete, reusable facts** about:
 
 - **preferences** — user preferences, coding style choices, conventions
 - **structures** — project layout, key files, directory organisation
@@ -46,16 +46,16 @@ Agent Memory is **disabled by default** as it adds to overall system token usage
 
 ```bash
 # Enable
-cecli --auto-memory
+crewsaidarr --auto-memory
 
 # Disable (default)
-cecli --no-auto-memory
+crewsaidarr --no-auto-memory
 ```
 
 You can also set this in your [configuration file](options.html):
 
 ```yaml
-# .cecli.yml or other config file
+# .crewsaidarr.yml or other config file
 # To disable automatic fact memorization:
 auto-memory: false
 ```
@@ -94,16 +94,16 @@ The memorizer sub-agent then:
 
 ## Where the Database Is Stored
 
-The fact database is stored in the project's `.cecli` directory:
+The fact database is stored in the project's `.crewsaidarr` directory:
 
 ```
-{project_root}/.cecli/memory.v{version}/cache.db
+{project_root}/.crewsaidarr/memory.v{version}/cache.db
 ```
 
 For example, with the current schema version (v1):
 
 ```
-/home/user/my-project/.cecli/memory.v1/cache.db
+/home/user/my-project/.crewsaidarr/memory.v1/cache.db
 ```
 
 The version number in the path (e.g. `v1`) corresponds to the internal schema version (`SCHEMA_VERSION` in the code). If the schema changes in a future release, a new version directory is created, keeping old databases intact.
@@ -157,13 +157,13 @@ If you need to manually inspect or clean the database, you can use any SQLite to
 
 ```bash
 # Inspect all stored facts
-sqlite3 .cecli/memory.v1/cache.db "SELECT * FROM Facts;"
+sqlite3 .crewsaidarr/memory.v1/cache.db "SELECT * FROM Facts;"
 
 # Remove the memory database entirely to start fresh
-rm -rf .cecli/memory.v1/
+rm -rf .crewsaidarr/memory.v1/
 ```
 
-Cecli will automatically recreate the database with an empty schema on the next invocation.
+Crewsaidarr will automatically recreate the database with an empty schema on the next invocation.
 
 ---
 

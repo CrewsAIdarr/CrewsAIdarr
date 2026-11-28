@@ -1,13 +1,13 @@
-"""Textual TUI interface for cecli.
+"""Textual TUI interface for crewsaidarr.
 
-This package provides an experimental TUI (Terminal User Interface) for cecli
-using the Textual framework. Launch with: cecli --tui
+This package provides an experimental TUI (Terminal User Interface) for crewsaidarr
+using the Textual framework. Launch with: crewsaidarr --tui
 """
 
 import queue
 import weakref
 
-from cecli.commands import ReloadProgramSignal
+from crewsaidarr.commands import ReloadProgramSignal
 
 from .app import TUI
 from .io import TextualInputOutput
@@ -90,7 +90,7 @@ async def launch_tui(coder, output_queue, input_queue, args):
         coder.tui = weakref.ref(app)
 
         if args.headless:
-            print("cecli started in --headless mode, use ^C to exit...", flush=True)
+            print("crewsaidarr started in --headless mode, use ^C to exit...", flush=True)
 
         return_code = await app.run_async(headless=bool(args.headless))
         return_code = return_code if return_code else 0

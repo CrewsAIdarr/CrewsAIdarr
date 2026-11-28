@@ -6,8 +6,8 @@ from pathlib import Path
 
 import yaml
 
-from cecli.decoding import safe_open
-from cecli.helpers.creator import utils as creator_utils
+from crewsaidarr.decoding import safe_open
+from crewsaidarr.helpers.creator import utils as creator_utils
 
 RELOAD_FUNCS = {
     "mcp_server": "reload_mcp_servers",
@@ -23,12 +23,12 @@ RELOAD_FUNCS = {
 
 def creator_paths(coder) -> tuple:
     """Return (global, local) creator.yml paths via the shared contract helper."""
-    from cecli.tools.utils.helpers import ToolError
+    from crewsaidarr.tools.utils.helpers import ToolError
 
     paths_fn = getattr(creator_utils, "creator_yml_paths", None)
     if paths_fn is None:
         raise ToolError(
-            "creator_yml_paths is not available in cecli.helpers.creator.utils; "
+            "creator_yml_paths is not available in crewsaidarr.helpers.creator.utils; "
             "cannot resolve creator.yml locations."
         )
 
@@ -59,7 +59,7 @@ def write_yml(path, data) -> None:
 
 def merge_fragment(path, fragment) -> None:
     """Deep-merge a fragment into a creator.yml file (arrays concatenated)."""
-    from cecli.helpers.config_utils import deep_merge
+    from crewsaidarr.helpers.config_utils import deep_merge
 
     write_yml(path, deep_merge(read_yml(path), fragment))
 
@@ -213,7 +213,7 @@ def validate_apply_to(apply_to, entry_type, name=None) -> list:
     hint; names are checked against the live agent registry (exact match or an
     fnmatch pattern matching at least one registered agent).
     """
-    from cecli.tools.utils.helpers import ToolError
+    from crewsaidarr.tools.utils.helpers import ToolError
 
     targets = normalize_apply_to(apply_to)
 
@@ -415,7 +415,7 @@ async def reload_for_type(coder, entry_type) -> list:
 
 def _validate_target_name(target) -> None:
     """Raise ``ToolError`` when *target* is unregistered or ambiguous."""
-    from cecli.tools.utils.helpers import ToolError
+    from crewsaidarr.tools.utils.helpers import ToolError
 
     if target in ("primary", "main"):
         raise ToolError(
@@ -463,7 +463,7 @@ def _target_hint(target) -> str:
 def _registry_names() -> list:
     """Return the registered sub-agent names, tolerating a missing service."""
     try:
-        from cecli.helpers.agents.service import AgentService
+        from crewsaidarr.helpers.agents.service import AgentService
 
         return list(AgentService.get_registry().keys())
     except Exception:
@@ -491,7 +491,7 @@ def _target_filters(coder, name, key) -> bool:
 def _registry_agent_config(name) -> dict:
     """Return the registry entry's ``agent-config`` mapping for *name*."""
     try:
-        from cecli.helpers.agents.service import AgentService
+        from crewsaidarr.helpers.agents.service import AgentService
 
         entry = AgentService.get_registry().get(name)
     except Exception:
@@ -506,7 +506,7 @@ def _registry_agent_config(name) -> dict:
 def _live_coder(coder, name):
     """Return the live coder currently serving as *name*, if any."""
     try:
-        from cecli.helpers.agents.service import AgentService
+        from crewsaidarr.helpers.agents.service import AgentService
 
         for item in creator_utils._iter_coders(coder):
             try:

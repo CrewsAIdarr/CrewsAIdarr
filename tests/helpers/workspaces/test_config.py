@@ -3,7 +3,7 @@ import json
 import pytest
 import yaml
 
-from cecli.helpers.workspaces.config import (
+from crewsaidarr.helpers.workspaces.config import (
     find_active_workspace_name,
     load_workspace_config,
     validate_config,

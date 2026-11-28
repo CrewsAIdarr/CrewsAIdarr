@@ -1,6 +1,6 @@
 """Tests for closure safeguard and content boundary functions in hashline."""
 
-from cecli.helpers.hashline import (
+from crewsaidarr.helpers.hashline import (
     _apply_closure_safeguard,
     _fix_duplicate_content_boundaries,
     _merge_replace_operations,
@@ -352,7 +352,7 @@ except:
     # Boundaries should have changed from original (0, 1)
     assert (healed_start, healed_end) != (0, 1), "Expected safeguard to heal stray except error"
     # Verify the healed result parses correctly via tree-sitter (what the safeguard uses)
-    from cecli.helpers.grep_ast.tsl import get_parser
+    from crewsaidarr.helpers.grep_ast.tsl import get_parser
 
     parser = get_parser("python")
     lines = source.splitlines()
@@ -436,7 +436,7 @@ def bar():
         healed_end >= 3
     ), f"Expected end_idx >= 3 (to consume orphaned dict lines), got {healed_end}"
     # Verify the healed result parses correctly
-    from cecli.helpers.grep_ast.tsl import get_parser
+    from crewsaidarr.helpers.grep_ast.tsl import get_parser
 
     parser = get_parser("python")
     lines = source.splitlines()
@@ -483,7 +483,7 @@ def test_apply_closure_safeguard_passes_rejected_ops_to_failed():
     Integration test: apply_hashline_operations should propagate rejected
     operations (from _apply_closure_safeguard) into the failed_ops list.
     """
-    from cecli.helpers.hashline import apply_hashline_operations
+    from crewsaidarr.helpers.hashline import apply_hashline_operations
 
     source = """x = 1
 y = 2
@@ -491,7 +491,7 @@ y = 2
     # Try to replace a line with broken syntax — this should fail via eviction
     # Get the correct hashline ID for the first line using HashPos API
     # New format uses —4chars— (tilde-wrapped 4-char hash), no :: separator
-    from cecli.helpers.hashpos.hashpos import HashPos
+    from crewsaidarr.helpers.hashpos.hashpos import HashPos
 
     hp = HashPos(source)
     first_line_hash = hp.get_wrapped_id(hp.generate_public_id("x = 1", 0, 1))

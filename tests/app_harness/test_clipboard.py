@@ -10,7 +10,7 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
-from cecli.helpers.app_harness import clipboard  # noqa: E402
+from crewsaidarr.helpers.app_harness import clipboard  # noqa: E402
 
 
 def _install(monkeypatch, platform, available, handler):

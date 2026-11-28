@@ -73,8 +73,8 @@ class InputContainer(Vertical):
         try:
             app = self.app
             coder = app.worker.coder
-            from cecli.helpers.agents.service import AgentService
-            from cecli.helpers.coroutines import is_active
+            from crewsaidarr.helpers.agents.service import AgentService
+            from crewsaidarr.helpers.coroutines import is_active
 
             agent_service = AgentService.get_instance(coder)
 

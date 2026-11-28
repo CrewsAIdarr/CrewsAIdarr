@@ -1,8 +1,8 @@
 from typing import List
 
-from cecli.commands.utils.base_command import BaseCommand
-from cecli.commands.utils.helpers import format_command_result
-from cecli.repo import ANY_GIT_ERROR
+from crewsaidarr.commands.utils.base_command import BaseCommand
+from crewsaidarr.commands.utils.helpers import format_command_result
+from crewsaidarr.repo import ANY_GIT_ERROR
 
 
 class CommitCommand(BaseCommand):
@@ -49,5 +49,5 @@ class CommitCommand(BaseCommand):
         help_text += "\nThis command commits all uncommitted changes in the repository.\n"
         help_text += "If no commit message is provided, an auto-generated message will be used.\n"
         help_text += "\nNote: This only commits changes made outside the chat session.\n"
-        help_text += "Changes made by cecli during the chat are automatically committed.\n"
+        help_text += "Changes made by crewsaidarr during the chat are automatically committed.\n"
         return help_text

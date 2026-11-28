@@ -84,7 +84,7 @@ export function apply_snapshot(store, snapshot, bridge_id = null, prune_keys = n
             ? 'Stopping…'
             : pending
               ? 'Waiting for your approval'
-              : 'cecli is working…',
+              : 'crewsaidarr is working…',
         };
       }
 

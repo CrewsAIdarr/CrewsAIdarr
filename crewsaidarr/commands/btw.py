@@ -2,8 +2,8 @@
 
 from typing import Any, Optional
 
-from cecli.commands.utils.base_command import BaseCommand
-from cecli.helpers.asides import add_aside
+from crewsaidarr.commands.utils.base_command import BaseCommand
+from crewsaidarr.helpers.asides import add_aside
 
 
 class BtwCommand(BaseCommand):

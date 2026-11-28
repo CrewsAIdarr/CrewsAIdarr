@@ -3,7 +3,7 @@
 import subprocess
 import sys
 
-from cecli.dump import dump  # noqa: F401
+from crewsaidarr.dump import dump  # noqa: F401
 
 
 def main():

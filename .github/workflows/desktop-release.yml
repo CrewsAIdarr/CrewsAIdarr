@@ -80,12 +80,12 @@ jobs:
         run: |
           if [ "$GITHUB_REF_TYPE" = "tag" ]; then
             RELEASE="${GITHUB_REF_NAME#v}"
-            echo "CECLI_RUNTIME_SPEC=crewsaidarr==$RELEASE" >> "$GITHUB_ENV"
+            echo "CREWSAIDARR_RUNTIME_SPEC=crewsaidarr==$RELEASE" >> "$GITHUB_ENV"
           else
             RELEASE=""
             # Non-tag builds bake in the pinned release (D-H6); keep in sync
             # with PINNED_RUNTIME_SPEC in desktop/src-tauri/src/main.rs.
-            echo "CECLI_RUNTIME_SPEC=crewsaidarr==0.1.0" >> "$GITHUB_ENV"
+            echo "CREWSAIDARR_RUNTIME_SPEC=crewsaidarr==0.1.0" >> "$GITHUB_ENV"
           fi
 
           VERSION="${RELEASE:-0.1.0}"
@@ -95,7 +95,7 @@ jobs:
             VERSION="${BASH_REMATCH[1]}-${BASH_REMATCH[2]}"
           fi
 
-          echo "CECLI_APP_VERSION=$VERSION" >> "$GITHUB_ENV"
+          echo "CREWSAIDARR_APP_VERSION=$VERSION" >> "$GITHUB_ENV"
           # RPM rejects "-" in Version; keep the prerelease in Release.
           RPM_VERSION="$VERSION"
           RPM_RELEASE="1"
@@ -124,7 +124,7 @@ jobs:
       - name: Verify runtime spec resolves
         uses: ./.github/actions/wait-for-pypi
         with:
-          spec: ${{ env.CECLI_RUNTIME_SPEC }}
+          spec: ${{ env.CREWSAIDARR_RUNTIME_SPEC }}
           uv: desktop/src-tauri/binaries/uv-x86_64-unknown-linux-gnu
 
       - name: Install UI dependencies
@@ -181,8 +181,8 @@ jobs:
           mkdir -p release-assets
           for file in "$bundle_dir"/appimage/*.AppImage "$bundle_dir"/deb/*.deb "$bundle_dir"/rpm/*.rpm; do
             name=$(basename "$file")
-            name=${name//cecli_/ce-underscore_}
-            name=${name//cecli-/ce-underscore-}
+            name=${name//crewsaidarr_/ce-underscore_}
+            name=${name//crewsaidarr-/ce-underscore-}
             cp "$file" "release-assets/$name"
           done
           cp "$bundle_dir"/appimage/*.AppImage release-assets/ce-underscore-linux-x64.AppImage
@@ -246,12 +246,12 @@ jobs:
         run: |
           if [ "$GITHUB_REF_TYPE" = "tag" ]; then
             RELEASE="${GITHUB_REF_NAME#v}"
-            echo "CECLI_RUNTIME_SPEC=crewsaidarr==$RELEASE" >> "$GITHUB_ENV"
+            echo "CREWSAIDARR_RUNTIME_SPEC=crewsaidarr==$RELEASE" >> "$GITHUB_ENV"
           else
             RELEASE=""
             # Non-tag builds bake in the pinned release (D-H6); keep in sync
             # with PINNED_RUNTIME_SPEC in desktop/src-tauri/src/main.rs.
-            echo "CECLI_RUNTIME_SPEC=crewsaidarr==0.1.0" >> "$GITHUB_ENV"
+            echo "CREWSAIDARR_RUNTIME_SPEC=crewsaidarr==0.1.0" >> "$GITHUB_ENV"
           fi
 
           VERSION="${RELEASE:-0.1.0}"
@@ -261,7 +261,7 @@ jobs:
             VERSION="${BASH_REMATCH[1]}-${BASH_REMATCH[2]}"
           fi
 
-          echo "CECLI_APP_VERSION=$VERSION" >> "$GITHUB_ENV"
+          echo "CREWSAIDARR_APP_VERSION=$VERSION" >> "$GITHUB_ENV"
           printf '{"version":"%s"}\n' "$VERSION" > desktop/src-tauri/tauri.version.conf.json
 
       - name: Stage uv sidecar
@@ -271,7 +271,7 @@ jobs:
       - name: Verify runtime spec resolves
         uses: ./.github/actions/wait-for-pypi
         with:
-          spec: ${{ env.CECLI_RUNTIME_SPEC }}
+          spec: ${{ env.CREWSAIDARR_RUNTIME_SPEC }}
           uv: desktop/src-tauri/binaries/uv-x86_64-pc-windows-msvc.exe
 
       - name: Install UI dependencies
@@ -311,7 +311,7 @@ jobs:
           output-artifact-directory: signed-app
           skip-decompress: false
           parameters: |
-            version: "${{ env.CECLI_APP_VERSION }}"
+            version: "${{ env.CREWSAIDARR_APP_VERSION }}"
 
       - name: Verify signed app executable
         if: startsWith(github.ref, 'refs/tags/')
@@ -353,13 +353,13 @@ jobs:
         run: |
           installer=$(ls ../target/release/bundle/nsis/*.exe | head -1)
           case "$installer" in
-            *"_${CECLI_APP_VERSION}_"*) ;;
+            *"_${CREWSAIDARR_APP_VERSION}_"*) ;;
             *)
-              echo "::error::installer '$installer' does not match CECLI_APP_VERSION=${CECLI_APP_VERSION}"
+              echo "::error::installer '$installer' does not match CREWSAIDARR_APP_VERSION=${CREWSAIDARR_APP_VERSION}"
               exit 1
               ;;
           esac
-          echo "Installer version matches ${CECLI_APP_VERSION}: $installer"
+          echo "Installer version matches ${CREWSAIDARR_APP_VERSION}: $installer"
 
       - name: Upload unsigned installer for signing
         if: startsWith(github.ref, 'refs/tags/')
@@ -386,7 +386,7 @@ jobs:
           output-artifact-directory: signed
           skip-decompress: false
           parameters: |
-            version: "${{ env.CECLI_APP_VERSION }}"
+            version: "${{ env.CREWSAIDARR_APP_VERSION }}"
 
       - name: Verify signed installer
         if: startsWith(github.ref, 'refs/tags/')
@@ -437,7 +437,7 @@ jobs:
           installer=$(ls signed/*.exe | head -1)
 
           name=$(basename "$installer")
-          name=${name//cecli_/ce-underscore_}
+          name=${name//crewsaidarr_/ce-underscore_}
           cp "$installer" "release-assets/$name"
           cp "$installer" release-assets/ce-underscore-windows-x64-setup.exe
           ls -l release-assets
@@ -480,12 +480,12 @@ jobs:
         run: |
           if [ "$GITHUB_REF_TYPE" = "tag" ]; then
             RELEASE="${GITHUB_REF_NAME#v}"
-            echo "CECLI_RUNTIME_SPEC=crewsaidarr==$RELEASE" >> "$GITHUB_ENV"
+            echo "CREWSAIDARR_RUNTIME_SPEC=crewsaidarr==$RELEASE" >> "$GITHUB_ENV"
           else
             RELEASE=""
             # Non-tag builds bake in the pinned release (D-H6); keep in sync
             # with PINNED_RUNTIME_SPEC in desktop/src-tauri/src/main.rs.
-            echo "CECLI_RUNTIME_SPEC=crewsaidarr==0.1.0" >> "$GITHUB_ENV"
+            echo "CREWSAIDARR_RUNTIME_SPEC=crewsaidarr==0.1.0" >> "$GITHUB_ENV"
           fi
 
           VERSION="${RELEASE:-0.1.0}"
@@ -495,7 +495,7 @@ jobs:
             VERSION="${BASH_REMATCH[1]}-${BASH_REMATCH[2]}"
           fi
 
-          echo "CECLI_APP_VERSION=$VERSION" >> "$GITHUB_ENV"
+          echo "CREWSAIDARR_APP_VERSION=$VERSION" >> "$GITHUB_ENV"
           printf '{"version":"%s"}\n' "$VERSION" > desktop/src-tauri/tauri.version.conf.json
 
       - name: Stage uv sidecar
@@ -505,7 +505,7 @@ jobs:
       - name: Verify runtime spec resolves
         uses: ./.github/actions/wait-for-pypi
         with:
-          spec: ${{ env.CECLI_RUNTIME_SPEC }}
+          spec: ${{ env.CREWSAIDARR_RUNTIME_SPEC }}
           uv: desktop/src-tauri/binaries/uv-aarch64-apple-darwin
 
       - name: Install UI dependencies
@@ -533,7 +533,7 @@ jobs:
           mkdir -p release-assets
           dmg=$(ls target/release/bundle/dmg/*.dmg | head -1)
           name=$(basename "$dmg")
-          name=${name//cecli_/ce-underscore_}
+          name=${name//crewsaidarr_/ce-underscore_}
           cp "$dmg" "release-assets/$name"
           cp "$dmg" release-assets/ce-underscore-macos-arm64.dmg
           ls -l release-assets

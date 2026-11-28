@@ -4,7 +4,7 @@ from pathlib import Path
 from unittest import TestCase
 from unittest.mock import patch
 
-from cecli.models import ModelInfoManager
+from crewsaidarr.models import ModelInfoManager
 
 
 class TestModelInfoManager(TestCase):

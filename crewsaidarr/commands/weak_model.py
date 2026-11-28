@@ -1,9 +1,9 @@
 from typing import List
 
-import cecli.models as models
-from cecli.commands.utils.base_command import BaseCommand
-from cecli.commands.utils.helpers import format_command_result
-from cecli.helpers.conversation import ConversationService
+import crewsaidarr.models as models
+from crewsaidarr.commands.utils.base_command import BaseCommand
+from crewsaidarr.commands.utils.helpers import format_command_result
+from crewsaidarr.helpers.conversation import ConversationService
 
 
 class WeakModelCommand(BaseCommand):
@@ -40,7 +40,7 @@ class WeakModelCommand(BaseCommand):
             original_edit_format = coder.edit_format
 
             # Create a temporary coder with the new model
-            from cecli.coders import Coder
+            from crewsaidarr.coders import Coder
 
             kwargs = dict()
             kwargs["main_model"] = model
@@ -83,7 +83,7 @@ class WeakModelCommand(BaseCommand):
                 )
 
                 # Restore the original model configuration
-                from cecli.commands import SwitchCoderSignal
+                from crewsaidarr.commands import SwitchCoderSignal
 
                 raise SwitchCoderSignal(
                     main_model=original_main_model, edit_format=original_edit_format
@@ -99,7 +99,7 @@ class WeakModelCommand(BaseCommand):
                     # Re-raise SwitchCoderSignal if that's what was thrown
                     raise
         else:
-            from cecli.commands import SwitchCoderSignal
+            from crewsaidarr.commands import SwitchCoderSignal
 
             raise SwitchCoderSignal(main_model=model, edit_format=coder.edit_format)
 

@@ -1,5 +1,5 @@
 """
-Skills helper for cecli.
+Skills helper for crewsaidarr.
 
 This module provides functions for loading, parsing, and managing skills
 according to the Skills specification.
@@ -13,7 +13,7 @@ from typing import Any, Dict, List, Optional
 
 import yaml
 
-from cecli.helpers.conversation.wrapper import wrap_context
+from crewsaidarr.helpers.conversation.wrapper import wrap_context
 
 # Global state store for sticky include/exclude lists, keyed by coder.uuid
 # This ensures skill state survives SkillsManager re-creation within the same coder session
@@ -69,9 +69,9 @@ class SkillsManager:
             coder: Optional reference to the coder instance (weak reference)
         """
         # Always include the default skills directories in the user's home:
-        # the cecli-specific directory plus the `.agents` standard directory.
+        # the crewsaidarr-specific directory plus the `.agents` standard directory.
         default_skill_dirs = [
-            str(Path.home() / ".cecli" / "skills"),
+            str(Path.home() / ".crewsaidarr" / "skills"),
             str(Path.home() / ".agents" / "skills"),
         ]
         for default_skill_dir in reversed(default_skill_dirs):
@@ -84,10 +84,10 @@ class SkillsManager:
         local_anchor = Path(root).expanduser().resolve() if root else Path.cwd()
 
         # Also include the local default skills directories under the coder root
-        # so project-scoped skills can live in {root}/.cecli/skills or
+        # so project-scoped skills can live in {root}/.crewsaidarr/skills or
         # {root}/.agents/skills alongside the global home defaults.
         if root:
-            for local_skill_subdir in (".cecli", ".agents"):
+            for local_skill_subdir in (".crewsaidarr", ".agents"):
                 local_default_skill_dir = str(local_anchor / local_skill_subdir / "skills")
                 if local_default_skill_dir not in directory_paths:
                     directory_paths.append(local_default_skill_dir)
@@ -110,7 +110,7 @@ class SkillsManager:
             resolved_paths.append(path)
 
         # Order paths: local project dirs before home dirs, and within the same
-        # locality cecli's own `.cecli/skills` directories before the
+        # locality crewsaidarr's own `.crewsaidarr/skills` directories before the
         # `.agents/skills` standard directories.
         ordered = sorted(
             enumerate(resolved_paths),
@@ -168,13 +168,13 @@ class SkillsManager:
 
         0 - local project directory (under the root or working directory)
         1 - any other configured directory
-        2 - a home directory (including the implicit ``~/.cecli/skills`` and
+        2 - a home directory (including the implicit ``~/.crewsaidarr/skills`` and
             ``~/.agents/skills`` defaults)
         """
         home = Path.home().resolve()
 
         # Implicit default skills dirs are always treated as home dirs.
-        if path in (home / ".cecli" / "skills", home / ".agents" / "skills"):
+        if path in (home / ".crewsaidarr" / "skills", home / ".agents" / "skills"):
             return 2
 
         local_anchor = root if root is not None else Path.cwd()
@@ -199,7 +199,7 @@ class SkillsManager:
         this only breaks ties between directories in the same locality (see
         ``_directory_priority``):
 
-        0 - cecli's own ``.cecli/skills`` directories and other directories
+        0 - crewsaidarr's own ``.crewsaidarr/skills`` directories and other directories
         1 - the ``.agents/skills`` standard directories
         """
         if path.name == "skills" and path.parent.name == ".agents":

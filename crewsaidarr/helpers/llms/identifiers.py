@@ -1,7 +1,7 @@
 """Provider / API-family identifier helpers for the llms package.
 
 These predicates classify a model by provider and route from its name and the
-resolved config, mirroring ``cecli/helpers/model_config/identifiers.py``.
+resolved config, mirroring ``crewsaidarr/helpers/model_config/identifiers.py``.
 Centralizing them keeps the domain adapters and provider adapters free of
 repeated provider matching.
 """

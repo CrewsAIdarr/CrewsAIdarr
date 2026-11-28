@@ -2,7 +2,7 @@
 
 DeepSeek speaks OpenAI-compatible /v1/chat/completions with Bearer auth and
 returns reasoning via ``delta.reasoning_content`` (also ``reasoning_content`` on
-non-streamed choices). The generic :func:`cecli.helpers.llms.utils.extract_reasoning`
+non-streamed choices). The generic :func:`crewsaidarr.helpers.llms.utils.extract_reasoning`
 already handles that shape, so no overrides are needed here.
 """
 

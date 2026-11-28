@@ -15,7 +15,7 @@ class SpawnAgentCommand(BaseCommand):
             /spawn-agent <name>           — Spawn without prompt (waits for user input)
             /spawn-agent <name> <prompt>  — Spawn and start processing the prompt immediately
         """
-        from cecli.helpers.agents.service import AgentService
+        from crewsaidarr.helpers.agents.service import AgentService
 
         parts = args.strip().split(maxsplit=1)
         if not parts:
@@ -58,6 +58,6 @@ class SpawnAgentCommand(BaseCommand):
     @classmethod
     def get_completions(cls, io, coder, args) -> list[str]:
         """Return registered sub-agent names for tab-completion."""
-        from cecli.helpers.agents.service import AgentService
+        from crewsaidarr.helpers.agents.service import AgentService
 
         return list(AgentService.get_registry().keys())

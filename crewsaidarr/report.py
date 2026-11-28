@@ -6,9 +6,9 @@ import traceback
 import urllib.parse
 import webbrowser
 
-from cecli import __version__
-from cecli.urls import github_issues
-from cecli.versioncheck import VERSION_CHECK_FNAME
+from crewsaidarr import __version__
+from crewsaidarr.urls import github_issues
+from crewsaidarr.versioncheck import VERSION_CHECK_FNAME
 
 # Global variable to store resolved args data for error reporting
 resolved_args_data = None
@@ -108,7 +108,7 @@ def report_github_issue(issue_text, title=None, confirm=True):
     :param confirm: Whether to ask for confirmation before opening the browser (default: True)
     :return: None
     """
-    version_info = f"cecli version: {__version__}\n"
+    version_info = f"crewsaidarr version: {__version__}\n"
     python_version = f"Python version: {sys.version.split()[0]}\n"
     platform_info = f"Platform: {platform.platform()}\n"
     python_info = get_python_info() + "\n"
@@ -142,7 +142,7 @@ def report_github_issue(issue_text, title=None, confirm=True):
         # print(f"\n# {title}\n")
         # print(issue_text.strip())
         # print()
-        print("Please consider reporting this bug to help improve cecli!")
+        print("Please consider reporting this bug to help improve crewsaidarr!")
         prompt = (
             "Open a GitHub Issue pre-filled with the above error messages in your browser? (Y/n) "
         )

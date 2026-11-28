@@ -6,7 +6,7 @@ so sub-agents cannot spawn further sub-agents.
 
 import logging
 
-from cecli.coders.agent_coder import AgentCoder
+from crewsaidarr.coders.agent_coder import AgentCoder
 
 logger = logging.getLogger(__name__)
 

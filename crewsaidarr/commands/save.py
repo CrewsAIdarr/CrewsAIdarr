@@ -1,8 +1,8 @@
 from typing import List
 
-from cecli.commands.utils.base_command import BaseCommand
-from cecli.commands.utils.helpers import format_command_result
-from cecli.commands.utils.save_load_manager import SaveLoadManager
+from crewsaidarr.commands.utils.base_command import BaseCommand
+from crewsaidarr.commands.utils.helpers import format_command_result
+from crewsaidarr.commands.utils.save_load_manager import SaveLoadManager
 
 
 class SaveCommand(BaseCommand):
@@ -39,8 +39,8 @@ class SaveCommand(BaseCommand):
         help_text += "\nUsage:\n"
         help_text += "  /save <filename>  # Save commands to reconstruct current chat session\n"
         help_text += "\nExamples:\n"
-        help_text += "  /save session      # Save to .cecli/saves/session.txt\n"
-        help_text += "  /save session.txt  # Save to .cecli/saves/session.txt\n"
+        help_text += "  /save session      # Save to .crewsaidarr/saves/session.txt\n"
+        help_text += "  /save session.txt  # Save to .crewsaidarr/saves/session.txt\n"
         help_text += "  /save ./session.txt  # Save to ./session.txt (explicit path)\n"
         help_text += "  /save /tmp/session.txt  # Save to /tmp/session.txt (absolute path)\n"
         help_text += "\nThe saved file contains commands that can be used with /load to restore\n"

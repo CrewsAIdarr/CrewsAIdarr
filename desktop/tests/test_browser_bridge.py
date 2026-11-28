@@ -133,7 +133,7 @@ class DiscoveryTests(unittest.TestCase):
             executable = Path(temp_dir) / "chrome"
             executable.write_text("#!/bin/sh\n", encoding="utf-8")
             executable.chmod(0o755)
-            with mock.patch.dict(os.environ, {"CECLI_BROWSER_BIN": str(executable)}):
+            with mock.patch.dict(os.environ, {"CREWSAIDARR_BROWSER_BIN": str(executable)}):
                 self.assertEqual(find_browser(), str(executable))
                 bridge = BrowserBridge(profile=Path(temp_dir) / "profile", port=9999)
                 state = bridge.snapshot()
@@ -143,7 +143,7 @@ class DiscoveryTests(unittest.TestCase):
                 self.assertEqual(state["viewport"]["width"], 1280)
 
     def test_snapshot_never_raises_without_a_browser(self) -> None:
-        with mock.patch.dict(os.environ, {"CECLI_BROWSER_BIN": ""}, clear=False):
+        with mock.patch.dict(os.environ, {"CREWSAIDARR_BROWSER_BIN": ""}, clear=False):
             with mock.patch.object(browser_bridge, "find_browser", return_value=None):
                 state = BrowserBridge().snapshot()
         self.assertFalse(state["available"])
@@ -189,47 +189,47 @@ class WindowModeTests(unittest.TestCase):
         self.assertIn("--window-size=1280,900", visible)
 
     def test_environment_override_wins(self) -> None:
-        with mock.patch.dict(os.environ, {"CECLI_BROWSER_WINDOW_MODE": "visible"}):
+        with mock.patch.dict(os.environ, {"CREWSAIDARR_BROWSER_WINDOW_MODE": "visible"}):
             self.assertEqual(_resolve_window_mode(), "visible")
-        with mock.patch.dict(os.environ, {"CECLI_BROWSER_WINDOW_MODE": "minimized"}):
+        with mock.patch.dict(os.environ, {"CREWSAIDARR_BROWSER_WINDOW_MODE": "minimized"}):
             self.assertEqual(_resolve_window_mode(), "minimized")
-        with mock.patch.dict(os.environ, {"CECLI_BROWSER_WINDOW_MODE": "hidden"}):
+        with mock.patch.dict(os.environ, {"CREWSAIDARR_BROWSER_WINDOW_MODE": "hidden"}):
             self.assertEqual(_resolve_window_mode(), "hidden")
 
     def test_invalid_override_falls_back_to_auto(self) -> None:
-        with mock.patch.dict(os.environ, {"CECLI_BROWSER_WINDOW_MODE": "banana"}):
+        with mock.patch.dict(os.environ, {"CREWSAIDARR_BROWSER_WINDOW_MODE": "banana"}):
             with mock.patch.object(browser_bridge, "_is_wsl", return_value=False):
                 with mock.patch.object(browser_bridge.sys, "platform", "linux"):
                     self.assertEqual(_resolve_window_mode(), "minimized")
 
     def test_auto_wsl_hides_when_x11_is_available(self) -> None:
-        with mock.patch.dict(os.environ, {"CECLI_BROWSER_WINDOW_MODE": ""}):
+        with mock.patch.dict(os.environ, {"CREWSAIDARR_BROWSER_WINDOW_MODE": ""}):
             with mock.patch.object(browser_bridge, "_is_wsl", return_value=True):
                 with mock.patch.object(browser_bridge, "_x11_hide_supported", return_value=True):
                     self.assertEqual(_resolve_window_mode(), "hidden")
 
     def test_auto_wsl_falls_back_to_headless_without_x11(self) -> None:
-        with mock.patch.dict(os.environ, {"CECLI_BROWSER_WINDOW_MODE": ""}):
+        with mock.patch.dict(os.environ, {"CREWSAIDARR_BROWSER_WINDOW_MODE": ""}):
             with mock.patch.object(browser_bridge, "_is_wsl", return_value=True):
                 with mock.patch.object(browser_bridge, "_x11_hide_supported", return_value=False):
                     self.assertEqual(_resolve_window_mode(), "headless")
 
     def test_auto_linux_uses_minimized(self) -> None:
-        with mock.patch.dict(os.environ, {"CECLI_BROWSER_WINDOW_MODE": ""}):
+        with mock.patch.dict(os.environ, {"CREWSAIDARR_BROWSER_WINDOW_MODE": ""}):
             with mock.patch.object(browser_bridge, "_is_wsl", return_value=False):
                 with mock.patch.object(browser_bridge.sys, "platform", "linux"):
                     self.assertEqual(_resolve_window_mode(), "minimized")
 
     def test_auto_macos_and_windows_keep_offscreen(self) -> None:
         for platform in ("darwin", "win32"):
-            with mock.patch.dict(os.environ, {"CECLI_BROWSER_WINDOW_MODE": ""}):
+            with mock.patch.dict(os.environ, {"CREWSAIDARR_BROWSER_WINDOW_MODE": ""}):
                 with mock.patch.object(browser_bridge.sys, "platform", platform):
                     self.assertEqual(_resolve_window_mode(), "offscreen")
 
     def test_custom_browser_stays_offscreen(self) -> None:
         with mock.patch.dict(
             os.environ,
-            {"CECLI_BROWSER_WINDOW_MODE": "", "CECLI_BROWSER_BIN": "/opt/custom/chrome"},
+            {"CREWSAIDARR_BROWSER_WINDOW_MODE": "", "CREWSAIDARR_BROWSER_BIN": "/opt/custom/chrome"},
         ):
             with mock.patch.object(browser_bridge, "_is_wsl", return_value=True):
                 self.assertEqual(_resolve_window_mode(), "offscreen")
@@ -246,7 +246,7 @@ class WindowModeTests(unittest.TestCase):
                 self.assertFalse(browser_bridge._is_wsl())
 
     def test_snapshot_reports_resolved_mode(self) -> None:
-        with mock.patch.dict(os.environ, {"CECLI_BROWSER_WINDOW_MODE": "visible"}):
+        with mock.patch.dict(os.environ, {"CREWSAIDARR_BROWSER_WINDOW_MODE": "visible"}):
             bridge = BrowserBridge(window_mode="visible")
             self.assertEqual(bridge.snapshot()["windowMode"], "visible")
 
@@ -990,11 +990,11 @@ class BrowserEventTests(unittest.IsolatedAsyncioTestCase):
         bridge = BrowserBridge()
         queue = bridge.subscribe()
 
-        bridge._on_binding_called({"name": "cecliCursor", "payload": "pointer"})
+        bridge._on_binding_called({"name": "crewsaidarrCursor", "payload": "pointer"})
         self.assertEqual(queue.get_nowait(), {"type": "cursor", "cursor": "pointer"})
 
         bridge._on_binding_called(
-            {"name": "cecliClipboard", "payload": json.dumps({"action": "copy", "text": "hi"})}
+            {"name": "crewsaidarrClipboard", "payload": json.dumps({"action": "copy", "text": "hi"})}
         )
         self.assertEqual(queue.get_nowait(), {"type": "clipboard", "action": "copy", "text": "hi"})
 

@@ -1,7 +1,7 @@
 """Implicit ``wf:{name}`` workflow sub-agents.
 
 Each *enabled* workflow becomes a ``wf:{name}`` worker sub-agent, mirroring
-the ``ws:`` workspace registration (:mod:`cecli.helpers.workspaces.subagents`).
+the ``ws:`` workspace registration (:mod:`crewsaidarr.helpers.workspaces.subagents`).
 The declarative ``skills`` / ``servers`` / ``root`` fields map onto the
 sub-agent's ``metadata["agent-config"]``; a workflow ``metadata`` block supplies
 workspace-style overrides (``model`` / ``hooks`` / ``auto_reap`` plus arbitrary
@@ -36,8 +36,8 @@ def register_workflow_subagents(workflow_configs) -> List[str]:
     workers keep their own coders). Disabled workflows are not registered but
     are still cached. Returns the list of registered agent names.
     """
-    from cecli.helpers.agents.config import SubAgentConfig
-    from cecli.helpers.agents.service import AgentService
+    from crewsaidarr.helpers.agents.config import SubAgentConfig
+    from crewsaidarr.helpers.agents.service import AgentService
 
     # Make sure the built-in defaults (including ``worker``) are loaded so the
     # workflow agents can mirror them, regardless of call ordering.
@@ -107,7 +107,7 @@ def register_workflow_subagents(workflow_configs) -> List[str]:
             # definitions (A-H4). The declarative ``wf.servers`` mapping
             # above already set servers_includelist; ``unattended`` is not
             # a privilege key and survives so it can opt out of confirms.
-            from cecli.helpers.agents.config import _STRIPPED_AGENT_CONFIG_KEYS
+            from crewsaidarr.helpers.agents.config import _STRIPPED_AGENT_CONFIG_KEYS
 
             stripped = sorted(set(meta_agent_config) & _STRIPPED_AGENT_CONFIG_KEYS)
             for key in stripped:
@@ -180,7 +180,7 @@ def unregister_workflow_subagents(workflow_configs) -> List[str]:
     in the module cache so ``/workflows enable`` / session restore can bring
     them back. Returns the names that were actually removed.
     """
-    from cecli.helpers.agents.service import AgentService
+    from crewsaidarr.helpers.agents.service import AgentService
 
     registry = AgentService.get_registry()
     removed: List[str] = []
@@ -199,7 +199,7 @@ def ensure_wf_agent_registered(name: str) -> Any:
     resolves *name* (``wf:{workflow}`` or a bare workflow name) against the
     module cache populated by :func:`register_workflow_subagents`.
     """
-    from cecli.helpers.agents.service import AgentService
+    from crewsaidarr.helpers.agents.service import AgentService
 
     agent_name = name if name.startswith("wf:") else f"wf:{name}"
     if agent_name in AgentService.get_registry():

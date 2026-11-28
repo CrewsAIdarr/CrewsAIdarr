@@ -1,10 +1,10 @@
 """GUI onboarding service: provider discovery, key persistence and Copilot auth.
 
 The desktop bridge reuses the TUI onboarding helpers so keys land in
-``~/.cecli/.env`` and the chosen default model in ``~/.cecli/conf.yml`` exactly
+``~/.crewsaidarr/.env`` and the chosen default model in ``~/.crewsaidarr/conf.yml`` exactly
 as the Textual wizard does. GitHub Copilot needs no API key; its availability
 comes from the OAuth token files managed by
-``cecli.helpers.llms.providers.github_copilot``.
+``crewsaidarr.helpers.llms.providers.github_copilot``.
 """
 
 from __future__ import annotations
@@ -16,8 +16,8 @@ import time
 from pathlib import Path
 from typing import Any
 
-from cecli.helpers.onboarding import _persist_api_keys, _persist_default_model
-from cecli.helpers.onboarding.providers import (
+from crewsaidarr.helpers.onboarding import _persist_api_keys, _persist_default_model
+from crewsaidarr.helpers.onboarding.providers import (
     get_models_for_provider,
     iter_providers,
     provider_has_key,
@@ -265,11 +265,11 @@ class OnboardingService:
 
 
 def _env_values() -> dict[str, str]:
-    """Values from cecli's dotenv files, without mutating the environment."""
+    """Values from crewsaidarr's dotenv files, without mutating the environment."""
     from dotenv import dotenv_values
 
     values: dict[str, str] = {}
-    for path in (Path.home() / ".cecli" / ".env", Path.home() / ".cecli" / "oauth-keys.env"):
+    for path in (Path.home() / ".crewsaidarr" / ".env", Path.home() / ".crewsaidarr" / "oauth-keys.env"):
         try:
             values.update({key: value for key, value in dotenv_values(path).items() if value})
         except Exception:
@@ -304,19 +304,19 @@ def _read_json(path: Path) -> dict[str, Any]:
 
 
 def _copilot_authenticator() -> Any:
-    from cecli.helpers.llms.providers.github_copilot import CopilotAuthenticator
+    from crewsaidarr.helpers.llms.providers.github_copilot import CopilotAuthenticator
 
     return CopilotAuthenticator()
 
 
 def _request_device_code() -> dict[str, Any]:
     """Ask GitHub for a device code, mirroring the provider's device flow."""
-    from cecli.helpers.llms.providers.github_copilot import (
+    from crewsaidarr.helpers.llms.providers.github_copilot import (
         COPILOT_CLIENT_ID,
         COPILOT_DEVICE_CODE_URL,
         COPILOT_TIMEOUT,
     )
-    from cecli.http import httpx
+    from crewsaidarr.http import httpx
 
     response = httpx.post(
         COPILOT_DEVICE_CODE_URL,
@@ -330,12 +330,12 @@ def _request_device_code() -> dict[str, Any]:
 
 def _poll_access_token(device_code: str) -> dict[str, Any]:
     """One device-flow token poll; returns GitHub's JSON body."""
-    from cecli.helpers.llms.providers.github_copilot import (
+    from crewsaidarr.helpers.llms.providers.github_copilot import (
         COPILOT_ACCESS_TOKEN_URL,
         COPILOT_CLIENT_ID,
         COPILOT_TIMEOUT,
     )
-    from cecli.http import httpx
+    from crewsaidarr.http import httpx
 
     response = httpx.post(
         COPILOT_ACCESS_TOKEN_URL,
@@ -357,7 +357,7 @@ def _store_access_token(token: str) -> None:
     B-H1: the token file is written 0600 in a 0700 dir (see
     ``github_copilot.write_secret_file``), never with the process umask.
     """
-    from cecli.helpers.llms.providers.github_copilot import write_secret_file
+    from crewsaidarr.helpers.llms.providers.github_copilot import write_secret_file
 
     auth = _copilot_authenticator()
     write_secret_file(auth.access_token_file, token)
@@ -365,6 +365,6 @@ def _store_access_token(token: str) -> None:
 
 def _refresh_copilot_key() -> str | None:
     """Exchange the stored access token for a cached Copilot API key."""
-    from cecli.helpers.llms.providers.github_copilot import copilot_api_key
+    from crewsaidarr.helpers.llms.providers.github_copilot import copilot_api_key
 
     return copilot_api_key()

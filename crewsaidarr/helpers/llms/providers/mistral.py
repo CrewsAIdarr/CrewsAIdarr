@@ -2,7 +2,7 @@
 
 Mistral speaks OpenAI-compatible /v1/chat/completions with Bearer auth, but its
 request body is validated by a strict Pydantic schema that rejects fields the
-generic OpenAI-compatible wire tolerates. Assistant turns built by cecli carry
+generic OpenAI-compatible wire tolerates. Assistant turns built by crewsaidarr carry
 ``reasoning_content`` and ``provider_specific_fields`` on the message, a null
 ``function_call`` left behind by the legacy wire, and ``provider_specific_fields``
 plus a null ``index`` on tool calls (a streaming artifact); Mistral rejects

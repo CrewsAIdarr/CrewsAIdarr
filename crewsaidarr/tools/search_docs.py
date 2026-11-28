@@ -1,9 +1,9 @@
-"""SearchDocs tool - on-demand cecli documentation search for the creator agent."""
+"""SearchDocs tool - on-demand crewsaidarr documentation search for the creator agent."""
 
-from cecli.help import locate_doc_chunk
-from cecli.tools.utils.base_tool import BaseTool
-from cecli.tools.utils.helpers import is_creator_coder
-from cecli.tools.utils.responses import ToolResponse
+from crewsaidarr.help import locate_doc_chunk
+from crewsaidarr.tools.utils.base_tool import BaseTool
+from crewsaidarr.tools.utils.helpers import is_creator_coder
+from crewsaidarr.tools.utils.responses import ToolResponse
 
 _MAX_DISTANCE = 1.45
 _FETCH_FACTOR = 3
@@ -18,7 +18,7 @@ class Tool(BaseTool):
         "function": {
             "name": "SearchDocs",
             "description": (
-                "Look up cecli's bundled documentation on demand. A query returns "
+                "Look up crewsaidarr's bundled documentation on demand. A query returns "
                 "ranked, feed-back-able addresses (path#heading-slug) to read next; "
                 "a path reads one file, section, config key, or listing. Scoped to "
                 "the creator sub-agent."
@@ -87,7 +87,7 @@ class Tool(BaseTool):
         This is the creator's only documentation path: retrieval is explicit
         rather than injected automatically into the conversation.
         """
-        from cecli.helpers.conversation import ConversationService
+        from crewsaidarr.helpers.conversation import ConversationService
 
         response = ToolResponse(cls.NORM_NAME, result_type=cls.RESULT_TYPE)
 

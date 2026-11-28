@@ -13,30 +13,30 @@ from pathlib import Path
 
 import xxhash
 
-from cecli.args import AGENT_CONFIG_LIST_FIELDS
-from cecli.change_tracker import ChangeTracker
-from cecli.helpers import nested, responses
-from cecli.helpers.agents.service import AgentService
-from cecli.helpers.agents.tree import AgentTree
-from cecli.helpers.background_commands import BackgroundCommandManager
-from cecli.helpers.browser import export_active_cdp_url
-from cecli.helpers.conversation import ConversationService, MessageTag, wrap_context
-from cecli.helpers.similarity import (
+from crewsaidarr.args import AGENT_CONFIG_LIST_FIELDS
+from crewsaidarr.change_tracker import ChangeTracker
+from crewsaidarr.helpers import nested, responses
+from crewsaidarr.helpers.agents.service import AgentService
+from crewsaidarr.helpers.agents.tree import AgentTree
+from crewsaidarr.helpers.background_commands import BackgroundCommandManager
+from crewsaidarr.helpers.browser import export_active_cdp_url
+from crewsaidarr.helpers.conversation import ConversationService, MessageTag, wrap_context
+from crewsaidarr.helpers.similarity import (
     cosine_similarity,
     create_bigram_vector,
     normalize_vector,
 )
-from cecli.helpers.skills import SkillsManager
-from cecli.hooks import HookIntegration
-from cecli.mcp import LocalServer, McpServerManager
-from cecli.run_cmd import get_shell_info, get_windows_parent_process_name
-from cecli.tools.utils.base_tool import BaseTool
-from cecli.tools.utils.registry import ToolRegistry
-from cecli.utils import copy_tool_call, tool_call_to_dict
+from crewsaidarr.helpers.skills import SkillsManager
+from crewsaidarr.hooks import HookIntegration
+from crewsaidarr.mcp import LocalServer, McpServerManager
+from crewsaidarr.run_cmd import get_shell_info, get_windows_parent_process_name
+from crewsaidarr.tools.utils.base_tool import BaseTool
+from crewsaidarr.tools.utils.registry import ToolRegistry
+from crewsaidarr.utils import copy_tool_call, tool_call_to_dict
 
 from .base_coder import Coder
 
-from cecli.helpers.coroutines import interruptible  # isort:skip
+from crewsaidarr.helpers.coroutines import interruptible  # isort:skip
 
 logger = logging.getLogger(__name__)
 
@@ -196,7 +196,7 @@ class AgentCoder(Coder):
             self.max_tool_calls = min(self.max_tool_calls, MAX_TOOL_CALLS_CAP)
 
     def _setup_agent(self):
-        os.makedirs(".cecli/temp", exist_ok=True)
+        os.makedirs(".crewsaidarr/temp", exist_ok=True)
 
     def _get_agent_config(self, config=None):
         """
@@ -453,7 +453,7 @@ class AgentCoder(Coder):
 
     async def _execute_mcp_tool(self, server, tool_name, params):
         """Helper to execute a single MCP tool call, created from legacy format."""
-        from cecli.tools.utils.responses import ToolResponse
+        from crewsaidarr.tools.utils.responses import ToolResponse
 
         async def _exec_async():
             function_dict = {"name": tool_name, "arguments": json.dumps(params)}
@@ -1652,7 +1652,7 @@ class AgentCoder(Coder):
                         all_files.append(str(path.relative_to(self.root)))
             all_files = sorted(all_files)
             all_files = [
-                f for f in all_files if not any(part.startswith(".cecli") for part in f.split("/"))
+                f for f in all_files if not any(part.startswith(".crewsaidarr") for part in f.split("/"))
             ]
             tree = {}
             for file in all_files:
@@ -1722,10 +1722,10 @@ class AgentCoder(Coder):
         """List importable packages for creator-written tools and commands.
 
         Only emitted for creator-mode agents. Lists top-level modules from the
-        Python environment that is actually running cecli, regardless of the
+        Python environment that is actually running crewsaidarr, regardless of the
         project's requirements files.
         """
-        from cecli.helpers.creator import requirements
+        from crewsaidarr.helpers.creator import requirements
 
         config = getattr(self, "agent_config", {}) or {}
         if not (config.get("creator_mode") or config.get("allow_external_paths")):
@@ -1739,7 +1739,7 @@ class AgentCoder(Coder):
 
         result = "## Available Python Packages\n\n"
         result += (
-            f"Top-level modules installed in the {environment} environment running cecli "
+            f"Top-level modules installed in the {environment} environment running crewsaidarr "
             "are importable by custom tools and custom commands. Distribution names may "
             "differ from import names:\n\n"
         )
@@ -1784,7 +1784,7 @@ class AgentCoder(Coder):
 
         Returns None when browser-harness is not installed.
         """
-        from cecli.helpers.browser import is_browser_harness_available
+        from crewsaidarr.helpers.browser import is_browser_harness_available
 
         if not is_browser_harness_available():
             return None
@@ -1792,7 +1792,7 @@ class AgentCoder(Coder):
         result = "## Browser Automation\n\n"
         result += (
             "`browser-harness` drives a real Chrome/Chromium browser. It reads the Python"
-            " program from stdin; cecli sets `BU_CDP_URL` automatically so it attaches to"
+            " program from stdin; crewsaidarr sets `BU_CDP_URL` automatically so it attaches to"
             " a CDP browser:\n\n"
         )
         result += AgentCoder._browser_harness_example()
@@ -1836,7 +1836,7 @@ class AgentCoder(Coder):
 
         Returns None when app-harness and its bridge are not installed.
         """
-        from cecli.helpers.app_harness import is_app_harness_available
+        from crewsaidarr.helpers.app_harness import is_app_harness_available
 
         if not is_app_harness_available():
             return None
@@ -1961,7 +1961,7 @@ class AgentCoder(Coder):
         """
 
         try:
-            from cecli.helpers.orchestration import build_orchestration_context_block
+            from crewsaidarr.helpers.orchestration import build_orchestration_context_block
 
             return build_orchestration_context_block(self.agent_config)
         except Exception as e:
@@ -2037,7 +2037,7 @@ class AgentCoder(Coder):
         try:
             service = AgentService.get_instance(self)
 
-            from cecli.helpers.agents.service import SubAgentStatus
+            from crewsaidarr.helpers.agents.service import SubAgentStatus
 
             originator_uuid = str(self.uuid)
             visible_uuids = AgentTree.get_visible_uuids(originator_uuid)
@@ -2239,7 +2239,7 @@ class AgentCoder(Coder):
                             continue
                         status_code = line[:2]
                         file_path = line[3:]
-                        if any(part.startswith(".cecli") for part in file_path.split("/")):
+                        if any(part.startswith(".crewsaidarr") for part in file_path.split("/")):
                             continue
                         if status_code[0] == "A":
                             staged_added.append(file_path)

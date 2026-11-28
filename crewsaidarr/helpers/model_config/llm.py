@@ -1,6 +1,6 @@
 """Derive the ``llm`` override block for a model.
 
-The llm block holds model metadata overrides. :mod:`cecli.models` merges these
+The llm block holds model metadata overrides. :mod:`crewsaidarr.models` merges these
 into ``model.info`` the same way the ``llm`` section of a ``model-overrides``
 entry is applied.
 """

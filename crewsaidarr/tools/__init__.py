@@ -1,5 +1,5 @@
 # flake8: noqa: F401
-# Import tool modules into the cecli.tools namespace
+# Import tool modules into the crewsaidarr.tools namespace
 
 from . import (
     _yield,

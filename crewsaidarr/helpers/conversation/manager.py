@@ -4,8 +4,8 @@ import time
 import weakref
 from typing import Any, Dict, List, Optional, Tuple, Union
 
-from cecli.decoding import safe_open
-from cecli.helpers import nested
+from crewsaidarr.decoding import safe_open
+from crewsaidarr.helpers import nested
 
 from .base_message import BaseMessage
 from .tags import MessageTag, get_default_priority, get_default_timestamp_offset
@@ -354,8 +354,8 @@ class ConversationManager:
         ):
             import os
 
-            os.makedirs(".cecli/logs", exist_ok=True)
-            with safe_open(".cecli/logs/conversation.log", "w") as f:
+            os.makedirs(".crewsaidarr/logs", exist_ok=True)
+            with safe_open(".crewsaidarr/logs/conversation.log", "w") as f:
                 json.dump(messages_dict, f, indent=4, default=lambda o: "<not serializable>")
 
         return messages_dict

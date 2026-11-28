@@ -1,8 +1,8 @@
-"""Unit tests for cecli/helpers/server/signals.py — Blinker signal definitions."""
+"""Unit tests for crewsaidarr/helpers/server/signals.py — Blinker signal definitions."""
 
 from __future__ import annotations
 
-from cecli.helpers.server import signals
+from crewsaidarr.helpers.server import signals
 
 
 class TestSignalDefinitions:

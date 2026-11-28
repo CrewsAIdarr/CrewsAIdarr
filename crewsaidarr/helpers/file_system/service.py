@@ -18,7 +18,7 @@ git repositories (git ls-files) or filesystem scanning (os.scandir).
 
 import os
 
-from cecli.decoding import safe_open
+from crewsaidarr.decoding import safe_open
 
 from .builders import GitBuilder, ScandirBuilder
 from .ignore import FileIgnoreFilter
@@ -49,7 +49,7 @@ class FileSystemService:
         self,
         root: str = ".",
         repo=None,
-        cecli_ignore_file: str | None = None,
+        crewsaidarr_ignore_file: str | None = None,
     ):
         """
         Initialize the service. Not intended for direct use —
@@ -57,7 +57,7 @@ class FileSystemService:
         """
         self.root = os.path.normpath(root)
         self.repo = repo
-        self.cecli_ignore_file = cecli_ignore_file
+        self.crewsaidarr_ignore_file = crewsaidarr_ignore_file
 
         # Core data structures
         self.trie_index: TrieIndex | None = None
@@ -168,7 +168,7 @@ class FileSystemService:
         if cls._active_root == key:
             cls._active_root = None
         try:
-            from cecli.repo import GitRepoProxy
+            from crewsaidarr.repo import GitRepoProxy
 
             GitRepoProxy.evict(key)
         except Exception:
@@ -183,17 +183,17 @@ class FileSystemService:
     # ---------------------------------------------------------------
     def _create_ignore_filter(self):
         """Create ignore filter for scandir mode."""
-        path = self.cecli_ignore_file
-        if not path and self.repo and hasattr(self.repo, "cecli_ignore_file"):
-            path = str(self.repo.cecli_ignore_file)
-        return FileIgnoreFilter(cecli_ignore_path=path)
+        path = self.crewsaidarr_ignore_file
+        if not path and self.repo and hasattr(self.repo, "crewsaidarr_ignore_file"):
+            path = str(self.repo.crewsaidarr_ignore_file)
+        return FileIgnoreFilter(crewsaidarr_ignore_path=path)
 
     def build(self) -> None:
         """Build or rebuild the trie and trigram index."""
         if self.has_git():
             if self.repo is not None:
                 # Use GitRepo instance when available — leverages its
-                # workspace support, cecli_ignore filtering, and caching
+                # workspace support, crewsaidarr_ignore filtering, and caching
                 paths = self.repo.get_repo_files()
                 self._build_hash = self.repo.get_cache_key()
             else:

@@ -1,4 +1,4 @@
-"""Widgets for the cecli TUI."""
+"""Widgets for the crewsaidarr TUI."""
 
 from .background_commands_panel import BackgroundCommandsPanel
 from .btw_panel import BtwPanel

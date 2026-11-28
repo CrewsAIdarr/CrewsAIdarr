@@ -15,11 +15,11 @@ from enum import Enum
 from typing import Any, Dict, List, Optional, Tuple
 from uuid import uuid4
 
-import cecli.models as models
-from cecli.helpers import nested
-from cecli.helpers.agents.tree import AgentTree
-from cecli.helpers.conversation import wrap_context
-from cecli.helpers.coroutines import fire_and_forget
+import crewsaidarr.models as models
+from crewsaidarr.helpers import nested
+from crewsaidarr.helpers.agents.tree import AgentTree
+from crewsaidarr.helpers.conversation import wrap_context
+from crewsaidarr.helpers.coroutines import fire_and_forget
 
 logger = logging.getLogger(__name__)
 
@@ -102,7 +102,7 @@ class AgentService:
     _instances: Dict[str, "AgentService"] = {}
     _global_registry: Dict[str, Any] = {}  # name -> SubAgentConfig (from .md files)
     # creator.yml ``agents:`` map: name/pattern -> override entry (see
-    # cecli.helpers.agents.overrides). Applied at spawn, never to the primary.
+    # crewsaidarr.helpers.agents.overrides). Applied at spawn, never to the primary.
     _agent_overrides: Dict[str, Any] = {}
     # UUID -> weakref of coder instance for convenient lookup
     _uuid_coder_map: Dict[str, weakref.ref] = {}
@@ -310,20 +310,20 @@ class AgentService:
         paths = [_resolve(directory) for directory in paths]
 
         # Always check the default sub-agents directory in the user's home
-        default_dir = str(Path.home() / ".cecli" / "subagents")
+        default_dir = str(Path.home() / ".crewsaidarr" / "subagents")
         if default_dir not in paths:
             paths = [default_dir] + list(paths)
 
         # Also check the local default sub-agents directory under the given root
-        # (e.g. {root}/.cecli/subagents) before the user-configured paths so
+        # (e.g. {root}/.crewsaidarr/subagents) before the user-configured paths so
         # project-scoped sub-agents take precedence over the global default.
         if base is not None:
-            local_default_dir = str(base / ".cecli" / "subagents")
+            local_default_dir = str(base / ".crewsaidarr" / "subagents")
             if local_default_dir not in paths:
                 paths.insert(1, local_default_dir)
 
         # Also scan the built-in defaults directory for .yml definitions
-        import cecli.helpers.agents.defaults as _defaults_pkg
+        import crewsaidarr.helpers.agents.defaults as _defaults_pkg
 
         defaults_dir = str(Path(_defaults_pkg.__file__).parent)
         if defaults_dir not in paths:
@@ -340,7 +340,7 @@ class AgentService:
             trusted = True
             if base is not None:
                 try:
-                    repo_defs = os.path.realpath(base / ".cecli" / "subagents")
+                    repo_defs = os.path.realpath(base / ".crewsaidarr" / "subagents")
                     trusted = os.path.realpath(dir_path) != repo_defs
                 except OSError:
                     trusted = False
@@ -580,14 +580,14 @@ class AgentService:
                 path = record.get("path")
             if path:
                 try:
-                    from cecli.repo import GitRepoProxy
+                    from crewsaidarr.repo import GitRepoProxy
 
                     GitRepoProxy.evict(str(path))
                 except Exception:
                     logger.warning("Failed to evict worktree repo proxy", exc_info=True)
 
         # Destroy conversation resources for the sub-agent
-        from cecli.helpers.conversation.service import ConversationService
+        from crewsaidarr.helpers.conversation.service import ConversationService
 
         try:
             ConversationService.destroy_instances(info.coder.uuid)
@@ -597,7 +597,7 @@ class AgentService:
         # Unregister the sub-agent's input queue from the global registry so it
         # does not leak for the process lifetime (IOProxy registers one queue
         # per coder, including every sub-agent).
-        from cecli.helpers import queues as _queues
+        from crewsaidarr.helpers import queues as _queues
 
         try:
             _queues.unregister_coder_queue(info.coder.uuid)
@@ -605,7 +605,7 @@ class AgentService:
             logger.warning("Failed to unregister coder queue", exc_info=True)
 
         # Destroy hook resources for the sub-agent
-        from cecli.hooks.service import HookService
+        from crewsaidarr.hooks.service import HookService
 
         try:
             HookService.destroy_instances(info.coder.uuid)
@@ -648,7 +648,7 @@ class AgentService:
         Returns the release result, or None when the release failed.
         """
         try:
-            from cecli.helpers.worktrees import WorktreeManager
+            from crewsaidarr.helpers.worktrees import WorktreeManager
 
             return WorktreeManager.release(record)
         except Exception:
@@ -695,7 +695,7 @@ class AgentService:
         """
         from pathlib import Path
 
-        from cecli.tools.utils.helpers import (
+        from crewsaidarr.tools.utils.helpers import (
             _resolve_for_containment,
             is_path_within_root,
         )
@@ -766,7 +766,7 @@ class AgentService:
             ValueError: If the named sub-agent is not registered.
             RuntimeError: If the maximum number of sub-agents is reached.
         """
-        from cecli.helpers.agents.overrides import (
+        from crewsaidarr.helpers.agents.overrides import (
             apply_agent_override,
             apply_hooks_override,
         )
@@ -803,7 +803,7 @@ class AgentService:
             self._check_max_sub_agents()
             new_uuid = str(uuid4()).split("-")[0]
 
-        from cecli.coders import Coder
+        from crewsaidarr.coders import Coder
 
         metadata = getattr(config, "metadata", None)
         metadata = dict(metadata) if isinstance(metadata, dict) else {}
@@ -884,7 +884,7 @@ class AgentService:
         elif override_root:
             resolved_root = str(override_root)
         elif resume_worktree is not None:
-            from cecli.helpers.worktrees import WorktreeManager
+            from crewsaidarr.helpers.worktrees import WorktreeManager
 
             worktree_record = await asyncio.to_thread(
                 WorktreeManager.recreate,
@@ -894,7 +894,7 @@ class AgentService:
             )
             resolved_root = worktree_record.path
         elif worktree_spec is not None:
-            from cecli.helpers.worktrees import WorktreeManager
+            from crewsaidarr.helpers.worktrees import WorktreeManager
 
             base_ref = worktree_spec.get("branch") if isinstance(worktree_spec, dict) else None
             try:
@@ -1044,7 +1044,7 @@ class AgentService:
 
         # Initialize system prompt from config
         system_prompt = override.get("prompt") or getattr(config, "prompt", "")
-        from cecli.helpers.conversation.service import ConversationService
+        from crewsaidarr.helpers.conversation.service import ConversationService
 
         ConversationService.get_chunks(new_coder).add_system_message(system_prompt)
 
@@ -1055,7 +1055,7 @@ class AgentService:
             import tempfile
             from pathlib import Path
 
-            from cecli.hooks import HookService
+            from crewsaidarr.hooks import HookService
 
             hook_registry = HookService.get_registry(new_coder)
 
@@ -1096,8 +1096,8 @@ class AgentService:
         Set ``drain=False`` to leave that queue for the caller to process (the
         workflow runner drains it step by step so hooks still fire).
         """
-        from cecli.coders import Coder
-        from cecli.helpers import command_queue
+        from crewsaidarr.coders import Coder
+        from crewsaidarr.helpers import command_queue
 
         old_coder = info.coder
         kwargs = dict(io=old_coder.io, from_coder=old_coder)
@@ -1154,7 +1154,7 @@ class AgentService:
         Returns:
             The ``asyncio.Task`` wrapping ``generate()``.
         """
-        from cecli.commands import SwitchCoderSignal
+        from crewsaidarr.commands import SwitchCoderSignal
 
         async def _run_generate():
             info.status = SubAgentStatus.RUNNING
@@ -1177,7 +1177,7 @@ class AgentService:
                         await asyncio.sleep(5)
 
                         # Cleanup conversation resources
-                        from cecli.helpers.conversation.service import (
+                        from crewsaidarr.helpers.conversation.service import (
                             ConversationService,
                         )
 
@@ -1260,10 +1260,10 @@ class AgentService:
             conversation), ``started`` when the primary was idle and woken via
             its input queue.
         """
-        from cecli.helpers import queues
-        from cecli.helpers.conversation.service import ConversationService
-        from cecli.helpers.conversation.tags import MessageTag
-        from cecli.helpers.coroutines import is_active
+        from crewsaidarr.helpers import queues
+        from crewsaidarr.helpers.conversation.service import ConversationService
+        from crewsaidarr.helpers.conversation.tags import MessageTag
+        from crewsaidarr.helpers.coroutines import is_active
 
         def _queue_to_conversation() -> None:
             ConversationService.get_manager(primary_coder).queue_message(
@@ -1295,8 +1295,8 @@ class AgentService:
         fabricated on the model's behalf. Uses unique hash keys so multiple
         sub-agent completions don't overwrite each other.
         """
-        from cecli.helpers.conversation.service import ConversationService
-        from cecli.helpers.conversation.tags import MessageTag
+        from crewsaidarr.helpers.conversation.service import ConversationService
+        from crewsaidarr.helpers.conversation.tags import MessageTag
 
         if info.detached:
             return

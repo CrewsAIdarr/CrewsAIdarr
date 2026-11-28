@@ -348,7 +348,7 @@ def details_hint(details: dict[str, Any] | None) -> str:
 
 def version_hint(error: VersionMismatch) -> VersionMismatch:
     return VersionMismatch(
-        f"{error.found}; update ce-underscore and cecli so versions match",
+        f"{error.found}; update ce-underscore and crewsaidarr so versions match",
         error.expected,
     )
 

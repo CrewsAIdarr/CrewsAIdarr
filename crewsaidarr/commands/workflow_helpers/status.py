@@ -1,13 +1,13 @@
 """``/workflows status`` — scheduler job state, or the config view."""
 
-from cecli.commands.workflow_helpers.common import (
+from crewsaidarr.commands.workflow_helpers.common import (
     active_leases,
     find,
     job_rows,
     unknown_message,
 )
-from cecli.commands.workflow_helpers.list import cmd_list
-from cecli.commands.workflow_helpers.show import cmd_show
+from crewsaidarr.commands.workflow_helpers.list import cmd_list
+from crewsaidarr.commands.workflow_helpers.show import cmd_show
 
 
 async def cmd_status(io, coder, name) -> None:

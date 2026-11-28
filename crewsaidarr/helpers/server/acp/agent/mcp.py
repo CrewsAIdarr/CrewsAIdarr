@@ -1,7 +1,7 @@
 """MCP servers passed by the ACP client in ``session/new``.
 
 Editors hand the agent the MCP servers they have configured (Zed's context
-servers) so it can use the same tools. They join cecli's own servers in the
+servers) so it can use the same tools. They join crewsaidarr's own servers in the
 shared McpServerManager, as if they were listed in an MCP config file.
 """
 
@@ -19,8 +19,8 @@ def _pairs(items: Any) -> dict[str, str]:
     return pairs
 
 
-def to_cecli_configs(mcp_servers: Any) -> dict[str, dict]:
-    """ACP McpServer entries as cecli MCP server configs, keyed by lowercased name."""
+def to_crewsaidarr_configs(mcp_servers: Any) -> dict[str, dict]:
+    """ACP McpServer entries as crewsaidarr MCP server configs, keyed by lowercased name."""
     configs = {}
     for entry in mcp_servers if isinstance(mcp_servers, list) else []:
         if not isinstance(entry, dict) or not entry.get("name"):
@@ -47,7 +47,7 @@ def to_cecli_configs(mcp_servers: Any) -> dict[str, dict]:
 
 
 def _make_server(config: dict, io: Any, verbose: bool) -> Any:
-    from cecli.mcp.server import HttpStreamingServer, McpServer, SseServer
+    from crewsaidarr.mcp.server import HttpStreamingServer, McpServer, SseServer
 
     server_class = {"stdio": McpServer, "http": HttpStreamingServer, "sse": SseServer}
     return server_class[config["transport"]](dict(config), io=io, verbose=verbose)
@@ -63,7 +63,7 @@ class ClientMcpServers:
 
     def want(self, mcp_servers: Any) -> None:
         """Record a session's servers; ``sync`` applies them on the coder's loop."""
-        self._wanted = to_cecli_configs(mcp_servers)
+        self._wanted = to_crewsaidarr_configs(mcp_servers)
 
     @property
     def pending(self) -> bool:
@@ -86,7 +86,7 @@ class ClientMcpServers:
                     self._log(f"connected MCP server from the client: {config['name']}")
                 continue
             if name not in self._ours:
-                self._log(f"skipped the client's MCP server {name!r}: cecli has one by that name")
+                self._log(f"skipped the client's MCP server {name!r}: crewsaidarr has one by that name")
                 continue
             if config != self._ours[name]:
                 self._log(f"the client changed MCP server {name!r}; restart the agent to apply it")

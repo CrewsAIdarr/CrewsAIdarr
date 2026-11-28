@@ -1,5 +1,5 @@
 """
-Tests for cecli/tools/finished.py — Finished tool sub-agent integration.
+Tests for crewsaidarr/tools/finished.py — Finished tool sub-agent integration.
 """
 
 import asyncio
@@ -14,7 +14,7 @@ class TestFinishedTool:
     @pytest.mark.asyncio
     async def test_sets_agent_finished_on_coder(self):
         """Sets coder.agent_finished = True."""
-        from cecli.tools._yield import Tool
+        from crewsaidarr.tools._yield import Tool
 
         mock_coder = MagicMock()
         mock_coder.uuid = "test-uuid"
@@ -28,8 +28,8 @@ class TestFinishedTool:
     @pytest.mark.asyncio
     async def test_sub_agent_with_summary_updates_info(self):
         """Sub-agent with summary updates SubAgentInfo.summary and status."""
-        from cecli.helpers.agents.service import AgentService, SubAgentStatus
-        from cecli.tools._yield import Tool
+        from crewsaidarr.helpers.agents.service import AgentService, SubAgentStatus
+        from crewsaidarr.tools._yield import Tool
 
         mock_coder = MagicMock()
         mock_coder.uuid = "sub-uuid"
@@ -59,7 +59,7 @@ class TestFinishedTool:
     @pytest.mark.asyncio
     async def test_sub_agent_without_summary(self):
         """Sub-agent without summary kwarg doesn't crash."""
-        from cecli.tools._yield import Tool
+        from crewsaidarr.tools._yield import Tool
 
         mock_coder = MagicMock()
         mock_coder.uuid = "sub-uuid"
@@ -72,7 +72,7 @@ class TestFinishedTool:
     @pytest.mark.asyncio
     async def test_non_sub_agent_skips_lookup(self):
         """Coder without parent_uuid skips sub-agent lookup."""
-        from cecli.tools._yield import Tool
+        from crewsaidarr.tools._yield import Tool
 
         mock_coder = MagicMock()
         mock_coder.uuid = "test-uuid"
@@ -85,8 +85,8 @@ class TestFinishedTool:
     @pytest.mark.asyncio
     async def test_unknown_parent_uuid_caught_gracefully(self):
         """Sub-agent with parent not in _instances is caught silently."""
-        from cecli.helpers.agents.service import AgentService
-        from cecli.tools._yield import Tool
+        from crewsaidarr.helpers.agents.service import AgentService
+        from crewsaidarr.tools._yield import Tool
 
         mock_coder = MagicMock()
         mock_coder.uuid = "sub-uuid"
@@ -103,7 +103,7 @@ class TestFinishedTool:
 
     async def test_returns_summary_in_response(self):
         """When summary provided, response includes it."""
-        from cecli.tools._yield import Tool
+        from crewsaidarr.tools._yield import Tool
 
         mock_coder = MagicMock()
         mock_coder.uuid = "test-uuid"
@@ -116,9 +116,9 @@ class TestFinishedTool:
 
     async def test_memorizer_is_registered_as_background_work(self):
         """Yield summaries must use the tracked background-task helper."""
-        from cecli.helpers import coroutines
-        from cecli.helpers.agents.service import AgentService
-        from cecli.tools._yield import Tool
+        from crewsaidarr.helpers import coroutines
+        from crewsaidarr.helpers.agents.service import AgentService
+        from crewsaidarr.tools._yield import Tool
 
         mock_coder = MagicMock(
             uuid="test-uuid",
@@ -141,7 +141,7 @@ class TestFinishedTool:
         try:
             with (
                 patch.object(AgentService, "get_instance", return_value=service),
-                patch("cecli.helpers.memory.utils.invoke_memorizer", blocked_memorizer),
+                patch("crewsaidarr.helpers.memory.utils.invoke_memorizer", blocked_memorizer),
             ):
                 await Tool.execute(mock_coder, summary="remember this")
                 await asyncio.wait_for(started.wait(), timeout=1)
@@ -153,7 +153,7 @@ class TestFinishedTool:
     @pytest.mark.asyncio
     async def test_coder_is_none_returns_error(self):
         """When coder is None, returns error string."""
-        from cecli.tools._yield import Tool
+        from crewsaidarr.tools._yield import Tool
 
         result = await Tool.execute(None)
         errors = result.to_dict()["errors"]

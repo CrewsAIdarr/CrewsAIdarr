@@ -12,24 +12,24 @@ from uuid import uuid4 as generate_unique_id
 
 import yaml
 
-from cecli import __version__, utils
-from cecli.decoding import safe_open
-from cecli.dump import dump
-from cecli.exceptions import LiteLLMExceptions
-from cecli.helpers import coroutines, nested
-from cecli.helpers.file_searcher import (
+from crewsaidarr import __version__, utils
+from crewsaidarr.decoding import safe_open
+from crewsaidarr.dump import dump
+from crewsaidarr.exceptions import LiteLLMExceptions
+from crewsaidarr.helpers import coroutines, nested
+from crewsaidarr.helpers.file_searcher import (
     generate_search_path_list,
     handle_core_files,
 )
-from cecli.helpers.model_config import get_default_config
-from cecli.helpers.model_config.registry import register_default
-from cecli.helpers.model_config.utils import get_entry_from_raw
-from cecli.helpers.model_providers import ModelProviderManager
-from cecli.helpers.nested import deep_merge
-from cecli.helpers.requests import model_request_parser
-from cecli.llm import litellm
-from cecli.sendchat import sanity_check_messages
-from cecli.utils import check_pip_install_extra
+from crewsaidarr.helpers.model_config import get_default_config
+from crewsaidarr.helpers.model_config.registry import register_default
+from crewsaidarr.helpers.model_config.utils import get_entry_from_raw
+from crewsaidarr.helpers.model_providers import ModelProviderManager
+from crewsaidarr.helpers.nested import deep_merge
+from crewsaidarr.helpers.requests import model_request_parser
+from crewsaidarr.llm import litellm
+from crewsaidarr.sendchat import sanity_check_messages
+from crewsaidarr.utils import check_pip_install_extra
 
 GLOBAL_ID = str(generate_unique_id())
 RETRY_TIMEOUT = 60
@@ -146,7 +146,7 @@ class ModelSettings:
 
 
 MODEL_SETTINGS = []
-with importlib.resources.open_text("cecli.resources", "model-settings.yml") as f:
+with importlib.resources.open_text("crewsaidarr.resources", "model-settings.yml") as f:
     model_settings_list = yaml.safe_load(f)
     for model_settings_dict in model_settings_list:
         MODEL_SETTINGS.append(ModelSettings(**model_settings_dict))
@@ -156,7 +156,7 @@ class ModelInfoManager:
     CACHE_TTL = 60 * 60 * 24
 
     def __init__(self):
-        self.cache_dir = handle_core_files(Path.home() / ".cecli" / "caches")
+        self.cache_dir = handle_core_files(Path.home() / ".crewsaidarr" / "caches")
         self.cache_file = self.cache_dir / "model_prices_and_context_window.json"
         self.content = None
         self._raw_content = None
@@ -332,7 +332,7 @@ class ModelOverrides:
         import yaml
 
         model_overrides_files = generate_search_path_list(
-            ".cecli.model.overrides.yml", git_root, model_overrides_fname
+            ".crewsaidarr.model.overrides.yml", git_root, model_overrides_fname
         )
         overrides = {}
         files_loaded = []
@@ -356,7 +356,7 @@ class ModelOverrides:
         if (
             model_overrides_fname
             and model_overrides_fname not in files_loaded
-            and model_overrides_fname != ".cecli.model.overrides.yml"
+            and model_overrides_fname != ".crewsaidarr.model.overrides.yml"
         ):
             io.tool_warning(f"Model Overrides File Not Found: {model_overrides_fname}")
         cls._from_file_or_string(overrides)
@@ -533,7 +533,7 @@ class Model(ModelSettings):
         self.editor_model = None
         self.agent_model = None
         self.extra_model_settings = next(
-            (ms for ms in MODEL_SETTINGS if ms.name == "cecli/extra_params"),
+            (ms for ms in MODEL_SETTINGS if ms.name == "crewsaidarr/extra_params"),
             None,
         )
         self.info = self.get_model_info(model)
@@ -596,7 +596,7 @@ class Model(ModelSettings):
         if (
             self.extra_model_settings
             and self.extra_model_settings.extra_params
-            and self.extra_model_settings.name == "cecli/extra_params"
+            and self.extra_model_settings.name == "crewsaidarr/extra_params"
         ):
             if not self.extra_params:
                 self.extra_params = {}
@@ -1322,7 +1322,7 @@ class Model(ModelSettings):
 
         import xxhash
 
-        if os.environ.get("CECLI_SANITY_CHECK_TURNS"):
+        if os.environ.get("CREWSAIDARR_SANITY_CHECK_TURNS"):
             sanity_check_messages(messages)
         messages = model_request_parser(self, messages, tools)
         if self.verbose:
@@ -1431,12 +1431,12 @@ class Model(ModelSettings):
         if kwargs.get("headers", None):
             kwargs["headers"].update(
                 {
-                    "User-Agent": f"cecli/{__version__}",
+                    "User-Agent": f"crewsaidarr/{__version__}",
                 }
             )
         else:
             kwargs["headers"] = {
-                "User-Agent": f"cecli/{__version__}",
+                "User-Agent": f"crewsaidarr/{__version__}",
             }
 
         if "GITHUB_COPILOT_TOKEN" in os.environ or self.name.startswith("github_copilot/"):
@@ -1590,7 +1590,7 @@ class Model(ModelSettings):
         override_kwargs={},
         coder=None,
     ):
-        from cecli.exceptions import LiteLLMExceptions
+        from crewsaidarr.exceptions import LiteLLMExceptions
 
         litellm_ex = LiteLLMExceptions()
         retry_delay = 0.125
@@ -1639,7 +1639,7 @@ class Model(ModelSettings):
                 ):
                     return None, None
                 res = response.choices[0].message.content
-                from cecli.reasoning_tags import remove_reasoning_content
+                from crewsaidarr.reasoning_tags import remove_reasoning_content
 
                 if coder:
                     coder.record_background_usage_and_cost(messages, response, model=self)
@@ -1791,8 +1791,8 @@ class Model(ModelSettings):
         """
         Log conversation messages to a JSON file.
         """
-        os.makedirs(".cecli/logs/messages", exist_ok=True)
-        with safe_open(f".cecli/logs/messages/{name}-{time.time()}.log", "w") as f:
+        os.makedirs(".crewsaidarr/logs/messages", exist_ok=True)
+        with safe_open(f".crewsaidarr/logs/messages/{name}-{time.time()}.log", "w") as f:
             json.dump(
                 messages,
                 f,
@@ -1805,8 +1805,8 @@ class Model(ModelSettings):
         """
         Log model call details to a JSON file.
         """
-        os.makedirs(".cecli/logs/litellm", exist_ok=True)
-        log_file_path = f".cecli/logs/litellm/request-{time.time()}.log"
+        os.makedirs(".crewsaidarr/logs/litellm", exist_ok=True)
+        log_file_path = f".crewsaidarr/logs/litellm/request-{time.time()}.log"
 
         with safe_open(log_file_path, "a") as f:
             json.dump(
@@ -2166,7 +2166,7 @@ def parse_model_error(retry_config, error):
     ``status_code`` entirely, so auth failures are matched on the exception name
     first, then on the status/code fields.
     """
-    from cecli.exceptions import LiteLLMExceptions
+    from crewsaidarr.exceptions import LiteLLMExceptions
 
     ex_info = LiteLLMExceptions().get_ex_info(error)
 

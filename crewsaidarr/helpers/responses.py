@@ -7,9 +7,9 @@ from typing import TYPE_CHECKING, List, Optional
 
 import json_repair
 
-from cecli import utils
-from cecli.helpers import nested
-from cecli.llm import litellm
+from crewsaidarr import utils
+from crewsaidarr.helpers import nested
+from crewsaidarr.llm import litellm
 
 if TYPE_CHECKING:
     ChatCompletionMessageToolCall = litellm.types.utils.ChatCompletionMessageToolCall

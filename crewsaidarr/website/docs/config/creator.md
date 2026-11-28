@@ -6,9 +6,9 @@ description: Use creator mode to add skills, MCP servers, hooks, tools, commands
 
 # Creator Mode
 
-Creator mode is a built-in helper agent that builds and configures cecli for you. Instead of hand-editing YAML or dropping files into the right directory, describe what you want and the creator writes the backing files, records the configuration in `creator.yml`, and reloads the change so it works immediately and in future sessions.
+Creator mode is a built-in helper agent that builds and configures crewsaidarr for you. Instead of hand-editing YAML or dropping files into the right directory, describe what you want and the creator writes the backing files, records the configuration in `creator.yml`, and reloads the change so it works immediately and in future sessions.
 
-Use creator mode when the request is about extending cecli itself — not when you want help editing your project's code:
+Use creator mode when the request is about extending crewsaidarr itself — not when you want help editing your project's code:
 
 - add a skill (`SKILL.md` package)
 - connect an MCP server
@@ -31,33 +31,33 @@ With a prompt, the creator starts working immediately. Without one, it waits for
 
 The creator is a separate agent, so it does not automatically see your current conversation. Briefly include the goal and any constraints in your request.
 
-The creator looks up documentation on demand with its `SearchDocs` tool. `SearchDocs(query=...)` returns ranked, feed-back-able addresses of the form `path#heading-slug`, at most one per file; pass an address straight back as `SearchDocs(path=...)` to read it. `path` also accepts a whole file (`config/hooks.md`), one section (`config/hooks.md#configuration-options`), one config key from a sample block (`config/conf.md#dark-mode`), a directory or glob (`config/`, `config/*.md`), `/` for the docs root, and `file.md#` for that file's table of contents. `SearchDocs(query=..., mode="content")` returns chunk text instead of addresses; each chunk carries its docs path, heading, and line range, and navigation hints include copy-paste addresses. cecli does not inject documentation into the creator's context automatically.
+The creator looks up documentation on demand with its `SearchDocs` tool. `SearchDocs(query=...)` returns ranked, feed-back-able addresses of the form `path#heading-slug`, at most one per file; pass an address straight back as `SearchDocs(path=...)` to read it. `path` also accepts a whole file (`config/hooks.md`), one section (`config/hooks.md#configuration-options`), one config key from a sample block (`config/conf.md#dark-mode`), a directory or glob (`config/`, `config/*.md`), `/` for the docs root, and `file.md#` for that file's table of contents. `SearchDocs(query=..., mode="content")` returns chunk text instead of addresses; each chunk carries its docs path, heading, and line range, and navigation hints include copy-paste addresses. crewsaidarr does not inject documentation into the creator's context automatically.
 
-When building custom tools or commands, the creator sees a `creator_requirements` context block listing the top-level modules installed in the Python environment running cecli (whether managed by pip, uv, or another installer). It uses that list to decide what can be imported; if a dependency is missing, it should tell you what to install instead of generating an extension that cannot import.
+When building custom tools or commands, the creator sees a `creator_requirements` context block listing the top-level modules installed in the Python environment running crewsaidarr (whether managed by pip, uv, or another installer). It uses that list to decide what can be imported; if a dependency is missing, it should tell you what to install instead of generating an extension that cannot import.
 
 ## What You Can Ask For
 
 | Goal | Example request | What you get |
 |------|-----------------|--------------|
-| Add a skill | `/creator make a skill for reviewing Python diffs` | `.cecli/skills/<name>/SKILL.md`, recorded so agents can load it |
+| Add a skill | `/creator make a skill for reviewing Python diffs` | `.crewsaidarr/skills/<name>/SKILL.md`, recorded so agents can load it |
 | Connect an MCP server | `/creator connect the github MCP server` | `mcp-servers.github` in `creator.yml`, connected on reload |
 | Add a hook | `/creator block edits to generated files with a hook` | A hook source file plus its `hooks:` entry |
-| Create a custom tool | `/creator add a tool that summarizes long logs` | `.cecli/tools/<name>.py`, registered on reload |
-| Create a slash command | `/creator add a /deploy command` | `.cecli/commands/<name>.py` plus `custom.command-paths` |
-| Define a workflow | `/creator triage open issues every morning` | `.cecli/workflows/<name>.yml` with an optional schedule |
-| Add an app recipe | `/creator add an app-harness recipe for CapCut` | `.cecli/app-recipes/<app>.yml` with selectors, keys, help, and gotchas |
+| Create a custom tool | `/creator add a tool that summarizes long logs` | `.crewsaidarr/tools/<name>.py`, registered on reload |
+| Create a slash command | `/creator add a /deploy command` | `.crewsaidarr/commands/<name>.py` plus `custom.command-paths` |
+| Define a workflow | `/creator triage open issues every morning` | `.crewsaidarr/workflows/<name>.yml` with an optional schedule |
+| Add an app recipe | `/creator add an app-harness recipe for CapCut` | `.crewsaidarr/app-recipes/<app>.yml` with selectors, keys, help, and gotchas |
 | Change settings | `/creator make model X the default locally` | The setting deep-merged into `creator.yml` |
 
 Examples of what changes:
 
 ```text
 You:   /creator add a skill that reviews Python diffs for risky patterns
-Creator: Wrote .cecli/skills/python-diff-review/SKILL.md
-         Merged agent-config.skills_paths into .cecli/creator.yml
+Creator: Wrote .crewsaidarr/skills/python-diff-review/SKILL.md
+         Merged agent-config.skills_paths into .crewsaidarr/creator.yml
          Skills reloaded
 
 You:   /creator connect the github MCP server locally
-Creator: Added mcp-servers.github to .cecli/creator.yml
+Creator: Added mcp-servers.github to .crewsaidarr/creator.yml
          MCP servers added: github
 ```
 
@@ -69,8 +69,8 @@ Creator mode writes to one of two files:
 
 | Choice | Where it lives | Who it affects |
 |--------|----------------|----------------|
-| **Local** (default) | `<project>/.cecli/creator.yml` and `<project>/.cecli/<type>/...` | Just this project; easy to commit and review |
-| **Global** | `~/.cecli/creator.yml` and `~/.cecli/<type>/...` | Every project on this machine |
+| **Local** (default) | `<project>/.crewsaidarr/creator.yml` and `<project>/.crewsaidarr/<type>/...` | Just this project; easy to commit and review |
+| **Global** | `~/.crewsaidarr/creator.yml` and `~/.crewsaidarr/<type>/...` | Every project on this machine |
 
 When you ask for a change, say whether you want it enabled **locally** (just this project) or **globally** (every project on this machine) — for example, "add this skill locally" or "enable this hook globally". If you do not say, creator mode uses local, which is the safer default: it keeps behavior reproducible and version-controlled with the project.
 
@@ -86,7 +86,7 @@ By default an entry goes into the shared config, which reaches the primary agent
 
 Supported targets are agent names (`reviewer`), patterns (`wf:*` for workflow workers, `ws:*` for workspace agents), or `*` for all sub-agents. The creator resolves and validates the names, then records per-agent entries under `agents:` in `creator.yml`.
 
-> **Scoping is config-level, not physical isolation.** The skill file, hook source, or server definition is still written once in the shared `.cecli` location. `apply_to` controls which agents' configuration references or whitelists the entry; unfiltered agents may still discover file-backed artifacts. Use the exclude lists or an agent-specific directory when you need hard isolation. The exact rules are in the Advanced Reference section below.
+> **Scoping is config-level, not physical isolation.** The skill file, hook source, or server definition is still written once in the shared `.crewsaidarr` location. `apply_to` controls which agents' configuration references or whitelists the entry; unfiltered agents may still discover file-backed artifacts. Use the exclude lists or an agent-specific directory when you need hard isolation. The exact rules are in the Advanced Reference section below.
 
 ## Seeing and Undoing Changes
 
@@ -104,11 +104,11 @@ This prints both `creator.yml` files. To undo a change, ask the creator to remov
 /creator remove it and delete the files too
 ```
 
-Backing files are left on disk by default so you can inspect them; say "delete the files" to remove them as well. The two config files are at `~/.cecli/creator.yml` and `<project>/.cecli/creator.yml`; backing files use the matching `.cecli/skills`, `hooks`, `tools`, `commands`, or `workflows` directory.
+Backing files are left on disk by default so you can inspect them; say "delete the files" to remove them as well. The two config files are at `~/.crewsaidarr/creator.yml` and `<project>/.crewsaidarr/creator.yml`; backing files use the matching `.crewsaidarr/skills`, `hooks`, `tools`, `commands`, or `workflows` directory.
 
 ## Safety Notes
 
-- The creator never hand-edits `.cecli.conf.yml`, `conf.yml`, or `creator.yml`. All writes go through its ManageExtensions tool, which merges rather than replaces existing content.
+- The creator never hand-edits `.crewsaidarr.conf.yml`, `conf.yml`, or `creator.yml`. All writes go through its ManageExtensions tool, which merges rather than replaces existing content.
 - It inspects existing files before changing them, but it is designed to run unattended, so review its summary and use `list` when you want to confirm what was persisted.
 - Removing an entry prunes references but keeps backing files unless you ask to delete them.
 - Settings that only apply at startup (for example some model/provider options) may need `/hot-reload` or a restart; the creator tells you when that is the case.
@@ -138,7 +138,7 @@ The ManageExtensions tool is scoped to the creator sub-agent (`creator_mode: tru
 | `content` | No | Full file content for file-backed types (a `SKILL.md` body, a tool or hook `.py` source, a workflow YAML document). |
 | `apply_to` | No | Agent names or patterns to scope the entry to, for example `["reviewer"]`, `["wf:*"]`, or `["*"]`. Omit for the shared config. Supported for `skill`, `mcp_server`, `hook`, and `config`. |
 
-`creator.yml` is deep-merged **last** among config files, so its values take precedence over `.cecli/conf.yml` and `.cecli.conf.yml`; command-line switches still win. See [YAML Config File](conf.html) for the full precedence rules.
+`creator.yml` is deep-merged **last** among config files, so its values take precedence over `.crewsaidarr/conf.yml` and `.crewsaidarr.conf.yml`; command-line switches still win. See [YAML Config File](conf.html) for the full precedence rules.
 
 ### Persistence by type
 
@@ -147,7 +147,7 @@ The ManageExtensions tool is scoped to the creator sub-agent (`creator_mode: tru
 | `mcp_server` | `mcp-servers.<name>` plus a conditional `agent-config.servers_includelist` entry | Shared `mcp-servers.<name>`; each target that already filters gets the name in `agents.<target>.agent-config.servers_includelist` | None |
 | `hook` | `hooks.<name>` | Shared `hooks.<name>`; each target gets the name in `agents.<target>.hooks` | Optional `<scope>/hooks/<name>.py` |
 | `skill` | `agent-config.skills_paths` plus a conditional `agent-config.skills_includelist` entry | `agents.<target>.agent-config.skills_paths` (deduplicated on merge), plus `skills_includelist` only for targets that already filter | `<scope>/skills/<name>/SKILL.md` |
-| `custom_tool` | `agent-config.tools_paths` (the default `~/.cecli/tools` and `<root>/.cecli/tools` dirs are also scanned) | Not supported | `<scope>/tools/<name>.py` |
+| `custom_tool` | `agent-config.tools_paths` (the default `~/.crewsaidarr/tools` and `<root>/.crewsaidarr/tools` dirs are also scanned) | Not supported | `<scope>/tools/<name>.py` |
 | `custom_command` | `custom.command-paths` | Not supported | `<scope>/commands/<name>.py` |
 | `workflow` | No fragment; discovered from `<scope>/workflows/` | Not supported | `<scope>/workflows/<name>.yml` |
 | `config` | The dotted key path, nested as a mapping | Allowed only for `agent-config.*` or `hooks.*` paths with one exact agent name; written under `agents.<name>` | None |
@@ -176,7 +176,7 @@ Merges the hook definition under `hooks.<name>`. When `content` is supplied, it 
 ```yaml
 hooks:
   audit:
-    path: /home/me/repo/.cecli/hooks/audit.py
+    path: /home/me/repo/.crewsaidarr/hooks/audit.py
 ```
 
 See [Hooks](hooks.html) for the hook payload schema.
@@ -188,7 +188,7 @@ Writes `<scope>/skills/<name>/SKILL.md` from `content`. If `content` is omitted 
 ```yaml
 agent-config:
   skills_paths:
-    - /home/me/repo/.cecli/skills
+    - /home/me/repo/.crewsaidarr/skills
   skills_includelist:
     - release-notes
 ```
@@ -197,12 +197,12 @@ After an `add`, the creator activates the skill for the targeted coders (or ever
 
 #### `custom_tool`
 
-Writes `<scope>/tools/<name>.py` from `content` and records the scope's tools directory in `agent-config.tools_paths`. `~/.cecli/tools` and `<root>/.cecli/tools` are scanned by default, but recording the path keeps the directory explicit. If a live coder's `tools_excludelist` names the tool, ManageExtensions notes that the tool stays hidden there.
+Writes `<scope>/tools/<name>.py` from `content` and records the scope's tools directory in `agent-config.tools_paths`. `~/.crewsaidarr/tools` and `<root>/.crewsaidarr/tools` are scanned by default, but recording the path keeps the directory explicit. If a live coder's `tools_excludelist` names the tool, ManageExtensions notes that the tool stays hidden there.
 
 ```yaml
 agent-config:
   tools_paths:
-    - /home/me/repo/.cecli/tools
+    - /home/me/repo/.crewsaidarr/tools
 ```
 
 #### `custom_command`
@@ -212,7 +212,7 @@ Writes `<scope>/commands/<name>.py` from `content` and records the file in `cust
 ```yaml
 custom:
   command-paths:
-    - /home/me/repo/.cecli/commands/deploy.py
+    - /home/me/repo/.crewsaidarr/commands/deploy.py
 ```
 
 #### `workflow`
@@ -241,19 +241,19 @@ agents:
   reviewer:
     agent-config:
       skills_paths:
-        - /home/me/repo/.cecli/skills
+        - /home/me/repo/.crewsaidarr/skills
       skills_includelist:
         - release-notes
     hooks:
       audit:
-        path: /home/me/repo/.cecli/hooks/audit.py
+        path: /home/me/repo/.crewsaidarr/hooks/audit.py
   "wf:*":
     agent-config:
       servers_includelist:
         - github
 ```
 
-`agents:` is read **only** from `creator.yml` (global then project-local); entries in `.cecli.conf.yml` or `.cecli/conf.yml` are ignored. ManageExtensions refreshes the index after every successful change, so sub-agents spawned later in the same session pick up the override without a restart.
+`agents:` is read **only** from `creator.yml` (global then project-local); entries in `.crewsaidarr.conf.yml` or `.crewsaidarr/conf.yml` are ignored. ManageExtensions refreshes the index after every successful change, so sub-agents spawned later in the same session pick up the override without a restart.
 
 **Names and patterns.** Targets are exact registry names or `fnmatch` patterns (`"*"`, `"wf:*"`, `"ws:*"`). When a sub-agent spawns, matching overrides merge most-specific-last:
 
@@ -303,7 +303,7 @@ The bare name `writer` does not resolve; delegate to `creator:writer`.
 - `custom_command` prunes `custom.command-paths` and `custom.command_paths`.
 - `workflow` prunes entries in a legacy `workflows` list that name the workflow.
 
-For file-backed types (`hook`, `skill`, `custom_tool`, `custom_command`, `workflow`) the backing file is the entry: removal succeeds when that file exists even if `creator.yml` holds no reference, which covers skills and tools living in the implicit `.cecli/skills` or `.cecli/tools` directories.
+For file-backed types (`hook`, `skill`, `custom_tool`, `custom_command`, `workflow`) the backing file is the entry: removal succeeds when that file exists even if `creator.yml` holds no reference, which covers skills and tools living in the implicit `.crewsaidarr/skills` or `.crewsaidarr/tools` directories.
 
 Backing files are left on disk by default. Pass `config: {delete_files: true}` to a `remove` call to delete the skill directory or the tool, hook, command, or workflow file as well.
 

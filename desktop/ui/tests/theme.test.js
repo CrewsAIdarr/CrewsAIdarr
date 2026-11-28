@@ -61,11 +61,11 @@ test('theme toggles the body class and persists the choice', async () => {
   assert.equal(dom.classes.has('dark'), true);
   assert.equal(dom.document.body.dataset.theme, 'dark');
   assert.equal(dom.document.documentElement.style.colorScheme, 'dark');
-  assert.equal(dom.storage.get('cecli.theme'), 'dark');
+  assert.equal(dom.storage.get('crewsaidarr.theme'), 'dark');
 
   assert.equal(set_theme('light'), 'light');
   assert.equal(dom.classes.has('dark'), false);
-  assert.equal(dom.storage.get('cecli.theme'), 'light');
+  assert.equal(dom.storage.get('crewsaidarr.theme'), 'light');
 
   unsubscribe();
   assert.deepEqual(seen, ['dark', 'light']);

@@ -6,7 +6,7 @@ treated as ``add`` for backwards compatibility.
 
 from typing import List
 
-from cecli.commands.utils.base_command import BaseCommand
+from crewsaidarr.commands.utils.base_command import BaseCommand
 
 
 class QueueCommand(BaseCommand):
@@ -16,11 +16,11 @@ class QueueCommand(BaseCommand):
     SUBCOMMANDS = ("add", "insert", "list", "remove", "run")
     NAME_SUBCOMMANDS = ()
     HELPER_MODULES = {
-        "add": "cecli.commands.queue_helpers.add",
-        "insert": "cecli.commands.queue_helpers.insert",
-        "list": "cecli.commands.queue_helpers.list",
-        "remove": "cecli.commands.queue_helpers.remove",
-        "run": "cecli.commands.queue_helpers.run",
+        "add": "crewsaidarr.commands.queue_helpers.add",
+        "insert": "crewsaidarr.commands.queue_helpers.insert",
+        "list": "crewsaidarr.commands.queue_helpers.list",
+        "remove": "crewsaidarr.commands.queue_helpers.remove",
+        "run": "crewsaidarr.commands.queue_helpers.run",
     }
     ALIASES = {
         "add-queue": "add",
@@ -78,7 +78,7 @@ class QueueCommand(BaseCommand):
         ``add`` and the prompt portion of ``insert`` delegate to nested slash
         command completion so ``/queue add /ad<tab>`` behaves like ``/ad<tab>``.
         """
-        from cecli.helpers import command_queue
+        from crewsaidarr.helpers import command_queue
 
         head = (args or "").lstrip()
 
@@ -138,7 +138,7 @@ class QueueCommand(BaseCommand):
     @classmethod
     def _index_completions(cls, coder) -> List[str]:
         """Suggest valid 1-based insertion positions."""
-        from cecli.helpers import command_queue
+        from crewsaidarr.helpers import command_queue
 
         if not coder.commands:
             return []
@@ -148,7 +148,7 @@ class QueueCommand(BaseCommand):
     @classmethod
     def _remove_completions(cls, coder) -> List[str]:
         """Suggest queue indices plus the clear-all wildcard."""
-        from cecli.helpers import command_queue
+        from crewsaidarr.helpers import command_queue
 
         if not coder.commands:
             return []

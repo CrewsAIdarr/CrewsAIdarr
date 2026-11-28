@@ -6,19 +6,19 @@ description: Setting API keys for API providers.
 
 # API Keys
 
-Cecli lets you specify API keys in a few ways:
+Crewsaidarr lets you specify API keys in a few ways:
 
 - On the command line
 - As environment variables
 - In a `.env` file
-- In your `.cecli.conf.yml` config file
+- In your `.crewsaidarr.conf.yml` config file
 - Interactively with the provider setup wizard
 
 ---
 
 ## Interactive setup
 
-Run `cecli --configure-provider` to launch the interactive provider setup wizard. It lets you choose a provider, enter its API key(s), and pick a default model. The keys are saved to `~/.cecli/.env` and the model to `~/.cecli/conf.yml`, so they are loaded automatically in future sessions.
+Run `crewsaidarr --configure-provider` to launch the interactive provider setup wizard. It lets you choose a provider, enter its API key(s), and pick a default model. The keys are saved to `~/.crewsaidarr/.env` and the model to `~/.crewsaidarr/conf.yml`, so they are loaded automatically in future sessions.
 
 This is useful for (re)configuring a provider even when a model or API key is already set.
 
@@ -42,7 +42,7 @@ DEEPSEEK_API_KEY=baz
 ## YAML config file
 
 
-You can also set API keys in the [`.cecli.conf.yml` file](conf.html) via the `api-key` entry:
+You can also set API keys in the [`.crewsaidarr.conf.yml` file](conf.html) via the `api-key` entry:
 
 ```
 api-key:

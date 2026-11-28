@@ -1,14 +1,14 @@
 import re
 from typing import Any, Dict, List, Union
 
-from cecli.args import DEEP_MERGE_JSON_FIELDS, DEEP_MERGE_LIST_FIELDS
-from cecli.helpers.config_utils import (
+from crewsaidarr.args import DEEP_MERGE_JSON_FIELDS, DEEP_MERGE_LIST_FIELDS
+from crewsaidarr.helpers.config_utils import (
     _canonical_repr,
     _deduplicate_list,
     _normalize_keys,
     deep_merge,
     deep_merge_config_dicts,
-    is_cecli_conf_file,
+    is_crewsaidarr_conf_file,
     read_and_merge_all_configs,
 )
 
@@ -115,7 +115,7 @@ __all__ = [
     "_normalize_keys",
     "deep_merge",
     "deep_merge_config_dicts",
-    "is_cecli_conf_file",
+    "is_crewsaidarr_conf_file",
     "read_and_merge_all_configs",
     "arg_resolver",
     "getter",

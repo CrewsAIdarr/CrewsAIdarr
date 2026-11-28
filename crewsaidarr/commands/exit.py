@@ -3,8 +3,8 @@ import os
 import sys
 from typing import List
 
-from cecli.commands.utils.base_command import BaseCommand
-from cecli.commands.utils.helpers import format_command_result
+from crewsaidarr.commands.utils.base_command import BaseCommand
+from crewsaidarr.commands.utils.helpers import format_command_result
 
 
 class ExitCommand(BaseCommand):
@@ -39,9 +39,9 @@ class ExitCommand(BaseCommand):
         """Get help text for the exit command."""
         help_text = super().get_help()
         help_text += "\nUsage:\n"
-        help_text += "  /exit  # Exit the cecli application\n"
+        help_text += "  /exit  # Exit the crewsaidarr application\n"
         help_text += "  /quit  # Alias for /exit\n"
-        help_text += "\nThis command gracefully exits the cecli application.\n"
+        help_text += "\nThis command gracefully exits the crewsaidarr application.\n"
         help_text += "If running in TUI mode, it will restore the terminal properly.\n"
         help_text += "Otherwise, it will exit the Python process.\n"
         return help_text

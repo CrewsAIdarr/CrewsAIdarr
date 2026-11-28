@@ -1,6 +1,6 @@
 """Endpoint configuration for System One decision calls.
 
-An endpoint is described with the same keys cecli uses for custom model
+An endpoint is described with the same keys crewsaidarr uses for custom model
 providers (``api_base`` / ``api_key_env`` / ``extra_headers``), so
 ``--system-one`` and the ``system-one`` config-file key read like a slimmed
 down ``model-providers`` entry::
@@ -10,7 +10,7 @@ down ``model-providers`` entry::
       api_key_env: ["LITELLM_API_KEY"]
       model_name: "von-latest"
       extra_headers:
-        x-trace-id: "cecli"
+        x-trace-id: "crewsaidarr"
 
 With no configuration the defaults are local and vendor neutral: only
 ``SYSTEM_ONE_*`` environment variables are probed, so pointing the helper at a

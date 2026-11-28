@@ -1,4 +1,5 @@
-<svg viewBox="0 0 150 48" width="150" height="40" xmlns="http://www.w3.org/2000/svg">
+<svg viewBox="0 0 150 48" width="150" height="48" xmlns="http://www.w3.org/2000/svg">
+    <rect width="150" height="48" rx="8" fill="#0d1117" />
     <defs>
         <!-- x1, x2 being equal makes it vertical -->
         <linearGradient id="textGradient" x1="0%" y1="0%" x2="0%" y2="100%">
@@ -10,7 +11,7 @@
             <stop offset="100%" stop-color="#FFFFFF" /> <!-- bright_white -->
         </linearGradient>
     </defs>
-  
+
     <style>
         .circle-text {
             font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
@@ -21,11 +22,11 @@
         }
     </style>
 
-    <text x="80" y="22" 
-        class="circle-text" 
-        text-anchor="middle" 
+    <text x="80" y="22"
+        class="circle-text"
+        text-anchor="middle"
         dominant-baseline="central"
     >
-        cecli_
+        crewsaidarr_
     </text>
 </svg>

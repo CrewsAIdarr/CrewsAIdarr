@@ -1,6 +1,6 @@
 import pytest
 
-from cecli.helpers.hashline import (
+from crewsaidarr.helpers.hashline import (
     ContentHashError,
     _detect_overlapping_ranges,
     apply_hashline_operations,
@@ -10,7 +10,7 @@ from cecli.helpers.hashline import (
     resolve_content_to_hashline_ids,
     strip_hashline,
 )
-from cecli.helpers.hashpos.hashpos import HashPos
+from crewsaidarr.helpers.hashpos.hashpos import HashPos
 
 
 def test_hashline_basic():

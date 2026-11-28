@@ -11,8 +11,8 @@ import queue as _queue
 import weakref
 from typing import TYPE_CHECKING, Any, Generic, TypeVar
 
-from cecli.report import update_error_prefix
-from cecli.signals import ReloadProgramSignal, SwitchCoderSignal
+from crewsaidarr.report import update_error_prefix
+from crewsaidarr.signals import ReloadProgramSignal, SwitchCoderSignal
 
 T = TypeVar("T")
 
@@ -66,7 +66,7 @@ class IOProxy(Generic[T]):
         # In TUI mode, register this coder's input queue in the global
         # queue registry so the TUI can push input directly to the
         # correct coder without iterating a shared queue.
-        from cecli.helpers import queues as _queues
+        from crewsaidarr.helpers import queues as _queues
 
         _input_q = _queue.Queue()
         _queues.register_coder_queue(coder_uuid, _input_q)
@@ -202,7 +202,7 @@ class IOProxy(Generic[T]):
                         _ref = getattr(self, "_coder", None)
                         coder = _ref() if _ref is not None else None
                         if coder:
-                            from cecli.helpers.agents.service import AgentService
+                            from crewsaidarr.helpers.agents.service import AgentService
 
                             agent_service = AgentService.get_instance(coder)
                             for info in agent_service.sub_agents.values():
@@ -389,7 +389,7 @@ class IOProxy(Generic[T]):
         be cancelled (``InterruptibleInput``/``input()``) is awaited as-is; the
         queue is checked again on the next prompt.
         """
-        from cecli.helpers import queues
+        from crewsaidarr.helpers import queues
 
         payload = queues.pop_coder_input(self._coder_uuid, key)
         if payload is not None:
@@ -465,7 +465,7 @@ class IOProxy(Generic[T]):
         if coder is None:
             return False
         try:
-            from cecli.helpers.agents.service import AgentService
+            from crewsaidarr.helpers.agents.service import AgentService
 
             name = AgentService.get_agent_name(coder)
             return name is not None and name.startswith("wf:")

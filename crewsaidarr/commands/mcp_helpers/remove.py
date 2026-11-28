@@ -1,6 +1,6 @@
 """Implementation of ``/mcp remove``."""
 
-from cecli.commands.utils.helpers import (
+from crewsaidarr.commands.utils.helpers import (
     format_command_result,
     is_server_globally_excluded,
     update_server_registration,
@@ -79,7 +79,7 @@ async def cmd_remove(io, coder, args):
 
     io.tool_output("\n".join(results))
 
-    from cecli.commands import SwitchCoderSignal
+    from crewsaidarr.commands import SwitchCoderSignal
 
     raise SwitchCoderSignal(
         edit_format=coder.edit_format,

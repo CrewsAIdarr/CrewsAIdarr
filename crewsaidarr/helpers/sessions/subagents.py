@@ -28,7 +28,7 @@ def detect_agent_name(coder) -> Optional[str]:
         return None
 
     try:
-        from cecli.helpers.agents.service import AgentService
+        from crewsaidarr.helpers.agents.service import AgentService
 
         return AgentService.get_instance(coder).get_agent_name(coder)
 
@@ -43,7 +43,7 @@ def live_sub_agents(coder) -> List[Tuple[str, object]]:
     delegation tree, not just the direct children.
     """
     try:
-        from cecli.helpers.agents.service import AgentService
+        from crewsaidarr.helpers.agents.service import AgentService
 
         service = AgentService.get_instance(coder)
 
@@ -75,7 +75,7 @@ def sub_agent_state(coder) -> Tuple[bool, Optional[str]]:
     by the :class:`AgentService`, so payload building stays safe for callers with
     no live service.
     """
-    from cecli.helpers.agents.service import AgentService
+    from crewsaidarr.helpers.agents.service import AgentService
 
     coder_uuid = getattr(coder, "uuid", None)
     if not isinstance(coder_uuid, str) or not coder_uuid:
@@ -121,7 +121,7 @@ def should_restore_sub_agent(sub_data: Dict) -> bool:
     dependent agent is restored only while it is still unfinished and unerrored.
     The transient ``memorizer`` helper is never restored.
     """
-    from cecli.helpers.agents.service import SubAgentStatus
+    from crewsaidarr.helpers.agents.service import SubAgentStatus
 
     agent_name = sub_data.get("agent_name")
     if not agent_name or agent_name == MEMORIZER_AGENT_NAME:
@@ -137,7 +137,7 @@ def should_restore_sub_agent(sub_data: Dict) -> bool:
 
 def resolve_reload_agent_name(name: str, root: Optional[str]) -> Optional[str]:
     """Resolve a stored agent type to a registered name, falling back to ``worker``."""
-    from cecli.helpers.agents.service import AgentService
+    from crewsaidarr.helpers.agents.service import AgentService
 
     registry = AgentService.get_registry()
 
@@ -162,7 +162,7 @@ def resolve_reload_agent_name(name: str, root: Optional[str]) -> Optional[str]:
 
 def ensure_ws_agent_registered(name: str, root: str) -> None:
     """Register a ``ws:`` sub-agent for a stored root when it is missing."""
-    from cecli.helpers.workspaces.subagents import register_workspace_subagents
+    from crewsaidarr.helpers.workspaces.subagents import register_workspace_subagents
 
     project_name = name[3:]
     register_workspace_subagents(
@@ -180,7 +180,7 @@ def ensure_wf_agent_registered(name: str) -> None:
     session never re-runs the job: it just rebuilds the agent registry entry if
     startup had not already registered it.
     """
-    from cecli.helpers.workflows.subagents import ensure_wf_agent_registered as _ensure
+    from crewsaidarr.helpers.workflows.subagents import ensure_wf_agent_registered as _ensure
 
     _ensure(name)
 

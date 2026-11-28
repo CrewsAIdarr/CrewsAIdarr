@@ -1,6 +1,6 @@
 """Implementation of ``/mcp list``."""
 
-from cecli.commands.utils.helpers import format_command_result
+from crewsaidarr.commands.utils.helpers import format_command_result
 
 # Legacy command name, kept so the returned status string does not change.
 RESULT_NAME = "list-mcp"

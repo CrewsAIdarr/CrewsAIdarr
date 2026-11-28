@@ -1,5 +1,5 @@
-from cecli import diffs
-from cecli.helpers.conversation import ConversationService, MessageTag
+from crewsaidarr import diffs
+from crewsaidarr.helpers.conversation import ConversationService, MessageTag
 
 from ..dump import dump  # noqa: F401
 from .base_coder import Coder

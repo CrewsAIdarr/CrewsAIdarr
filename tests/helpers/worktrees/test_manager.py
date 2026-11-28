@@ -13,7 +13,7 @@ from pathlib import Path
 
 import pytest
 
-from cecli.helpers.worktrees import (
+from crewsaidarr.helpers.worktrees import (
     WorktreeError,
     WorktreeManager,
     WorktreeRecord,
@@ -24,7 +24,7 @@ from cecli.helpers.worktrees import (
 @pytest.fixture(autouse=True)
 def isolated_base(tmp_path, monkeypatch):
     base = tmp_path / "worktrees"
-    monkeypatch.setenv("CECLI_WORKTREES_DIR", str(base))
+    monkeypatch.setenv("CREWSAIDARR_WORKTREES_DIR", str(base))
     return base
 
 
@@ -75,7 +75,7 @@ def test_create_from_local_repo(tmp_path, isolated_base):
     record = _create(repo)
 
     assert record.repo == str(repo.resolve())
-    assert record.branch == "cecli/wf-nightly-tidy-456abcde"
+    assert record.branch == "crewsaidarr/wf-nightly-tidy-456abcde"
     assert record.path == str((isolated_base / "repo" / "wf-nightly-tidy-456abcde").resolve())
     assert Path(record.path).is_dir()
     assert record.base_ref == "main"
@@ -118,7 +118,7 @@ def test_branch_and_path_naming_are_sanitized(tmp_path):
 
     record = _create(repo, agent="wf:nightly tidy", uuid="abc/def")
 
-    assert record.branch == "cecli/wf-nightly-tidy-abc-def"
+    assert record.branch == "crewsaidarr/wf-nightly-tidy-abc-def"
     assert "/" not in Path(record.path).name
     assert Path(record.path).name == "wf-nightly-tidy-abc-def"
 

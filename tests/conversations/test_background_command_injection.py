@@ -2,7 +2,7 @@
 
 import uuid
 
-from cecli.helpers.conversation import ConversationService
+from crewsaidarr.helpers.conversation import ConversationService
 
 
 class MockCoder:

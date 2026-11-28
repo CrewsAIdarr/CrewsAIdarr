@@ -18,14 +18,14 @@ consume. No network: the package dispatch is monkeypatched.
 
 import asyncio
 
-import cecli.helpers.llms as llms_pkg
-from cecli.helpers.llms.config import resolve_model_config
-from cecli.helpers.llms.domains.chat import chat_payload
-from cecli.helpers.llms.domains.gemini import gemini_payload
-from cecli.helpers.llms.domains.messages import anthropic_payload
-from cecli.helpers.llms.domains.responses import responses_payload
-from cecli.helpers.llms.litellm_compat import litellm
-from cecli.helpers.llms.types import Choice, CompletionResponse, Message
+import crewsaidarr.helpers.llms as llms_pkg
+from crewsaidarr.helpers.llms.config import resolve_model_config
+from crewsaidarr.helpers.llms.domains.chat import chat_payload
+from crewsaidarr.helpers.llms.domains.gemini import gemini_payload
+from crewsaidarr.helpers.llms.domains.messages import anthropic_payload
+from crewsaidarr.helpers.llms.domains.responses import responses_payload
+from crewsaidarr.helpers.llms.litellm_compat import litellm
+from crewsaidarr.helpers.llms.types import Choice, CompletionResponse, Message
 
 MSGS = [{"role": "user", "content": "hi"}]
 
@@ -241,7 +241,7 @@ def test_shim_forwards_top_level_reasoning_kwargs(monkeypatch):
 
 def test_model_settings_reach_wire(monkeypatch):
     """The program settings path carries low/medium/high + budget to each wire."""
-    from cecli.models import Model
+    from crewsaidarr.models import Model
 
     captured = {}
     _patch_dispatch(monkeypatch, captured)

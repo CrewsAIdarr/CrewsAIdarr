@@ -1,11 +1,11 @@
-"""Shared fixtures for cecli basic tests."""
+"""Shared fixtures for crewsaidarr basic tests."""
 
 import base64
 import os
 
 import pytest
 
-from cecli.helpers import crypto as session_crypto
+from crewsaidarr.helpers import crypto as session_crypto
 
 
 @pytest.fixture

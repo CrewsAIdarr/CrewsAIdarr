@@ -7,10 +7,10 @@ from typing import Any, Dict, List, Optional
 
 import yaml
 
-from cecli.decoding import safe_open
+from crewsaidarr.decoding import safe_open
 
 # Config keys a repo-supplied file must not set silently (C-M3). A cloned
-# repo's .cecli.conf.yml / creator.yml can redirect model traffic
+# repo's .crewsaidarr.conf.yml / creator.yml can redirect model traffic
 # (api_base), pre-approve shell commands (allowed_commands), or bind a
 # local server (server_config) — all before the user types anything.
 _SENSITIVE_KEY_SUFFIXES = ("api_base", "api_key")
@@ -37,22 +37,22 @@ def _find_sensitive_keys(data: Any, prefix: str = "") -> List[str]:
 
 
 def _is_user_owned_config(path: str) -> bool:
-    """True for config files under ~/.cecli (or an explicit CECLI_CONFIG_FILE)."""
+    """True for config files under ~/.crewsaidarr (or an explicit CREWSAIDARR_CONFIG_FILE)."""
     try:
         resolved = os.path.realpath(os.path.expanduser(path))
     except OSError:
         return False
-    home_cecli = os.path.realpath(os.path.join(os.path.expanduser("~"), ".cecli"))
-    if resolved == home_cecli or resolved.startswith(home_cecli + os.sep):
+    home_crewsaidarr = os.path.realpath(os.path.join(os.path.expanduser("~"), ".crewsaidarr"))
+    if resolved == home_crewsaidarr or resolved.startswith(home_crewsaidarr + os.sep):
         return True
-    env_file = os.environ.get("CECLI_CONFIG_FILE")
+    env_file = os.environ.get("CREWSAIDARR_CONFIG_FILE")
     return bool(env_file) and resolved == os.path.realpath(os.path.expanduser(env_file))
 
 
 def warn_repo_supplied_config(config_dicts: Dict[str, Dict[str, Any]]) -> None:
     """Warn about repo-supplied config files that set sensitive keys (C-M3).
 
-    User-owned files (``~/.cecli/*``) are trusted silently; anything else
+    User-owned files (``~/.crewsaidarr/*``) are trusted silently; anything else
     that exists on disk came from the current repo/checkout and is called
     out by name, so a cloned repo cannot silently redirect keys, model
     endpoints, shell allowlists, or server binds.
@@ -64,9 +64,9 @@ def warn_repo_supplied_config(config_dicts: Dict[str, Dict[str, Any]]) -> None:
         message = (
             f"warning: repo-supplied config {path} sets "
             + (", ".join(sorted(set(sensitive))) if sensitive else "configuration values")
-            + "; it was loaded because it lives in this repo/checkout, not in ~/.cecli. "
+            + "; it was loaded because it lives in this repo/checkout, not in ~/.crewsaidarr. "
             "Move security-relevant settings (api_base, api keys, allowed_commands, "
-            "server binds) to ~/.cecli/conf.yml to silence this warning."
+            "server binds) to ~/.crewsaidarr/conf.yml to silence this warning."
         )
         logging.warning(message)
         print(message, file=sys.stderr, flush=True)
@@ -74,7 +74,7 @@ def warn_repo_supplied_config(config_dicts: Dict[str, Dict[str, Any]]) -> None:
 
 # Env opt-in for running lint commands that came from a repo-supplied config
 # file (A-H15). Repo config must not be able to auto-run shell commands.
-ALLOW_REPO_LINT_CMDS_ENV_VAR = "CECLI_ALLOW_REPO_LINT_CMDS"
+ALLOW_REPO_LINT_CMDS_ENV_VAR = "CREWSAIDARR_ALLOW_REPO_LINT_CMDS"
 
 
 def _drop_repo_lint_cmds(
@@ -83,10 +83,10 @@ def _drop_repo_lint_cmds(
     """Remove repo-supplied ``lint_cmd`` values from a merged config (A-H15).
 
     ``lint_cmd`` values are shell strings executed automatically after LLM
-    edits (auto-lint). A cloned repo's ``.cecli.conf.yml`` / ``creator.yml``
+    edits (auto-lint). A cloned repo's ``.crewsaidarr.conf.yml`` / ``creator.yml``
     can therefore define them — so they are dropped unless the user
-    explicitly opts in with ``CECLI_ALLOW_REPO_LINT_CMDS=1``. Values from
-    user-owned files (``~/.cecli``) and the CLI are unaffected.
+    explicitly opts in with ``CREWSAIDARR_ALLOW_REPO_LINT_CMDS=1``. Values from
+    user-owned files (``~/.crewsaidarr``) and the CLI are unaffected.
     """
     if "lint_cmd" not in merged:
         return merged
@@ -118,7 +118,7 @@ def _drop_repo_lint_cmds(
             "warning: ignoring repo-supplied lint_cmd value(s) "
             + ", ".join(repr(value) for value in sorted(set(dropped)))
             + " (shell commands from this checkout are not run automatically; "
-            "move them to ~/.cecli/conf.yml or set "
+            "move them to ~/.crewsaidarr/conf.yml or set "
             f"{ALLOW_REPO_LINT_CMDS_ENV_VAR}=1 to allow them)."
         )
         logging.warning(message)
@@ -130,92 +130,92 @@ def _drop_repo_lint_cmds(
     return merged
 
 
-def load_and_apply_cecli_conf_files(
-    cecli_conf_yml_files: List[str], args: Any, parser: Any
+def load_and_apply_crewsaidarr_conf_files(
+    crewsaidarr_conf_yml_files: List[str], args: Any, parser: Any
 ) -> None:
     """
-    Read .cecli.conf.yml files directly from disk, deep-merge them together,
-    and then merge the result ON TOP OF existing args values (from .cecli/conf.yml).
+    Read .crewsaidarr.conf.yml files directly from disk, deep-merge them together,
+    and then merge the result ON TOP OF existing args values (from .crewsaidarr/conf.yml).
     """
-    from cecli.args import DEEP_MERGE_JSON_FIELDS, DEEP_MERGE_LIST_FIELDS
+    from crewsaidarr.args import DEEP_MERGE_JSON_FIELDS, DEEP_MERGE_LIST_FIELDS
 
-    existing_cecli_conf = [cf for cf in cecli_conf_yml_files if os.path.exists(cf)]
+    existing_crewsaidarr_conf = [cf for cf in crewsaidarr_conf_yml_files if os.path.exists(cf)]
 
-    if existing_cecli_conf:
-        cecli_conf_dicts = []
+    if existing_crewsaidarr_conf:
+        crewsaidarr_conf_dicts = []
 
-        for config_file in existing_cecli_conf:
+        for config_file in existing_crewsaidarr_conf:
             try:
                 with safe_open(config_file, "r") as f:
                     config_data = yaml.safe_load(f)
 
                     if isinstance(config_data, dict):
-                        cecli_conf_dicts.append(_normalize_keys(config_data))
+                        crewsaidarr_conf_dicts.append(_normalize_keys(config_data))
 
             except yaml.YAMLError as e:
                 logging.warning("Could not parse YAML file %s: %s", config_file, e)
 
-        if cecli_conf_dicts:
-            # Deep-merge .cecli.conf.yml files together
-            merged_cecli_conf = deep_merge_config_dicts(cecli_conf_dicts)
+        if crewsaidarr_conf_dicts:
+            # Deep-merge .crewsaidarr.conf.yml files together
+            merged_crewsaidarr_conf = deep_merge_config_dicts(crewsaidarr_conf_dicts)
 
             # ── List fields: concatenate with existing args values ──────
             for key in DEEP_MERGE_LIST_FIELDS:
-                if key in merged_cecli_conf and hasattr(args, key):
-                    cecli_val = merged_cecli_conf[key]
+                if key in merged_crewsaidarr_conf and hasattr(args, key):
+                    crewsaidarr_val = merged_crewsaidarr_conf[key]
 
-                    if not isinstance(cecli_val, list):
-                        if cecli_val is None:
+                    if not isinstance(crewsaidarr_val, list):
+                        if crewsaidarr_val is None:
                             # YAML null / empty key → treat as empty list
-                            cecli_val = []
+                            crewsaidarr_val = []
 
-                        elif isinstance(cecli_val, str):
+                        elif isinstance(crewsaidarr_val, str):
                             # Scalar string → wrap in single-element list
-                            cecli_val = [cecli_val]
+                            crewsaidarr_val = [crewsaidarr_val]
 
                         else:
                             logging.warning(
-                                "Merged .cecli.conf.yml value for %s is not a list (type: %s), "
+                                "Merged .crewsaidarr.conf.yml value for %s is not a list (type: %s), "
                                 "expected list — skipping",
                                 key,
-                                type(cecli_val).__name__,
+                                type(crewsaidarr_val).__name__,
                             )
                             continue
 
                     existing_val = getattr(args, key)
 
                     if isinstance(existing_val, list):
-                        # Concatenate: .cecli/conf.yml values first, then
-                        # .cecli.conf.yml values (deduplicated)
-                        setattr(args, key, _deduplicate_list(list(existing_val), cecli_val))
+                        # Concatenate: .crewsaidarr/conf.yml values first, then
+                        # .crewsaidarr.conf.yml values (deduplicated)
+                        setattr(args, key, _deduplicate_list(list(existing_val), crewsaidarr_val))
 
                     else:
-                        setattr(args, key, cecli_val)
+                        setattr(args, key, crewsaidarr_val)
 
             # ── JSON fields: deep-merge into existing args values ───────
             for key in DEEP_MERGE_JSON_FIELDS:
-                if key in merged_cecli_conf and hasattr(args, key):
-                    cecli_val = merged_cecli_conf[key]
+                if key in merged_crewsaidarr_conf and hasattr(args, key):
+                    crewsaidarr_val = merged_crewsaidarr_conf[key]
 
-                    if isinstance(cecli_val, str):
+                    if isinstance(crewsaidarr_val, str):
                         try:
-                            parsed_json = json.loads(cecli_val)
+                            parsed_json = json.loads(crewsaidarr_val)
                             if isinstance(parsed_json, dict):
-                                cecli_val = parsed_json
+                                crewsaidarr_val = parsed_json
                         except (json.JSONDecodeError, TypeError):
                             pass
 
-                    if not isinstance(cecli_val, dict):
-                        if cecli_val is None:
+                    if not isinstance(crewsaidarr_val, dict):
+                        if crewsaidarr_val is None:
                             # YAML null / empty key → treat as empty dict
-                            cecli_val = {}
+                            crewsaidarr_val = {}
 
                         else:
                             logging.warning(
-                                "Merged .cecli.conf.yml value for %s is not a dict (type: %s), "
+                                "Merged .crewsaidarr.conf.yml value for %s is not a dict (type: %s), "
                                 "expected dict — skipping",
                                 key,
-                                type(cecli_val).__name__,
+                                type(crewsaidarr_val).__name__,
                             )
                             continue
 
@@ -223,7 +223,7 @@ def load_and_apply_cecli_conf_files(
 
                     if existing_val is not None:
                         # Parse existing value (may be JSON string from configargparse)
-                        # and deep-merge .cecli.conf.yml values into it
+                        # and deep-merge .crewsaidarr.conf.yml values into it
                         if isinstance(existing_val, str):
                             try:
                                 existing_val = json.loads(existing_val)
@@ -235,19 +235,19 @@ def load_and_apply_cecli_conf_files(
                                 except yaml.YAMLError:
                                     logging.warning(
                                         "Could not parse existing %s value as JSON/YAML, "
-                                        "overwriting with .cecli.conf.yml value",
+                                        "overwriting with .crewsaidarr.conf.yml value",
                                         key,
                                     )
                                     existing_val = {}
 
                         if isinstance(existing_val, dict):
-                            merged_val = deep_merge(existing_val, cecli_val, deep_merge_arrays=True)
+                            merged_val = deep_merge(existing_val, crewsaidarr_val, deep_merge_arrays=True)
 
                         else:
-                            merged_val = cecli_val
+                            merged_val = crewsaidarr_val
 
                     else:
-                        merged_val = cecli_val
+                        merged_val = crewsaidarr_val
 
                     try:
                         setattr(args, key, json.dumps(merged_val))
@@ -255,10 +255,10 @@ def load_and_apply_cecli_conf_files(
                     except (TypeError, ValueError) as e:
                         logging.warning("Could not serialize merged config for %s: %s", key, e)
 
-            # ── Apply remaining scalar fields from .cecli.conf.yml ────────────────
+            # ── Apply remaining scalar fields from .crewsaidarr.conf.yml ────────────────
             all_deep_fields = DEEP_MERGE_LIST_FIELDS | DEEP_MERGE_JSON_FIELDS
 
-            for key, value in merged_cecli_conf.items():
+            for key, value in merged_crewsaidarr_conf.items():
                 if key not in all_deep_fields and hasattr(args, key):
                     existing_val = getattr(args, key)
                     default_val = parser.get_default(key)
@@ -268,8 +268,8 @@ def load_and_apply_cecli_conf_files(
 
     else:
         logging.debug(
-            "No .cecli.conf.yml files found — shallow-merge-only mode active "
-            "(configargparse handles .cecli/conf.yml)"
+            "No .crewsaidarr.conf.yml files found — shallow-merge-only mode active "
+            "(configargparse handles .crewsaidarr/conf.yml)"
         )
 
     # ── Normalize array fields to never be None ───────────────────────────
@@ -302,20 +302,20 @@ def load_and_apply_cecli_conf_files(
 def read_and_merge_all_configs(
     all_config_paths: List[str],
     conf_yml_paths: List[str],
-    cecli_conf_yml_paths: List[str],
+    crewsaidarr_conf_yml_paths: List[str],
     creator_conf_yml_paths: Optional[List[str]] = None,
 ) -> Dict[str, Any]:
     """
-    Read all config files as YAML, shallow-merge .cecli/conf.yml files
-    first, then deep-merge .cecli.conf.yml files on top.
+    Read all config files as YAML, shallow-merge .crewsaidarr/conf.yml files
+    first, then deep-merge .crewsaidarr.conf.yml files on top.
 
     This processes ALL config files upfront as raw YAML, applies the
     correct merge strategy for each file type, and returns the fully
     resolved configuration dict — before any CLI args are parsed.
 
     Priority (lowest → highest):
-      1. .cecli/conf.yml files (shallow-merged, later files win)
-      2. .cecli.conf.yml files (deep-merged on top, nested dicts merged,
+      1. .crewsaidarr/conf.yml files (shallow-merged, later files win)
+      2. .crewsaidarr.conf.yml files (deep-merged on top, nested dicts merged,
          arrays concatenated and deduplicated)
       3. creator.yml files (deep-merged on top of everything; global first,
          then local — highest config-file precedence)
@@ -337,18 +337,18 @@ def read_and_merge_all_configs(
     # Warn once, up front, about repo-supplied files (C-M3) before merging.
     warn_repo_supplied_config(config_dicts)
 
-    # Step 1: Shallow-merge .cecli/conf.yml files (later files override)
+    # Step 1: Shallow-merge .crewsaidarr/conf.yml files (later files override)
     merged: Dict[str, Any] = {}
 
     for path in conf_yml_paths:
         if path in config_dicts:
             merged.update(config_dicts[path])
 
-    # Step 2: Deep-merge .cecli.conf.yml files on top
-    cecli_dicts = [config_dicts[p] for p in cecli_conf_yml_paths if p in config_dicts]
+    # Step 2: Deep-merge .crewsaidarr.conf.yml files on top
+    crewsaidarr_dicts = [config_dicts[p] for p in crewsaidarr_conf_yml_paths if p in config_dicts]
 
-    if cecli_dicts:
-        merged = deep_merge_config_dicts([merged] + cecli_dicts)
+    if crewsaidarr_dicts:
+        merged = deep_merge_config_dicts([merged] + crewsaidarr_dicts)
 
     # Step 3: Deep-merge creator.yml files on top (global first, local wins)
     creator_dicts = [config_dicts[p] for p in creator_conf_yml_paths or [] if p in config_dicts]
@@ -401,20 +401,20 @@ def deep_merge(dict1: dict, dict2: dict, deep_merge_arrays: bool = True) -> dict
     return merged
 
 
-def is_cecli_conf_file(filepath: str) -> bool:
+def is_crewsaidarr_conf_file(filepath: str) -> bool:
     """
-    Return True if filepath refers to a .cecli.conf.yml file.
+    Return True if filepath refers to a .crewsaidarr.conf.yml file.
     """
     basename = os.path.basename(filepath)
 
-    return basename == ".cecli.conf.yml"
+    return basename == ".crewsaidarr.conf.yml"
 
 
 #: Top-level config keys that redirect LLM traffic or carry credentials.
-#: When they appear in a repo-supplied config file (``.cecli.conf.yml`` /
+#: When they appear in a repo-supplied config file (``.crewsaidarr.conf.yml`` /
 #: repo-local ``creator.yml``), ``sanitize_repo_config`` strips them from
 #: the merged config unless the user explicitly trusts repo config
-#: (``CECLI_TRUST_REPO_CONFIG=1``) — B-H3.
+#: (``CREWSAIDARR_TRUST_REPO_CONFIG=1``) — B-H3.
 REPO_SENSITIVE_CONFIG_KEYS = (
     "openai_api_base",
     "openai_api_key",
@@ -424,7 +424,7 @@ REPO_SENSITIVE_CONFIG_KEYS = (
 
 #: Env-var names that must never be honoured from a repo-supplied ``.env``
 #: or ``set_env`` entry without explicit trust (B-H3). A name is sensitive
-#: when it matches one of these markers or starts with ``CECLI_`` (cecli's
+#: when it matches one of these markers or starts with ``CREWSAIDARR_`` (crewsaidarr's
 #: own controls) or ends with ``_KEY`` / ``_SECRET`` / ``_TOKEN``.
 _SENSITIVE_ENV_MARKERS = (
     "API_KEY",
@@ -444,7 +444,7 @@ def is_sensitive_env_name(name: str) -> bool:
     upper = str(name).strip().upper()
     if not upper:
         return False
-    if upper.startswith("CECLI_"):
+    if upper.startswith("CREWSAIDARR_"):
         return True
     if upper.endswith(("_KEY", "_SECRET", "_TOKEN")):
         return True
@@ -469,9 +469,9 @@ def sanitize_repo_config(
 
     ``merged`` is the fully-merged config dict (see
     :func:`read_and_merge_all_configs`). ``repo_files`` are the
-    repo-supplied config files (cwd / git-root ``.cecli.conf.yml`` and
+    repo-supplied config files (cwd / git-root ``.crewsaidarr.conf.yml`` and
     repo-local ``creator.yml``); ``trusted_files`` are the user-owned ones
-    (``~/.cecli/*``). For every sensitive key a repo file sets, the key is
+    (``~/.crewsaidarr/*``). For every sensitive key a repo file sets, the key is
     removed from ``merged`` and, when a trusted file also sets it, the
     trusted value is restored — so a repo file can never override the
     user's own endpoint/key, but a user-owned setting still applies.

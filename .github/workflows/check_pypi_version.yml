@@ -33,14 +33,14 @@ jobs:
           published_version=$(curl -fsSL https://pypi.org/pypi/aider-ce/json \
             | python3 -c "import json,sys; print(json.load(sys.stdin)['info']['version'])")
           echo "Published aider-ce version: $published_version"
-          cecli_version_output="$published_version"
+          crewsaidarr_version_output="$published_version"
 
           # Extract version number (format X.Y.Z)
-          version_num=$(echo "$cecli_version_output" | grep -oP '\d+\.\d+\.\d+')
+          version_num=$(echo "$crewsaidarr_version_output" | grep -oP '\d+\.\d+\.\d+')
 
           # Check if grep found anything
           if [ -z "$version_num" ]; then
-            echo "Error: Could not extract version number using grep -oP '\d+\.\d+\.\d+' from output: $cecli_version_output"
+            echo "Error: Could not extract version number using grep -oP '\d+\.\d+\.\d+' from output: $crewsaidarr_version_output"
             exit 1
           fi
 
@@ -78,7 +78,7 @@ jobs:
           echo "Installed version: ${{ steps.installed_version.outputs.version }}"
           echo "Latest tag version: ${{ steps.latest_tag.outputs.tag }}"
           if [ "${{ steps.installed_version.outputs.version }}" != "${{ steps.latest_tag.outputs.tag }}" ]; then
-            echo "Error: Installed cecli version (${{ steps.installed_version.outputs.version }}) does not match the latest tag (${{ steps.latest_tag.outputs.tag }})."
+            echo "Error: Installed crewsaidarr version (${{ steps.installed_version.outputs.version }}) does not match the latest tag (${{ steps.latest_tag.outputs.tag }})."
             exit 1
           fi
           echo "Versions match."

@@ -1,13 +1,13 @@
 from typing import List
 
-from cecli.commands.utils.base_command import BaseCommand
-from cecli.commands.utils.helpers import format_command_result
-from cecli.commands.utils.registry import CommandRegistry
+from crewsaidarr.commands.utils.base_command import BaseCommand
+from crewsaidarr.commands.utils.helpers import format_command_result
+from crewsaidarr.commands.utils.registry import CommandRegistry
 
 
 class HelpCommand(BaseCommand):
     NORM_NAME = "help"
-    DESCRIPTION = "Ask questions about cecli"
+    DESCRIPTION = "Ask questions about crewsaidarr"
     show_completion_notification = True
 
     @classmethod
@@ -20,9 +20,9 @@ class HelpCommand(BaseCommand):
         import traceback
         from uuid import uuid4 as generate_unique_id
 
-        from cecli.coders.base_coder import Coder
-        from cecli.commands import SwitchCoderSignal
-        from cecli.help import Help, install_help_extra
+        from crewsaidarr.coders.base_coder import Coder
+        from crewsaidarr.commands import SwitchCoderSignal
+        from crewsaidarr.help import Help, install_help_extra
 
         # Get the Commands instance from kwargs if available
         commands_instance = kwargs.get("commands_instance")
@@ -43,7 +43,7 @@ class HelpCommand(BaseCommand):
 
                 if not commands_instance:
                     # Create a minimal Commands instance if not provided
-                    from cecli.commands import Commands
+                    from crewsaidarr.commands import Commands
 
                     commands_instance = Commands(io, coder)
                 commands_instance.help = Help(coder=coder)
@@ -72,7 +72,7 @@ class HelpCommand(BaseCommand):
             help_coder = await Coder.create(**kwargs)
             user_msg = help_instance.ask(args)
             user_msg += """
-# Announcement lines from when this session of cecli was launched:
+# Announcement lines from when this session of crewsaidarr was launched:
 
 """
             user_msg += "\n".join(coder.get_announcements() if has_args else []) + "\n"
@@ -110,7 +110,7 @@ class HelpCommand(BaseCommand):
 
         # We need to get commands from the Commands class too
         # Since we don't have a Commands instance, we'll create a minimal one
-        from cecli.commands import Commands
+        from crewsaidarr.commands import Commands
 
         commands_instance = Commands(io, coder)
         all_commands = commands_instance.get_commands(include_aliases=False)
@@ -138,7 +138,7 @@ class HelpCommand(BaseCommand):
                     io.tool_output(f"{cmd_display} No description available.")
 
         io.tool_output()
-        io.tool_output("Use `/help <question>` to ask questions about how to use cecli.")
+        io.tool_output("Use `/help <question>` to ask questions about how to use crewsaidarr.")
 
     @classmethod
     def get_completions(cls, io, coder, args) -> List[str]:
@@ -151,11 +151,11 @@ class HelpCommand(BaseCommand):
         help_text = super().get_help()
         help_text += "\nUsage:\n"
         help_text += "  /help              # Show basic help with available commands\n"
-        help_text += "  /help <question>   # Ask a question about how to use cecli\n"
+        help_text += "  /help <question>   # Ask a question about how to use crewsaidarr\n"
         help_text += "\nExamples:\n"
         help_text += "  /help              # List all available commands\n"
         help_text += "  /help how to add files  # Ask how to add files\n"
         help_text += "  /help undo command # Ask about the undo command\n"
-        help_text += "\nNote: When asking a question, cecli will switch to a special help mode\n"
+        help_text += "\nNote: When asking a question, crewsaidarr will switch to a special help mode\n"
         help_text += "to answer your question, then switch back to your original mode.\n"
         return help_text

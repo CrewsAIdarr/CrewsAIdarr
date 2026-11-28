@@ -5,8 +5,8 @@ Groq's chat-completions endpoint rejects unknown body properties, including the
 adapter must drop it for both streaming and non-streaming requests.
 """
 
-from cecli.helpers.llms.providers import ProviderAdapter, get_provider_adapter
-from cecli.helpers.llms.providers.groq import GroqProvider
+from crewsaidarr.helpers.llms.providers import ProviderAdapter, get_provider_adapter
+from crewsaidarr.helpers.llms.providers.groq import GroqProvider
 
 MESSAGES = [{"role": "user", "content": "hi"}]
 RESOLVED = {
@@ -96,8 +96,8 @@ class _FakeClient:
 def test_pipeline_groq_request_body_omits_prompt_cache_key(monkeypatch):
     import asyncio
 
-    import cecli.helpers.llms.domains.chat as chat_domain
-    from cecli.helpers.llms import pipeline
+    import crewsaidarr.helpers.llms.domains.chat as chat_domain
+    from crewsaidarr.helpers.llms import pipeline
 
     client = _FakeClient()
     monkeypatch.setattr(chat_domain, "make_client", lambda *a, **k: client)

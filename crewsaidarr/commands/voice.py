@@ -1,8 +1,8 @@
 from typing import List
 
-import cecli.voice as voice
-from cecli.commands.utils.base_command import BaseCommand
-from cecli.commands.utils.helpers import format_command_result
+import crewsaidarr.voice as voice
+from crewsaidarr.commands.utils.base_command import BaseCommand
+from crewsaidarr.commands.utils.helpers import format_command_result
 
 
 class VoiceCommand(BaseCommand):

@@ -5,12 +5,12 @@ nav_order: 400
 
 # LM Studio
 
-Cecli can connect to models served by LM Studio.
+Crewsaidarr can connect to models served by LM Studio.
 
-First, install cecli:
+First, install crewsaidarr:
 
 ```bash
-uv tool install cecli-dev
+uv tool install crewsaidarr
 ```
 
 Then configure your API key and endpoint:
@@ -27,13 +27,13 @@ setx   LM_STUDIO_API_BASE http://localhost:1234/v1 # Windows, restart shell afte
 
 **Note:** Even though LM Studio doesn't require an API Key out of the box the `LM_STUDIO_API_KEY` must have a dummy value like `dummy-api-key` set or the client request will fail trying to send an empty `Bearer` token.
 
-Start working with cecli and LM Studio on your codebase:
+Start working with crewsaidarr and LM Studio on your codebase:
 
 ```bash
 # Change directory into your codebase
 cd /to/your/project
 
-cecli --model lm_studio/<your-model-name>
+crewsaidarr --model lm_studio/<your-model-name>
 ```
 
-See the [model warnings](warnings.html) section for information on warnings which will occur when working with models that cecli is not familiar with.
+See the [model warnings](warnings.html) section for information on warnings which will occur when working with models that crewsaidarr is not familiar with.

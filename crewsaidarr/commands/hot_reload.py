@@ -1,7 +1,7 @@
 from typing import List
 
-from cecli.commands.utils.base_command import BaseCommand
-from cecli.signals import ReloadProgramSignal
+from crewsaidarr.commands.utils.base_command import BaseCommand
+from crewsaidarr.signals import ReloadProgramSignal
 
 
 class HotReloadCommand(BaseCommand):

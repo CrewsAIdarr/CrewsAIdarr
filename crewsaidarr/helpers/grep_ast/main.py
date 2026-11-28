@@ -7,7 +7,7 @@ from pathlib import Path
 
 import pathspec
 
-from cecli.decoding import safe_open
+from crewsaidarr.decoding import safe_open
 
 from .dump import dump  # noqa: F401
 from .grep_ast import TreeContext

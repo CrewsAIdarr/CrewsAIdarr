@@ -5,9 +5,9 @@ from unittest.mock import MagicMock, patch
 
 import pytest
 
-from cecli.commands.agent_tree import AgentTreeCommand
-from cecli.helpers.agents.service import AgentService, SubAgentStatus
-from cecli.helpers.agents.tree import AgentTree
+from crewsaidarr.commands.agent_tree import AgentTreeCommand
+from crewsaidarr.helpers.agents.service import AgentService, SubAgentStatus
+from crewsaidarr.helpers.agents.tree import AgentTree
 
 
 @pytest.fixture(autouse=True)

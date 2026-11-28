@@ -1,6 +1,6 @@
 """Implementation of ``/mcp load``."""
 
-from cecli.commands.utils.helpers import (
+from crewsaidarr.commands.utils.helpers import (
     format_command_result,
     iter_all_coders,
     update_server_registration,
@@ -94,7 +94,7 @@ async def cmd_load(io, coder, args):
 
     io.tool_output("\n".join(results))
 
-    from cecli.commands import SwitchCoderSignal
+    from crewsaidarr.commands import SwitchCoderSignal
 
     raise SwitchCoderSignal(
         edit_format=coder.edit_format,

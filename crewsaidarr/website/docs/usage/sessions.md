@@ -6,7 +6,7 @@ description: Session management utilities to save and load work across multiple 
 
 # Session Management
 
-Cecli provides session management commands that allow you to save, load, and manage your chat sessions. This is particularly useful for:
+Crewsaidarr provides session management commands that allow you to save, load, and manage your chat sessions. This is particularly useful for:
 
 - Continuing work on complex projects across multiple sessions
 - Recreating specific development environments
@@ -15,7 +15,7 @@ Cecli provides session management commands that allow you to save, load, and man
 ## Session Commands
 
 ### `/sessions save <name>`
-Save the current chat session to a named file in `.cecli/sessions/`.
+Save the current chat session to a named file in `.crewsaidarr/sessions/`.
 
 **Usage:**
 ```
@@ -27,20 +27,20 @@ Save the current chat session to a named file in `.cecli/sessions/`.
 - All files in the chat (editable, read-only, and read-only stubs)
 - Current model and edit format settings
 - Auto-commit, auto-lint, and auto-test settings
-- Todo list content from `.cecli/run/{date}/{agent id}/todo.txt`
+- Todo list content from `.crewsaidarr/run/{date}/{agent id}/todo.txt`
 - Session metadata (timestamp, version)
 
 ### Auto-Save and Auto-Load
-Cecli can automatically save and load sessions using command line options:
+Crewsaidarr can automatically save and load sessions using command line options:
 
 **Auto-save:**
 ```bash
-cecli --auto-save
+crewsaidarr --auto-save
 ```
 
 **Auto-load:**
 ```bash
-cecli --auto-load
+crewsaidarr --auto-load
 ```
 
 **In configuration files:**
@@ -49,7 +49,7 @@ auto-save: true
 auto-load: true
 ```
 
-`--auto-save` is enabled by default, so cecli will automatically save your session as 'auto-save' when you exit; use `--no-auto-save` to disable it. When `--auto-load` is enabled, cecli will automatically load the 'auto-save' session on startup if it exists.
+`--auto-save` is enabled by default, so crewsaidarr will automatically save your session as 'auto-save' when you exit; use `--no-auto-save` to disable it. When `--auto-load` is enabled, crewsaidarr will automatically load the 'auto-save' session on startup if it exists.
 
 ### `/sessions load <name>`
 Load a previously saved session by name or file path.
@@ -66,7 +66,7 @@ Load a previously saved session by name or file path.
 - Restores the todo list content saved in the session
 
 ### `/sessions list`
-List all available saved sessions in `.cecli/sessions/`.
+List all available saved sessions in `.crewsaidarr/sessions/`.
 
 **Usage:**
 ```
@@ -82,7 +82,7 @@ List all available saved sessions in `.cecli/sessions/`.
 ## How Sessions Work
 
 ### Session Storage
-Sessions are stored as JSON files in the `.cecli/sessions/` directory within your project. Each session file contains:
+Sessions are stored as JSON files in the `.crewsaidarr/sessions/` directory within your project. Each session file contains:
 
 ```json
 {
@@ -156,15 +156,15 @@ Sessions are stored as JSON files in the `.cecli/sessions/` directory within you
 - Missing files are skipped with warnings during loading
 
 ### Version Control
-- Consider adding `.cecli/sessions/` to your `.gitignore` if sessions contain sensitive information
+- Consider adding `.crewsaidarr/sessions/` to your `.gitignore` if sessions contain sensitive information
 
 ### Optional encryption (AES-256-GCM)
 
 When enabled, session files on disk are encrypted (plaintext JSON is unchanged when disabled).
 
 ```bash
-export CECLI_SESSION_KEY="$(python -c 'import os,base64; print(base64.urlsafe_b64encode(os.urandom(32)).decode())')"
-cecli --session-encrypt --auto-save
+export CREWSAIDARR_SESSION_KEY="$(python -c 'import os,base64; print(base64.urlsafe_b64encode(os.urandom(32)).decode())')"
+crewsaidarr --session-encrypt --auto-save
 ```
 
 Or use `--session-key-file` pointing at a file with the same urlsafe-base64 32-byte key.
@@ -173,7 +173,7 @@ Or use `--session-key-file` pointing at a file with the same urlsafe-base64 32-b
 
 ### Session Not Found
 If `/sessions load` reports "Session not found":
-- Check that the session file exists in `.cecli/sessions/`
+- Check that the session file exists in `.crewsaidarr/sessions/`
 - Verify the session name matches exactly
 - Use `/sessions list` to see available sessions
 

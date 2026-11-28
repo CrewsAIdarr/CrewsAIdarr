@@ -2,11 +2,11 @@
 
 OpenRouter speaks OpenAI-compatible /v1/chat/completions with Bearer auth, so
 the base adapter's defaults apply. It additionally sends the app-attribution
-headers OpenRouter uses to rank and list cecli (``HTTP-Referer`` /
+headers OpenRouter uses to rank and list crewsaidarr (``HTTP-Referer`` /
 ``X-OpenRouter-Title`` / ``X-OpenRouter-Categories``). Reasoning arrives via
 ``message.reasoning`` /
 ``message.reasoning_details`` (not ``reasoning_content``); the generic
-:func:`cecli.helpers.llms.utils.extract_reasoning` already handles all three
+:func:`crewsaidarr.helpers.llms.utils.extract_reasoning` already handles all three
 shapes, so no normalize override is needed here.
 """
 
@@ -17,8 +17,8 @@ from typing import Any, Dict, Optional
 from .base import ProviderAdapter
 
 #: App-attribution metadata OpenRouter uses to create/rank the app page.
-_APP_URL = "https://cecli.dev"
-_APP_TITLE = "cecli"
+_APP_URL = "https://crewsaidarr.github.io/CrewsAIdarr"
+_APP_TITLE = "crewsaidarr"
 _APP_CATEGORIES = "cli-agent"
 
 

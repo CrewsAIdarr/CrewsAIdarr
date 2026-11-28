@@ -2,7 +2,7 @@
 """Download the static uv binary and stage it for Tauri's ``externalBin``.
 
 The desktop app ships uv instead of a frozen Python tree: on first launch the
-Rust shell asks uv to provide CPython 3.12 and install cecli into a writable
+Rust shell asks uv to provide CPython 3.12 and install crewsaidarr into a writable
 runtime directory, which keeps the installer small.
 """
 
@@ -21,7 +21,7 @@ import zipfile
 from pathlib import Path
 
 # Pinned uv release (D-H5/D-M5). Bump together with the installers in
-# cecli/website/install.sh and install.ps1. The archive is verified against
+# crewsaidarr/website/install.sh and install.ps1. The archive is verified against
 # the release's <archive>.sha256 sidecar before extraction, so a bumped
 # version is still hash-checked without embedding hashes here.
 UV_VERSION = "0.13.10"

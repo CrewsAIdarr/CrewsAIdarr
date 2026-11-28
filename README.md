@@ -1,21 +1,21 @@
 <p align="center">
-  <img src="cecli/website/assets/cecli-temp-logo-dark.svg" alt="cecli logo" width="300" height="96">
+  <img src="crewsaidarr/website/assets/crewsaidarr-temp-logo-dark.svg" alt="crewsaidarr logo" width="300" height="96">
 </p>
 
 
-`cecli` is yet another cli agent crafted for extensibility and customization. For folks who like seeing under the hood, welcome to the fold. Made for nerds, geeks, and the extremely curious.
+`crewsaidarr` is yet another cli agent crafted for extensibility and customization. For folks who like seeing under the hood, welcome to the fold. Made for nerds, geeks, and the extremely curious.
 
 
 ### Links
 
-[Documentation](https://cecli.dev/docs/)
+[Documentation](https://crewsaidarr.github.io/CrewsAIdarr/docs/)
 [Discord Chat](https://discord.gg/AX9ZEA7nJn)
 [Issue Queue](https://github.com/CrewsAIdarr/CrewsAIdarr/issues)
 [Code Signing Policy](CODE_SIGNING_POLICY.md)
 
 
 ## Installation Instructions
-All installation methods export a `cecli` command that can start the application. This project can be installed using several methods:
+All installation methods export a `crewsaidarr` command that can start the application. This project can be installed using several methods:
 
 #### Verified install (recommended)
 
@@ -24,7 +24,7 @@ Download the installer and its published checksum, verify the checksum, then run
 Linux & Mac:
 
 ```bash
-curl -LsSf -O https://cecli.dev/install.sh -O https://cecli.dev/install.sh.sha256
+curl -LsSf -O https://crewsaidarr.github.io/CrewsAIdarr/install.sh -O https://crewsaidarr.github.io/CrewsAIdarr/install.sh.sha256
 sha256sum -c install.sh.sha256
 sh install.sh
 ```
@@ -32,13 +32,13 @@ sh install.sh
 Windows (PowerShell):
 
 ```powershell
-Invoke-WebRequest -Uri https://cecli.dev/install.ps1 -OutFile install.ps1
-Invoke-WebRequest -Uri https://cecli.dev/install.ps1.sha256 -OutFile install.ps1.sha256
+Invoke-WebRequest -Uri https://crewsaidarr.github.io/CrewsAIdarr/install.ps1 -OutFile install.ps1
+Invoke-WebRequest -Uri https://crewsaidarr.github.io/CrewsAIdarr/install.ps1.sha256 -OutFile install.ps1.sha256
 if ((Get-FileHash install.ps1 -Algorithm SHA256).Hash -ne (Get-Content install.ps1.sha256).Split()[0]) { throw "checksum mismatch" }
 powershell -ExecutionPolicy ByPass -File .\install.ps1
 ```
 
-Note: the checksum file is served from the same origin as the installer, so it proves the download is intact and matches the published release, but it cannot prove anything if cecli.dev itself is compromised. A detached signature is planned as a follow-up; until then, prefer installing a pinned release from PyPI (below) if you need an install you can verify against an independent source.
+Note: the checksum file is served from the same origin as the installer, so it proves the download is intact and matches the published release, but it cannot prove anything if crewsaidarr.github.io/CrewsAIdarr itself is compromised. A detached signature is planned as a follow-up; until then, prefer installing a pinned release from PyPI (below) if you need an install you can verify against an independent source.
 
 #### Quick one-liners (unverified)
 
@@ -47,19 +47,19 @@ These download and execute the installer in one step, without checking it first.
 Linux & Mac:
 
 ```bash
-curl -LsSf https://cecli.dev/install.sh | sh
+curl -LsSf https://crewsaidarr.github.io/CrewsAIdarr/install.sh | sh
 ```
 
 If your system doesn't have curl, you can use wget:
 
 ```bash
-wget -qO- https://cecli.dev/install.sh | sh
+wget -qO- https://crewsaidarr.github.io/CrewsAIdarr/install.sh | sh
 ```
 
 Windows:
 
 ```powershell
-powershell -ExecutionPolicy ByPass -c "irm https://cecli.dev/install.ps1 | iex"
+powershell -ExecutionPolicy ByPass -c "irm https://crewsaidarr.github.io/CrewsAIdarr/install.ps1 | iex"
 ```
 
 ### Package Installation
@@ -79,31 +79,31 @@ pip install crewsaidarr
 uv tool install --native-tls --python python3.12 crewsaidarr
 ```
 
-Use the tool installation so cecli doesn't interfere with your development environment
+Use the tool installation so crewsaidarr doesn't interfere with your development environment
 
 ## Features and Documentation:
 
-* [Agent Mode](https://github.com/CrewsAIdarr/CrewsAIdarr/blob/main/cecli/website/docs/config/agent-mode.md)
-* [MCP Configuration](https://github.com/CrewsAIdarr/CrewsAIdarr/blob/main/cecli/website/docs/config/mcp.md)
-* [Skills](https://github.com/CrewsAIdarr/CrewsAIdarr/blob/main/cecli/website/docs/config/skills.md)
-* [Subagents](https://github.com/CrewsAIdarr/CrewsAIdarr/blob/main/cecli/website/docs/config/subagents.md)
-* [Creator Mode](https://github.com/CrewsAIdarr/CrewsAIdarr/blob/main/cecli/website/docs/config/creator.md)
-* [Persistent Memory](https://github.com/CrewsAIdarr/CrewsAIdarr/blob/main/cecli/website/docs/config/persistent-memory.md)
-* [Session Management](https://github.com/CrewsAIdarr/CrewsAIdarr/blob/main/cecli/website/docs/sessions.md)
-* [Hooks](https://github.com/CrewsAIdarr/CrewsAIdarr/blob/main/cecli/website/docs/config/hooks.md)
-* [TUI Configuration](https://github.com/CrewsAIdarr/CrewsAIdarr/blob/main/cecli/website/docs/config/tui.md)
-* [Agent Client Protocol (ACP)](https://github.com/CrewsAIdarr/CrewsAIdarr/blob/main/cecli/website/docs/config/api.md)
-* [Workspaces](https://github.com/CrewsAIdarr/CrewsAIdarr/blob/main/cecli/website/docs/config/workspaces.md)
-* [Custom Commands](https://github.com/CrewsAIdarr/CrewsAIdarr/blob/main/cecli/website/docs/config/custom-commands.md)
-* [Custom System Prompts](https://github.com/CrewsAIdarr/CrewsAIdarr/blob/main/cecli/website/docs/config/custom-system-prompts.md)
-* [Custom Tools](https://github.com/CrewsAIdarr/CrewsAIdarr/blob/main/cecli/website/docs/config/agent-mode.md#creating-custom-tools)
-* [Advanced Model Configuration](https://github.com/CrewsAIdarr/CrewsAIdarr/blob/main/cecli/website/docs/config/model-aliases.md#advanced-model-settings)
+* [Agent Mode](https://github.com/CrewsAIdarr/CrewsAIdarr/blob/main/crewsaidarr/website/docs/config/agent-mode.md)
+* [MCP Configuration](https://github.com/CrewsAIdarr/CrewsAIdarr/blob/main/crewsaidarr/website/docs/config/mcp.md)
+* [Skills](https://github.com/CrewsAIdarr/CrewsAIdarr/blob/main/crewsaidarr/website/docs/config/skills.md)
+* [Subagents](https://github.com/CrewsAIdarr/CrewsAIdarr/blob/main/crewsaidarr/website/docs/config/subagents.md)
+* [Creator Mode](https://github.com/CrewsAIdarr/CrewsAIdarr/blob/main/crewsaidarr/website/docs/config/creator.md)
+* [Persistent Memory](https://github.com/CrewsAIdarr/CrewsAIdarr/blob/main/crewsaidarr/website/docs/config/persistent-memory.md)
+* [Session Management](https://github.com/CrewsAIdarr/CrewsAIdarr/blob/main/crewsaidarr/website/docs/sessions.md)
+* [Hooks](https://github.com/CrewsAIdarr/CrewsAIdarr/blob/main/crewsaidarr/website/docs/config/hooks.md)
+* [TUI Configuration](https://github.com/CrewsAIdarr/CrewsAIdarr/blob/main/crewsaidarr/website/docs/config/tui.md)
+* [Agent Client Protocol (ACP)](https://github.com/CrewsAIdarr/CrewsAIdarr/blob/main/crewsaidarr/website/docs/config/api.md)
+* [Workspaces](https://github.com/CrewsAIdarr/CrewsAIdarr/blob/main/crewsaidarr/website/docs/config/workspaces.md)
+* [Custom Commands](https://github.com/CrewsAIdarr/CrewsAIdarr/blob/main/crewsaidarr/website/docs/config/custom-commands.md)
+* [Custom System Prompts](https://github.com/CrewsAIdarr/CrewsAIdarr/blob/main/crewsaidarr/website/docs/config/custom-system-prompts.md)
+* [Custom Tools](https://github.com/CrewsAIdarr/CrewsAIdarr/blob/main/crewsaidarr/website/docs/config/agent-mode.md#creating-custom-tools)
+* [Advanced Model Configuration](https://github.com/CrewsAIdarr/CrewsAIdarr/blob/main/crewsaidarr/website/docs/config/model-aliases.md#advanced-model-settings)
 
-[Additional Documentation](https://cecli.dev/)
+[Additional Documentation](https://crewsaidarr.github.io/CrewsAIdarr/)
 
 ## Project Roadmap/Goals
 
-1. **Base Asynchronicity (cecli coroutine-experiment branch)**
+1. **Base Asynchronicity (crewsaidarr coroutine-experiment branch)**
   * [x] Refactor codebase to have the main loop run asynchronously
   * [x] Update test harness to work with new asynchronous methods
 
@@ -166,7 +166,7 @@ Use the tool installation so cecli doesn't interfere with your development envir
 
 11. **Robustness**
   * [ ] Refine Orchestrate tool call for a more intuitive tool calling syntax and system one model integration
-  * [x] Unified error message/system state logging inside of `.cecli` directory
+  * [x] Unified error message/system state logging inside of `.crewsaidarr` directory
 
 12. **Quality of Life**
   * [ ] Add hot keys support for running repeatable commands like switching between preferred models
@@ -174,7 +174,7 @@ Use the tool installation so cecli doesn't interfere with your development envir
   * [x] Scheduled background jobs that can be ran on repeat at an interval while the program is active
   * [ ] Support audio and video inputs across providers
 
-### All Contributors (Both Cecli and Aider main)
+### All Contributors (Both Crewsaidarr and Aider main)
 
 <table>
 <tbody>

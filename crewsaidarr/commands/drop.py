@@ -2,8 +2,8 @@ import os
 from pathlib import Path
 from typing import List
 
-from cecli.commands.utils.base_command import BaseCommand
-from cecli.commands.utils.helpers import (
+from crewsaidarr.commands.utils.base_command import BaseCommand
+from crewsaidarr.commands.utils.helpers import (
     expand_subdir,
     format_command_result,
     parse_quoted_filenames,
@@ -17,7 +17,7 @@ class DropCommand(BaseCommand):
 
     @classmethod
     async def execute(cls, io, coder, args, **kwargs):
-        from cecli.helpers.conversation import ConversationService
+        from crewsaidarr.helpers.conversation import ConversationService
 
         ConversationService.get_chunks(coder).flush_removals()
 

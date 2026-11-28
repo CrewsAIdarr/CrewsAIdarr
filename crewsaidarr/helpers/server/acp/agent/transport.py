@@ -1,7 +1,7 @@
 """How AcpAgent exchanges JSON-RPC messages with the client.
 
 The agent only needs the small ``Transport`` interface below. ``StdioTransport``
-implements it for clients that launch cecli as a subprocess (``cecli --acp``);
+implements it for clients that launch crewsaidarr as a subprocess (``crewsaidarr --acp``);
 another transport, such as a WebSocket connection, can drive the same agent.
 """
 
@@ -26,7 +26,7 @@ EOF = object()
 
 def log(message: str) -> None:
     """Diagnostics go to stderr; stdout belongs to the protocol."""
-    print(f"[cecli acp] {message}", file=sys.stderr, flush=True)
+    print(f"[crewsaidarr acp] {message}", file=sys.stderr, flush=True)
 
 
 def result_message(request_id: Any, result: Any) -> dict:
@@ -88,7 +88,7 @@ class StdioTransport:
     def start(self, reader, writer) -> None:
         self._out = writer
         thread = threading.Thread(
-            target=self._read_loop, args=(reader,), name="cecli-acp-stdin", daemon=True
+            target=self._read_loop, args=(reader,), name="crewsaidarr-acp-stdin", daemon=True
         )
         thread.start()
 
@@ -163,7 +163,7 @@ class InProcessTransport:
 
     The client may live on another thread and event loop.  ``deliver`` is
     thread-safe; messages that arrive before ``attach`` wait in a backlog, so
-    the client can start sending ``initialize``/``session/new`` while cecli is
+    the client can start sending ``initialize``/``session/new`` while crewsaidarr is
     still bootstrapping.  ``send`` hands agent messages to the client-provided
     thread-safe ``outbox`` callable.
     """

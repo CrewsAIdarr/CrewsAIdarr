@@ -2,8 +2,8 @@
 
 from types import SimpleNamespace
 
-from cecli.coders.agent_coder import AgentCoder
-from cecli.helpers.creator import requirements
+from crewsaidarr.coders.agent_coder import AgentCoder
+from crewsaidarr.helpers.creator import requirements
 
 
 def test_installed_modules_uses_top_level_names(monkeypatch):

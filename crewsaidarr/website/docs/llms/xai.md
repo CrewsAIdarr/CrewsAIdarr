@@ -7,10 +7,10 @@ nav_order: 400
 
 You'll need a [xAI API key](https://console.x.ai.).
 
-First, install cecli:
+First, install crewsaidarr:
 
 ```bash
-uv tool install cecli-dev
+uv tool install crewsaidarr
 ```
 
 Then configure your API keys:
@@ -20,30 +20,30 @@ export XAI_API_KEY=<key> # Mac/Linux
 setx   XAI_API_KEY <key> # Windows, restart shell after setx
 ```
 
-Start working with cecli and xAI on your codebase:
+Start working with crewsaidarr and xAI on your codebase:
 
 ```bash
 # Change directory into your codebase
 cd /to/your/project
 
 # Grok 3
-cecli --model xai/grok-3-beta
+crewsaidarr --model xai/grok-3-beta
 
 # Grok 3 fast (faster, more expensive)
-cecli --model xai/grok-3-fast-beta
+crewsaidarr --model xai/grok-3-fast-beta
 
 # Grok 3 Mini
-cecli --model xai/grok-3-mini-beta
+crewsaidarr --model xai/grok-3-mini-beta
 
 # Grok 3 Mini fast (faster, more expensive)
-cecli --model xai/grok-3-mini-fast-beta
+crewsaidarr --model xai/grok-3-mini-fast-beta
 
 # List models available from xAI
-cecli --list-models xai/
+crewsaidarr --list-models xai/
 ```
 
 The Grok 3 Mini models support the `--reasoning-effort` flag. See the [reasoning settings documentation](../config/reasoning.md) for details. Example:
 
 ```bash
-cecli --model xai/grok-3-mini-beta --reasoning-effort high
+crewsaidarr --model xai/grok-3-mini-beta --reasoning-effort high
 ```

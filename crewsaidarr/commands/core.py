@@ -4,11 +4,11 @@ import sys
 import weakref
 from pathlib import Path
 
-from cecli.commands.utils.registry import CommandRegistry
-from cecli.helpers import nested, plugin_manager
-from cecli.helpers.file_searcher import handle_core_files
-from cecli.helpers.threading import ThreadSafeEvent
-from cecli.signals import SwitchCoderSignal
+from crewsaidarr.commands.utils.registry import CommandRegistry
+from crewsaidarr.helpers import nested, plugin_manager
+from crewsaidarr.helpers.file_searcher import handle_core_files
+from crewsaidarr.helpers.threading import ThreadSafeEvent
+from crewsaidarr.signals import SwitchCoderSignal
 
 
 class Commands:
@@ -221,7 +221,7 @@ class Commands:
         return sorted(commands)
 
     async def execute(self, cmd_name, args, coder=None, **kwargs):
-        from cecli.repo import ANY_GIT_ERROR
+        from crewsaidarr.repo import ANY_GIT_ERROR
 
         active_coder = coder or self.coder
         command_class = CommandRegistry.get_command(cmd_name)
@@ -324,7 +324,7 @@ class Commands:
 
     def _get_session_directory(self):
         """Get the session storage directory, creating it if needed"""
-        session_dir = handle_core_files(Path(self.coder.root) / ".cecli" / "sessions")
+        session_dir = handle_core_files(Path(self.coder.root) / ".crewsaidarr" / "sessions")
         session_dir.mkdir(parents=True, exist_ok=True)
         return session_dir
 

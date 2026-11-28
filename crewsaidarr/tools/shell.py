@@ -15,23 +15,23 @@ except ImportError:
 
 import xxhash
 
-from cecli.helpers.background_commands import BackgroundCommandManager
-from cecli.helpers.browser import configure_browser_environment
-from cecli.run_cmd import (
+from crewsaidarr.helpers.background_commands import BackgroundCommandManager
+from crewsaidarr.helpers.browser import configure_browser_environment
+from crewsaidarr.run_cmd import (
     get_windows_parent_process_name,
     run_cmd,
     run_cmd_subprocess,
     wrap_windows_powershell_command,
 )
-from cecli.tools.utils.base_tool import BaseTool
-from cecli.tools.utils.helpers import (
+from crewsaidarr.tools.utils.base_tool import BaseTool
+from crewsaidarr.tools.utils.helpers import (
     ToolError,
     is_creator_coder,
     is_protected_agent_path,
 )
-from cecli.tools.utils.output import color_markers, tool_footer, tool_header
-from cecli.tools.utils.responses import ToolResponse
-from cecli.tools.validations import ToolValidations
+from crewsaidarr.tools.utils.output import color_markers, tool_footer, tool_header
+from crewsaidarr.tools.utils.responses import ToolResponse
+from crewsaidarr.tools.validations import ToolValidations
 
 # Commands an LLM is likely to run during development where the user must
 # type input for the task to proceed (passwords, passphrases, host-key
@@ -223,12 +223,12 @@ class Tool(BaseTool):
     def _references_protected_path(cls, coder, command_string) -> bool:
         """True when a shell command references an agent-definition path (A-H8).
 
-        The old check was a substring match on ``".cecli/agents"``, bypassed
-        by quoting (``.cecli/age''nts``), ``cd``, or ``$HOME``. This version
+        The old check was a substring match on ``".crewsaidarr/agents"``, bypassed
+        by quoting (``.crewsaidarr/age''nts``), ``cd``, or ``$HOME``. This version
         tokenises the command, expands ``~``/``$VAR`` in each token, tracks
         ``cd`` so relative paths after it resolve against the new directory,
         and checks every path-like token against the protected
-        ``.cecli/{agents,subagents}`` directories.
+        ``.crewsaidarr/{agents,subagents}`` directories.
         """
         if not command_string:
             return False
@@ -264,10 +264,10 @@ class Tool(BaseTool):
                     return True
             index += 1
         # Fallback raw scan for quoting tricks tokenisation may have missed.
-        if ".cecli" in command_string:
+        if ".crewsaidarr" in command_string:
             for part in re.split(r"[;|&><\s]+", command_string):
                 cleaned = os.path.expandvars(os.path.expanduser(part.strip("'\"")))
-                if ".cecli" not in cleaned:
+                if ".crewsaidarr" not in cleaned:
                     continue
                 candidate = cleaned if os.path.isabs(cleaned) else os.path.join(base, cleaned)
                 if _check(candidate):
@@ -509,7 +509,7 @@ class Tool(BaseTool):
         import asyncio
         import subprocess
 
-        from cecli.helpers.background_commands import PagedOutputBuffer
+        from crewsaidarr.helpers.background_commands import PagedOutputBuffer
 
         response = ToolResponse(cls.NORM_NAME)
 

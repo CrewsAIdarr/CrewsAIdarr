@@ -4,8 +4,8 @@ import math
 import time
 import uuid
 
-from cecli.exceptions import LiteLLMExceptions
-from cecli.llm import litellm
+from crewsaidarr.exceptions import LiteLLMExceptions
+from crewsaidarr.llm import litellm
 
 from .base_coder import Coder, EmptyResponseError
 
@@ -21,7 +21,7 @@ class CopyPasteCoder(Coder):
     all other behaviour from the target coder.
 
     This fixed class exists only so that ``isinstance(coder, CopyPasteCoder)``
-    works and the name remains importable from ``cecli.coders``.
+    works and the name remains importable from ``crewsaidarr.coders``.
     """
 
     # CopyPasteCoder doesn't have its own prompt format.
@@ -66,7 +66,7 @@ def get_copy_paste_coder_class(edit_format, main_model):
     traits (editing, prompting, announcements, …) from the target coder
     class (e.g. ``AgentCoder``, ``EditBlockCoder``, ``AskCoder``, …).
     """
-    import cecli.coders as coders
+    import crewsaidarr.coders as coders
 
     # --- resolve the effective edit format -----------------------------------
     effective_format = edit_format
@@ -146,14 +146,14 @@ def get_copy_paste_coder_class(edit_format, main_model):
     def copy_paste_completion(self, messages, model):
 
         try:
-            from cecli.helpers import copypaste
+            from crewsaidarr.helpers import copypaste
         except ImportError:
             self.io.tool_error("copy/paste mode requires the pyperclip package.")
             self.io.tool_output("Install it with: pip install pyperclip")
             raise
 
         def content_to_text(content):
-            """Extract text from the various content formats cecli/LLMs can produce."""
+            """Extract text from the various content formats crewsaidarr/LLMs can produce."""
             if not content:
                 return ""
             if isinstance(content, str):

@@ -1,6 +1,6 @@
 """Mistral adapter tests: strict message-body sanitization.
 
-``mistral-flows.har`` shows cecli's replay of an assistant tool-call turn gets
+``mistral-flows.har`` shows crewsaidarr's replay of an assistant tool-call turn gets
 422'd by Mistral, which rejects ``reasoning_content`` / ``provider_specific_fields``
 / ``function_call`` on assistant messages and ``provider_specific_fields`` plus a
 null ``index`` on tool calls. These tests lock in that
@@ -9,10 +9,10 @@ null ``index`` on tool calls. These tests lock in that
 
 import asyncio
 
-import cecli.helpers.llms.pipeline as pipeline
-from cecli.helpers.llms.providers import ProviderAdapter, get_provider_adapter
-from cecli.helpers.llms.providers.mistral import MistralProvider
-from cecli.helpers.llms.types import Choice, CompletionResponse, Message
+import crewsaidarr.helpers.llms.pipeline as pipeline
+from crewsaidarr.helpers.llms.providers import ProviderAdapter, get_provider_adapter
+from crewsaidarr.helpers.llms.providers.mistral import MistralProvider
+from crewsaidarr.helpers.llms.types import Choice, CompletionResponse, Message
 
 
 def _assistant_tool_turn() -> list:

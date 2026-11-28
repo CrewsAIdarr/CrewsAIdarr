@@ -10,8 +10,8 @@ from urllib.parse import unquote, urlparse
 
 import importlib_resources
 
-from cecli import __version__, utils
-from cecli.help_pats import exclude_website_pats
+from crewsaidarr import __version__, utils
+from crewsaidarr.help_pats import exclude_website_pats
 
 warnings.simplefilter("ignore", category=FutureWarning)
 
@@ -65,7 +65,7 @@ async def install_help_extra(io):
 
 
 def get_package_files():
-    docs = importlib_resources.files("cecli.website") / "docs"
+    docs = importlib_resources.files("crewsaidarr.website") / "docs"
     for path in docs.rglob("*.md"):
         yield path
 
@@ -75,7 +75,7 @@ def fname_to_url(filepath):
 
     Doc sources live under ``website/docs/`` and docmd renders each ``<name>.md``
     to ``<name>/index.html``, so ``docs/<path>/page.md`` becomes
-    ``https://cecli.dev/docs/<path>/page/``. Top-level site files (``index.html``)
+    ``https://crewsaidarr.github.io/CrewsAIdarr/docs/<path>/page/``. Top-level site files (``index.html``)
     publish to the site root. Everything else — build artifacts, ``_includes``
     partials, okf sources — is not a published page and returns ``""``.
     """
@@ -104,7 +104,7 @@ def fname_to_url(filepath):
     # Only top-level site files publish to the site root; anything nested
     # (_includes, _site, .docmd-*, share, etc.) is not a page.
     if len(relevant_parts) == 1:
-        return f"https://cecli.dev/{relevant_parts[0].lstrip('/')}"
+        return f"https://crewsaidarr.github.io/CrewsAIdarr/{relevant_parts[0].lstrip('/')}"
 
     return ""
 
@@ -120,7 +120,7 @@ def get_index(coder=None):
     import chromadb
     from chromadb.utils.embedding_functions import DefaultEmbeddingFunction
 
-    dname = Path.home() / ".cecli" / "caches" / f"help.{__version__}.{_HELP_INDEX_SCHEMA}"
+    dname = Path.home() / ".crewsaidarr" / "caches" / f"help.{__version__}.{_HELP_INDEX_SCHEMA}"
     dname.parent.mkdir(parents=True, exist_ok=True)
 
     cache_key = str(dname)
@@ -598,9 +598,9 @@ def _format_docs_url(url_path):
     url_path = url_path.strip("/")
 
     if not url_path:
-        return "https://cecli.dev/docs/"
+        return "https://crewsaidarr.github.io/CrewsAIdarr/docs/"
 
-    return f"https://cecli.dev/docs/{url_path}/"
+    return f"https://crewsaidarr.github.io/CrewsAIdarr/docs/{url_path}/"
 
 
 def _tokenize(text):

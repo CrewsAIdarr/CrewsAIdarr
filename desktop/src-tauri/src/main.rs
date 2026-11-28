@@ -81,14 +81,14 @@ fn run_desktop() {
             }
 
             let workspace = resolve_workspace();
-            eprintln!("cecli desktop workspace: {}", workspace.display());
+            eprintln!("crewsaidarr desktop workspace: {}", workspace.display());
             let port = resolve_port()?;
             let _ = RESOURCE_DIR.set(app.path().resource_dir().ok());
             let _ = APP_DATA_DIR.set(app.path().app_local_data_dir().ok());
             let bridge = locate_bridge()?;
             // The bridge token is generated here (C-H1) so it never crosses
             // HTTP: the launcher hands the same token to the bridge process
-            // (via CECLI_DESKTOP_TOKEN, forwarded as --token) and to the
+            // (via CREWSAIDARR_DESKTOP_TOKEN, forwarded as --token) and to the
             // webview (via an initialization script, see build_window).
             let bridge_token = generate_bridge_token()?;
             let mut child = spawn_bridge(&bridge, &workspace, port, &bridge_token)?;
@@ -111,7 +111,7 @@ fn run_desktop() {
     {
         Ok(app) => app,
         Err(err) => {
-            eprintln!("failed to build cecli desktop: {err}");
+            eprintln!("failed to build crewsaidarr desktop: {err}");
             std::process::exit(1);
         }
     };
@@ -212,7 +212,7 @@ fn stop_bridge_host(app_handle: &AppHandle) {
 /// windows caused by some Linux and WSL GPU stacks.
 #[cfg(target_os = "linux")]
 fn configure_webkit() {
-    let enabled = env::var("CECLI_SOFTWARE_WEBKIT")
+    let enabled = env::var("CREWSAIDARR_SOFTWARE_WEBKIT")
         .map(|value| matches!(value.trim(), "1" | "true" | "TRUE" | "yes" | "on"))
         .unwrap_or(false);
 
@@ -227,7 +227,7 @@ fn configure_webkit() {
 /// Resolve the workspace from the env override, first non-flag argument, or a
 /// default that is never the install directory.
 fn resolve_workspace() -> PathBuf {
-    let candidate = env::var_os("CECLI_DESKTOP_WORKSPACE")
+    let candidate = env::var_os("CREWSAIDARR_DESKTOP_WORKSPACE")
         .filter(|value| !value.is_empty())
         .map(PathBuf::from)
         .or_else(|| {
@@ -295,15 +295,15 @@ fn dev_workspace_root(cwd: &Path) -> Option<PathBuf> {
     manifest.parent()?.parent().map(Path::to_path_buf)
 }
 
-/// Use CECLI_DESKTOP_PORT when set, otherwise reserve an ephemeral loopback port.
+/// Use CREWSAIDARR_DESKTOP_PORT when set, otherwise reserve an ephemeral loopback port.
 fn resolve_port() -> io::Result<u16> {
-    if let Ok(value) = env::var("CECLI_DESKTOP_PORT") {
+    if let Ok(value) = env::var("CREWSAIDARR_DESKTOP_PORT") {
         let value = value.trim();
         if !value.is_empty() {
             return value.parse::<u16>().map_err(|err| {
                 io::Error::new(
                     io::ErrorKind::InvalidInput,
-                    format!("invalid CECLI_DESKTOP_PORT {value:?}: {err}"),
+                    format!("invalid CREWSAIDARR_DESKTOP_PORT {value:?}: {err}"),
                 )
             });
         }
@@ -325,11 +325,11 @@ enum Bridge {
     Script(PathBuf),
 }
 
-fn cecli_binary_name() -> &'static str {
+fn crewsaidarr_binary_name() -> &'static str {
     if cfg!(windows) {
-        "cecli.exe"
+        "crewsaidarr.exe"
     } else {
-        "cecli"
+        "crewsaidarr"
     }
 }
 
@@ -342,16 +342,16 @@ fn uv_binary_name() -> &'static str {
 }
 
 /// Resolve uv only from the app bundle or an explicit override, so development
-/// keeps running the source tree instead of provisioning a released cecli.
+/// keeps running the source tree instead of provisioning a released crewsaidarr.
 fn bundled_uv() -> Option<PathBuf> {
     let mut candidates: Vec<PathBuf> = Vec::new();
 
-    if let Some(value) = env::var_os("CECLI_DESKTOP_UV").filter(|value| !value.is_empty()) {
+    if let Some(value) = env::var_os("CREWSAIDARR_DESKTOP_UV").filter(|value| !value.is_empty()) {
         candidates.push(PathBuf::from(value));
     }
 
     // Debug builds follow the checkout; a uv left in target/ by a bundled build
-    // must not silently switch npm run dev to a released cecli.
+    // must not silently switch npm run dev to a released crewsaidarr.
     if !cfg!(debug_assertions) {
         if let Some(dir) = current_exe_dir() {
             candidates.push(dir.join(uv_binary_name()));
@@ -370,7 +370,7 @@ fn bundled_uv() -> Option<PathBuf> {
 fn bundled_server() -> Option<PathBuf> {
     let mut candidates: Vec<PathBuf> = Vec::new();
 
-    if let Some(value) = env::var_os("CECLI_DESKTOP_SERVER").filter(|value| !value.is_empty()) {
+    if let Some(value) = env::var_os("CREWSAIDARR_DESKTOP_SERVER").filter(|value| !value.is_empty()) {
         let path = PathBuf::from(value);
 
         if path
@@ -397,7 +397,7 @@ fn locate_bridge() -> io::Result<Bridge> {
 
     let mut scripts: Vec<PathBuf> = Vec::new();
 
-    if let Some(value) = env::var_os("CECLI_DESKTOP_SERVER") {
+    if let Some(value) = env::var_os("CREWSAIDARR_DESKTOP_SERVER") {
         if !value.is_empty() {
             let path = PathBuf::from(value);
 
@@ -431,7 +431,7 @@ fn locate_bridge() -> io::Result<Bridge> {
 
     Err(io::Error::new(
         io::ErrorKind::NotFound,
-        format!("cecli desktop bridge not found; tried: {tried}"),
+        format!("crewsaidarr desktop bridge not found; tried: {tried}"),
     ))
 }
 
@@ -440,7 +440,7 @@ fn current_exe_dir() -> Option<PathBuf> {
     exe.parent().map(Path::to_path_buf)
 }
 
-/// Launch the bridge, honoring CECLI_PYTHON only for the Python fallback.
+/// Launch the bridge, honoring CREWSAIDARR_PYTHON only for the Python fallback.
 fn spawn_bridge(bridge: &Bridge, workspace: &Path, port: u16, token: &str) -> io::Result<Child> {
     match bridge {
         Bridge::Managed { uv, script } => spawn_bridge_managed(uv, script, workspace, port, token),
@@ -448,7 +448,7 @@ fn spawn_bridge(bridge: &Bridge, workspace: &Path, port: u16, token: &str) -> io
     }
 }
 
-/// Run the bundled server.py against a uv-managed cecli runtime.
+/// Run the bundled server.py against a uv-managed crewsaidarr runtime.
 fn spawn_bridge_managed(
     uv: &Path,
     script: &Path,
@@ -473,7 +473,7 @@ fn spawn_bridge_managed(
         command.arg("--static-root").arg(static_root);
     }
 
-    configure_bridge(&mut command, workspace, port, Some(&runtime.cecli), token);
+    configure_bridge(&mut command, workspace, port, Some(&runtime.crewsaidarr), token);
     command.spawn()
 }
 
@@ -515,7 +515,7 @@ fn configure_bridge(
     command: &mut Command,
     workspace: &Path,
     port: u16,
-    cecli: Option<&Path>,
+    crewsaidarr: Option<&Path>,
     token: &str,
 ) {
     command
@@ -529,7 +529,7 @@ fn configure_bridge(
         // The bridge token (C-H1): generated by the launcher, passed to the
         // bridge child here, and injected into the webview by build_window —
         // never served over HTTP.
-        .env("CECLI_DESKTOP_TOKEN", token)
+        .env("CREWSAIDARR_DESKTOP_TOKEN", token)
         // The AppImage AppRun exports PYTHONHOME/PYTHONPATH for its own layout.
         .env_remove("PYTHONHOME")
         .env_remove("PYTHONPATH")
@@ -544,13 +544,13 @@ fn configure_bridge(
         command.arg("--desktop-bridge-install-root").arg(exe_dir);
     }
 
-    let cecli = cecli
+    let crewsaidarr = crewsaidarr
         .map(|path| path.display().to_string())
-        .or_else(cecli_override)
-        .or_else(bundled_cecli);
+        .or_else(crewsaidarr_override)
+        .or_else(bundled_crewsaidarr);
 
-    if let Some(cecli) = cecli {
-        command.arg("--cecli").arg(cecli);
+    if let Some(crewsaidarr) = crewsaidarr {
+        command.arg("--crewsaidarr").arg(crewsaidarr);
     }
 
     #[cfg(unix)]
@@ -578,9 +578,9 @@ fn configure_bridge(
     }
 }
 
-/// Prefer the `cecli` shipped next to the app over whatever is on PATH.
-fn bundled_cecli() -> Option<String> {
-    let name = cecli_binary_name();
+/// Prefer the `crewsaidarr` shipped next to the app over whatever is on PATH.
+fn bundled_crewsaidarr() -> Option<String> {
+    let name = crewsaidarr_binary_name();
     let current_exe = env::current_exe().ok();
     let mut candidates: Vec<PathBuf> = Vec::new();
 
@@ -614,7 +614,7 @@ fn resource_dir() -> Option<PathBuf> {
     RESOURCE_DIR.get().cloned().flatten()
 }
 
-/// First launch of the uv build downloads CPython and the cecli wheel set.
+/// First launch of the uv build downloads CPython and the crewsaidarr wheel set.
 fn bridge_timeout(bridge: &Bridge) -> Duration {
     if matches!(bridge, Bridge::Managed { .. }) {
         Duration::from_secs(900)
@@ -625,7 +625,7 @@ fn bridge_timeout(bridge: &Bridge) -> Duration {
 
 struct ManagedRuntime {
     python: PathBuf,
-    cecli: PathBuf,
+    crewsaidarr: PathBuf,
 }
 
 /// Provision (once per runtime spec) and return the uv-managed interpreter.
@@ -634,19 +634,19 @@ fn ensure_runtime(uv: &Path) -> io::Result<ManagedRuntime> {
     let spec = runtime_spec();
     let env_dir = root.join(sanitize(&spec));
     let python = venv_python(&env_dir);
-    let cecli = venv_cecli(&env_dir);
-    let marker = env_dir.join(".cecli-ready");
+    let crewsaidarr = venv_crewsaidarr(&env_dir);
+    let marker = env_dir.join(".crewsaidarr-ready");
 
     let ready = marker.is_file()
         && python.is_file()
-        && cecli.is_file()
+        && crewsaidarr.is_file()
         && std::fs::read_to_string(&marker).is_ok_and(|value| value.trim() == spec);
 
     if !ready {
         provision_runtime(uv, &root, &env_dir, &python, &spec)?;
     }
 
-    Ok(ManagedRuntime { python, cecli })
+    Ok(ManagedRuntime { python, crewsaidarr })
 }
 
 fn provision_runtime(
@@ -656,7 +656,7 @@ fn provision_runtime(
     python: &Path,
     spec: &str,
 ) -> io::Result<()> {
-    eprintln!("provisioning cecli runtime {spec}; first launch needs network access");
+    eprintln!("provisioning crewsaidarr runtime {spec}; first launch needs network access");
 
     let _ = std::fs::remove_dir_all(env_dir);
     std::fs::create_dir_all(root)?;
@@ -683,9 +683,9 @@ fn provision_runtime(
         .arg("--no-progress")
         .arg(spec);
     prepare_uv(&mut install, root);
-    run_uv(&mut install, "install cecli")?;
+    run_uv(&mut install, "install crewsaidarr")?;
 
-    std::fs::write(env_dir.join(".cecli-ready"), spec)
+    std::fs::write(env_dir.join(".crewsaidarr-ready"), spec)
 }
 
 /// Keep uv's CPython inside the runtime so deleting it is a complete uninstall.
@@ -719,7 +719,7 @@ fn run_uv(command: &mut Command, action: &str) -> io::Result<()> {
 }
 
 fn runtime_root() -> io::Result<PathBuf> {
-    if let Some(value) = env::var_os("CECLI_DESKTOP_RUNTIME").filter(|value| !value.is_empty()) {
+    if let Some(value) = env::var_os("CREWSAIDARR_DESKTOP_RUNTIME").filter(|value| !value.is_empty()) {
         return Ok(PathBuf::from(value));
     }
 
@@ -734,18 +734,18 @@ fn runtime_root() -> io::Result<PathBuf> {
 }
 
 /// Pinned crewsaidarr release installed on first launch when no spec is baked in
-/// at build time and no CECLI_DESKTOP_RUNTIME_SPEC override is set (D-H6).
+/// at build time and no CREWSAIDARR_DESKTOP_RUNTIME_SPEC override is set (D-H6).
 /// Keep in sync with the non-tag fallback in .github/workflows/desktop-release.yml
-/// and with the installers (cecli/website/install.sh, install.ps1); bump with
-/// each release. Tag builds bake in crewsaidarr==<tag> via CECLI_RUNTIME_SPEC.
+/// and with the installers (crewsaidarr/website/install.sh, install.ps1); bump with
+/// each release. Tag builds bake in crewsaidarr==<tag> via CREWSAIDARR_RUNTIME_SPEC.
 const PINNED_RUNTIME_SPEC: &str = "crewsaidarr==0.1.0";
 
 fn runtime_spec() -> String {
-    env::var("CECLI_DESKTOP_RUNTIME_SPEC")
+    env::var("CREWSAIDARR_DESKTOP_RUNTIME_SPEC")
         .ok()
         .map(|value| value.trim().to_string())
         .filter(|value| !value.is_empty())
-        .or_else(|| option_env!("CECLI_RUNTIME_SPEC").map(str::to_string))
+        .or_else(|| option_env!("CREWSAIDARR_RUNTIME_SPEC").map(str::to_string))
         .unwrap_or_else(|| PINNED_RUNTIME_SPEC.to_string())
 }
 
@@ -770,11 +770,11 @@ fn venv_python(env_dir: &Path) -> PathBuf {
     }
 }
 
-fn venv_cecli(env_dir: &Path) -> PathBuf {
+fn venv_crewsaidarr(env_dir: &Path) -> PathBuf {
     if cfg!(windows) {
-        env_dir.join("Scripts").join("cecli.exe")
+        env_dir.join("Scripts").join("crewsaidarr.exe")
     } else {
-        env_dir.join("bin").join("cecli")
+        env_dir.join("bin").join("crewsaidarr")
     }
 }
 
@@ -792,7 +792,7 @@ fn sanitize(value: &str) -> String {
 }
 
 fn python_candidates(script: &Path) -> Vec<String> {
-    if let Ok(value) = env::var("CECLI_PYTHON") {
+    if let Ok(value) = env::var("CREWSAIDARR_PYTHON") {
         let value = value.trim();
         if !value.is_empty() {
             return vec![value.to_string()];
@@ -826,8 +826,8 @@ fn python_candidates(script: &Path) -> Vec<String> {
     candidates
 }
 
-fn cecli_override() -> Option<String> {
-    env::var("CECLI_DESKTOP_CECLI")
+fn crewsaidarr_override() -> Option<String> {
+    env::var("CREWSAIDARR_DESKTOP_CREWSAIDARR")
         .ok()
         .map(|value| value.trim().to_string())
         .filter(|value| !value.is_empty())
@@ -841,7 +841,7 @@ fn wait_for_bridge(child: &mut Child, port: u16, timeout: Duration) -> io::Resul
     while Instant::now() < deadline {
         if let Some(status) = child.try_wait()? {
             return Err(io::Error::other(format!(
-                "cecli desktop bridge exited early with status {status}"
+                "crewsaidarr desktop bridge exited early with status {status}"
             )));
         }
 
@@ -888,7 +888,9 @@ fn build_window(
         // (C-H1): the token used to be injected into the served HTML, where
         // any loopback client could read it. The token is hex, so it is safe
         // to interpolate into this script.
-        .initialization_script(&format!("window.__CECLI_TOKEN__ = '{bridge_token}';"))
+        .initialization_script(&format!(
+            "window.__CREWSAIDARR_TOKEN__ = '{bridge_token}';"
+        ))
         // A blank-looking title avoids WM fallback to the app identifier.
         .title(" ")
         .inner_size(1180.0, 840.0)
@@ -1058,10 +1060,10 @@ fn initial_theme() -> String {
 /// Read `theme:` from the desktop config so the window opens in the right palette.
 fn stored_theme() -> Option<String> {
     let home = env::var_os("HOME").or_else(|| env::var_os("USERPROFILE"))?;
-    let path = env::var_os("CECLI_DESKTOP_FOLDERS_FILE")
+    let path = env::var_os("CREWSAIDARR_DESKTOP_FOLDERS_FILE")
         .filter(|value| !value.is_empty())
         .map(PathBuf::from)
-        .unwrap_or_else(|| PathBuf::from(home).join(".cecli").join("desktop.yml"));
+        .unwrap_or_else(|| PathBuf::from(home).join(".crewsaidarr").join("desktop.yml"));
 
     let text = std::fs::read_to_string(path).ok()?;
     text.lines().find_map(|line| {
@@ -1159,9 +1161,9 @@ mod tests {
 
         let token = command
             .get_envs()
-            .find_map(|(key, value)| (key == "CECLI_DESKTOP_TOKEN").then_some(value))
+            .find_map(|(key, value)| (key == "CREWSAIDARR_DESKTOP_TOKEN").then_some(value))
             .flatten()
-            .expect("CECLI_DESKTOP_TOKEN should be set");
+            .expect("CREWSAIDARR_DESKTOP_TOKEN should be set");
 
         assert_eq!(token, "test-token");
     }

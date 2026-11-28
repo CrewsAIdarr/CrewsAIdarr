@@ -7,8 +7,8 @@ category (tags) and text of every matching fact.
 
 from typing import List
 
-from cecli.commands.utils.base_command import BaseCommand
-from cecli.commands.utils.helpers import format_command_result
+from crewsaidarr.commands.utils.base_command import BaseCommand
+from crewsaidarr.commands.utils.helpers import format_command_result
 
 
 class SearchMemoryCommand(BaseCommand):
@@ -26,7 +26,7 @@ class SearchMemoryCommand(BaseCommand):
         like the memorizer's SearchFacts tool.  Matching facts are shown
         with their id, category (tags) and text.
         """
-        from cecli.helpers.memory.utils import search_facts
+        from crewsaidarr.helpers.memory.utils import search_facts
 
         words = args.strip().split()
 

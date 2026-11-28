@@ -3,7 +3,7 @@ from .base_coder import Coder
 
 
 class HelpCoder(Coder):
-    """Interactive help and documentation about cecli."""
+    """Interactive help and documentation about crewsaidarr."""
 
     edit_format = "help"
     prompt_format = "help"

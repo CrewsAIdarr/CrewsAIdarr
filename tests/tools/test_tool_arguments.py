@@ -6,8 +6,8 @@ from unittest.mock import Mock
 
 import pytest
 
-from cecli.coders.base_coder import Coder
-from cecli.helpers.responses import (
+from crewsaidarr.coders.base_coder import Coder
+from crewsaidarr.helpers.responses import (
     _repair_local_model_json_text,
     coerce_tool_structure,
     extract_tools_from_content_json,
@@ -16,8 +16,8 @@ from cecli.helpers.responses import (
     try_join_char_split_json_array,
     try_parse_json_value,
 )
-from cecli.tools.grep import Tool as GrepTool
-from cecli.tools.utils.helpers import ToolError, normalize_json_array
+from crewsaidarr.tools.grep import Tool as GrepTool
+from crewsaidarr.tools.utils.helpers import ToolError, normalize_json_array
 
 
 def test_parse_tool_arguments_merges_glued_objects_with_empty_fragments():
@@ -337,13 +337,13 @@ def test_coerce_tool_structure_ignores_empty():
 
 def test_parse_tool_arguments_unwraps_wire_format_wrapper():
     """A model mirroring the OpenAI wire format should still bind real params."""
-    assert parse_tool_arguments('{"arguments": {"query": "repo:cecli"}}') == {"query": "repo:cecli"}
+    assert parse_tool_arguments('{"arguments": {"query": "repo:crewsaidarr"}}') == {"query": "repo:crewsaidarr"}
 
 
 def test_parse_tool_arguments_unwraps_wire_format_string():
     """JSON-encoded string form of the wire-format wrapper should be unwrapped."""
-    assert parse_tool_arguments('{"arguments": "{\\"query\\": \\"repo:cecli\\"}"}') == {
-        "query": "repo:cecli"
+    assert parse_tool_arguments('{"arguments": "{\\"query\\": \\"repo:crewsaidarr\\"}"}') == {
+        "query": "repo:crewsaidarr"
     }
 
 
@@ -373,11 +373,11 @@ async def test_call_mcp_tool_from_session_unwraps_arguments_key():
     tool_call = {
         "function": {
             "name": "github--search_code",
-            "arguments": '{"arguments": "{\\"query\\": \\"repo:cecli\\"}"}',
+            "arguments": '{"arguments": "{\\"query\\": \\"repo:crewsaidarr\\"}"}',
         }
     }
     await coder.call_mcp_tool_from_session(session, tool_call)
-    assert session.calls == [("github--search_code", {"query": "repo:cecli"})]
+    assert session.calls == [("github--search_code", {"query": "repo:crewsaidarr"})]
 
 
 async def test_call_mcp_tool_from_session_passes_plain_params_through():
@@ -387,8 +387,8 @@ async def test_call_mcp_tool_from_session_passes_plain_params_through():
     tool_call = {
         "function": {
             "name": "github--list_issues",
-            "arguments": '{"owner": "cecli-dev", "repo": "cecli"}',
+            "arguments": '{"owner": "crewsaidarr", "repo": "crewsaidarr"}',
         }
     }
     await coder.call_mcp_tool_from_session(session, tool_call)
-    assert session.calls == [("github--list_issues", {"owner": "cecli-dev", "repo": "cecli"})]
+    assert session.calls == [("github--list_issues", {"owner": "crewsaidarr", "repo": "crewsaidarr"})]

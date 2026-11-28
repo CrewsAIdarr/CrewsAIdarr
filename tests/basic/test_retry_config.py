@@ -2,8 +2,8 @@ from unittest.mock import AsyncMock, call, patch
 
 import pytest
 
-from cecli.llm import litellm
-from cecli.models import Model, parse_retry_config
+from crewsaidarr.llm import litellm
+from crewsaidarr.models import Model, parse_retry_config
 
 
 def testparse_retry_config_string():

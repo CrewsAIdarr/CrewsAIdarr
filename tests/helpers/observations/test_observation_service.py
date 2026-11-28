@@ -2,7 +2,7 @@ from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
 
-from cecli.helpers.observations.service import ObservationService
+from crewsaidarr.helpers.observations.service import ObservationService
 
 
 @pytest.mark.asyncio
@@ -43,7 +43,7 @@ async def test_check_and_trigger_observation(monkeypatch):
     mock_manager.get_tag_messages.return_value = [{"role": "user", "content": "hello"}] * 100
 
     with patch(
-        "cecli.helpers.conversation.service.ConversationService.get_manager",
+        "crewsaidarr.helpers.conversation.service.ConversationService.get_manager",
         return_value=mock_manager,
     ):
         coder.summarizer.count_tokens.return_value = 25000
@@ -58,7 +58,7 @@ async def test_check_and_trigger_observation(monkeypatch):
 
 @pytest.mark.asyncio
 async def test_compact_context_with_observations():
-    from cecli.coders.base_coder import Coder
+    from crewsaidarr.coders.base_coder import Coder
 
     coder = MagicMock(spec=Coder)
     coder.uuid = "test-coder-compaction"
@@ -105,7 +105,7 @@ async def test_compact_context_with_observations():
         cur_messages,
     ]
     with patch(
-        "cecli.coders.base_coder.ConversationService.get_manager", return_value=mock_conv_manager
+        "crewsaidarr.coders.base_coder.ConversationService.get_manager", return_value=mock_conv_manager
     ):
         # Call the method
         await Coder.compact_context_if_needed(coder, force=True)
@@ -131,7 +131,7 @@ async def test_compact_context_with_observations():
 
 @pytest.mark.asyncio
 async def test_compact_context_with_observations_integration():
-    from cecli.coders.base_coder import Coder
+    from crewsaidarr.coders.base_coder import Coder
 
     coder = MagicMock(spec=Coder)
     coder.uuid = "test-coder-compaction-int"
@@ -177,7 +177,7 @@ async def test_compact_context_with_observations_integration():
         cur_messages,
     ]
     with patch(
-        "cecli.coders.base_coder.ConversationService.get_manager", return_value=mock_conv_manager
+        "crewsaidarr.coders.base_coder.ConversationService.get_manager", return_value=mock_conv_manager
     ):
         # Call the method
         await Coder.compact_context_if_needed(coder, force=True)
@@ -252,7 +252,7 @@ async def test_run_observation_uses_formatted_chat_chunks():
 @pytest.mark.asyncio
 async def test_compaction_bails_out_when_fixed_context_dominates():
     """A large file in the chat cannot be compacted away, so bail instead of looping."""
-    from cecli.coders.base_coder import Coder
+    from crewsaidarr.coders.base_coder import Coder
 
     coder = MagicMock(spec=Coder)
     coder.uuid = "test-coder-fixed-context"
@@ -277,11 +277,11 @@ async def test_compaction_bails_out_when_fixed_context_dominates():
 
     with (
         patch(
-            "cecli.coders.base_coder.ConversationService.get_manager",
+            "crewsaidarr.coders.base_coder.ConversationService.get_manager",
             return_value=mock_conv_manager,
         ),
         patch(
-            "cecli.coders.base_coder.ObservationService.get_instance",
+            "crewsaidarr.coders.base_coder.ObservationService.get_instance",
             return_value=obs,
         ),
     ):
@@ -297,7 +297,7 @@ async def test_compaction_bails_out_when_fixed_context_dominates():
 @pytest.mark.asyncio
 async def test_compaction_force_runs_when_fixed_context_dominates():
     """force=True must bypass the fixed-context bail-out and compact anyway."""
-    from cecli.coders.base_coder import Coder
+    from crewsaidarr.coders.base_coder import Coder
 
     coder = MagicMock(spec=Coder)
     coder.uuid = "test-coder-force-fixed-context"
@@ -323,11 +323,11 @@ async def test_compaction_force_runs_when_fixed_context_dominates():
 
     with (
         patch(
-            "cecli.coders.base_coder.ConversationService.get_manager",
+            "crewsaidarr.coders.base_coder.ConversationService.get_manager",
             return_value=mock_conv_manager,
         ),
         patch(
-            "cecli.coders.base_coder.ObservationService.get_instance",
+            "crewsaidarr.coders.base_coder.ObservationService.get_instance",
             return_value=obs,
         ),
     ):

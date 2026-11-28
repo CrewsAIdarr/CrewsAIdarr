@@ -2,7 +2,7 @@
 
 import json
 
-from cecli.helpers.model_config import ModelConfigPipeline, get_default_config
+from crewsaidarr.helpers.model_config import ModelConfigPipeline, get_default_config
 
 # ---------------------------------------------------------------------------
 # Helpers
@@ -156,7 +156,7 @@ def test_overlong_raw_json_string_source():
 
 def test_model_init_with_overlong_raw_metadata(monkeypatch):
     """Model init tolerates an over-long raw metadata string from get_metadata_sources."""
-    from cecli.models import Model, model_info_manager
+    from crewsaidarr.models import Model, model_info_manager
 
     big = json.dumps({"model": _record(litellm_provider="overlong"), "padding": "x" * 5000})
     monkeypatch.setattr(model_info_manager, "get_metadata_sources", lambda: [big])
@@ -357,7 +357,7 @@ def test_supports_stream_default_true():
 
 def test_model_init_uses_pipeline_defaults(tmp_path, monkeypatch):
     """Model.__init__ derives info and settings from the model config pipeline."""
-    from cecli.models import Model, model_info_manager
+    from crewsaidarr.models import Model, model_info_manager
 
     metadata_file = tmp_path / "custom-metadata.json"
     metadata_file.write_text(
@@ -394,7 +394,7 @@ def test_custom_metadata_file_preferred_over_bundled(tmp_path):
 
     custom = tmp_path / "custom-metadata.json"
     custom.write_text(json.dumps({"deepseek/deepseek-chat": {"max_input_tokens": 1234}}))
-    bundled = str(importlib.resources.files("cecli.resources").joinpath("model-metadata.json"))
+    bundled = str(importlib.resources.files("crewsaidarr.resources").joinpath("model-metadata.json"))
 
     config = get_default_config("deepseek/deepseek-chat", [bundled, str(custom)])
 
@@ -406,7 +406,7 @@ def test_bundled_fallback_when_custom_lacks_model(tmp_path):
 
     custom = tmp_path / "custom-metadata.json"
     custom.write_text(json.dumps({"other/model": {"max_input_tokens": 1}}))
-    bundled = str(importlib.resources.files("cecli.resources").joinpath("model-metadata.json"))
+    bundled = str(importlib.resources.files("crewsaidarr.resources").joinpath("model-metadata.json"))
 
     config = get_default_config("gpt-5", [bundled, str(custom)])
 
@@ -415,7 +415,7 @@ def test_bundled_fallback_when_custom_lacks_model(tmp_path):
 
 
 def test_model_init_applies_reasoning_effort_chat(tmp_path, monkeypatch):
-    from cecli.models import Model, model_info_manager
+    from crewsaidarr.models import Model, model_info_manager
 
     metadata_file = tmp_path / "custom-metadata.json"
     metadata_file.write_text(
@@ -442,7 +442,7 @@ def test_model_init_applies_reasoning_effort_chat(tmp_path, monkeypatch):
 
 
 def test_model_init_applies_reasoning_effort_responses(tmp_path, monkeypatch):
-    from cecli.models import Model, model_info_manager
+    from crewsaidarr.models import Model, model_info_manager
 
     metadata_file = tmp_path / "custom-metadata.json"
     metadata_file.write_text(
@@ -468,7 +468,7 @@ def test_model_init_applies_reasoning_effort_responses(tmp_path, monkeypatch):
 
 
 def test_model_init_applies_thinking_for_anthropic(tmp_path, monkeypatch):
-    from cecli.models import Model, model_info_manager
+    from crewsaidarr.models import Model, model_info_manager
 
     metadata_file = tmp_path / "custom-metadata.json"
     metadata_file.write_text(
@@ -495,7 +495,7 @@ def test_model_init_applies_thinking_for_anthropic(tmp_path, monkeypatch):
 
 
 def test_model_init_no_reasoning_defaults(tmp_path, monkeypatch):
-    from cecli.models import Model, model_info_manager
+    from crewsaidarr.models import Model, model_info_manager
 
     metadata_file = tmp_path / "custom-metadata.json"
     metadata_file.write_text(json.dumps({"plain/gamma": {"litellm_provider": "custom"}}))
@@ -510,7 +510,7 @@ def test_model_init_no_reasoning_defaults(tmp_path, monkeypatch):
 
 
 def test_set_reasoning_effort_unsets():
-    from cecli.models import Model
+    from crewsaidarr.models import Model
 
     model = Model("gpt-4")
 
@@ -529,7 +529,7 @@ def test_set_reasoning_effort_unsets():
 
 
 def test_model_init_override_reasoning_effort_wins(tmp_path, monkeypatch):
-    from cecli.models import Model, model_info_manager
+    from crewsaidarr.models import Model, model_info_manager
 
     metadata_file = tmp_path / "custom-metadata.json"
     metadata_file.write_text(
@@ -729,7 +729,7 @@ def test_unknown_reasoning_formatter_is_noop():
 
 
 def test_model_init_gemini_2_5_uses_thinking_budget(tmp_path, monkeypatch):
-    from cecli.models import Model, model_info_manager
+    from crewsaidarr.models import Model, model_info_manager
 
     metadata_file = tmp_path / "custom-metadata.json"
     metadata_file.write_text(
@@ -760,7 +760,7 @@ def test_model_init_gemini_2_5_uses_thinking_budget(tmp_path, monkeypatch):
 
 
 def test_model_init_gemini_3_uses_reasoning_effort(tmp_path, monkeypatch):
-    from cecli.models import Model, model_info_manager
+    from crewsaidarr.models import Model, model_info_manager
 
     metadata_file = tmp_path / "custom-metadata.json"
     metadata_file.write_text(
@@ -893,7 +893,7 @@ def test_claude_5_thinking_formatter_removes_thinking():
 
 
 def test_model_init_claude_5_uses_reasoning_effort(tmp_path, monkeypatch):
-    from cecli.models import Model, model_info_manager
+    from crewsaidarr.models import Model, model_info_manager
 
     metadata_file = tmp_path / "custom-metadata.json"
     metadata_file.write_text(

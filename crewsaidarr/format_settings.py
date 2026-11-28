@@ -4,8 +4,8 @@ The old ``scrub_sensitive_info`` only redacted ``openai_api_key`` /
 ``anthropic_api_key``. ``format_settings`` then printed every other
 credential in full: ``--api-key provider=<key>``, ``--set-env`` values,
 ``mcp_servers`` JSON (which can embed ``env``/``headers`` tokens), and any
-``CECLI_*`` variable whose name did not contain ``API_KEY`` — including
-``CECLI_SESSION_KEY`` (the session-encryption key).
+``CREWSAIDARR_*`` variable whose name did not contain ``API_KEY`` — including
+``CREWSAIDARR_SESSION_KEY`` (the session-encryption key).
 
 This module now collects every secret the settings could print — from the
 parsed args, from the registered ``key_detection`` list, and from the
@@ -17,7 +17,7 @@ redacted structurally (``env``/``headers`` values) instead of as text.
 import json
 import os
 
-from cecli.helpers.key_detection import get_api_keys
+from crewsaidarr.helpers.key_detection import get_api_keys
 
 #: Substrings (case-insensitive) that mark a name as credential-bearing.
 _SECRET_NAME_MARKERS = (
@@ -87,9 +87,9 @@ def _collect_secrets(args) -> list:
     for value in _mcp_server_secrets(getattr(args, "mcp_servers", None)):
         _add(value)
 
-    # CECLI_* env vars whose names are credential-bearing.
+    # CREWSAIDARR_* env vars whose names are credential-bearing.
     for env_var, env_val in os.environ.items():
-        if env_var.startswith("CECLI_") and _is_secret_name(env_var):
+        if env_var.startswith("CREWSAIDARR_") and _is_secret_name(env_var):
             _add(env_val)
 
     # Longest first so a secret nested inside a longer string still wins.
@@ -215,10 +215,10 @@ def format_settings(parser, args):
             show += f"  - {arg}: {_last4(str(val))}\n"  # noqa: E221
         else:
             show += f"  - {arg}: {_redact_text(str(val), secrets)}\n"  # noqa: E221
-    # Add environment variables that start with CECLI_
+    # Add environment variables that start with CREWSAIDARR_
     show += "\nEnvironment variables:\n"
     for env_var, env_val in sorted(os.environ.items()):
-        if env_var.startswith("CECLI_"):
+        if env_var.startswith("CREWSAIDARR_"):
             # Scrub sensitive env vars if needed
             if _is_secret_name(env_var) and env_val:
                 env_val = _last4(env_val)

@@ -17,7 +17,7 @@ import time
 from datetime import datetime, timezone
 from typing import Optional
 
-from cecli.helpers.memory.db import (
+from crewsaidarr.helpers.memory.db import (
     _ensure_tags,
     _get_connection,
     _link_fact_tags,
@@ -277,8 +277,8 @@ async def invoke_memorizer(
 
         return
 
-    from cecli.helpers.agents.service import AgentService
-    from cecli.helpers.observations.service import ObservationService
+    from crewsaidarr.helpers.agents.service import AgentService
+    from crewsaidarr.helpers.observations.service import ObservationService
 
     agent_service = AgentService.get_instance(coder)
 

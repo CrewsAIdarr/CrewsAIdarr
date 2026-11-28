@@ -2,7 +2,7 @@
 
 A worktree is created from a local repository or a cached bare clone of a
 remote.  Each worktree gets its own generated branch and lives under
-``~/.cecli/worktrees`` (see :mod:`cecli.helpers.worktrees.paths`).  Records are
+``~/.crewsaidarr/worktrees`` (see :mod:`crewsaidarr.helpers.worktrees.paths`).  Records are
 tracked in an atomically-written JSON registry so they can be recreated or
 released later, even from a different process.
 
@@ -28,8 +28,8 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Iterator
 
-from cecli.helpers.worktrees import paths
-from cecli.helpers.worktrees.git import (
+from crewsaidarr.helpers.worktrees import paths
+from crewsaidarr.helpers.worktrees.git import (
     WorktreeError,
     ahead_count,
     branch_exists,
@@ -270,7 +270,7 @@ class WorktreeManager:
     ) -> WorktreeReleaseResult:
         """Commit dirty work, remove the worktree, and clean up its branch.
 
-        Uncommitted changes are committed with the cecli identity before the
+        Uncommitted changes are committed with the crewsaidarr identity before the
         worktree is removed.  Oversized untracked files abort the release and
         leave everything in place.  *force* bypasses that size guard.  A branch
         is deleted only when it has no commits ahead of its base or is fully
@@ -438,7 +438,7 @@ class WorktreeManager:
 
     @classmethod
     def _base(cls) -> Path:
-        override = os.environ.get("CECLI_WORKTREES_DIR")
+        override = os.environ.get("CREWSAIDARR_WORKTREES_DIR")
 
         if override:
             return Path(override).expanduser().resolve()
@@ -582,9 +582,9 @@ class WorktreeManager:
         run_git("add", "-A", cwd=path)
         run_git(
             "-c",
-            "user.name=cecli",
+            "user.name=crewsaidarr",
             "-c",
-            "user.email=cecli@localhost",
+            "user.email=crewsaidarr@localhost",
             "-c",
             "commit.gpgsign=false",
             "commit",

@@ -1,17 +1,17 @@
-"""LiteLLM-free LLM communication stack for cecli.
+"""LiteLLM-free LLM communication stack for crewsaidarr.
 
-The ``cecli.helpers.llms`` package replaces the litellm-backed call path with a
+The ``crewsaidarr.helpers.llms`` package replaces the litellm-backed call path with a
 small, lazy-loading dispatcher that mirrors the structure of
-``cecli/helpers/model_config/``:
+``crewsaidarr/helpers/model_config/``:
 
-- :mod:`cecli.helpers.llms.config` - provider defaults + model config resolution
-- :mod:`cecli.helpers.llms.domains` - one module per API family (chat,
+- :mod:`crewsaidarr.helpers.llms.config` - provider defaults + model config resolution
+- :mod:`crewsaidarr.helpers.llms.domains` - one module per API family (chat,
   responses, messages, gemini)
-- :mod:`cecli.helpers.llms.providers` - per-provider custom logic (auth,
+- :mod:`crewsaidarr.helpers.llms.providers` - per-provider custom logic (auth,
   headers, response repair) with an extensible :class:`ProviderAdapter` base
-- :mod:`cecli.helpers.llms.formatters` - sectional per-domain formatters
+- :mod:`crewsaidarr.helpers.llms.formatters` - sectional per-domain formatters
   (reasoning, thinking)
-- :mod:`cecli.helpers.llms.pipeline` - the ``acompletion()`` dispatcher
+- :mod:`crewsaidarr.helpers.llms.pipeline` - the ``acompletion()`` dispatcher
 
 Public API: :func:`acompletion`, :func:`resolve_model_config`,
 :func:`get_api_key`.

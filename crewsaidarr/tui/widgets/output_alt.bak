@@ -1,4 +1,4 @@
-"""Output widget for cecli TUI using VerticalScroll + Static for text selection."""
+"""Output widget for crewsaidarr TUI using VerticalScroll + Static for text selection."""
 # keeping this because a different kind of rendering might be necessary
 # if selectable rich log turns out to be unstable
 import re

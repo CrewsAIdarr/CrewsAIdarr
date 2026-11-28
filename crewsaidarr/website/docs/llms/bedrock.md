@@ -5,7 +5,7 @@ nav_order: 560
 
 # Amazon Bedrock
 
-Cecli can connect to models provided by Amazon Bedrock. To configure cecli to use the Amazon Bedrock API, you need to set up your AWS credentials. This can be done using the AWS CLI or by setting environment variables.
+Crewsaidarr can connect to models provided by Amazon Bedrock. To configure crewsaidarr to use the Amazon Bedrock API, you need to set up your AWS credentials. This can be done using the AWS CLI or by setting environment variables.
 
 ## Select a Model from Amazon Bedrock
 
@@ -22,10 +22,10 @@ anthropic.claude-3-7-sonnet-20250219-v1:0 with on-demand throughput isn\xe2\x80\
 
 ## Installation and Configuration
 
-First, install cecli:
+First, install crewsaidarr:
 
 ```bash
-uv tool install cecli-dev
+uv tool install crewsaidarr
 ```
 
 Next, configure your AWS credentials. This can be done using the AWS CLI or by setting environment variables.
@@ -69,19 +69,19 @@ $env:AWS_REGION = 'us-west-2'   # Put whichever AWS region that you'd like, that
 
 ## Get Started
 
-Once your AWS credentials are set up, you can run cecli with the `--model` command line switch, specifying the Bedrock model you want to use:
+Once your AWS credentials are set up, you can run crewsaidarr with the `--model` command line switch, specifying the Bedrock model you want to use:
 
 ```bash
 # Change directory into your codebase
 cd /to/your/project
 
-cecli --model bedrock/anthropic.claude-3-5-sonnet-20240620-v1:0
+crewsaidarr --model bedrock/anthropic.claude-3-5-sonnet-20240620-v1:0
 ```
 
 Sometimes it seems to help if you prefix the model name with "us.":
 
 ```bash
-cecli --model bedrock/us.anthropic.claude-3-5-sonnet-20240620-v1:0
+crewsaidarr --model bedrock/us.anthropic.claude-3-5-sonnet-20240620-v1:0
 ```
 
 ## Available Models
@@ -89,14 +89,14 @@ cecli --model bedrock/us.anthropic.claude-3-5-sonnet-20240620-v1:0
 To see some models available via Bedrock, run:
 
 ```bash
-cecli --list-models bedrock/
+crewsaidarr --list-models bedrock/
 ```
 
-Make sure you have access to these models in your AWS account before attempting to use them with cecli.
+Make sure you have access to these models in your AWS account before attempting to use them with crewsaidarr.
 
 ## AWS credentials
 
-Cecli signs Bedrock requests itself (AWS SigV4) using the standard AWS credentials from your environment (`AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY` and optionally `AWS_SESSION_TOKEN`), so the `boto3` package is not required.
+Crewsaidarr signs Bedrock requests itself (AWS SigV4) using the standard AWS credentials from your environment (`AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY` and optionally `AWS_SESSION_TOKEN`), so the `boto3` package is not required.
 
 # More info
 

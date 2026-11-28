@@ -11,16 +11,16 @@ from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
 
-from cecli.coders import Coder
-from cecli.coders.agent_coder import AgentCoder
-from cecli.commands import SwitchCoderSignal
-from cecli.commands.mcp import McpCommand
-from cecli.commands.utils.helpers import (
+from crewsaidarr.coders import Coder
+from crewsaidarr.coders.agent_coder import AgentCoder
+from crewsaidarr.commands import SwitchCoderSignal
+from crewsaidarr.commands.mcp import McpCommand
+from crewsaidarr.commands.utils.helpers import (
     is_server_globally_excluded,
     update_server_registration,
 )
-from cecli.mcp.manager import McpServerManager
-from cecli.mcp.server import LocalServer, McpServer
+from crewsaidarr.mcp.manager import McpServerManager
+from crewsaidarr.mcp.server import LocalServer, McpServer
 
 
 def _tool(name):
@@ -95,13 +95,13 @@ class TestIsServerGloballyExcludedCaseInsensitive:
     def test_included_server_is_not_globally_excluded(self):
         coder = SimpleNamespace(registered_servers={"included": {"github"}, "excluded": set()})
 
-        with patch("cecli.commands.utils.helpers.iter_all_coders", return_value=[coder]):
+        with patch("crewsaidarr.commands.utils.helpers.iter_all_coders", return_value=[coder]):
             assert is_server_globally_excluded(coder, "GitHub") is False
 
     def test_excluded_server_is_globally_excluded(self):
         coder = SimpleNamespace(registered_servers={"included": set(), "excluded": {"github"}})
 
-        with patch("cecli.commands.utils.helpers.iter_all_coders", return_value=[coder]):
+        with patch("crewsaidarr.commands.utils.helpers.iter_all_coders", return_value=[coder]):
             assert is_server_globally_excluded(coder, "GITHUB") is True
 
 
@@ -217,7 +217,7 @@ class TestLoadMcpCommandConversionLowercases:
         coder.coroutines = MagicMock()
         coder.coroutines.interruptible = _passthrough
 
-        with patch("cecli.commands.mcp_helpers.load.iter_all_coders", return_value=[coder]):
+        with patch("crewsaidarr.commands.mcp_helpers.load.iter_all_coders", return_value=[coder]):
             with pytest.raises(SwitchCoderSignal):
                 await McpCommand.execute(coder.io, coder, "load GitHub")
 
@@ -232,7 +232,7 @@ class TestLocalServerConnectedUnderLowercaseKey:
         local = LocalServer({"name": "Local"})
         manager = McpServerManager(servers=[local])
 
-        with patch("cecli.mcp.manager.get_local_tool_schemas", return_value=[_tool("x")]):
+        with patch("crewsaidarr.mcp.manager.get_local_tool_schemas", return_value=[_tool("x")]):
             assert await manager.connect_server("Local") is True
 
         assert "local" in manager._server_tools

@@ -4,8 +4,8 @@ from unittest.mock import Mock
 
 import pytest
 
-from cecli.helpers.hashline import hashline
-from cecli.tools import write_file
+from crewsaidarr.helpers.hashline import hashline
+from crewsaidarr.tools import write_file
 
 
 class DummyIO:

@@ -11,7 +11,7 @@ class CreatorCommand(BaseCommand):
     @classmethod
     async def execute(cls, io, coder, args, **kwargs):
         """Spawn the creator sub-agent with the supplied prompt."""
-        from cecli.helpers.agents.service import AgentService
+        from crewsaidarr.helpers.agents.service import AgentService
 
         prompt = args.strip() or None
 

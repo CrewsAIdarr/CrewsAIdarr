@@ -9,7 +9,7 @@ import pytest
 @pytest.fixture
 def reset_usage():
     """Reset the shared UsageMeta token-usage buffer before each test."""
-    from cecli.coders.base_coder import UsageMeta
+    from crewsaidarr.coders.base_coder import UsageMeta
 
     UsageMeta._reset_token_usage()
     UsageMeta._total_tokens_sent = 0
@@ -72,7 +72,7 @@ def test_buffer_reset_all_and_single_model(reset_usage):
 
 
 def test_dynamic_sleep_no_burst(reset_usage):
-    from cecli.coders.base_coder import Coder
+    from crewsaidarr.coders.base_coder import Coder
 
     UsageMeta = reset_usage
     # One 500k request at 1 rpm stays well under budget -> no sleep.
@@ -81,7 +81,7 @@ def test_dynamic_sleep_no_burst(reset_usage):
 
 
 def test_dynamic_sleep_burst_rounds_to_quarter(reset_usage):
-    from cecli.coders.base_coder import Coder
+    from crewsaidarr.coders.base_coder import Coder
 
     UsageMeta = reset_usage
     now = time.time()
@@ -96,7 +96,7 @@ def test_dynamic_sleep_burst_rounds_to_quarter(reset_usage):
 
 
 def test_dynamic_sleep_isolated_per_model(reset_usage):
-    from cecli.coders.base_coder import Coder
+    from crewsaidarr.coders.base_coder import Coder
 
     UsageMeta = reset_usage
     now = time.time()
@@ -109,7 +109,7 @@ def test_dynamic_sleep_isolated_per_model(reset_usage):
 
 
 def test_dynamic_sleep_disabled_with_zero_limit(reset_usage):
-    from cecli.coders.base_coder import Coder
+    from crewsaidarr.coders.base_coder import Coder
 
     UsageMeta = reset_usage
     UsageMeta._record_token_usage("model-a", 500000, now=time.time())
@@ -117,7 +117,7 @@ def test_dynamic_sleep_disabled_with_zero_limit(reset_usage):
 
 
 def test_dynamic_sleep_missing_args(reset_usage):
-    from cecli.coders.base_coder import Coder
+    from crewsaidarr.coders.base_coder import Coder
 
     # UsageMeta = reset_usage
     # No args -> falls back to the default limit; empty buffer -> no sleep.

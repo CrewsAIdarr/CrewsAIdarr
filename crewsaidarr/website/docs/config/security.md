@@ -5,11 +5,11 @@ description: Security configuration for controlling access to external resources
 ---
 # Security Configuration
 
-Security Configuration in cecli provides a framework for controlling access to external resources and implementing security policies. The initial implementation includes website whitelisting for URL access control, with the architecture designed to support additional security features in the future.
+Security Configuration in crewsaidarr provides a framework for controlling access to external resources and implementing security policies. The initial implementation includes website whitelisting for URL access control, with the architecture designed to support additional security features in the future.
 
 ## Overview
 
-The security configuration system allows you to define security policies that control how cecli interacts with external resources. The first component of this system is website whitelisting, which controls which domains can be accessed when URLs are detected in AI responses or user input.
+The security configuration system allows you to define security policies that control how crewsaidarr interacts with external resources. The first component of this system is website whitelisting, which controls which domains can be accessed when URLs are detected in AI responses or user input.
 
 This feature helps prevent accidental or unauthorized access to external websites while providing a foundation for future security enhancements.
 
@@ -20,7 +20,7 @@ Security Configuration can be activated in the following ways:
 In the command line:
 
 ```
-cecli ... --security-config '{"allowed-domains": ["github.com", "example.com"]}'
+crewsaidarr ... --security-config '{"allowed-domains": ["github.com", "example.com"]}'
 ```
 
 In the configuration files:
@@ -64,7 +64,7 @@ Domain matching supports:
 
 ## How It Works
 
-When cecli detects URLs in AI responses or user input, it checks the security configuration before offering to open them in a browser:
+When crewsaidarr detects URLs in AI responses or user input, it checks the security configuration before offering to open them in a browser:
 
 1. **URL analysis**: The domain is extracted from any detected URLs
 2. **Policy enforcement**: The domain is checked against the configured `allowed-domains` list
@@ -82,18 +82,18 @@ This provides a simple yet effective way to control which external websites can 
 Allow only GitHub domains:
 
 ```bash
-cecli --security-config '{"allowed-domains": ["github.com"]}'
+crewsaidarr --security-config '{"allowed-domains": ["github.com"]}'
 ```
 
 Allow multiple trusted domains:
 
 ```bash
-cecli --security-config '{"allowed-domains": ["github.com", "docs.python.org", "pypi.org"]}'
+crewsaidarr --security-config '{"allowed-domains": ["github.com", "docs.python.org", "pypi.org"]}'
 ```
 
 ### YAML Configuration File Examples
 
-In `.cecli.conf.yml` or `~/.cecli.conf.yml`:
+In `.crewsaidarr.conf.yml` or `~/.crewsaidarr.conf.yml`:
 
 ```yaml
 # Restrict to GitHub and Python documentation
@@ -176,14 +176,14 @@ security-config:
 
 ### Custom Commands
 
-Security configuration applies to all URL detection throughout cecli, including custom commands that might generate or process URLs.
+Security configuration applies to all URL detection throughout crewsaidarr, including custom commands that might generate or process URLs.
 
 ## Best Practices
 
 1. **Start with a permissive configuration**: Begin without restrictions and add domains as needed
 2. **Use specific domains**: Prefer specific domains over wildcards for better security
 3. **Regularly review**: Periodically review and update your allowed domains list
-4. **Combine with other security measures**: Use security configuration alongside other cecli security features like tool restrictions in Agent Mode
+4. **Combine with other security measures**: Use security configuration alongside other crewsaidarr security features like tool restrictions in Agent Mode
 5. **Test configuration**: Verify your configuration works as expected by testing with URLs from allowed and blocked domains
 
 ## Troubleshooting
@@ -212,7 +212,7 @@ The security configuration system is designed to be extensible, with website whi
 - **Resource limits**: Set limits on memory, CPU, or other resource usage
 - **Plugin security**: Control which plugins or extensions can be loaded
 
-This modular approach allows cecli to implement a comprehensive security framework while maintaining backward compatibility with existing configurations.
+This modular approach allows crewsaidarr to implement a comprehensive security framework while maintaining backward compatibility with existing configurations.
 
 ## Related Documentation
 
@@ -220,4 +220,4 @@ This modular approach allows cecli to implement a comprehensive security framewo
 - [Custom Commands](custom-commands.md) - For creating secure custom commands
 - [Options Reference](options.md) - For complete configuration options
 
-Security Configuration provides a simple yet effective way to control external resource access in cecli, helping to maintain security and focus during development sessions.
+Security Configuration provides a simple yet effective way to control external resource access in crewsaidarr, helping to maintain security and focus during development sessions.

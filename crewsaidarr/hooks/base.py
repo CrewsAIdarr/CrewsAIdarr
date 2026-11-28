@@ -3,7 +3,7 @@ import shlex
 from abc import ABC, abstractmethod
 from typing import Any, Dict, Optional
 
-from cecli.run_cmd import run_cmd
+from crewsaidarr.run_cmd import run_cmd
 
 from .types import HookType
 

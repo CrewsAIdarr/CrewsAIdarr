@@ -8,7 +8,7 @@ from textual.binding import Binding
 from textual.containers import Vertical
 from textual.widgets import RichLog, Static, Tab, Tabs
 
-from cecli.helpers.background_commands import BackgroundCommandManager
+from crewsaidarr.helpers.background_commands import BackgroundCommandManager
 
 from .overlay import OVERLAY_BINDINGS, OverlayPanelActions, refresh_overlay_subtitles
 

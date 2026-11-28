@@ -1,5 +1,5 @@
 """
-Control-flow signal exceptions for cecli.
+Control-flow signal exceptions for crewsaidarr.
 
 These signals are used for non-error control flow (like switching coders
 or reloading the program). They inherit from BaseException to avoid being

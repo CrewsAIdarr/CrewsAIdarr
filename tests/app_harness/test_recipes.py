@@ -9,8 +9,8 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
-from cecli.helpers.app_harness import recipes  # noqa: E402
-from cecli.helpers.app_harness.models import Window  # noqa: E402
+from crewsaidarr.helpers.app_harness import recipes  # noqa: E402
+from crewsaidarr.helpers.app_harness.models import Window  # noqa: E402
 
 
 def test_list_apps_in_registration_order():

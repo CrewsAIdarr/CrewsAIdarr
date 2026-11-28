@@ -1,4 +1,4 @@
-"""AWS SigV4 signing tests for :mod:`cecli.helpers.llms.aws_sigv4`.
+"""AWS SigV4 signing tests for :mod:`crewsaidarr.helpers.llms.aws_sigv4`.
 
 The implementation is verified for parity against botocore's own ``SigV4Auth``
 (Amazon's reference SDK implementation) with a pinned clock, so the tests are
@@ -12,7 +12,7 @@ from datetime import datetime
 
 import pytest
 
-from cecli.helpers.llms.aws_sigv4 import (
+from crewsaidarr.helpers.llms.aws_sigv4 import (
     AWSCredentials,
     resolve_aws_region,
     sign_request,

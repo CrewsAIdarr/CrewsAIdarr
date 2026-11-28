@@ -1,10 +1,10 @@
 from typing import List
 
-import cecli.prompts.utils.system as prompts
-from cecli.commands.utils.base_command import BaseCommand
-from cecli.commands.utils.helpers import format_command_result
-from cecli.helpers.conversation import ConversationService, MessageTag
-from cecli.run_cmd import run_cmd_async
+import crewsaidarr.prompts.utils.system as prompts
+from crewsaidarr.commands.utils.base_command import BaseCommand
+from crewsaidarr.commands.utils.helpers import format_command_result
+from crewsaidarr.helpers.conversation import ConversationService, MessageTag
+from crewsaidarr.run_cmd import run_cmd_async
 
 
 class RunCommand(BaseCommand):

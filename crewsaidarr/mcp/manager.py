@@ -1,8 +1,8 @@
 import asyncio
 
-from cecli.helpers.coroutines import task_is_cancelling
-from cecli.mcp.server import DEFAULT_MCP_REQUEST_TIMEOUT, LocalServer, McpServer
-from cecli.tools.utils.registry import ToolRegistry
+from crewsaidarr.helpers.coroutines import task_is_cancelling
+from crewsaidarr.mcp.server import DEFAULT_MCP_REQUEST_TIMEOUT, LocalServer, McpServer
+from crewsaidarr.tools.utils.registry import ToolRegistry
 
 # Slack added on top of a server's request timeout for the connect/list_tools
 # backstop, covering time the transport spends outside the SDK's read timeout.

@@ -15,7 +15,7 @@ from dataclasses import dataclass
 from datetime import datetime, timezone
 from typing import Any, Optional
 
-from cecli.helpers.workflows.models import WorkflowConfig
+from crewsaidarr.helpers.workflows.models import WorkflowConfig
 
 logger = logging.getLogger(__name__)
 
@@ -34,8 +34,8 @@ class ResumePoint:
 
 def find_resume_session(coder, wf: WorkflowConfig, steps: dict) -> Optional[ResumePoint]:
     """Return the newest unfinished session for *wf*, if one is resumable."""
-    from cecli.helpers.sessions.storage import read_payload
-    from cecli.helpers.workflows import outputs
+    from crewsaidarr.helpers.sessions.storage import read_payload
+    from crewsaidarr.helpers.workflows import outputs
 
     root = outputs.workflow_output_dir(wf.name)
 
@@ -74,9 +74,9 @@ async def restore_session(
     worker, coder, wf: WorkflowConfig, resume: ResumePoint, system_prompt: str
 ) -> bool:
     """Load a saved session into *worker*; the caller resets it on failure."""
-    from cecli.helpers import command_queue
-    from cecli.helpers.conversation.service import ConversationService
-    from cecli.helpers.sessions.payload import apply_payload
+    from crewsaidarr.helpers import command_queue
+    from crewsaidarr.helpers.conversation.service import ConversationService
+    from crewsaidarr.helpers.sessions.payload import apply_payload
 
     try:
         applied, _edit_format = await apply_payload(
@@ -109,9 +109,9 @@ def write_session_progress(
     statuses: Any = None,
 ) -> bool:
     """Write the worker's session with the step that is about to run."""
-    from cecli.helpers.sessions.payload import build_payload
-    from cecli.helpers.sessions.storage import write_payload
-    from cecli.helpers.workflows import outputs
+    from crewsaidarr.helpers.sessions.payload import build_payload
+    from crewsaidarr.helpers.sessions.storage import write_payload
+    from crewsaidarr.helpers.workflows import outputs
 
     try:
         path = outputs.run_output_dir(wf.name, run_id, started_at) / "session.json"
@@ -131,7 +131,7 @@ def write_session_progress(
 
 def mark_resume_consumed(coder, resume: ResumePoint) -> None:
     """Mark the old session as resumed so it is never picked up twice."""
-    from cecli.helpers.sessions.storage import write_payload
+    from crewsaidarr.helpers.sessions.storage import write_payload
 
     state = dict(resume.payload.get("workflow") or {})
     state["status"] = "resumed"

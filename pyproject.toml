@@ -1,6 +1,6 @@
 [project]
 name = "crewsaidarr"
-description = "we also can't pronounce cecli"
+description = "we also can't pronounce crewsaidarr"
 readme = "README.md"
 classifiers = [
     "Development Status :: 4 - Beta",
@@ -22,8 +22,9 @@ Documentation = "https://github.com/CrewsAIdarr/CrewsAIdarr"
 Repository = "https://github.com/CrewsAIdarr/CrewsAIdarr"
 
 [project.scripts]
-"cecli" = "cecli.main:main"
-"app-harness" = "cecli.helpers.app_harness.cli:main"
+"crewsaidarr" = "crewsaidarr.main:main"
+"cai" = "crewsaidarr.main:main"
+"app-harness" = "crewsaidarr.helpers.app_harness.cli:main"
 
 [tool.setuptools.dynamic]
 dependencies = { file = "requirements/requirements.in" }
@@ -36,11 +37,11 @@ help = { file = "requirements/requirements-help.in" }
 include-package-data = true
 
 [tool.setuptools.packages.find]
-include = ["cecli*"]
+include = ["crewsaidarr*"]
 
 [tool.setuptools.package-data]
-"cecli.helpers.app_harness" = ["README.md"]
-"cecli.helpers.app_harness.recipes.defaults" = ["*.yml"]
+"crewsaidarr.helpers.app_harness" = ["README.md"]
+"crewsaidarr.helpers.app_harness.recipes.defaults" = ["*.yml"]
 
 [tool.uv]
 exclude-newer = "2 days"
@@ -51,9 +52,9 @@ requires = ["setuptools>=68", "setuptools_scm[toml]>=8"]
 build-backend = "setuptools.build_meta"
 
 [tool.setuptools_scm]
-write_to = "cecli/_version.py"
+write_to = "crewsaidarr/_version.py"
 local_scheme = "no-local-version"
 
 [tool.codespell]
-skip = "*.svg,*.scss,Gemfile.lock,tests/fixtures/*,cecli/website/assets/*,desktop/static/*,desktop/package-lock.json,desktop/src-tauri/icons/*,desktop/app-bridge/*,desktop/src-tauri/src/*,desktop/src-tauri/target/*"
+skip = "*.svg,*.scss,Gemfile.lock,tests/fixtures/*,crewsaidarr/website/assets/*,desktop/static/*,desktop/package-lock.json,desktop/src-tauri/icons/*,desktop/app-bridge/*,desktop/src-tauri/src/*,desktop/src-tauri/target/*"
 write-changes = true

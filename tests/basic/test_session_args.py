@@ -1,6 +1,6 @@
 """CLI args for session encryption and auto-save."""
 
-from cecli.args import get_parser
+from crewsaidarr.args import get_parser
 
 
 def test_session_encrypt_defaults_off():

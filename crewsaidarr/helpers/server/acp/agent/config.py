@@ -1,9 +1,9 @@
-"""Session config options for ``cecli --acp``: chat mode, model and thinking effort.
+"""Session config options for ``crewsaidarr --acp``: chat mode, model and thinking effort.
 
 ACP clients render these as pickers next to the prompt box:
 https://agentclientprotocol.com/protocol/session-config-options
 
-Picking a value runs the matching cecli command (``/ask``, ``/model ...``,
+Picking a value runs the matching crewsaidarr command (``/ask``, ``/model ...``,
 ``/reasoning-effort ...``), so a switch behaves exactly as if it were typed.
 """
 
@@ -14,7 +14,7 @@ from typing import Any
 
 import yaml
 
-from cecli.helpers.server.acp.agent.transport import log
+from crewsaidarr.helpers.server.acp.agent.transport import log
 
 MODES = [
     ("code", "Code", "Make the requested changes to the code"),
@@ -28,7 +28,7 @@ MODES = [
 YOLO_MODE = "agent-yolo"
 REASONING_EFFORTS = ["low", "medium", "high"]
 THINKING_BUDGETS = ["4k", "8k", "16k", "32k"]
-# Model metadata modes cecli can chat with (not image generation and the like)
+# Model metadata modes crewsaidarr can chat with (not image generation and the like)
 CHAT_MODES = ("chat", "responses")
 
 
@@ -51,7 +51,7 @@ def _select(config_id: str, name: str, category: str, current: str, values: list
 
 
 def _token_count(budget: str) -> float:
-    """``"8k"`` -> 8192, as cecli formats thinking budgets."""
+    """``"8k"`` -> 8192, as crewsaidarr formats thinking budgets."""
     scale = {"k": 1024, "m": 1024 * 1024}.get(budget[-1:].lower())
     return float(budget[:-1]) * scale if scale else float(budget)
 
@@ -70,8 +70,8 @@ def current_value(options: list[dict], config_id: str) -> str | None:
 
 
 def resolve_model(value: str) -> tuple[str, bool]:
-    """The model name cecli would run for ``value``, and whether a tag override applies."""
-    from cecli import models
+    """The model name crewsaidarr would run for ``value``, and whether a tag override applies."""
+    from crewsaidarr import models
 
     name = models.MODEL_ALIASES.get(value, value)
     base, overrides = models.ModelOverrides.apply(name)
@@ -79,13 +79,13 @@ def resolve_model(value: str) -> tuple[str, bool]:
 
 
 def settings_file_models(coder: Any) -> list[str]:
-    """Models defined in the user's .cecli.model.settings.yml files."""
-    from cecli.helpers.file_searcher import generate_search_path_list
+    """Models defined in the user's .crewsaidarr.model.settings.yml files."""
+    from crewsaidarr.helpers.file_searcher import generate_search_path_list
 
     args = getattr(coder, "args", None)
     repo = getattr(coder, "repo", None)
     fnames = generate_search_path_list(
-        ".cecli.model.settings.yml",
+        ".crewsaidarr.model.settings.yml",
         getattr(repo, "root", None),
         getattr(args, "model_settings_file", None),
     )
@@ -98,7 +98,7 @@ def settings_file_models(coder: Any) -> list[str]:
             continue
         for entry in entries if isinstance(entries, list) else []:
             name = entry.get("name") if isinstance(entry, dict) else None
-            # cecli/extra_params holds settings for every model, not a model
+            # crewsaidarr/extra_params holds settings for every model, not a model
             if isinstance(name, str) and not name.endswith("/extra_params"):
                 names.append(name)
     return names
@@ -106,7 +106,7 @@ def settings_file_models(coder: Any) -> list[str]:
 
 def keyed_provider_models() -> list[tuple[str, str, list[str]]]:
     """``(slug, name, models)`` for each provider whose API key is set."""
-    from cecli.helpers.onboarding.providers import (
+    from crewsaidarr.helpers.onboarding.providers import (
         get_models_for_provider,
         iter_providers,
         provider_has_key,
@@ -135,7 +135,7 @@ def matches_filter(name: str, patterns: list[str]) -> bool:
 
 
 class SessionConfig:
-    """Builds the config options from a coder and maps choices to cecli commands."""
+    """Builds the config options from a coder and maps choices to crewsaidarr commands."""
 
     def __init__(self):
         self.model_choice: str | None = None  # how the user last named the model
@@ -153,7 +153,7 @@ class SessionConfig:
         return options
 
     def command(self, coder: Any, config_id: Any, value: Any) -> str | None:
-        """The cecli command that applies ``value``, or None if it is already current.
+        """The crewsaidarr command that applies ``value``, or None if it is already current.
 
         Raises ValueError for an unknown option or value.
         """
@@ -255,7 +255,7 @@ class SessionConfig:
         if self._model_groups is not None:
             return self._model_groups
 
-        from cecli import models
+        from crewsaidarr import models
 
         args = getattr(coder, "args", None)
         candidates: list[tuple[str, str | None]] = []

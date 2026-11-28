@@ -5,15 +5,15 @@ description: Create and use custom system prompts to tailor the AI's behavior fo
 ---
 # Custom System Prompts
 
-Cecli allows you to create and use custom system prompts to tailor the AI's behavior for specific use cases. Custom system prompts are YAML files that can override or extend the default system prompts used by cecli.
+Crewsaidarr allows you to create and use custom system prompts to tailor the AI's behavior for specific use cases. Custom system prompts are YAML files that can override or extend the default system prompts used by crewsaidarr.
 
 ## How Custom System Prompts Work
 
 ### Prompt Inheritance System
 
-Cecli uses a flexible prompt inheritance system that allows you to customize prompts:
+Crewsaidarr uses a flexible prompt inheritance system that allows you to customize prompts:
 
-- **Base Prompts**: Default prompts built into cecli
+- **Base Prompts**: Default prompts built into crewsaidarr
 - **Custom Prompts**: User-defined prompts loaded from specified files
 - **Prompt Mapping**: Map specific prompt types to custom YAML files
 
@@ -24,19 +24,19 @@ Custom system prompts can be configured using the `prompt_map` configuration opt
 ```yaml
 custom:
     prompt_map:
-      agent: .cecli/custom/prompts/agent.yml
-      base: .cecli/custom/prompts/base.yml
-      all: .cecli/custom/prompts/all.yml
+      agent: .crewsaidarr/custom/prompts/agent.yml
+      base: .crewsaidarr/custom/prompts/base.yml
+      all: .crewsaidarr/custom/prompts/all.yml
 ```
 
 The `prompt_map` configuration option allows you to specify which custom prompt files to use for different prompt types.
 
 The `prompt_map` can include:
 - **Base Prompts**: Custom base prompts that apply to all interactions
-- **All Prompts**: A special `all` key can be used to override all prompts used across the cecli modes (e.g. `/agent`, `/ask`, `architect`, `code`, etc.)
-- **Other Prompt Types**: Any prompt type supported by cecli
+- **All Prompts**: A special `all` key can be used to override all prompts used across the crewsaidarr modes (e.g. `/agent`, `/ask`, `architect`, `code`, etc.)
+- **Other Prompt Types**: Any prompt type supported by crewsaidarr
 
-When cecli starts, it:
+When crewsaidarr starts, it:
 1. **Parses configuration**: Reads `prompt_map` from config files
 2. **Loads prompt files**: Loads the specified YAML files
 3. **Merges prompts**: Custom prompts inherit from and override base prompts
@@ -74,7 +74,7 @@ main_system: |
 Here's a complete example of a custom agent prompt that changes the language and adds specific directives:
 
 ```yaml
-# .cecli/custom/prompts/agent.yml
+# .crewsaidarr/custom/prompts/agent.yml
 # Agent prompts - inherits from base.yaml
 # Overrides specific prompts
 _inherits: [agent, base]
@@ -93,7 +93,7 @@ main_system: |
 
 ### Complete Configuration Example
 
-Complete configuration example in YAML configuration file (`.cecli.conf.yml` or `~/.cecli.conf.yml`):
+Complete configuration example in YAML configuration file (`.crewsaidarr.conf.yml` or `~/.crewsaidarr.conf.yml`):
 
 ```yaml
 # Model configuration
@@ -103,14 +103,14 @@ weak-model: gemini/gemini-3-flash-preview
 # Custom prompts configuration
 custom:
     prompt_map:
-      agent: .cecli/custom/prompts/agent.yml
-      base: .cecli/custom/prompts/my-base.yml
+      agent: .crewsaidarr/custom/prompts/agent.yml
+      base: .crewsaidarr/custom/prompts/my-base.yml
 
 # Custom commands configuration
 custom:
-    command-paths: [".cecli/custom/commands/"]
+    command-paths: [".crewsaidarr/custom/commands/"]
 
-# Other cecli options
+# Other crewsaidarr options
 agent: true
 auto-commits: false
 auto-save: true
@@ -126,7 +126,7 @@ auto-save: true
 
 ### Integration with Other Features
 
-Custom system prompts work seamlessly with other cecli features:
+Custom system prompts work seamlessly with other crewsaidarr features:
 
 - **Agent Mode**: Custom prompts can tailor agent behavior
 - **Model selection**: Prompts work with any model
@@ -141,7 +141,7 @@ Custom system prompts work seamlessly with other cecli features:
 
 ### Available Prompt Types
 
-Cecli supports several prompt types that can be customized:
+Crewsaidarr supports several prompt types that can be customized:
 
 - **agent**: Prompts for agent mode operations
 - **base**: Base prompts that apply to all interactions
@@ -162,6 +162,6 @@ main_system: |
 # ...other message blocks to override
 ```
 
-For the full listing of possible override targets, you really have to just read the code in the `cecli/prompts/` directory homeboy, good luck
+For the full listing of possible override targets, you really have to just read the code in the `crewsaidarr/prompts/` directory homeboy, good luck
 
-Custom system prompts provide a powerful way to tailor cecli's AI interactions, allowing you to create specialized behavior for your specific needs while maintaining the core functionality.
+Custom system prompts provide a powerful way to tailor crewsaidarr's AI interactions, allowing you to create specialized behavior for your specific needs while maintaining the core functionality.

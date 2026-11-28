@@ -8,19 +8,19 @@ Public API:
 - SecurityError / SecurityFilter / LoopYieldInjector: security components
 """
 
-from cecli.helpers.orchestration.environment import (
+from crewsaidarr.helpers.orchestration.environment import (
     AgentExecutionEnv,
     AgentProxy,
     ToolProxy,
     build_orchestration_context_block,
 )
-from cecli.helpers.orchestration.security import (
+from crewsaidarr.helpers.orchestration.security import (
     LoopYieldInjector,
     SecurityError,
     SecurityFilter,
     _cooperative_yield,
 )
-from cecli.helpers.orchestration.service import OrchestrationService
+from crewsaidarr.helpers.orchestration.service import OrchestrationService
 
 __all__ = [
     "AgentExecutionEnv",

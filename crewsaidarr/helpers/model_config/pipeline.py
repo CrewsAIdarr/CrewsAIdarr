@@ -1,10 +1,10 @@
 """Metadata-driven model config pipeline.
 
-This module mirrors the request pipeline in ``cecli/helpers/requests.py``:
+This module mirrors the request pipeline in ``crewsaidarr/helpers/requests.py``:
 ``get_default_config`` feeds a small context dict through a chain of step
 functions, each of which transforms the context and returns it.
 
-Like ``cecli/models.py``, user-supplied metadata files are scanned as raw
+Like ``crewsaidarr/models.py``, user-supplied metadata files are scanned as raw
 JSON strings (one entry at a time) instead of being ``json.loads``-ed
 wholesale, so a lookup never materializes a large metadata dict in memory.
 The small bundled ``model-metadata.json`` default is parsed once and cached
@@ -18,7 +18,7 @@ import json
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Union
 
-from cecli.helpers.config_utils import deep_merge
+from crewsaidarr.helpers.config_utils import deep_merge
 
 from .agent import derive_agent_config
 from .api import derive_api_config
@@ -52,11 +52,11 @@ class ModelConfigPipeline:
             model_name: Fully qualified model name, e.g. ``openai/gpt-5``.
             metadata_files: Optional list of JSON file paths, raw JSON strings,
                 or already-parsed metadata dicts. Defaults to the bundled
-                ``cecli/resources/model-metadata.json``.
+                ``crewsaidarr/resources/model-metadata.json``.
 
         Returns:
             A dict with ``api``, ``llm`` and ``agent`` blocks in the same shape
-            as the ``model-overrides`` entries of ``.cecli.conf.yml``.
+            as the ``model-overrides`` entries of ``.crewsaidarr.conf.yml``.
         """
         if metadata_files is None:
             metadata_files = self.metadata_files
@@ -157,7 +157,7 @@ def _build_config(context):
 def _bundled_metadata_raw() -> str:
     """Return the raw text of the packaged metadata file for one parse."""
     try:
-        resource = importlib_resources.files("cecli.resources").joinpath(RESOURCE_FILE)
+        resource = importlib_resources.files("crewsaidarr.resources").joinpath(RESOURCE_FILE)
         return resource.read_text()
 
     except Exception:

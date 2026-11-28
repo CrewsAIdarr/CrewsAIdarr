@@ -5,7 +5,7 @@ Integration tests for conversation system with coder.
 import unittest
 import uuid
 
-from cecli.helpers.conversation import ConversationService, MessageTag
+from crewsaidarr.helpers.conversation import ConversationService, MessageTag
 
 
 class MockCoder:

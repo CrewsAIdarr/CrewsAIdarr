@@ -2,7 +2,7 @@
 
 from pathlib import Path
 
-from cecli.helpers.creator import config_helpers
+from crewsaidarr.helpers.creator import config_helpers
 
 
 def build_custom_command_fragment(coder, scope_dir, name, config, content) -> tuple:

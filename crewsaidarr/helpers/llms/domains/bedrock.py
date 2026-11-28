@@ -3,8 +3,8 @@
 Converse is Bedrock's provider-neutral chat wire: OpenAI-style messages are
 transformed to the Converse ``messages``/``system``/``inferenceConfig``/
 ``toolConfig`` shape, and the request is authenticated with AWS Signature V4
-(see :mod:`cecli.helpers.llms.aws_sigv4`). The response is normalized back to
-:class:`~cecli.helpers.llms.types.CompletionResponse`.
+(see :mod:`crewsaidarr.helpers.llms.aws_sigv4`). The response is normalized back to
+:class:`~crewsaidarr.helpers.llms.types.CompletionResponse`.
 
 Streaming (``/model/{id}/converse-stream``) uses AWS's binary event-stream
 encoding, which is not implemented yet; the provider entry sets

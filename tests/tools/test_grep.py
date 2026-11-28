@@ -6,7 +6,7 @@ from unittest.mock import Mock
 
 import pytest
 
-from cecli.tools import grep
+from crewsaidarr.tools import grep
 
 
 @pytest.mark.skipif(shutil.which("rg") is None, reason="rg is required")

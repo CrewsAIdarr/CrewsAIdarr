@@ -6,8 +6,8 @@ is patched so the scan is deterministic.
 
 import pytest
 
-from cecli.helpers import key_detection
-from cecli.helpers.conversation.base_message import BaseMessage
+from crewsaidarr.helpers import key_detection
+from crewsaidarr.helpers.conversation.base_message import BaseMessage
 
 FAKE_KEY = "sk-ant-api03-SynThEtIcVaLuE0123456789aBcDeF"
 FAKE_TOKEN = "SynThEtIcToKeN-0123456789-aBcDeF"
@@ -300,8 +300,8 @@ def test_conversation_manager_write_paths_redact():
     """Both add_message() routes go through the BaseMessage choke point."""
     import uuid
 
-    from cecli.helpers.conversation.manager import ConversationManager
-    from cecli.helpers.conversation.tags import MessageTag
+    from crewsaidarr.helpers.conversation.manager import ConversationManager
+    from crewsaidarr.helpers.conversation.tags import MessageTag
 
     class StubCoder:
         def __init__(self):

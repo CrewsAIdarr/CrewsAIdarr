@@ -1,6 +1,6 @@
 {
-  "title": "cecli_",
-  "url": "https://cecli.dev",
+  "title": "crewsaidarr_",
+  "url": "https://crewsaidarr.github.io/CrewsAIdarr",
   "src": "docs",
   "out": "_site/docs",
   "base": "/docs/",
@@ -294,7 +294,7 @@
           "path": "/repomap/"
         },
         {
-          "title": "Scripting Cecli",
+          "title": "Scripting Crewsaidarr",
           "path": "/scripting/"
         },
         {
@@ -349,5 +349,5 @@
       }
     }
   },
-  "favicon": "/assets/cecli-temp-logo-favicon.svg"
+  "favicon": "/assets/crewsaidarr-temp-logo-favicon.svg"
 }

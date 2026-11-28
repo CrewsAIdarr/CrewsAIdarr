@@ -147,7 +147,7 @@ export class ComposerBar extends LitElement {
 
   _open_extensions() {
     document.dispatchEvent(
-      new CustomEvent('cecli:open-registry', { detail: { tab: 'context' } }),
+      new CustomEvent('crewsaidarr:open-registry', { detail: { tab: 'context' } }),
     );
   }
 

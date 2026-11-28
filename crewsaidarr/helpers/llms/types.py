@@ -1,9 +1,9 @@
 """Normalized response objects (litellm-shaped).
 
-These dataclasses are the stable output shape of :func:`cecli.helpers.llms.acompletion`
+These dataclasses are the stable output shape of :func:`crewsaidarr.helpers.llms.acompletion`
 across all four API families. They intentionally mirror the litellm
-``ModelResponse``/``ChatCompletionMessage`` surface that cecli consumes so the
-``LazyLiteLLM`` swap in ``cecli/llm.py`` keeps the same public attribute shape.
+``ModelResponse``/``ChatCompletionMessage`` surface that crewsaidarr consumes so the
+``LazyLiteLLM`` swap in ``crewsaidarr/llm.py`` keeps the same public attribute shape.
 """
 
 from __future__ import annotations
@@ -167,7 +167,7 @@ def parts_message_to_message(pm: PartsMessage) -> Message:
     """Convert a PartsMessage into the litellm-shaped Message adapter.
 
     The parts model is the canonical shape produced by the domain normalizers;
-    this adapter feeds cecli's existing litellm-shaped consumers
+    this adapter feeds crewsaidarr's existing litellm-shaped consumers
     (``litellm_compat`` / ``base_coder``) unchanged.
     """
     text = "\n".join(p.text for p in pm.parts if isinstance(p, TextPart) and p.text)

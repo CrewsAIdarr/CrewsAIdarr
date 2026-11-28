@@ -10,7 +10,7 @@ import sys
 import tempfile
 from pathlib import Path
 
-from cecli.dump import dump  # noqa: F401
+from crewsaidarr.dump import dump  # noqa: F401
 
 IMAGE_EXTENSIONS = {".png", ".jpg", ".jpeg", ".gif", ".bmp", ".tiff", ".webp", ".pdf"}
 
@@ -313,7 +313,7 @@ def get_pip_install(args):
 
 
 def get_self_upgrade_command():
-    """Return the command used to upgrade cecli for the current install method."""
+    """Return the command used to upgrade crewsaidarr for the current install method."""
     # pipx sets these environment variables inside each tool's venv
     if os.environ.get("PIPX_VENV_DIR") or os.environ.get("PIPX_PACKAGE_DIR"):
         return ["pipx", "upgrade", "crewsaidarr"]
@@ -369,7 +369,7 @@ def run_install(cmd):
             pass  # Continue even if ensurepip fails
 
     try:
-        from cecli.waiting import Spinner
+        from crewsaidarr.waiting import Spinner
 
         output = []
         process = subprocess.Popen(

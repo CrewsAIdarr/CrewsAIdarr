@@ -11,8 +11,8 @@ except ImportError:
 from diff_match_patch import diff_match_patch
 from tqdm import tqdm
 
-from cecli.dump import dump
-from cecli.utils import GitTemporaryDirectory
+from crewsaidarr.dump import dump
+from crewsaidarr.utils import GitTemporaryDirectory
 
 
 class RelativeIndenter:

@@ -1,12 +1,12 @@
 """/sessions — list, load and save chat sessions.
 
 Subcommands are dispatched to helper functions in
-``cecli.commands.sessions_helpers``.
+``crewsaidarr.commands.sessions_helpers``.
 """
 
 from typing import List
 
-from cecli.commands.utils.base_command import BaseCommand
+from crewsaidarr.commands.utils.base_command import BaseCommand
 
 
 class SessionsCommand(BaseCommand):
@@ -16,9 +16,9 @@ class SessionsCommand(BaseCommand):
     SUBCOMMANDS = ("list", "load", "save")
     NAME_SUBCOMMANDS = ("load", "save")
     HELPER_MODULES = {
-        "list": "cecli.commands.sessions_helpers.list",
-        "load": "cecli.commands.sessions_helpers.load",
-        "save": "cecli.commands.sessions_helpers.save",
+        "list": "crewsaidarr.commands.sessions_helpers.list",
+        "load": "crewsaidarr.commands.sessions_helpers.load",
+        "save": "crewsaidarr.commands.sessions_helpers.save",
     }
     ALIASES = {
         "list-sessions": "list",
@@ -63,7 +63,7 @@ class SessionsCommand(BaseCommand):
         help_text += "  /sessions list                     # List saved sessions\n"
         help_text += "  /sessions load <session-name>      # Load a saved session\n"
         help_text += "  /sessions save <session-name>      # Save the current session\n"
-        help_text += "\nSessions are stored in the .cecli/sessions/ directory. Loading a session\n"
+        help_text += "\nSessions are stored in the .crewsaidarr/sessions/ directory. Loading a session\n"
         help_text += "also restores any sub-agents saved with it.\n"
         help_text += "\nExamples:\n"
         help_text += "  /sessions list\n"
@@ -89,7 +89,7 @@ class SessionsCommand(BaseCommand):
         if sub not in cls.NAME_SUBCOMMANDS:
             return []
 
-        from cecli.commands.sessions_helpers.common import session_names
+        from crewsaidarr.commands.sessions_helpers.common import session_names
 
         current = "" if not rest or rest.endswith(" ") else rest.rsplit(" ", 1)[-1]
         return [name for name in session_names(coder, io) if name.startswith(current)]

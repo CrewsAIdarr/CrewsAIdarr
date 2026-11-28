@@ -1,6 +1,6 @@
 """Sectional reasoning formatters for the llms package.
 
-Mirrors ``cecli/helpers/model_config/formatters/reasoning.py``: a
+Mirrors ``crewsaidarr/helpers/model_config/formatters/reasoning.py``: a
 :func:`format_reasoning` dispatcher selects the per-provider reasoning
 extractor for a model. The extractors post-process a normalized message /
 response dict to pull reasoning out of the provider-specific shapes.

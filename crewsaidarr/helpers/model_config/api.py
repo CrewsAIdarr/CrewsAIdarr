@@ -1,6 +1,6 @@
 """Derive the ``api`` override block for a model.
 
-The api block holds request-level parameters. :mod:`cecli.models` merges each
+The api block holds request-level parameters. :mod:`crewsaidarr.models` merges each
 of these keys into ``extra_params`` the same way the ``api`` section of a
 ``model-overrides`` entry is applied.
 

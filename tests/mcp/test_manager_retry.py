@@ -1,7 +1,7 @@
 """Comprehensive retry logic tests for McpServerManager.connect_server.
 
 This file implements all 28 test cases (TC-001 through TC-028) from the
-MCP retry logic plan in .cecli.plans.md Sections 10 and 11.
+MCP retry logic plan in .crewsaidarr.plans.md Sections 10 and 11.
 
 Test categories:
     - Core retry behavior (TC-001, TC-002, TC-003, TC-014)
@@ -22,9 +22,9 @@ from unittest.mock import AsyncMock, MagicMock, patch
 import pytest
 from mcp.types import Tool as McpTool
 
-from cecli.commands.core import SwitchCoderSignal
-from cecli.mcp.manager import McpServerManager
-from cecli.mcp.server import LocalServer, McpServer, _get_mcp_major_version
+from crewsaidarr.commands.core import SwitchCoderSignal
+from crewsaidarr.mcp.manager import McpServerManager
+from crewsaidarr.mcp.server import LocalServer, McpServer, _get_mcp_major_version
 
 # ---------------------------------------------------------------------------
 # Fixtures (mirrors tests/mcp/test_manager.py for consistency)
@@ -248,7 +248,7 @@ async def test_connect_server_no_retry_local_server(mock_local_server):
     """TC-004: connect_server connects LocalServer on first attempt without retry."""
     manager = McpServerManager(servers=[mock_local_server])
 
-    with patch("cecli.mcp.manager.get_local_tool_schemas") as mock_get_schemas:
+    with patch("crewsaidarr.mcp.manager.get_local_tool_schemas") as mock_get_schemas:
         mock_get_schemas.return_value = [{"name": "local_tool"}]
         result = await manager.connect_server("Local")
 
@@ -577,7 +577,7 @@ async def test_from_servers_warning_after_retries(mock_server, mock_io):
 @pytest.mark.asyncio
 async def test_load_mcp_command_benefits_from_retry(mock_server, mock_io, mock_tools, mock_session):
     """TC-017: McpCommand.execute uses connect_server which now has built-in retry."""
-    from cecli.commands.mcp import McpCommand
+    from crewsaidarr.commands.mcp import McpCommand
 
     coder = _make_mock_coder(mock_server, mock_io)
 
@@ -593,8 +593,8 @@ async def test_load_mcp_command_benefits_from_retry(mock_server, mock_io, mock_t
     coder.mcp_manager.get_server = MagicMock(return_value=mock_server)
     coder.mcp_manager.connected_servers = []
 
-    with patch("cecli.commands.mcp_helpers.load.iter_all_coders", return_value=[coder]):
-        with patch("cecli.commands.mcp_helpers.load.update_server_registration"):
+    with patch("crewsaidarr.commands.mcp_helpers.load.iter_all_coders", return_value=[coder]):
+        with patch("crewsaidarr.commands.mcp_helpers.load.update_server_registration"):
             with pytest.raises(SwitchCoderSignal):
                 await McpCommand.execute(mock_io, coder, "load test-server")
 
@@ -607,15 +607,15 @@ async def test_load_mcp_command_benefits_from_retry(mock_server, mock_io, mock_t
 @pytest.mark.asyncio
 async def test_load_mcp_command_reports_failure_after_retries(mock_server, mock_io):
     """TC-018: McpCommand.execute reports 'Unable to load server' after retries exhausted."""
-    from cecli.commands.mcp import McpCommand
+    from crewsaidarr.commands.mcp import McpCommand
 
     coder = _make_mock_coder(mock_server, mock_io)
     coder.mcp_manager.connect_server = AsyncMock(return_value=False)
     coder.mcp_manager.get_server = MagicMock(return_value=mock_server)
     coder.mcp_manager.connected_servers = []
 
-    with patch("cecli.commands.mcp_helpers.load.iter_all_coders", return_value=[coder]):
-        with patch("cecli.commands.mcp_helpers.load.update_server_registration"):
+    with patch("crewsaidarr.commands.mcp_helpers.load.iter_all_coders", return_value=[coder]):
+        with patch("crewsaidarr.commands.mcp_helpers.load.update_server_registration"):
             with pytest.raises(SwitchCoderSignal):
                 await McpCommand.execute(mock_io, coder, "load test-server")
 
@@ -633,7 +633,7 @@ async def test_load_mcp_command_reports_failure_after_retries(mock_server, mock_
 @pytest.mark.asyncio
 async def test_load_mcp_propagates_cancellation_during_retry(mock_server, mock_io):
     """TC-019: McpCommand interruptible wrapper correctly propagates CancelledError."""
-    from cecli.commands.mcp import McpCommand
+    from crewsaidarr.commands.mcp import McpCommand
 
     coder = _make_mock_coder(mock_server, mock_io)
 
@@ -650,8 +650,8 @@ async def test_load_mcp_propagates_cancellation_during_retry(mock_server, mock_i
 
     coder.coroutines.interruptible = _propagate_interruptible
 
-    with patch("cecli.commands.mcp_helpers.load.iter_all_coders", return_value=[coder]):
-        with patch("cecli.commands.mcp_helpers.load.update_server_registration"):
+    with patch("crewsaidarr.commands.mcp_helpers.load.iter_all_coders", return_value=[coder]):
+        with patch("crewsaidarr.commands.mcp_helpers.load.update_server_registration"):
             with pytest.raises(asyncio.CancelledError):
                 await McpCommand.execute(mock_io, coder, "load test-server")
 
@@ -689,7 +689,7 @@ async def test_load_session_benefits_from_retry(mock_server, mock_io, mock_tools
 @pytest.mark.asyncio
 async def test_manage_resources_benefits_from_retry(mock_server, mock_io, mock_tools, mock_session):
     """TC-021: ManageResources _load_mcp uses connect_server which now retries."""
-    from cecli.tools.manage_resources import Tool as ManageResourcesTool
+    from crewsaidarr.tools.manage_resources import Tool as ManageResourcesTool
 
     coder = _make_mock_coder(mock_server, mock_io)
 
@@ -707,8 +707,8 @@ async def test_manage_resources_benefits_from_retry(mock_server, mock_io, mock_t
     # Mock the context block check
     coder.agent_config = {"include_context_blocks": {"servers"}, "exclude_context_blocks": set()}
 
-    with patch("cecli.tools.manage_resources.iter_all_coders", return_value=[coder]):
-        with patch("cecli.tools.manage_resources.update_server_registration"):
+    with patch("crewsaidarr.tools.manage_resources.iter_all_coders", return_value=[coder]):
+        with patch("crewsaidarr.tools.manage_resources.update_server_registration"):
             result = await ManageResourcesTool._load_mcp(coder, "test-server")
 
     assert "Loaded server: test-server" in result
@@ -806,7 +806,7 @@ async def test_regression_connect_server_local_server(mock_local_server):
     """TC-026: Regression - connect_server connects LocalServer without retry."""
     manager = McpServerManager(servers=[mock_local_server])
 
-    with patch("cecli.mcp.manager.get_local_tool_schemas") as mock_get_schemas:
+    with patch("crewsaidarr.mcp.manager.get_local_tool_schemas") as mock_get_schemas:
         mock_get_schemas.return_value = [{"name": "local_tool"}]
         result = await manager.connect_server("Local")
 

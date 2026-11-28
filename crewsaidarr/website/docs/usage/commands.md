@@ -1,16 +1,16 @@
 ---
 parent: Usage
 nav_order: 50
-description: Control cecli with in-chat commands like /add, /model, etc.
+description: Control crewsaidarr with in-chat commands like /add, /model, etc.
 ---
 
 # Slash Commands
 
-Cecli supports commands from within the chat, which all start with `/`.
+Crewsaidarr supports commands from within the chat, which all start with `/`.
 
 |Command|Description|
 |:------|:----------|
-| **/add** | Add files to the chat so cecli can edit them or review them in detail |
+| **/add** | Add files to the chat so crewsaidarr can edit them or review them in detail |
 | **/architect** | Enter architect/editor mode using 2 different models. If no prompt provided, switches to architect/editor mode. |
 | **/ask** | Ask questions about the code base without editing any files. If no prompt provided, switches to ask mode. |
 | **/btw** | Ask a quick side question using the full chat context; the raw answer appears in the TUI's asides panel |
@@ -29,7 +29,7 @@ Cecli supports commands from within the chat, which all start with `/`.
 | **/editor-model** | Switch the Editor Model to a new LLM |
 | **/exit** | Exit the application |
 | **/git** | Run a git command (output excluded from chat) |
-| **/help** | Ask questions about cecli |
+| **/help** | Ask questions about crewsaidarr |
 | **/history-search** | Fuzzy search your command history and paste the selected command into the chat. |
 | **/hooks** | Manage hooks: `/hooks list`, `/hooks load <name>`, `/hooks remove <name>` |
 | **/lint** | Lint and fix in-chat files or all dirty files if none in chat |
@@ -56,7 +56,7 @@ Cecli supports commands from within the chat, which all start with `/`.
 | **/test** | Run a shell command and add the output to the chat on non-zero exit code |
 | **/think-tokens** | Set the thinking token budget, eg: 8096, 8k, 10.5k, 0.5M, or 0 to disable. |
 | **/tokens** | Report on the number of tokens used by the current chat context |
-| **/undo** | Undo the last git commit if it was done by cecli |
+| **/undo** | Undo the last git commit if it was done by crewsaidarr |
 | **/voice** | Record and transcribe voice input |
 | **/weak-model** | Switch the Weak Model to a new LLM |
 | **/web** | Scrape a webpage, convert to markdown and send in a message |
@@ -176,7 +176,7 @@ The interactive prompt is built with [prompt-toolkit](https://github.com/prompt-
 
 #### Vi
 
-To use vi/vim keybindings, run cecli with the `--vim` switch.
+To use vi/vim keybindings, run crewsaidarr with the `--vim` switch.
 
 - `Up Arrow` : Move up one line in the current message.
 - `Down Arrow` : Move down one line in the current message.

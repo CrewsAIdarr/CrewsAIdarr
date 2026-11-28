@@ -178,7 +178,7 @@ def _file_hook_path(text: str, coder: Any, workflow: Any) -> Optional[Path]:
 
 def _load_module(path: Path):
     """Load a Python hook file through the plugin module cache."""
-    from cecli.helpers.plugin_manager import load_module
+    from crewsaidarr.helpers.plugin_manager import load_module
 
     try:
         return load_module(path)
@@ -211,7 +211,7 @@ def _resolve_inline(source: str) -> Optional[Callable]:
 
     source = source.rstrip() + "\n"
     digest = hashlib.sha256(source.encode("utf-8")).hexdigest()[:16]
-    path = Path(tempfile.gettempdir()) / f"cecli_workflow_hook_{digest}.py"
+    path = Path(tempfile.gettempdir()) / f"crewsaidarr_workflow_hook_{digest}.py"
 
     try:
         compile(source, str(path), "exec")

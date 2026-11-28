@@ -1,4 +1,4 @@
-"""Host the desktop HTTP bridge inside the cecli ACP process."""
+"""Host the desktop HTTP bridge inside the crewsaidarr ACP process."""
 
 from __future__ import annotations
 
@@ -8,7 +8,7 @@ import sys
 import threading
 from typing import Any
 
-from cecli.helpers.server.acp.agent.transport import EOF, InProcessTransport
+from crewsaidarr.helpers.server.acp.agent.transport import EOF, InProcessTransport
 
 DEFAULT_HOST = "127.0.0.1"
 DEFAULT_PORT = 8765
@@ -20,7 +20,7 @@ _VALUE_FLAGS = {
     "--desktop-bridge-workspace": "workspace",
     "--desktop-bridge-static-root": "static_root",
     "--desktop-bridge-install-root": "install_root",
-    "--desktop-bridge-cecli": "cecli",
+    "--desktop-bridge-crewsaidarr": "crewsaidarr",
     "--desktop-bridge-token": "token",
     "--desktop-bridge-max-sessions": "max_sessions",
     "--desktop-bridge-terminal-shell": "terminal_shell",
@@ -111,13 +111,13 @@ def parse_desktop_args(argv: list[str]) -> tuple[dict[str, Any] | None, list[str
         "workspace": os.path.abspath(os.path.expanduser(options.get("workspace") or os.getcwd())),
         "static_root": options.get("static_root"),
         "install_root": options.get("install_root"),
-        "cecli": options.get("cecli"),
-        "token": options.get("token") or os.environ.get("CECLI_DESKTOP_TOKEN") or "",
+        "crewsaidarr": options.get("crewsaidarr"),
+        "token": options.get("token") or os.environ.get("CREWSAIDARR_DESKTOP_TOKEN") or "",
         "max_sessions": max(1, int(options.get("max_sessions", DEFAULT_MAX_SESSIONS))),
         "open_browser": bool(options.get("open_browser")),
         "terminal_enabled": not options.get("no_terminal", False),
         "terminal_shell": (
-            options.get("terminal_shell") or os.environ.get("CECLI_DESKTOP_TERMINAL_SHELL")
+            options.get("terminal_shell") or os.environ.get("CREWSAIDARR_DESKTOP_TERMINAL_SHELL")
         ),
     }
     return parsed, rest
@@ -129,13 +129,13 @@ def start_desktop_bridge(
     stop_event: threading.Event | None = None,
 ) -> threading.Thread:
     """Run the HTTP bridge on a daemon thread until the process exits."""
-    from cecli.helpers.desktop.bridge import ServerConfig, run_server
+    from crewsaidarr.helpers.desktop.bridge import ServerConfig, run_server
 
     config = ServerConfig(
         options["host"],
         options["port"],
         options["workspace"],
-        options.get("cecli") or _cecli_executable(),
+        options.get("crewsaidarr") or _crewsaidarr_executable(),
         [],
         options["open_browser"],
         options["token"],
@@ -159,7 +159,7 @@ def start_desktop_bridge(
         except Exception as error:
             print(f"desktop bridge stopped: {error}", file=sys.stderr, flush=True)
 
-    thread = threading.Thread(target=serve, name="cecli-desktop-bridge", daemon=True)
+    thread = threading.Thread(target=serve, name="crewsaidarr-desktop-bridge", daemon=True)
     thread.start()
     return thread
 
@@ -167,7 +167,7 @@ def start_desktop_bridge(
 def _run_bridge_loop(coroutine: Any) -> None:
     """Run the bridge on a loop that is allowed to spawn ACP subprocesses.
 
-    ``cecli.main`` installs ``WindowsSelectorEventLoopPolicy`` for the ACP stdio
+    ``crewsaidarr.main`` installs ``WindowsSelectorEventLoopPolicy`` for the ACP stdio
     loop, and selector loops on Windows cannot start subprocesses.  Every
     workspace session beyond the embedded one would then fail to spawn and sit
     in ``starting`` forever, so the bridge thread gets its own Proactor loop.
@@ -189,15 +189,15 @@ def _run_bridge_loop(coroutine: Any) -> None:
             asyncio.set_event_loop(None)
 
 
-def _cecli_executable() -> str:
+def _crewsaidarr_executable() -> str:
     argv0 = os.path.abspath(sys.argv[0]) if sys.argv and sys.argv[0] else ""
     if _is_executable_file(argv0):
         return argv0
 
-    from cecli.helpers.desktop.bridge import default_cecli
+    from crewsaidarr.helpers.desktop.bridge import default_crewsaidarr
 
     suffix = ".exe" if os.name == "nt" else ""
-    return default_cecli(suffix) or "cecli"
+    return default_crewsaidarr(suffix) or "crewsaidarr"
 
 
 def _is_executable_file(path: str) -> bool:

@@ -1,11 +1,11 @@
 """
-Command system for cecli.
+Command system for crewsaidarr.
 
 This package contains individual command implementations that follow the
 BaseCommand pattern for modular, testable command execution.
 """
 
-from cecli.signals import ReloadProgramSignal, SwitchCoderSignal
+from crewsaidarr.signals import ReloadProgramSignal, SwitchCoderSignal
 
 from .add import AddCommand
 from .agent import AgentCommand

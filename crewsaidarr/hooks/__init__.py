@@ -1,4 +1,4 @@
-"""Hooks module for extending cecli functionality."""
+"""Hooks module for extending crewsaidarr functionality."""
 
 from .base import BaseHook, CommandHook
 from .helpers import HookHelpers

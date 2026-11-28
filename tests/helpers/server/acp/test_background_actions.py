@@ -1,4 +1,4 @@
-"""Tests for cecli/background ACP actions."""
+"""Tests for crewsaidarr/background ACP actions."""
 
 import base64
 import platform
@@ -8,8 +8,8 @@ import types
 
 import pytest
 
-from cecli.helpers.background_commands import HAS_PTY, BackgroundCommandManager
-from cecli.helpers.server.acp.agent.agent import INVALID_PARAMS, AcpAgent, AcpError
+from crewsaidarr.helpers.background_commands import HAS_PTY, BackgroundCommandManager
+from crewsaidarr.helpers.server.acp.agent.agent import INVALID_PARAMS, AcpAgent, AcpError
 
 # PTY-backed commands are only created on non-Windows platforms with termios support.
 PTY_RESIZE_SUPPORTED = HAS_PTY and platform.system() != "Windows"
@@ -21,7 +21,7 @@ def make_agent():
 
 
 def call(agent, **params):
-    return agent._on_cecli_background(params, None)
+    return agent._on_crewsaidarr_background(params, None)
 
 
 @pytest.fixture
@@ -209,7 +209,7 @@ def test_background_emitter_sends_single_wrapped_notification():
         BackgroundCommandManager.close_background_command(key)
         BackgroundCommandManager.set_event_sink(None)
 
-    messages = [m for m in sent if m.get("method") == "cecli/background/event"]
+    messages = [m for m in sent if m.get("method") == "crewsaidarr/background/event"]
     assert messages
     params = messages[0]["params"]
     assert params.get("event")

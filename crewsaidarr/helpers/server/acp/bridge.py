@@ -1,6 +1,6 @@
 """Signal → ACP notification adapter.
 
-Maps the existing blinker signals (from ``cecli.helpers.server.signals``) to ACP
+Maps the existing blinker signals (from ``crewsaidarr.helpers.server.signals``) to ACP
 ``session/update`` notifications. This is the core of the integration — it
 subscribes to signals and broadcasts the equivalent ACP JSON-RPC messages
 over the WebSocket.
@@ -13,10 +13,10 @@ from typing import Any
 
 import xxhash
 
-from cecli.helpers.server import signals as server_signals
-from cecli.helpers.server.acp import events as acp_events
-from cecli.helpers.server.acp import protocol as acp_protocol
-from cecli.reasoning_tags import REASONING_END, REASONING_START
+from crewsaidarr.helpers.server import signals as server_signals
+from crewsaidarr.helpers.server.acp import events as acp_events
+from crewsaidarr.helpers.server.acp import protocol as acp_protocol
+from crewsaidarr.reasoning_tags import REASONING_END, REASONING_START
 
 logger = logging.getLogger(__name__)
 

@@ -1,7 +1,7 @@
 from typing import List
 
-from cecli.commands.utils.base_command import BaseCommand
-from cecli.commands.utils.helpers import format_command_result
+from crewsaidarr.commands.utils.base_command import BaseCommand
+from crewsaidarr.commands.utils.helpers import format_command_result
 
 
 class ReportCommand(BaseCommand):
@@ -11,7 +11,7 @@ class ReportCommand(BaseCommand):
 
     @classmethod
     async def execute(cls, io, coder, args, **kwargs):
-        from cecli.report import report_github_issue
+        from crewsaidarr.report import report_github_issue
 
         announcements = "\n".join(coder.get_announcements())
         issue_text = announcements

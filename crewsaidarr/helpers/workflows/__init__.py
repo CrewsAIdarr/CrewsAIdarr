@@ -3,7 +3,7 @@
 A workflow run composes two existing mechanisms: workspace-style ``ws:``
 sub-agent registration (generalized to a ``wf:`` prefix) and the CLI-33
 per-coder prompt queue. Definitions live in YAML; see
-:mod:`cecli.helpers.workflows.config`.
+:mod:`crewsaidarr.helpers.workflows.config`.
 
 Exports are resolved lazily (PEP 562) so importing this package never drags in
 the agents/hooks machinery at module-import time.
@@ -12,14 +12,14 @@ the agents/hooks machinery at module-import time.
 from typing import Any
 
 _EXPORTS = {
-    "WorkflowConfig": "cecli.helpers.workflows.models",
-    "TaskConfig": "cecli.helpers.workflows.models",
-    "TaskResult": "cecli.helpers.workflows.models",
-    "RunResult": "cecli.helpers.workflows.models",
-    "load_workflows": "cecli.helpers.workflows.config",
-    "validate_workflow_config": "cecli.helpers.workflows.config",
-    "register_workflow_subagents": "cecli.helpers.workflows.subagents",
-    "execute_workflow": "cecli.helpers.workflows.runner",
+    "WorkflowConfig": "crewsaidarr.helpers.workflows.models",
+    "TaskConfig": "crewsaidarr.helpers.workflows.models",
+    "TaskResult": "crewsaidarr.helpers.workflows.models",
+    "RunResult": "crewsaidarr.helpers.workflows.models",
+    "load_workflows": "crewsaidarr.helpers.workflows.config",
+    "validate_workflow_config": "crewsaidarr.helpers.workflows.config",
+    "register_workflow_subagents": "crewsaidarr.helpers.workflows.subagents",
+    "execute_workflow": "crewsaidarr.helpers.workflows.runner",
 }
 
 __all__ = sorted(_EXPORTS)

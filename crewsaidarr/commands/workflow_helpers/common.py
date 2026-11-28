@@ -11,7 +11,7 @@ def workflows(coder) -> list:
     if isinstance(loaded, (list, tuple)):
         return list(loaded)
 
-    from cecli.helpers.workflows.subagents import get_workflow_configs
+    from crewsaidarr.helpers.workflows.subagents import get_workflow_configs
 
     return get_workflow_configs()
 

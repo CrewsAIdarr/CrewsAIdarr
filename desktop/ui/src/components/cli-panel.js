@@ -34,10 +34,10 @@ import { get_terminal_logs, push_terminal_log, subscribe_terminal_log } from '..
 import { StoreController, store } from '../core/store.js';
 import { CHEVRON_ICON } from '../core/constants.js';
 
-const COLLAPSE_KEY = 'cecli.cli.collapsed';
-const LEGACY_COLLAPSE_KEY = 'cecli.terminal.collapsed';
-const AUTO_CLOSE_KEY = 'cecli.cli.autoCloseFinished';
-const AUTO_FOCUS_KEY = 'cecli.cli.autoFocusStdin';
+const COLLAPSE_KEY = 'crewsaidarr.cli.collapsed';
+const LEGACY_COLLAPSE_KEY = 'crewsaidarr.terminal.collapsed';
+const AUTO_CLOSE_KEY = 'crewsaidarr.cli.autoCloseFinished';
+const AUTO_FOCUS_KEY = 'crewsaidarr.cli.autoFocusStdin';
 
 export class CliPanel extends LitElement {
   static properties = {

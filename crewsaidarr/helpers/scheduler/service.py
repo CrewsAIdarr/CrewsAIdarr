@@ -1,9 +1,9 @@
 """In-session scheduler driver.
 
 One ``SchedulerService`` lives on the primary coder (like ``file_watcher``). It
-ticks, asks the shared :class:`~cecli.helpers.scheduler.db.SchedulerDB` which
+ticks, asks the shared :class:`~crewsaidarr.helpers.scheduler.db.SchedulerDB` which
 workflow slots are due, claims them with an atomic lease (the DB is the
-cross-process arbiter, so any number of concurrent cecli instances produce
+cross-process arbiter, so any number of concurrent crewsaidarr instances produce
 exactly one run per scheduled slot), and dispatches the workflow into the
 owning coder's event loop via ``execute_workflow``.
 
@@ -40,7 +40,7 @@ class SchedulerService:
         max_catchup: int = 1,
     ) -> None:
         if db is None:
-            from cecli.helpers.scheduler.db import SchedulerDB
+            from crewsaidarr.helpers.scheduler.db import SchedulerDB
 
             db = SchedulerDB()
 
@@ -62,7 +62,7 @@ class SchedulerService:
     async def start(self) -> None:
         """Initialize the DB, register ``wf:`` agents and begin ticking."""
 
-        from cecli.helpers.workflows import register_workflow_subagents
+        from crewsaidarr.helpers.workflows import register_workflow_subagents
 
         await self.db.initialize()
         register_workflow_subagents(self.workflows.values())
@@ -77,7 +77,7 @@ class SchedulerService:
     async def stop(self, *, release_leases: bool = True) -> None:
         """Cancel the tick and in-flight dispatches, releasing held leases."""
 
-        from cecli.helpers.coroutines import cancel_and_abandon
+        from crewsaidarr.helpers.coroutines import cancel_and_abandon
 
         self._stopping = True
 
@@ -159,9 +159,9 @@ class SchedulerService:
     async def _dispatch(self, wf: Any, lease: Any, slot: Any, now: datetime) -> None:
         """Run one claimed slot, then finish the lease and advance ``next_run``."""
 
-        from cecli.helpers.scheduler.cron import next_run
-        from cecli.helpers.scheduler.lock import start_lease_renewal
-        from cecli.helpers.workflows import RunResult, execute_workflow
+        from crewsaidarr.helpers.scheduler.cron import next_run
+        from crewsaidarr.helpers.scheduler.lock import start_lease_renewal
+        from crewsaidarr.helpers.workflows import RunResult, execute_workflow
 
         # _tick already recorded the claim (before this task was even started);
         # re-assert for dispatches entered directly.

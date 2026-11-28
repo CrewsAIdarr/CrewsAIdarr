@@ -14,19 +14,19 @@ import pytest
 from prompt_toolkit.input import DummyInput
 from prompt_toolkit.output import DummyOutput
 
-from cecli.coders import Coder, CopyPasteCoder
-from cecli.commands import SwitchCoderSignal
-from cecli.dump import dump
-from cecli.helpers.file_searcher import handle_core_files
-from cecli.io import InputOutput
-from cecli.main import (
+from crewsaidarr.coders import Coder, CopyPasteCoder
+from crewsaidarr.commands import SwitchCoderSignal
+from crewsaidarr.dump import dump
+from crewsaidarr.helpers.file_searcher import handle_core_files
+from crewsaidarr.io import InputOutput
+from crewsaidarr.main import (
     check_gitignore,
     ensure_scripts_on_path,
     load_dotenv_files,
     main,
     setup_git,
 )
-from cecli.utils import (
+from crewsaidarr.utils import (
     ChdirTemporaryDirectory,
     GitTemporaryDirectory,
     IgnorantTemporaryDirectory,
@@ -64,15 +64,15 @@ def test_env(mocker, temp_cwd, temp_home):
     Automatically sets up:
     - Fake API keys and environment variables (completely isolated)
     - Temporary working directory (with automatic chdir)
-    - Fake home directory to prevent ~/.cecli.conf.yml interference
+    - Fake home directory to prevent ~/.crewsaidarr.conf.yml interference
     - Mocked user input and browser opening
     - Windows compatibility (USERPROFILE vs HOME)
 
     """
     test_env_vars = {
         "OPENAI_API_KEY": "deadbeef",
-        "CECLI_CHECK_UPDATE": "false",
-        "CECLI_ANALYTICS": "false",
+        "CREWSAIDARR_CHECK_UPDATE": "false",
+        "CREWSAIDARR_ANALYTICS": "false",
     }
     if platform.system() == "Windows":
         test_env_vars["USERPROFILE"] = temp_home
@@ -92,7 +92,7 @@ def dummy_io():
 @pytest.fixture
 def mock_coder(mocker):
     """Provide a properly configured Mock Coder with autosave future."""
-    MockCoder = mocker.patch("cecli.coders.Coder.create")
+    MockCoder = mocker.patch("crewsaidarr.coders.Coder.create")
     mock_coder_instance = MockCoder.return_value
     mock_coder_instance._autosave_future = mock_autosave_future()
     return MockCoder
@@ -154,7 +154,7 @@ def test_main_with_empty_dir_no_files_on_command(dummy_io):
 
 def test_main_ignores_acp_outside_command_line(dummy_io, monkeypatch, capsys):
     # ACP mode starts before config is read, so only the --acp flag can turn it on
-    monkeypatch.setenv("CECLI_ACP", "1")
+    monkeypatch.setenv("CREWSAIDARR_ACP", "1")
     coder = main(["--no-git", "--exit", "--yes-always"], **dummy_io, return_coder=True)
     assert type(coder.io._target) is InputOutput
     assert "pass --acp on the command line" in capsys.readouterr().err
@@ -166,14 +166,14 @@ def test_main_with_empty_dir_new_file(dummy_io):
 
 
 def test_main_with_empty_git_dir_new_file(dummy_io, mocker):
-    mocker.patch("cecli.repo.GitRepo.get_commit_message", return_value="mock commit message")
+    mocker.patch("crewsaidarr.repo.GitRepo.get_commit_message", return_value="mock commit message")
     make_repo()
     main(["--yes-always", "foo.txt", "--exit"], **dummy_io)
     assert os.path.exists("foo.txt")
 
 
 def test_main_with_empty_git_dir_new_files(dummy_io, mocker):
-    mocker.patch("cecli.repo.GitRepo.get_commit_message", return_value="mock commit message")
+    mocker.patch("crewsaidarr.repo.GitRepo.get_commit_message", return_value="mock commit message")
     make_repo()
     main(["--yes-always", "foo.txt", "bar.txt", "--exit"], **dummy_io)
     assert os.path.exists("foo.txt")
@@ -189,7 +189,7 @@ def test_main_with_subdir_and_fname(dummy_io, git_temp_dir):
 
 
 def test_main_with_subdir_repo_fnames(dummy_io, git_temp_dir, mocker):
-    mocker.patch("cecli.repo.GitRepo.get_commit_message", return_value="mock commit message")
+    mocker.patch("crewsaidarr.repo.GitRepo.get_commit_message", return_value="mock commit message")
     subdir = Path("subdir")
     subdir.mkdir()
     make_repo(str(subdir))
@@ -220,7 +220,7 @@ def test_main_copy_paste_model_overrides(dummy_io, git_temp_dir):
 
 
 def test_main_copy_paste_flag_sets_mode(dummy_io, git_temp_dir, mocker):
-    mock_watcher = mocker.patch("cecli.helpers.copypaste.ClipboardWatcher")
+    mock_watcher = mocker.patch("crewsaidarr.helpers.copypaste.ClipboardWatcher")
     mock_watcher.return_value = MagicMock()
     coder = main(
         ["--no-git", "--exit", "--yes-always", "--copy-paste"], **dummy_io, return_coder=True
@@ -234,11 +234,11 @@ def test_main_copy_paste_flag_sets_mode(dummy_io, git_temp_dir, mocker):
 
 def test_main_with_git_config_yml(dummy_io, mock_coder, git_temp_dir):
     make_repo()
-    Path(".cecli.conf.yml").write_text("auto-commits: false\n")
+    Path(".crewsaidarr.conf.yml").write_text("auto-commits: false\n")
     main(["--yes-always"], **dummy_io)
     _, kwargs = mock_coder.call_args
     assert kwargs["auto_commits"] is False
-    Path(".cecli.conf.yml").write_text("auto-commits: true\n")
+    Path(".crewsaidarr.conf.yml").write_text("auto-commits: true\n")
     mock_coder.reset_mock()
     mock_coder.return_value._autosave_future = mock_autosave_future()
     main([], **dummy_io)
@@ -247,11 +247,11 @@ def test_main_with_git_config_yml(dummy_io, mock_coder, git_temp_dir):
 
 
 def test_main_loads_single_workspace_from_local_file(dummy_io, git_temp_dir):
-    from cecli.helpers.agents.service import AgentService
+    from crewsaidarr.helpers.agents.service import AgentService
 
     project_dir = Path(git_temp_dir) / "app"
     make_repo(str(project_dir))
-    Path(".cecli.workspaces.yml").write_text(
+    Path(".crewsaidarr.workspaces.yml").write_text(
         f"name: file-workspace\nprojects:\n  - name: app\n    path: {project_dir}\n"
     )
 
@@ -285,7 +285,7 @@ def test_setup_git(dummy_io):
     assert git.Repo(os.getcwd())
     gitignore = Path.cwd() / ".gitignore"
     assert gitignore.exists()
-    assert ".cecli*" == gitignore.read_text().splitlines()[0]
+    assert ".crewsaidarr*" == gitignore.read_text().splitlines()[0]
 
 
 def test_check_gitignore(dummy_io, git_temp_dir, monkeypatch):
@@ -296,14 +296,14 @@ def test_check_gitignore(dummy_io, git_temp_dir, monkeypatch):
     assert not gitignore.exists()
     asyncio.run(check_gitignore(cwd, io))
     assert gitignore.exists()
-    assert ".cecli*" == gitignore.read_text().splitlines()[0]
+    assert ".crewsaidarr*" == gitignore.read_text().splitlines()[0]
     gitignore.write_text("one\ntwo\n")
     asyncio.run(check_gitignore(cwd, io))
-    assert "one\ntwo\n.cecli*\n" == gitignore.read_text()
+    assert "one\ntwo\n.crewsaidarr*\n" == gitignore.read_text()
     env_file = cwd / ".env"
     env_file.touch()
     asyncio.run(check_gitignore(cwd, io))
-    assert "one\ntwo\n.cecli*\n.env\n" == gitignore.read_text()
+    assert "one\ntwo\n.crewsaidarr*\n.env\n" == gitignore.read_text()
 
 
 @pytest.mark.parametrize(
@@ -409,7 +409,7 @@ def test_message_file_flag(dummy_io, git_temp_dir, mocker, tmp_path):
     async def mock_run(*args, **kwargs):
         pass
 
-    MockCoder = mocker.patch("cecli.coders.Coder.create")
+    MockCoder = mocker.patch("crewsaidarr.coders.Coder.create")
     mock_coder_instance = MagicMock()
     mock_coder_instance.run = AsyncMock()
     mock_coder_instance.mcp_manager = False
@@ -421,10 +421,10 @@ def test_message_file_flag(dummy_io, git_temp_dir, mocker, tmp_path):
 
 def test_encodings_arg(dummy_io, git_temp_dir, mocker):
     fname = "foo.py"
-    MockCoder = mocker.patch("cecli.coders.Coder.create")
+    MockCoder = mocker.patch("crewsaidarr.coders.Coder.create")
     mock_coder_instance = MockCoder.return_value
     mock_coder_instance._autosave_future = mock_autosave_future()
-    MockSend = mocker.patch("cecli.io.InputOutput")
+    MockSend = mocker.patch("crewsaidarr.io.InputOutput")
 
     def side_effect(*args, **kwargs):
         assert kwargs["encoding"] == "iso-8859-15"
@@ -442,8 +442,8 @@ def test_encodings_arg(dummy_io, git_temp_dir, mocker):
 
 
 def test_main_exit_calls_version_check(dummy_io, git_temp_dir, mocker):
-    mock_check_version = mocker.patch("cecli.versioncheck.check_version")
-    mock_input_output = mocker.patch("cecli.io.InputOutput")
+    mock_check_version = mocker.patch("crewsaidarr.versioncheck.check_version")
+    mock_input_output = mocker.patch("crewsaidarr.io.InputOutput")
     mock_input_output.return_value.confirm_ask = AsyncMock(return_value=True)
     mock_input_output.return_value.offer_url = AsyncMock()
     main(["--exit", "--check-update"], **dummy_io)
@@ -452,43 +452,43 @@ def test_main_exit_calls_version_check(dummy_io, git_temp_dir, mocker):
 
 
 def test_suppress_release_notes_prompt_with_yes_always(dummy_io, git_temp_dir, mocker):
-    mock_input_output = mocker.patch("cecli.io.InputOutput")
+    mock_input_output = mocker.patch("crewsaidarr.io.InputOutput")
     mock_input_output.return_value.confirm_ask = AsyncMock(return_value=True)
     mock_input_output.return_value.offer_url = AsyncMock()
-    mocker.patch("cecli.main.is_first_run_of_new_version", return_value=True)
+    mocker.patch("crewsaidarr.main.is_first_run_of_new_version", return_value=True)
 
-    mocker.patch("cecli.onboarding.select_default_model", new=AsyncMock(return_value="gpt-4o"))
+    mocker.patch("crewsaidarr.onboarding.select_default_model", new=AsyncMock(return_value="gpt-4o"))
     main(["--exit", "--yes-always"], **dummy_io)
     mock_input_output.return_value.offer_url.assert_not_called()
 
 
 def test_shows_release_notes_prompt_on_first_run(dummy_io, git_temp_dir, mocker):
-    mock_input_output = mocker.patch("cecli.io.InputOutput")
+    mock_input_output = mocker.patch("crewsaidarr.io.InputOutput")
     mock_input_output.return_value.confirm_ask = AsyncMock(return_value=True)
     mock_input_output.return_value.offer_url = AsyncMock()
-    mocker.patch("cecli.main.is_first_run_of_new_version", return_value=True)
+    mocker.patch("crewsaidarr.main.is_first_run_of_new_version", return_value=True)
 
-    mocker.patch("cecli.onboarding.select_default_model", new=AsyncMock(return_value="gpt-4o"))
+    mocker.patch("crewsaidarr.onboarding.select_default_model", new=AsyncMock(return_value="gpt-4o"))
     main(["--exit"], **dummy_io)
     mock_input_output.return_value.offer_url.assert_called_once()
 
 
 def test_explicit_show_release_notes_with_yes_always(dummy_io, git_temp_dir, mocker):
-    mock_input_output = mocker.patch("cecli.io.InputOutput")
+    mock_input_output = mocker.patch("crewsaidarr.io.InputOutput")
     mock_input_output.return_value.confirm_ask = AsyncMock(return_value=True)
     mock_input_output.return_value.offer_url = AsyncMock()
-    mocker.patch("cecli.main.is_first_run_of_new_version", return_value=True)
+    mocker.patch("crewsaidarr.main.is_first_run_of_new_version", return_value=True)
     mocker.patch("webbrowser.open")
 
-    mocker.patch("cecli.onboarding.select_default_model", new=AsyncMock(return_value="gpt-4o"))
+    mocker.patch("crewsaidarr.onboarding.select_default_model", new=AsyncMock(return_value="gpt-4o"))
     main(["--exit", "--yes-always", "--show-release-notes"], **dummy_io)
     # The explicit --show-release-notes code path uses webbrowser.open directly, not offer_url
     mock_input_output.return_value.offer_url.assert_not_called()
 
 
 def test_main_message_adds_to_input_history(dummy_io, mocker):
-    mocker.patch("cecli.coders.base_coder.Coder.run")
-    MockInputOutput = mocker.patch("cecli.io.InputOutput", autospec=True)
+    mocker.patch("crewsaidarr.coders.base_coder.Coder.run")
+    MockInputOutput = mocker.patch("crewsaidarr.io.InputOutput", autospec=True)
     test_message = "test message"
     mock_io_instance = MockInputOutput.return_value
     mock_io_instance.pretty = True
@@ -497,8 +497,8 @@ def test_main_message_adds_to_input_history(dummy_io, mocker):
 
 
 def test_yes_always(dummy_io, mocker):
-    mocker.patch("cecli.coders.base_coder.Coder.run")
-    MockInputOutput = mocker.patch("cecli.io.InputOutput", autospec=True)
+    mocker.patch("crewsaidarr.coders.base_coder.Coder.run")
+    MockInputOutput = mocker.patch("crewsaidarr.io.InputOutput", autospec=True)
     test_message = "test message"
     MockInputOutput.return_value.pretty = True
     main(["--yes-always", "--message", test_message])
@@ -507,8 +507,8 @@ def test_yes_always(dummy_io, mocker):
 
 
 def test_default_of_yes_all_is_none(dummy_io, mocker):
-    mocker.patch("cecli.coders.base_coder.Coder.run")
-    MockInputOutput = mocker.patch("cecli.io.InputOutput", autospec=True)
+    mocker.patch("crewsaidarr.coders.base_coder.Coder.run")
+    MockInputOutput = mocker.patch("crewsaidarr.io.InputOutput", autospec=True)
     test_message = "test message"
     MockInputOutput.return_value.pretty = True
     main(["--message", test_message])
@@ -522,7 +522,7 @@ def test_default_of_yes_all_is_none(dummy_io, mocker):
     ids=["dark_mode", "light_mode"],
 )
 def test_mode_sets_code_theme(mode_flag, expected_theme, dummy_io, git_temp_dir, mocker):
-    MockInputOutput = mocker.patch("cecli.io.InputOutput")
+    MockInputOutput = mocker.patch("crewsaidarr.io.InputOutput")
     MockInputOutput.return_value.get_input.return_value = None
     MockInputOutput.return_value.offer_url = AsyncMock()
     main([mode_flag, "--no-git", "--exit"], **dummy_io)
@@ -534,10 +534,10 @@ def test_mode_sets_code_theme(mode_flag, expected_theme, dummy_io, git_temp_dir,
 @pytest.mark.parametrize(
     "env_file,env_content,check_attribute,expected_value,use_flag",
     [
-        (".env.test", "CECLI_DARK_MODE=True", "code_theme", "monokai", True),
-        (".env", "CECLI_DARK_MODE=True", "code_theme", "monokai", False),
-        (".env", "CECLI_SHOW_DIFFS=off", "show_diffs", False, False),
-        (".env", "CECLI_SHOW_DIFFS=on", "show_diffs", True, False),
+        (".env.test", "CREWSAIDARR_DARK_MODE=True", "code_theme", "monokai", True),
+        (".env", "CREWSAIDARR_DARK_MODE=True", "code_theme", "monokai", False),
+        (".env", "CREWSAIDARR_SHOW_DIFFS=off", "show_diffs", False, False),
+        (".env", "CREWSAIDARR_SHOW_DIFFS=on", "show_diffs", True, False),
     ],
     ids=["dark_mode_with_flag", "dark_mode_default", "bool_false", "bool_true"],
 )
@@ -549,7 +549,7 @@ def test_env_file_variables(
     env_file_path.write_text(env_content)
     is_dark_mode_test = check_attribute == "code_theme"
     if is_dark_mode_test:
-        MockInputOutput = mocker.patch("cecli.io.InputOutput")
+        MockInputOutput = mocker.patch("crewsaidarr.io.InputOutput")
         MockInputOutput.return_value.get_input.return_value = None
         MockInputOutput.return_value.get_input.confirm_ask = True
         MockInputOutput.return_value.offer_url = AsyncMock()
@@ -579,7 +579,7 @@ def test_lint_option(dummy_io, git_temp_dir, mocker):
     subdir = git_temp_dir / "subdir"
     subdir.mkdir()
     os.chdir(subdir)
-    MockLinter = mocker.patch("cecli.linter.Linter.lint")
+    MockLinter = mocker.patch("crewsaidarr.linter.Linter.lint")
     MockLinter.return_value = ""
     main(["--lint", "--yes-always"], **dummy_io)
     MockLinter.assert_called_once()
@@ -593,7 +593,7 @@ def test_lint_option_with_explicit_files(dummy_io, git_temp_dir, mocker):
     file1.write_text("def foo(): pass")
     file2 = Path("file2.py")
     file2.write_text("def bar(): pass")
-    MockLinter = mocker.patch("cecli.linter.Linter.lint")
+    MockLinter = mocker.patch("crewsaidarr.linter.Linter.lint")
     MockLinter.return_value = ""
     main(["--lint", "file1.py", "file2.py", "--yes-always"], **dummy_io)
     assert MockLinter.call_count == 2
@@ -609,7 +609,7 @@ def test_lint_option_with_glob_pattern(dummy_io, git_temp_dir, mocker):
     file2.write_text("def bar(): pass")
     file3 = Path("readme.txt")
     file3.write_text("not a python file")
-    MockLinter = mocker.patch("cecli.linter.Linter.lint")
+    MockLinter = mocker.patch("crewsaidarr.linter.Linter.lint")
     MockLinter.return_value = ""
     main(["--lint", "test*.py", "--yes-always"], **dummy_io)
     assert MockLinter.call_count >= 2
@@ -620,18 +620,18 @@ def test_lint_option_with_glob_pattern(dummy_io, git_temp_dir, mocker):
 
 
 def test_verbose_mode_lists_env_vars(dummy_io, mocker, capsys):
-    Path(".env").write_text("CECLI_DARK_MODE=on")
+    Path(".env").write_text("CREWSAIDARR_DARK_MODE=on")
     main(["--no-git", "--verbose", "--exit", "--yes-always"], **dummy_io)
     captured = capsys.readouterr()
     output = captured.out
     relevant_output = "\n".join(
-        line for line in output.splitlines() if "CECLI_DARK_MODE" in line or "dark_mode" in line
+        line for line in output.splitlines() if "CREWSAIDARR_DARK_MODE" in line or "dark_mode" in line
     )
-    assert "CECLI_DARK_MODE" in relevant_output
+    assert "CREWSAIDARR_DARK_MODE" in relevant_output
     assert "dark_mode" in relevant_output
     import re
 
-    assert re.search("CECLI_DARK_MODE:\\s+on", relevant_output)
+    assert re.search("CREWSAIDARR_DARK_MODE:\\s+on", relevant_output)
     assert re.search("dark_mode:\\s+True", relevant_output)
 
 
@@ -640,9 +640,9 @@ def test_yaml_config_loads_from_named_file(dummy_io, git_temp_dir, mocker, monke
     fake_home.mkdir()
     monkeypatch.setenv("HOME", str(fake_home))
     mocker.patch("pathlib.Path.home", return_value=fake_home)
-    named_config = git_temp_dir / "named.cecli.conf.yml"
+    named_config = git_temp_dir / "named.crewsaidarr.conf.yml"
     named_config.write_text("model: gpt-4-1106-preview\nmap-tokens: 8192\n")
-    MockCoder = mocker.patch("cecli.coders.Coder.create")
+    MockCoder = mocker.patch("crewsaidarr.coders.Coder.create")
     mock_coder_instance = MockCoder.return_value
     mock_coder_instance._autosave_future = mock_autosave_future()
     main(["--yes-always", "--exit", "--config", str(named_config)], **dummy_io)
@@ -659,9 +659,9 @@ def test_yaml_config_loads_from_cwd(dummy_io, git_temp_dir, mocker, monkeypatch)
     cwd = git_temp_dir / "subdir"
     cwd.mkdir()
     os.chdir(cwd)
-    cwd_config = cwd / ".cecli.conf.yml"
+    cwd_config = cwd / ".crewsaidarr.conf.yml"
     cwd_config.write_text("model: gpt-4-32k\nmap-tokens: 4096\n")
-    MockCoder = mocker.patch("cecli.coders.Coder.create")
+    MockCoder = mocker.patch("crewsaidarr.coders.Coder.create")
     mock_coder_instance = MockCoder.return_value
     mock_coder_instance._autosave_future = mock_autosave_future()
     main(["--yes-always", "--exit"], **dummy_io)
@@ -678,9 +678,9 @@ def test_yaml_config_loads_from_git_root(dummy_io, git_temp_dir, mocker, monkeyp
     cwd = git_temp_dir / "subdir"
     cwd.mkdir()
     os.chdir(cwd)
-    git_config = git_temp_dir / ".cecli.conf.yml"
+    git_config = git_temp_dir / ".crewsaidarr.conf.yml"
     git_config.write_text("model: gpt-4\nmap-tokens: 2048\n")
-    MockCoder = mocker.patch("cecli.coders.Coder.create")
+    MockCoder = mocker.patch("crewsaidarr.coders.Coder.create")
     mock_coder_instance = MockCoder.return_value
     mock_coder_instance._autosave_future = mock_autosave_future()
     main(["--yes-always", "--exit"], **dummy_io)
@@ -697,9 +697,9 @@ def test_yaml_config_loads_from_home(dummy_io, git_temp_dir, mocker, monkeypatch
     cwd = git_temp_dir / "subdir"
     cwd.mkdir()
     os.chdir(cwd)
-    home_config = fake_home / ".cecli.conf.yml"
+    home_config = fake_home / ".crewsaidarr.conf.yml"
     home_config.write_text("model: gpt-3.5-turbo\nmap-tokens: 1024\n")
-    MockCoder = mocker.patch("cecli.coders.Coder.create")
+    MockCoder = mocker.patch("crewsaidarr.coders.Coder.create")
     mock_coder_instance = MockCoder.return_value
     mock_coder_instance._autosave_future = mock_autosave_future()
     main(["--yes-always", "--exit"], **dummy_io)
@@ -709,14 +709,14 @@ def test_yaml_config_loads_from_home(dummy_io, git_temp_dir, mocker, monkeypatch
 
 
 def test_map_tokens_option(dummy_io, git_temp_dir, mocker):
-    MockRepoMap = mocker.patch("cecli.coders.base_coder.RepoMap")
+    MockRepoMap = mocker.patch("crewsaidarr.coders.base_coder.RepoMap")
     MockRepoMap.return_value.max_map_tokens = 0
     main(["--model", "gpt-4", "--map-tokens", "0", "--exit", "--yes-always"], **dummy_io)
     MockRepoMap.assert_not_called()
 
 
 def test_map_tokens_option_with_non_zero_value(dummy_io, git_temp_dir, mocker):
-    MockRepoMap = mocker.patch("cecli.coders.base_coder.RepoMap")
+    MockRepoMap = mocker.patch("crewsaidarr.coders.base_coder.RepoMap")
     MockRepoMap.return_value.max_map_tokens = 1000
     main(["--model", "gpt-4", "--map-tokens", "1000", "--exit", "--yes-always"], **dummy_io)
     MockRepoMap.assert_called_once()
@@ -740,13 +740,13 @@ def test_read_option_with_external_file(dummy_io, git_temp_dir, tmp_path):
 
 
 def test_model_metadata_file(dummy_io, git_temp_dir):
-    from cecli import models
+    from crewsaidarr import models
 
     models.model_info_manager = models.ModelInfoManager()
-    from cecli.llm import litellm
+    from crewsaidarr.llm import litellm
 
     litellm._lazy_module = None
-    metadata_file = Path(".cecli.model.metadata.json")
+    metadata_file = Path(".crewsaidarr.model.metadata.json")
     metadata_content = {"deepseek/deepseek-chat": {"max_input_tokens": 1234}}
     metadata_file.write_text(json.dumps(metadata_content))
     coder = main(
@@ -765,7 +765,7 @@ def test_model_metadata_file(dummy_io, git_temp_dir):
 
 
 def test_sonnet_and_cache_options(dummy_io, git_temp_dir, mocker):
-    MockRepoMap = mocker.patch("cecli.coders.base_coder.RepoMap")
+    MockRepoMap = mocker.patch("crewsaidarr.coders.base_coder.RepoMap")
     mock_repo_map = MagicMock()
     mock_repo_map.max_map_tokens = 1000
     MockRepoMap.return_value = mock_repo_map
@@ -830,8 +830,8 @@ def test_boolean_flags(flag_arg, attr_name, expected, dummy_io, git_temp_dir):
 
 
 def test_no_verify_ssl_sets_model_info_manager(dummy_io, git_temp_dir, mocker):
-    mock_set_verify_ssl = mocker.patch("cecli.models.ModelInfoManager.set_verify_ssl")
-    mock_model = mocker.patch("cecli.models.Model")
+    mock_set_verify_ssl = mocker.patch("crewsaidarr.models.ModelInfoManager.set_verify_ssl")
+    mock_model = mocker.patch("crewsaidarr.models.Model")
     # Startup now builds the default agent coder, so the fully mocked model
     # must return a real int for map tokens (base_coder compares it to 0).
     mock_model.return_value.get_repo_map_tokens.return_value = 0
@@ -841,13 +841,13 @@ def test_no_verify_ssl_sets_model_info_manager(dummy_io, git_temp_dir, mocker):
         "missing_keys": [],
         "keys_in_environment": [],
     }
-    mocker.patch("cecli.models.fuzzy_match_models", return_value=[])
+    mocker.patch("crewsaidarr.models.fuzzy_match_models", return_value=[])
     main(["--no-verify-ssl", "--exit", "--yes-always"], **dummy_io)
     mock_set_verify_ssl.assert_called_once_with(False)
 
 
 def test_pytest_env_vars(dummy_io, git_temp_dir):
-    assert os.environ.get("CECLI_ANALYTICS") == "false"
+    assert os.environ.get("CREWSAIDARR_ANALYTICS") == "false"
 
 
 @pytest.mark.parametrize(
@@ -936,23 +936,23 @@ def test_git_config_include_directive(dummy_io, git_temp_dir):
     assert repo.git.config("user.name") == "Directive User"
     assert repo.git.config("user.email") == "directive@example.com"
     main(["--yes-always", "--exit"], **dummy_io)
-    config_after_cecli = git_config.read_text()
-    assert modified_config_content == config_after_cecli
+    config_after_crewsaidarr = git_config.read_text()
+    assert modified_config_content == config_after_crewsaidarr
     repo = git.Repo(git_temp_dir)
     assert repo.git.config("user.name") == "Directive User"
     assert repo.git.config("user.email") == "directive@example.com"
 
 
-def test_resolve_cecli_ignore_path(dummy_io, git_temp_dir):
-    from cecli.args import resolve_cecli_ignore_path
+def test_resolve_crewsaidarr_ignore_path(dummy_io, git_temp_dir):
+    from crewsaidarr.args import resolve_crewsaidarr_ignore_path
 
-    abs_path = os.path.abspath("/tmp/test/.cecli_ignore")
-    assert resolve_cecli_ignore_path(abs_path) == abs_path
+    abs_path = os.path.abspath("/tmp/test/.crewsaidarr_ignore")
+    assert resolve_crewsaidarr_ignore_path(abs_path) == abs_path
     git_root = "/path/to/git/root"
-    rel_path = "cecli.ignore"
-    assert resolve_cecli_ignore_path(rel_path, git_root) == str(Path(git_root) / rel_path)
-    rel_path = "cecli.ignore"
-    assert resolve_cecli_ignore_path(rel_path) == rel_path
+    rel_path = "crewsaidarr.ignore"
+    assert resolve_crewsaidarr_ignore_path(rel_path, git_root) == str(Path(git_root) / rel_path)
+    rel_path = "crewsaidarr.ignore"
+    assert resolve_crewsaidarr_ignore_path(rel_path) == rel_path
 
 
 def test_invalid_edit_format(dummy_io, git_temp_dir, mocker, capsys):
@@ -1040,7 +1040,7 @@ def test_default_model_selection_oauth_fallback(dummy_io, git_temp_dir, mocker):
             del os.environ[key]
     try:
         mock_onboarding = mocker.patch(
-            "cecli.helpers.onboarding.run_onboarding", new=AsyncMock(return_value=None)
+            "crewsaidarr.helpers.onboarding.run_onboarding", new=AsyncMock(return_value=None)
         )
         result = main(["--exit", "--yes-always"], **dummy_io)
         assert result == 1
@@ -1058,14 +1058,14 @@ def test_model_precedence(dummy_io, git_temp_dir, monkeypatch):
 
 
 def test_model_overrides_suffix_applied(dummy_io, git_temp_dir, mocker):
-    from cecli.models import ModelOverrides
+    from crewsaidarr.models import ModelOverrides
 
     ModelOverrides.clear()
 
-    overrides_file = git_temp_dir / ".cecli.model.overrides.yml"
+    overrides_file = git_temp_dir / ".crewsaidarr.model.overrides.yml"
     overrides_file.write_text("gpt-4o:\n  fast:\n    temperature: 0.1\n")
-    MockModel = mocker.patch("cecli.models.Model")
-    MockCoder = mocker.patch("cecli.coders.Coder.create")
+    MockModel = mocker.patch("crewsaidarr.models.Model")
+    MockCoder = mocker.patch("crewsaidarr.coders.Coder.create")
     mock_coder_instance = MagicMock()
     mock_coder_instance._autosave_future = mock_autosave_future()
     mock_coder_instance.mcp_manager = False
@@ -1097,12 +1097,12 @@ def test_model_overrides_suffix_applied(dummy_io, git_temp_dir, mocker):
 
 
 def test_model_overrides_no_match_preserves_model_name(dummy_io, git_temp_dir, mocker):
-    from cecli.models import ModelOverrides
+    from crewsaidarr.models import ModelOverrides
 
     ModelOverrides.clear()
 
-    MockModel = mocker.patch("cecli.models.Model")
-    MockCoder = mocker.patch("cecli.coders.Coder.create")
+    MockModel = mocker.patch("crewsaidarr.models.Model")
+    MockCoder = mocker.patch("crewsaidarr.coders.Coder.create")
     mock_coder_instance = MagicMock()
     mock_coder_instance.mcp_manager = False
     mock_coder_instance._autosave_future = mock_autosave_future()
@@ -1193,7 +1193,7 @@ def test_thinking_tokens_option(dummy_io, git_temp_dir):
 
 
 def test_list_models_includes_metadata_models(dummy_io, git_temp_dir, mocker, capsys):
-    metadata_file = Path(".cecli.model.metadata.json")
+    metadata_file = Path(".crewsaidarr.model.metadata.json")
     test_models = {
         "unique-model-name": {
             "max_input_tokens": 8192,
@@ -1224,7 +1224,7 @@ def test_list_models_includes_metadata_models(dummy_io, git_temp_dir, mocker, ca
 
 
 def test_list_models_includes_all_model_sources(dummy_io, git_temp_dir, mocker, capsys):
-    metadata_file = Path(".cecli.model.metadata.json")
+    metadata_file = Path(".crewsaidarr.model.metadata.json")
     test_models = {
         "metadata-only-model": {
             "max_input_tokens": 8192,
@@ -1251,7 +1251,7 @@ def test_list_models_includes_all_model_sources(dummy_io, git_temp_dir, mocker, 
 
 
 def test_list_models_includes_openai_provider(dummy_io, git_temp_dir, mocker, capsys):
-    import cecli.models as models_module
+    import crewsaidarr.models as models_module
 
     provider_name = "openai"
     manager = models_module.model_info_manager.provider_manager
@@ -1319,7 +1319,7 @@ def test_list_models_with_direct_resource_patch(dummy_io, mocker, capsys):
     mock_resource_path.__str__.return_value = str(test_file)
     mock_files = MagicMock()
     mock_files.joinpath.return_value = mock_resource_path
-    mocker.patch("cecli.main.importlib_resources.files", return_value=mock_files)
+    mocker.patch("crewsaidarr.main.importlib_resources.files", return_value=mock_files)
     main(["--list-models", "special", "--yes-always", "--no-gitignore"], **dummy_io)
     captured = capsys.readouterr()
     output = captured.out
@@ -1327,7 +1327,7 @@ def test_list_models_with_direct_resource_patch(dummy_io, mocker, capsys):
 
 
 def test_reasoning_effort_applied_without_check_flag(dummy_io, mocker):
-    mock_set_reasoning = mocker.patch("cecli.models.Model.set_reasoning_effort")
+    mock_set_reasoning = mocker.patch("crewsaidarr.models.Model.set_reasoning_effort")
     main(
         [
             "--model",
@@ -1356,9 +1356,9 @@ def test_argv_file_respects_git(dummy_io, git_temp_dir):
 def test_load_dotenv_files_override(dummy_io, git_temp_dir, mocker):
     fake_home = git_temp_dir / "fake_home"
     fake_home.mkdir()
-    cecli_dir = handle_core_files(fake_home / ".cecli")
-    cecli_dir.mkdir()
-    oauth_keys_file = cecli_dir / "oauth-keys.env"
+    crewsaidarr_dir = handle_core_files(fake_home / ".crewsaidarr")
+    crewsaidarr_dir.mkdir()
+    oauth_keys_file = crewsaidarr_dir / "oauth-keys.env"
     oauth_keys_file.write_text("OAUTH_VAR=oauth_val\nSHARED_VAR=oauth_shared\n")
     git_root_env = git_temp_dir / ".env"
     git_root_env.write_text("GIT_VAR=git_val\nSHARED_VAR=git_shared\n")
@@ -1390,7 +1390,7 @@ def test_load_dotenv_files_override(dummy_io, git_temp_dir, mocker):
 
 
 def test_mcp_servers_parsing(dummy_io, git_temp_dir, mocker):
-    mock_coder_create = mocker.patch("cecli.coders.Coder.create")
+    mock_coder_create = mocker.patch("crewsaidarr.coders.Coder.create")
     mock_coder_instance = MagicMock()
     mock_coder_instance.mcp_manager = False
     mock_coder_instance._autosave_future = mock_autosave_future()
@@ -1428,8 +1428,8 @@ def test_mcp_servers_parsing(dummy_io, git_temp_dir, mocker):
 
 
 def test_mcp_servers_file_multiple(dummy_io, git_temp_dir, mocker):
-    mocker.patch("cecli.mcp.server.McpServer.connect", new_callable=AsyncMock)
-    mock_coder_create = mocker.patch("cecli.coders.Coder.create")
+    mocker.patch("crewsaidarr.mcp.server.McpServer.connect", new_callable=AsyncMock)
+    mock_coder_create = mocker.patch("crewsaidarr.coders.Coder.create")
     mock_coder_instance = MagicMock()
     mock_coder_instance.mcp_manager = False
     mock_coder_instance._autosave_future = mock_autosave_future()

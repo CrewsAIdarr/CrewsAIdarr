@@ -3,8 +3,8 @@ import json
 import re
 from collections import Counter
 
-from cecli.helpers.diff.diff_helpers import unified_diff_compacted
-from cecli.helpers.hashpos.hashpos import (  # noqa
+from crewsaidarr.helpers.diff.diff_helpers import unified_diff_compacted
+from crewsaidarr.helpers.hashpos.hashpos import (  # noqa
     HASH_DELIMITER,
     UNIQUE_HASH_DELIMITER,
     HashPos,
@@ -1682,8 +1682,8 @@ def _apply_closure_safeguard(
     if not resolved_ops or not file_path:
         return resolved_ops, []
 
-    from cecli.helpers.grep_ast.parsers import filename_to_lang
-    from cecli.helpers.grep_ast.tsl import get_language, get_parser
+    from crewsaidarr.helpers.grep_ast.parsers import filename_to_lang
+    from crewsaidarr.helpers.grep_ast.tsl import get_language, get_parser
 
     lang = filename_to_lang(file_path)
     if not lang:

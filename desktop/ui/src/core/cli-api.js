@@ -6,7 +6,7 @@ export async function get_cli_state(bridge_id) {
   const query = bridge_id ? `?bridgeId=${encodeURIComponent(bridge_id)}` : '';
   const headers = { Accept: 'application/json' };
   const token = get_desktop_token();
-  if (token) headers['X-Cecli-Token'] = token;
+  if (token) headers['X-Crewsaidarr-Token'] = token;
   const response = await fetch(`/api/cli/state${query}`, { headers });
   if (!response.ok) throw await response_error(response, 'CLI state failed');
 
@@ -81,7 +81,7 @@ export function normalize_background(item) {
 async function post_cli(path, payload) {
   const token = get_desktop_token();
   const headers = { 'Content-Type': 'application/json' };
-  if (token) headers['X-Cecli-Token'] = token;
+  if (token) headers['X-Crewsaidarr-Token'] = token;
 
   let response;
 

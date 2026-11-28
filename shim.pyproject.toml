@@ -1,7 +1,7 @@
 
 [project]
 name = "aider-ce"
-description = "⚠️ DEPRECATED: This package has been renamed to 'cecli-dev'."
+description = "⚠️ DEPRECATED: This package has been renamed to 'crewsaidarr'."
 readme = "README.md"
 classifiers = [
     "Development Status :: 4 - Beta",
@@ -16,16 +16,16 @@ classifiers = [
     "Topic :: Software Development",
 ]
 requires-python = ">=3.10"
-dependencies = ["cecli-dev"]
+dependencies = ["crewsaidarr"]
 dynamic = ["version"]
 
 [project.urls]
-Homepage = "https://github.com/dwash96/cecli"
+Homepage = "https://github.com/CrewsAIdarr/CrewsAIdarr"
 
 [project.scripts]
-aider-ce = "cecli.main:main"
-"cecli" = "cecli.main:main"
-"ce.cli" = "cecli.main:main"
+aider-ce = "crewsaidarr.main:main"
+"crewsaidarr" = "crewsaidarr.main:main"
+"ce.cli" = "crewsaidarr.main:main"
 
 [tool.setuptools.dynamic]
 # No optional dependencies needed for shim package
@@ -42,9 +42,9 @@ requires = ["setuptools>=68", "setuptools_scm[toml]>=8"]
 build-backend = "setuptools.build_meta"
 
 [tool.setuptools_scm]
-write_to = "cecli/_version.py"
+write_to = "crewsaidarr/_version.py"
 local_scheme = "no-local-version"
 
 [tool.codespell]
-skip = "*.svg,Gemfile.lock,tests/fixtures/*,cecli/website/assets/*"
+skip = "*.svg,Gemfile.lock,tests/fixtures/*,crewsaidarr/website/assets/*"
 write-changes = true

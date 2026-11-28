@@ -1,9 +1,9 @@
 """Scheduler SQLite database: schema, slot leases and crash recovery.
 
 Global by design (cross-process arbiter) at
-``~/.cecli/scheduler/scheduler.v1/scheduler.db``. WAL journal, thread-local
+``~/.crewsaidarr/scheduler/scheduler.v1/scheduler.db``. WAL journal, thread-local
 connections, and ``BEGIN IMMEDIATE`` for every write — the same recipe as
-:mod:`cecli.helpers.memory.db`. The ``UNIQUE(name, slot, attempts)``
+:mod:`crewsaidarr.helpers.memory.db`. The ``UNIQUE(name, slot, attempts)``
 constraint on ``runs`` *is* the lock: whichever instance inserts the claim
 row first owns the slot; others may only steal it after the lease expires.
 
@@ -22,8 +22,8 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any, Dict, Iterator, List, Optional, Union
 
-from cecli.helpers.scheduler.cron import next_run as cron_next_run
-from cecli.helpers.scheduler.lock import JobLease
+from crewsaidarr.helpers.scheduler.cron import next_run as cron_next_run
+from crewsaidarr.helpers.scheduler.lock import JobLease
 
 logger = logging.getLogger(__name__)
 
@@ -77,7 +77,7 @@ CREATE TABLE IF NOT EXISTS task_log (
 def get_db_path() -> Path:
     """Return the global scheduler DB path (versioned directory)."""
 
-    return Path.home() / ".cecli" / "scheduler" / f"scheduler.v{SCHEMA_VERSION}" / "scheduler.db"
+    return Path.home() / ".crewsaidarr" / "scheduler" / f"scheduler.v{SCHEMA_VERSION}" / "scheduler.db"
 
 
 class SchedulerDB:
@@ -227,7 +227,7 @@ class SchedulerDB:
             )
 
     def _sync_definitions(self, workflows: Dict[str, Any], now: Optional[datetime] = None) -> None:
-        from cecli.helpers.scheduler.cron import parse_schedule
+        from crewsaidarr.helpers.scheduler.cron import parse_schedule
 
         conn = self._get_connection()
         now = now or datetime.now(timezone.utc)
@@ -614,7 +614,7 @@ class SchedulerDB:
         conn = getattr(self._local, "conn", None)
 
         if conn is None:
-            from cecli.helpers.secure_files import ensure_private_dir, tighten_file_mode
+            from crewsaidarr.helpers.secure_files import ensure_private_dir, tighten_file_mode
 
             # Scheduler state can hold job definitions and run output: keep
             # the directory 0700 and the database 0600 (C-M1).

@@ -3,7 +3,7 @@ title: Watch Mode
 #highlight_image: /assets/browser.jpg
 parent: Usage
 nav_order: 750
-description: cecli can watch your files and respond to AI comments you add in your favorite IDE or text editor.
+description: crewsaidarr can watch your files and respond to AI comments you add in your favorite IDE or text editor.
 ---
 
 # Watch Mode
@@ -11,9 +11,9 @@ description: cecli can watch your files and respond to AI comments you add in yo
 
 ## AI comments
 
-If you run cecli with `--watch-files`, it will watch all files in your repo and look for any AI coding instructions you add using your favorite IDE or text editor.
+If you run crewsaidarr with `--watch-files`, it will watch all files in your repo and look for any AI coding instructions you add using your favorite IDE or text editor.
 
-Specifically, cecli looks for one-liner comments (# ... or // ...) that either start or end with `AI`, `AI!` or `AI?` like these:
+Specifically, crewsaidarr looks for one-liner comments (# ... or // ...) that either start or end with `AI`, `AI!` or `AI?` like these:
 
 ```python
 # Make a snake game. AI!
@@ -26,10 +26,10 @@ Or in `//` comment languages...
 // Write a protein folding prediction engine. AI!
 ```
 
-Cecli will take note of all the comments that start or end with `AI`. Comments that include `AI!` with an exclamation point or `AI?` with a question mark are special. They trigger cecli to take action to collect *all* the AI comments and use them as your instructions.
+Crewsaidarr will take note of all the comments that start or end with `AI`. Comments that include `AI!` with an exclamation point or `AI?` with a question mark are special. They trigger crewsaidarr to take action to collect *all* the AI comments and use them as your instructions.
 
-- `AI!` triggers cecli to make changes to your code.
-- `AI?` triggers cecli to answer your question.
+- `AI!` triggers crewsaidarr to make changes to your code.
+- `AI?` triggers crewsaidarr to answer your question.
 
 
 ## Example
@@ -40,7 +40,7 @@ For example, if you included this AI comment in your code:
 function factorial(n) // Implement this. AI!
 ```
 
-Then cecli would update the file and implement the function:
+Then crewsaidarr would update the file and implement the function:
 
 ```js
 function factorial(n) {
@@ -54,7 +54,7 @@ function factorial(n) {
 
 ## Comment styles
 
-Cecli only watches for these types of **one-liner** comments:
+Crewsaidarr only watches for these types of **one-liner** comments:
 
 ```
 # Python and bash style
@@ -62,7 +62,7 @@ Cecli only watches for these types of **one-liner** comments:
 -- SQL style
 ```
 
-Cecli will look for those comment types in all files. You can use them into any code file you're editing, even if they aren't the correct comment syntax for that language.
+Crewsaidarr will look for those comment types in all files. You can use them into any code file you're editing, even if they aren't the correct comment syntax for that language.
 
 ## Multiple uses
 
@@ -85,7 +85,7 @@ app.get('/sqrt/:n', (req, res) => {
 
 ### Multiple comments
 
-You can add multiple `AI` comments without the `!`, before triggering cecli with a final `AI!`. Also keep in mind that you can spread the AI comments across multiple files, if you want to coordinate changes in multiple places. Just use `AI!` last, to trigger cecli.
+You can add multiple `AI` comments without the `!`, before triggering crewsaidarr with a final `AI!`. Also keep in mind that you can spread the AI comments across multiple files, if you want to coordinate changes in multiple places. Just use `AI!` last, to trigger crewsaidarr.
 
 ```python
 @app.route('/factorial/<int:n>')
@@ -106,7 +106,7 @@ def factorial(n):
 
 ### Long form instructions
 
-You can add a block of comments, with longer instructions. Just be sure to start or end one of the lines with `AI` or `AI!` to draw cecli's attention to the block.
+You can add a block of comments, with longer instructions. Just be sure to start or end one of the lines with `AI` or `AI!` to draw crewsaidarr's attention to the block.
 
 ```python
 # Make these changes: AI!
@@ -119,15 +119,15 @@ if __name__ == "__main__":
     app.run(debug=True)
 ```
 
-### Add a file to the cecli chat
+### Add a file to the crewsaidarr chat
 
-Rather than using `/add` to add a file inside the cecli chat, you can simply put an `#AI` comment in it and save the file. You can undo/remove the comment immediately if you like, the file will still be added to the cecli chat.
+Rather than using `/add` to add a file inside the crewsaidarr chat, you can simply put an `#AI` comment in it and save the file. You can undo/remove the comment immediately if you like, the file will still be added to the crewsaidarr chat.
 
-## Also use cecli chat in the terminal
+## Also use crewsaidarr chat in the terminal
 
-It can be really helpful to get a change started with AI comments. But sometimes you want to build on or refine those changes. You can of course continue to do that with AI comments, but it can sometimes be effective to switch over to the cecli terminal chat. The chat has the history of the AI comments you just made, so you can continue on naturally from there.
+It can be really helpful to get a change started with AI comments. But sometimes you want to build on or refine those changes. You can of course continue to do that with AI comments, but it can sometimes be effective to switch over to the crewsaidarr terminal chat. The chat has the history of the AI comments you just made, so you can continue on naturally from there.
 
-You can also use the normal cecli chat in your terminal to work with many of cecli's more advanced features:
+You can also use the normal crewsaidarr chat in your terminal to work with many of crewsaidarr's more advanced features:
 
 - Use `/undo` to revert changes you don't like. Although you may also be able to use your IDE's undo function to step back in the file history.
 - Use [chat modes](modes.html) to ask questions or get help.
@@ -156,7 +156,7 @@ Or...
 // add factorial() ai!
 ```
 
-Rather than a long, explicit comment like "Add error handling for NaN and less than zero," you can let cecli infer more about the request. This simpler comment may be sufficient:
+Rather than a long, explicit comment like "Add error handling for NaN and less than zero," you can let crewsaidarr infer more about the request. This simpler comment may be sufficient:
 
 ```javascript
 app.get('/sqrt/:n', (req, res) => {
@@ -188,11 +188,11 @@ def factorial(n):
     return jsonify(result=result)
 ```
 
-As you use cecli with your chosen LLM, you can develop a sense for how explicit you need to make your AI comments.
+As you use crewsaidarr with your chosen LLM, you can develop a sense for how explicit you need to make your AI comments.
 
 ## Behind the scenes
 
-Cecli sends your AI comments to the LLM with the [repo map](../repomap.html) and all the other code context you've added to the chat.
+Crewsaidarr sends your AI comments to the LLM with the [repo map](../repomap.html) and all the other code context you've added to the chat.
 
 It also pulls out and highlights the AI comments with specific context, showing the LLM exactly how they fit into the code base.
 

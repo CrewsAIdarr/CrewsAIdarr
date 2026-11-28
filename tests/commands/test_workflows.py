@@ -7,9 +7,9 @@ from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
 
-from cecli.commands import CommandRegistry, Commands
-from cecli.commands.workflows import WorkflowCommand
-from cecli.helpers.workflows.models import TaskConfig, WorkflowConfig
+from crewsaidarr.commands import CommandRegistry, Commands
+from crewsaidarr.commands.workflows import WorkflowCommand
+from crewsaidarr.helpers.workflows.models import TaskConfig, WorkflowConfig
 
 
 @pytest.fixture
@@ -67,7 +67,7 @@ def coder_output_calls(mock_io):
 @pytest.mark.asyncio
 async def test_list_without_workflows(mock_coder, mock_io):
     mock_coder.workflows = []
-    with patch("cecli.helpers.workflows.subagents.get_workflow_configs", return_value=[]):
+    with patch("crewsaidarr.helpers.workflows.subagents.get_workflow_configs", return_value=[]):
         await WorkflowCommand.execute(mock_io, mock_coder, "list")
     assert any("No workflows" in str(c) for c in coder_output_calls(mock_io))
 
@@ -79,16 +79,16 @@ async def test_list_without_workflows(mock_coder, mock_io):
 async def test_run_starts_background_task(mock_io):
     coder = _coder_with(_wf("demo"))
     with (
-        patch("cecli.commands.workflow_helpers.run.asyncio.create_task") as mock_create,
-        patch("cecli.helpers.workflows.runner.execute_workflow") as mock_exec,
+        patch("crewsaidarr.commands.workflow_helpers.run.asyncio.create_task") as mock_create,
+        patch("crewsaidarr.helpers.workflows.runner.execute_workflow") as mock_exec,
     ):
         # the create_task stub closes the (already-recorded) coroutine so the
         # AsyncMock's never-awaited warning doesn't fire
         mock_create.side_effect = lambda coro: (coro.close(), MagicMock())[1]
         await WorkflowCommand.execute(mock_io, coder, "run demo")
     with (
-        patch("cecli.commands.workflow_helpers.run.asyncio.create_task") as mock_create,
-        patch("cecli.helpers.workflows.runner.execute_workflow", new=MagicMock()) as mock_exec,
+        patch("crewsaidarr.commands.workflow_helpers.run.asyncio.create_task") as mock_create,
+        patch("crewsaidarr.helpers.workflows.runner.execute_workflow", new=MagicMock()) as mock_exec,
     ):
         await WorkflowCommand.execute(mock_io, coder, "run demo")
 
@@ -101,8 +101,8 @@ async def test_run_starts_background_task(mock_io):
 async def test_run_reports_completion_and_releases_task_ref(mock_io):
     """Reviewer MUST-FIX 2: the background run must survive (strong ref) and
     announce its summary in the conversation when done."""
-    from cecli.commands.workflow_helpers import run as run_module
-    from cecli.helpers.workflows.models import RunResult
+    from crewsaidarr.commands.workflow_helpers import run as run_module
+    from crewsaidarr.helpers.workflows.models import RunResult
 
     run_module._bg_runs.clear()
     coder = _coder_with(_wf("demo"))
@@ -111,7 +111,7 @@ async def test_run_reports_completion_and_releases_task_ref(mock_io):
     async def fake_exec(coder_, wf_, *, source="manual", run_id=None):
         return finished
 
-    with patch("cecli.helpers.workflows.runner.execute_workflow", new=fake_exec):
+    with patch("crewsaidarr.helpers.workflows.runner.execute_workflow", new=fake_exec):
         await WorkflowCommand.execute(mock_io, coder, "run demo")
 
         for _ in range(10):  # let the task and its done-callback run
@@ -126,8 +126,8 @@ async def test_run_reports_completion_and_releases_task_ref(mock_io):
 
 @pytest.mark.asyncio
 async def test_run_reports_error_status_via_tool_error(mock_io):
-    from cecli.commands.workflow_helpers import run as run_module
-    from cecli.helpers.workflows.models import RunResult
+    from crewsaidarr.commands.workflow_helpers import run as run_module
+    from crewsaidarr.helpers.workflows.models import RunResult
 
     run_module._bg_runs.clear()
     coder = _coder_with(_wf("demo"))
@@ -136,7 +136,7 @@ async def test_run_reports_error_status_via_tool_error(mock_io):
     async def fake_exec(coder_, wf_, *, source="manual", run_id=None):
         return bad
 
-    with patch("cecli.helpers.workflows.runner.execute_workflow", new=fake_exec):
+    with patch("crewsaidarr.helpers.workflows.runner.execute_workflow", new=fake_exec):
         await WorkflowCommand.execute(mock_io, coder, "run demo")
         for _ in range(10):
             await asyncio.sleep(0)
@@ -240,8 +240,8 @@ async def test_last_reads_scheduler_row_then_log(mock_io):
         {"event": "finish", "status": "error", "source": "manual", "summary": ""},
     ]
     with (
-        patch("cecli.helpers.workflows.logs.latest_log_path", return_value="/tmp/x.jsonl"),
-        patch("cecli.helpers.workflows.logs.read_log_lines", return_value=lines),
+        patch("crewsaidarr.helpers.workflows.logs.latest_log_path", return_value="/tmp/x.jsonl"),
+        patch("crewsaidarr.helpers.workflows.logs.read_log_lines", return_value=lines),
     ):
         await WorkflowCommand.execute(mock_io, coder2, "last demo")
     out = "\n".join(call.args[0] for call in coder_output_calls(mock_io))
@@ -252,14 +252,14 @@ async def test_last_reads_scheduler_row_then_log(mock_io):
 @pytest.mark.asyncio
 async def test_last_unknown_is_reported(mock_io):
     coder = _coder_with(_wf("demo"))
-    with patch("cecli.helpers.workflows.logs.latest_log_path", return_value=None):
+    with patch("crewsaidarr.helpers.workflows.logs.latest_log_path", return_value=None):
         await WorkflowCommand.execute(mock_io, coder, "last ghost")
     assert any("No recorded runs" in str(c) for c in coder_output_calls(mock_io))
 
 
 @pytest.mark.asyncio
 async def test_enable_disable_flip_and_sync(mock_io):
-    from cecli.helpers.workflows import subagents as wf_subagents
+    from crewsaidarr.helpers.workflows import subagents as wf_subagents
 
     wf = _wf("demo")
     coder = _coder_with(wf)
@@ -284,32 +284,32 @@ async def test_enable_disable_flip_and_sync(mock_io):
 
 @pytest.mark.asyncio
 async def test_reload_reregisters_and_keeps_cached_names(mock_io):
-    import cecli.helpers.workflows.config as wf_config
+    import crewsaidarr.helpers.workflows.config as wf_config
 
     from_file = _wf("from-file")
     cached = _wf("inline-only")
     coder = _coder_with(cached)
 
     real_config = wf_config
-    stub = types.ModuleType("cecli.helpers.workflows.config")
+    stub = types.ModuleType("crewsaidarr.helpers.workflows.config")
     stub.load_workflows = MagicMock(return_value=[from_file])
-    sys.modules["cecli.helpers.workflows.config"] = stub
+    sys.modules["crewsaidarr.helpers.workflows.config"] = stub
     try:
         with (
-            patch("cecli.helpers.workflows.subagents.get_workflow_configs", return_value=[cached]),
+            patch("crewsaidarr.helpers.workflows.subagents.get_workflow_configs", return_value=[cached]),
             patch(
-                "cecli.helpers.workflows.subagents.unregister_workflow_subagents",
+                "crewsaidarr.helpers.workflows.subagents.unregister_workflow_subagents",
                 return_value=["wf:inline-only"],
             ),
             patch(
-                "cecli.helpers.workflows.subagents.register_workflow_subagents",
+                "crewsaidarr.helpers.workflows.subagents.register_workflow_subagents",
                 return_value=["wf:from-file"],
             ) as reg,
         ):
             await WorkflowCommand.execute(mock_io, coder, "reload")
     finally:
         if real_config is not None:
-            sys.modules["cecli.helpers.workflows.config"] = real_config
+            sys.modules["crewsaidarr.helpers.workflows.config"] = real_config
 
     registered = reg.call_args.args[0]
     assert {w.name for w in registered} == {"from-file", "inline-only"}
@@ -318,19 +318,19 @@ async def test_reload_reregisters_and_keeps_cached_names(mock_io):
 
 @pytest.mark.asyncio
 async def test_reload_error_path(mock_io, mock_coder):
-    stub = types.ModuleType("cecli.helpers.workflows.config")
+    stub = types.ModuleType("crewsaidarr.helpers.workflows.config")
 
     def boom(**kwargs):
         raise RuntimeError("bad yaml")
 
     stub.load_workflows = boom
-    real_config = sys.modules.get("cecli.helpers.workflows.config")
-    sys.modules["cecli.helpers.workflows.config"] = stub
+    real_config = sys.modules.get("crewsaidarr.helpers.workflows.config")
+    sys.modules["crewsaidarr.helpers.workflows.config"] = stub
     try:
         await WorkflowCommand.execute(mock_io, mock_coder, "reload")
     finally:
         if real_config is not None:
-            sys.modules["cecli.helpers.workflows.config"] = real_config
+            sys.modules["crewsaidarr.helpers.workflows.config"] = real_config
 
     assert "bad yaml" in mock_io.tool_error.call_args.args[0]
 

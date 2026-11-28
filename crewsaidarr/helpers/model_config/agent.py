@@ -1,6 +1,6 @@
 """Derive the ``agent`` override block for a model.
 
-The agent block holds ModelSettings overrides. :mod:`cecli.models` applies each
+The agent block holds ModelSettings overrides. :mod:`crewsaidarr.models` applies each
 of these directly (``setattr``) the same way the ``agent`` section of a
 ``model-overrides`` entry is applied.
 """

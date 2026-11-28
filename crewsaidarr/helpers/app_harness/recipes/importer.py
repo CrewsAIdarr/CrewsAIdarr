@@ -21,12 +21,12 @@ LOGGER = logging.getLogger(__name__)
 
 RECIPE_SUFFIXES = (".json", ".yaml", ".yml")
 DEFAULT_RECIPE_DIRS = (
-    Path.home() / ".cecli" / "app-recipes",
+    Path.home() / ".crewsaidarr" / "app-recipes",
     Path.home() / ".agents" / "app-recipes",
 )
 PROJECT_RECIPE_DIRS = (
-    Path("cecli") / "app-recipes",
-    Path(".cecli") / "app-recipes",
+    Path("crewsaidarr") / "app-recipes",
+    Path(".crewsaidarr") / "app-recipes",
     Path(".agents") / "app-recipes",
 )
 
@@ -34,12 +34,12 @@ PROJECT_RECIPE_DIRS = (
 def recipe_dirs() -> list[Path]:
     """Return the directories searched for external recipes.
 
-    ``CECLI_APP_RECIPES_DIRS`` overrides the search path; it is an
+    ``CREWSAIDARR_APP_RECIPES_DIRS`` overrides the search path; it is an
     ``os.pathsep``-separated list, and an empty value disables external
     recipes entirely.
     """
 
-    override = os.environ.get("CECLI_APP_RECIPES_DIRS")
+    override = os.environ.get("CREWSAIDARR_APP_RECIPES_DIRS")
 
     if override is not None:
         return [Path(part).expanduser() for part in override.split(os.pathsep) if part.strip()]

@@ -6,9 +6,9 @@ import sys
 from difflib import SequenceMatcher
 from pathlib import Path
 
-from cecli import utils
-from cecli.coders.base_coder import Coder
-from cecli.helpers.hashline import (
+from crewsaidarr import utils
+from crewsaidarr.coders.base_coder import Coder
+from crewsaidarr.helpers.hashline import (
     ContentHashError,
     apply_hashline_operations,
     strip_hashline,

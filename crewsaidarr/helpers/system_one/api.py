@@ -3,7 +3,7 @@
 Mirrors the shape of the ``von`` SDK so a decision reads like a single call
 rather than a hand-built question map::
 
-    from cecli.helpers import system_one
+    from crewsaidarr.helpers import system_one
 
     r = await system_one.decide(
         state="Payment gateway timeouts on charge authorizations.",
@@ -21,8 +21,8 @@ from __future__ import annotations
 
 from typing import Any, Dict, Iterable, List, Mapping, Optional, Union
 
-from cecli.helpers.system_one.client import SystemOneClient
-from cecli.helpers.system_one.types import (
+from crewsaidarr.helpers.system_one.client import SystemOneClient
+from crewsaidarr.helpers.system_one.types import (
     ChoiceAnswer,
     NoulAnswer,
     ScoreAnswer,

@@ -1,6 +1,6 @@
-"""Translate cecli's console-oriented output into ACP v1 ``session/update`` payloads.
+"""Translate crewsaidarr's console-oriented output into ACP v1 ``session/update`` payloads.
 
-cecli reports progress as a stream of text: model tokens (with reasoning wrapped
+crewsaidarr reports progress as a stream of text: model tokens (with reasoning wrapped
 in REASONING_START/REASONING_END markers), ``tool_output`` lines, and tool call
 panels printed as header/body/footer. ``UpdateEmitter`` keeps just enough state
 to turn that stream into the structured updates an ACP client renders:
@@ -16,18 +16,18 @@ import re
 from dataclasses import dataclass, field
 from typing import Any, Callable
 
-from cecli.helpers.responses import unprefix_tool_name
-from cecli.reasoning_tags import REASONING_END, REASONING_START
+from crewsaidarr.helpers.responses import unprefix_tool_name
+from crewsaidarr.reasoning_tags import REASONING_END, REASONING_START
 
 # Longest tool output (in characters) mirrored into a tool call card
 MAX_TOOL_TEXT = 20_000
 
-# Wraps cecli's own console lines; longer than a typical ``` so code in them survives
+# Wraps crewsaidarr's own console lines; longer than a typical ``` so code in them survives
 CONSOLE_FENCE = "````"
 
 _ANSI_RE = re.compile(r"\x1b\[[0-9;?]*[ -/]*[@-~]")
 
-# Normalized cecli tool name -> ACP ToolKind
+# Normalized crewsaidarr tool name -> ACP ToolKind
 _TOOL_KINDS = {
     "readfile": "read",
     "gitstatus": "read",
@@ -44,7 +44,7 @@ _TOOL_KINDS = {
     "undochange": "edit",
     "replacefacts": "edit",
     # Not "execute": Zed treats execute calls as live terminals and hides its
-    # progress spinner while one runs, but cecli runs commands itself
+    # progress spinner while one runs, but crewsaidarr runs commands itself
     "shell": "other",
 }
 
@@ -146,7 +146,7 @@ class _Tool:
 
 
 class UpdateEmitter:
-    """Stateful translator from cecli output to ``session/update`` payloads.
+    """Stateful translator from crewsaidarr output to ``session/update`` payloads.
 
     ``send`` receives each update dict (the value of the notification's
     ``update`` field). State is per turn; call ``finish_turn`` when it ends.
@@ -173,7 +173,7 @@ class UpdateEmitter:
 
         Every other method here builds a payload and calls through this method,
         so new event kinds stay out of this translator: callers build the dict
-        once (see ``cecli.helpers.server.acp.events``) and every front end
+        once (see ``crewsaidarr.helpers.server.acp.events``) and every front end
         shares it.
         """
         if isinstance(event, dict) and event.get("sessionUpdate"):
@@ -206,7 +206,7 @@ class UpdateEmitter:
             self._thinking = False
 
     def block(self, text: str) -> None:
-        """A line of cecli's own output (tool_output, warnings, errors).
+        """A line of crewsaidarr's own output (tool_output, warnings, errors).
 
         Consecutive lines stream into one monospace block, so tables and
         aligned output survive markdown rendering.
@@ -293,7 +293,7 @@ class UpdateEmitter:
 
         self._close_console()
         self._synthetic_count += 1
-        tool_id = f"cecli-confirm-{self._synthetic_count}"
+        tool_id = f"crewsaidarr-confirm-{self._synthetic_count}"
         lowered = question.lower()
         if "command" in lowered or lowered.startswith("run"):
             kind = "execute"

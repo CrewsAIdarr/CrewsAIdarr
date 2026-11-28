@@ -1,7 +1,7 @@
 import difflib
 import sys
 
-from cecli.decoding import safe_open
+from crewsaidarr.decoding import safe_open
 
 from .dump import dump  # noqa: F401
 

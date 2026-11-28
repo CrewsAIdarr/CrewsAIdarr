@@ -1,8 +1,8 @@
 from typing import List
 
-from cecli.commands.utils.base_command import BaseCommand
-from cecli.commands.utils.helpers import format_command_result
-from cecli.helpers.conversation import ConversationService, MessageTag
+from crewsaidarr.commands.utils.base_command import BaseCommand
+from crewsaidarr.commands.utils.helpers import format_command_result
+from crewsaidarr.helpers.conversation import ConversationService, MessageTag
 
 
 class MapRefreshCommand(BaseCommand):
@@ -84,7 +84,7 @@ class MapRefreshCommand(BaseCommand):
             "  /map-refresh <tokens>  # Reinitialize repo_map with specified max_tokens value\n"
         )
         help_text += "\nThis command forces a refresh of the repository map, which can be useful\n"
-        help_text += "if files have been added, removed, or modified outside of cecli.\n"
+        help_text += "if files have been added, removed, or modified outside of crewsaidarr.\n"
         help_text += "\nIf a numeric argument is provided, the RepoMap will be reinitialized\n"
         help_text += "with that value as the max_tokens parameter. If any non-numeric argument\n"
         help_text += "is provided, the repo_map will be cleared but not reinitialized.\n"

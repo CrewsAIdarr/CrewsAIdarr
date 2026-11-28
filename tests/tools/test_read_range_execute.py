@@ -113,18 +113,18 @@ class TestReadFileExecute:
         mock_cs.get_files.return_value = mock_file_context
         mock_cs.get_chunks.return_value = mock_chunks
         mock_cs.get_manager.return_value = mock_manager
-        cs_patch = patch("cecli.helpers.conversation.ConversationService", mock_cs)
+        cs_patch = patch("crewsaidarr.helpers.conversation.ConversationService", mock_cs)
         cs_patch.start()
         self.patches.append(cs_patch)
 
         # Patch strip_hashline to be identity
-        sh_patch = patch("cecli.tools.read_file.strip_hashline", side_effect=lambda x: x)
+        sh_patch = patch("crewsaidarr.tools.read_file.strip_hashline", side_effect=lambda x: x)
         sh_patch.start()
         self.patches.append(sh_patch)
 
         # Patch hashline_formatted to return (text, json)
         hl_patch = patch(
-            "cecli.tools.read_file.hashline_formatted",
+            "crewsaidarr.tools.read_file.hashline_formatted",
             side_effect=lambda text, file_name, total_lines=0, start_line=1: (text, "{}"),
         )
         hl_patch.start()
@@ -132,7 +132,7 @@ class TestReadFileExecute:
 
         # Patch resolve_paths
         rp_patch = patch(
-            "cecli.tools.read_file.resolve_paths",
+            "crewsaidarr.tools.read_file.resolve_paths",
             return_value=(self.test_file, _safe_relpath(self.test_file)),
         )
         rp_patch.start()
@@ -140,14 +140,14 @@ class TestReadFileExecute:
 
         # Patch is_provided
         ip_patch = patch(
-            "cecli.tools.read_file.is_provided",
+            "crewsaidarr.tools.read_file.is_provided",
             side_effect=lambda v, **kw: v is not None and v != "",
         )
         ip_patch.start()
         self.patches.append(ip_patch)
 
         # Reset class-level state on Tool
-        from cecli.tools.read_file import Tool
+        from crewsaidarr.tools.read_file import Tool
 
         self.Tool = Tool
         Tool._last_invocation = {}
@@ -174,13 +174,13 @@ class TestReadFileExecute:
     def test_read_preserves_trailing_blank_lines(
         self, mock_coder, mock_file_context, mock_chunks, mock_manager, content, range_end
     ):
-        from cecli.helpers.hashline import hashline_formatted, strip_hashline
+        from crewsaidarr.helpers.hashline import hashline_formatted, strip_hashline
 
         self._setup(mock_coder, mock_file_context, mock_chunks, mock_manager, content)
         try:
             # Exercise the real formatter: its output has no final line terminator.
             with (
-                patch("cecli.tools.read_file.hashline_formatted", side_effect=hashline_formatted),
+                patch("crewsaidarr.tools.read_file.hashline_formatted", side_effect=hashline_formatted),
                 patch.object(
                     self.Tool, "format_model_response", wraps=self.Tool.format_model_response
                 ) as format_response,
@@ -465,12 +465,12 @@ class TestReadFileExecute:
         mock_coder.abs_root_path.return_value = abs_path
 
         rp_patch = patch(
-            "cecli.tools.read_file.resolve_paths", return_value=(abs_path, "nonexistent/path.py")
+            "crewsaidarr.tools.read_file.resolve_paths", return_value=(abs_path, "nonexistent/path.py")
         )
         rp_patch.start()
         self.patches.append(rp_patch)
 
-        from cecli.tools.read_file import Tool
+        from crewsaidarr.tools.read_file import Tool
 
         show = [{"file_path": "nonexistent/path.py", "range_start": "@L1", "range_end": "@L10"}]
         result = Tool.execute(mock_coder, show)
@@ -478,7 +478,7 @@ class TestReadFileExecute:
 
     def test_missing_parameters(self, mock_coder, mock_file_context, mock_chunks, mock_manager):
         """Test with missing range_start and range_end (empty strings)."""
-        from cecli.tools.read_file import Tool
+        from crewsaidarr.tools.read_file import Tool
 
         show = [{"file_path": "some_file.py", "range_start": "", "range_end": ""}]
         result = Tool.execute(mock_coder, show)
@@ -498,20 +498,20 @@ class TestReadFileExecute:
                 return (test_file1, "file1.py")
             return (test_file2, "file2.py")
 
-        rp_patch = patch("cecli.tools.read_file.resolve_paths", side_effect=resolve_side_effect)
+        rp_patch = patch("crewsaidarr.tools.read_file.resolve_paths", side_effect=resolve_side_effect)
         rp_patch.start()
 
-        sh_patch = patch("cecli.tools.read_file.strip_hashline", side_effect=lambda x: x)
+        sh_patch = patch("crewsaidarr.tools.read_file.strip_hashline", side_effect=lambda x: x)
         sh_patch.start()
 
         hl_patch = patch(
-            "cecli.tools.read_file.hashline_formatted",
+            "crewsaidarr.tools.read_file.hashline_formatted",
             side_effect=lambda text, file_name, total_lines=0, start_line=1: (text, "{}"),
         )
         hl_patch.start()
 
         ip_patch = patch(
-            "cecli.tools.read_file.is_provided",
+            "crewsaidarr.tools.read_file.is_provided",
             side_effect=lambda v, **kw: v is not None and v != "",
         )
         ip_patch.start()
@@ -520,14 +520,14 @@ class TestReadFileExecute:
         mock_cs.get_files.return_value = mock_file_context
         mock_cs.get_chunks.return_value = mock_chunks
         mock_cs.get_manager.return_value = mock_manager
-        cs_patch = patch("cecli.helpers.conversation.ConversationService", mock_cs)
+        cs_patch = patch("crewsaidarr.helpers.conversation.ConversationService", mock_cs)
         cs_patch.start()
 
         content_map = {test_file1: content1, test_file2: content2}
         mock_coder.io.read_text.side_effect = lambda path: content_map.get(path, "")
 
         try:
-            from cecli.tools.read_file import Tool
+            from crewsaidarr.tools.read_file import Tool
 
             Tool._last_invocation = {}
             Tool._last_read_turn = {}
@@ -620,7 +620,7 @@ if __name__ == "__main__":
 
 def test_format_model_response_current_folds_boundary_lines_into_outline():
     """The already-in-context placeholder keeps its metadata shape and shows where the range lives."""
-    from cecli.tools.read_file import Tool
+    from crewsaidarr.tools.read_file import Tool
 
     coder = MagicMock()
     hashed = ["——alpha = 1", "—Ab12—beta = 2", "——" + "x" * 300]

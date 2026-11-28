@@ -5,9 +5,9 @@ from unittest.mock import patch
 from textual.app import App, ComposeResult
 from textual.widgets import RichLog, Static, Tab, Tabs
 
-from cecli.commands.open import OpenCommand
-from cecli.helpers.background_commands import BackgroundCommandManager
-from cecli.tui.widgets.background_commands_panel import BackgroundCommandsPanel
+from crewsaidarr.commands.open import OpenCommand
+from crewsaidarr.helpers.background_commands import BackgroundCommandManager
+from crewsaidarr.tui.widgets.background_commands_panel import BackgroundCommandsPanel
 
 COMMANDS = {
     "bg_0_1111": {
@@ -172,7 +172,7 @@ def test_background_commands_panel_empty_state():
 
 
 def test_open_command_registration_and_completions():
-    from cecli.commands.utils.registry import CommandRegistry
+    from crewsaidarr.commands.utils.registry import CommandRegistry
 
     assert CommandRegistry.get_command("open") is OpenCommand
     assert OpenCommand.SUBCOMMANDS == ("commands", "plans", "asides")
@@ -203,7 +203,7 @@ def test_open_command_routes_to_tui():
 
 
 def test_tui_panel_open_and_close_wiring():
-    from cecli.tui.app import TUI
+    from crewsaidarr.tui.app import TUI
 
     assert TUI.PANELS["commands"] == "#background-commands-panel"
 
@@ -239,7 +239,7 @@ def test_tui_panel_open_and_close_wiring():
 def test_tab_underline_patch_removes_track():
     from textual.widgets._tabs import Underline
 
-    from cecli.tui.app import TUI  # noqa: F401  (applies the underline render patch)
+    from crewsaidarr.tui.app import TUI  # noqa: F401  (applies the underline render patch)
 
     assert Underline.render.__name__ == "render_without_track"
 
@@ -274,7 +274,7 @@ def test_tab_underline_patch_removes_track():
 
 
 def test_tui_panel_cycle_binding_and_action():
-    from cecli.tui.app import TUI
+    from crewsaidarr.tui.app import TUI
 
     tui = object.__new__(TUI)
     tui.args = SimpleNamespace(tui_config=None)

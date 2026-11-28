@@ -1,7 +1,7 @@
 """Subcommand helper for ``/queue remove``."""
 
-from cecli.commands.utils.helpers import format_command_result
-from cecli.helpers import command_queue
+from crewsaidarr.commands.utils.helpers import format_command_result
+from crewsaidarr.helpers import command_queue
 
 
 def cmd_remove(io, coder, args):

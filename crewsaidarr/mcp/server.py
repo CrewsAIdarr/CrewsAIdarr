@@ -10,14 +10,14 @@ from enum import Enum, auto
 from urllib.parse import urlparse
 
 # Imported at module level (not lazily): the MCP SDK is a hard dependency
-# (mcp>=1.24.0), and tests patch cecli.mcp.server.ClientSession and
-# cecli.mcp.server.streamable_http_client — mock.patch requires the
+# (mcp>=1.24.0), and tests patch crewsaidarr.mcp.server.ClientSession and
+# crewsaidarr.mcp.server.streamable_http_client — mock.patch requires the
 # attributes to exist. Lazy-only imports broke 30 tests.
 from mcp import ClientSession
 from mcp.client.streamable_http import streamable_http_client
 
-from cecli.decoding import safe_open
-from cecli.http import httpx
+from crewsaidarr.decoding import safe_open
+from crewsaidarr.http import httpx
 
 MIN_KEEPALIVE_INTERVAL = 5
 MAX_KEEPALIVE_INTERVAL = 300
@@ -30,7 +30,7 @@ DEFAULT_MCP_REQUEST_TIMEOUT = 120
 #: Env vars a stdio MCP server may inherit from the parent process (B-M2).
 #: Everything else — in particular every LLM API key — is withheld. The
 #: server's own config ``env`` is always honoured on top (explicit user
-#: config), as are extra names in ``CECLI_MCP_ENV_ALLOWLIST``.
+#: config), as are extra names in ``CREWSAIDARR_MCP_ENV_ALLOWLIST``.
 MCP_STDIO_ENV_ALLOWLIST = frozenset(
     {
         "PATH",
@@ -100,12 +100,12 @@ def stdio_server_env(config_env=None):
     Only allowlisted, non-secret variables are inherited from the parent
     process; the server config's own ``env`` mapping is applied on top
     verbatim (it is explicit user config), as are any extra names listed
-    in ``CECLI_MCP_ENV_ALLOWLIST``. API keys and other secrets in the
+    in ``CREWSAIDARR_MCP_ENV_ALLOWLIST``. API keys and other secrets in the
     parent env never reach the child.
     """
     extra = {
         name.strip()
-        for name in os.environ.get("CECLI_MCP_ENV_ALLOWLIST", "").split(",")
+        for name in os.environ.get("CREWSAIDARR_MCP_ENV_ALLOWLIST", "").split(",")
         if name.strip()
     }
     env = {}
@@ -210,7 +210,7 @@ class ConnectionState(Enum):
 
 class McpServer:
     """
-    A client for MCP servers that provides tools to cecli coders. An McpServer class
+    A client for MCP servers that provides tools to crewsaidarr coders. An McpServer class
     is initialized per configured MCP Server
 
     Uses the mcp library to create and initialize ClientSession objects.
@@ -375,7 +375,7 @@ class McpServer:
         Returns:
             bool: True if the error indicates a 404 session expiry
         """
-        from cecli.http import httpx
+        from crewsaidarr.http import httpx
 
         if isinstance(exc, httpx.HTTPStatusError) and exc.response.status_code == 404:
             return True
@@ -408,7 +408,7 @@ class McpServer:
         # config's own env mapping (explicit user config).
         # (A-H10's _mcp_stdio_env helper is kept and unit-tested; this call
         # site uses B's stdio_server_env, which additionally honours
-        # CECLI_MCP_ENV_ALLOWLIST and prefix allowlisting.)
+        # CREWSAIDARR_MCP_ENV_ALLOWLIST and prefix allowlisting.)
         env = stdio_server_env(self.config.get("env"))
 
         server_params = StdioServerParameters(
@@ -417,8 +417,8 @@ class McpServer:
             env=env,
         )
 
-        os.makedirs(".cecli/logs/", exist_ok=True)
-        with safe_open(".cecli/logs/mcp-errors.log", "w") as err_file:
+        os.makedirs(".crewsaidarr/logs/", exist_ok=True)
+        with safe_open(".crewsaidarr/logs/mcp-errors.log", "w") as err_file:
             stdio_transport = await self.exit_stack.enter_async_context(
                 stdio_client(server_params, errlog=err_file)
             )
@@ -621,7 +621,7 @@ class HttpBasedMcpServer(McpServer):
                 pass
 
         client_metadata = OAuthClientMetadata(
-            client_name="Cecli",
+            client_name="Crewsaidarr",
             redirect_uris=[redirect_uri],
             grant_types=["authorization_code", "refresh_token"],
         )
@@ -874,7 +874,7 @@ def _get_http_client_module():
 
     mcp SDK 2.x migrated from httpx to httpx2; earlier versions use httpx.
 
-    Note: ``cecli.http.httpx`` aliases ``httpx2`` when mcp SDK 2.x is
+    Note: ``crewsaidarr.http.httpx`` aliases ``httpx2`` when mcp SDK 2.x is
     installed, so import the real module here instead of relying on the
     module-level ``httpx`` name (which may be the httpx2 alias).
     """

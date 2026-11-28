@@ -4,7 +4,7 @@ A workspace lists projects that are either:
 
 - **local** — an existing git root referenced by an absolute ``path:``; tracked
   paths are prefixed ``{project}/{file}``.
-- **clone** — a remote ``repo:`` URL cloned under ``~/.cecli/workspaces/``;
+- **clone** — a remote ``repo:`` URL cloned under ``~/.crewsaidarr/workspaces/``;
   tracked paths are prefixed ``{project}/main/{file}``.
 """
 
@@ -17,12 +17,12 @@ from typing import Any, Callable
 
 import yaml
 
-WORKSPACE_FILENAMES = (".cecli.workspaces.yml", ".cecli.workspaces.yaml")
-METADATA_NAME = ".cecli/.workspace-meta.json"
+WORKSPACE_FILENAMES = (".crewsaidarr.workspaces.yml", ".crewsaidarr.workspaces.yaml")
+METADATA_NAME = ".crewsaidarr/.workspace-meta.json"
 
 
 def find_workspace_config_file(start: Path) -> Path | None:
-    """Return the nearest ``.cecli.workspaces.yml`` walking up from *start*."""
+    """Return the nearest ``.crewsaidarr.workspaces.yml`` walking up from *start*."""
     current = Path(start).resolve()
     if current.is_file():
         current = current.parent
@@ -216,7 +216,7 @@ def project_head_shas(
 
 
 def write_workspace_metadata(workspace_root: Path, config: dict[str, Any]) -> None:
-    meta_dir = workspace_root / ".cecli"
+    meta_dir = workspace_root / ".crewsaidarr"
     meta_dir.mkdir(parents=True, exist_ok=True)
     (meta_dir / ".workspace-meta.json").write_text(
         json.dumps(config, indent=2),
@@ -226,7 +226,7 @@ def write_workspace_metadata(workspace_root: Path, config: dict[str, Any]) -> No
 
 def read_workspace_metadata(workspace_root: Path) -> dict[str, Any] | None:
     modern = workspace_root / METADATA_NAME
-    legacy = workspace_root / ".cecli-workspace.json"
+    legacy = workspace_root / ".crewsaidarr-workspace.json"
     path = modern if modern.is_file() else legacy if legacy.is_file() else None
     if not path:
         return None

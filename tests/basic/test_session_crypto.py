@@ -1,4 +1,4 @@
-"""Unit tests for cecli.session_crypto."""
+"""Unit tests for crewsaidarr.session_crypto."""
 
 import base64
 import json
@@ -6,7 +6,7 @@ import os
 
 import pytest
 
-from cecli.helpers import crypto as session_crypto
+from crewsaidarr.helpers import crypto as session_crypto
 
 
 def test_roundtrip_encrypted(session_key32):
@@ -56,7 +56,7 @@ def test_resolve_key_rejects_bad_env(monkeypatch):
 
 
 def test_magic_prefix_constant():
-    assert session_crypto.MAGIC.startswith(b"CECLI_ENCRYPTED_SESSION")
+    assert session_crypto.MAGIC.startswith(b"CREWSAIDARR_ENCRYPTED_SESSION")
 
 
 def test_corrupt_ciphertext_raises(session_key32):

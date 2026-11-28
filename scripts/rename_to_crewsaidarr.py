@@ -8,7 +8,7 @@
 
 # flake8: noqa
 """
-Script to rename project from aider-ce to cecli.
+Script to rename project from aider-ce to crewsaidarr.
 
 This script handles:
 1. Python import statements (import aider, from aider import, etc.)
@@ -17,7 +17,7 @@ This script handles:
 4. Path assignments using .aider paths to use handle_core_files()
 
 Usage:
-    python rename_to_cecli.py [--dry-run] [--backup]
+    python rename_to_crewsaidarr.py [--dry-run] [--backup]
 
 Options:
     --dry-run: Show what would be changed without making changes
@@ -36,7 +36,7 @@ from pathlib import Path
 
 
 def parse_args():
-    parser = argparse.ArgumentParser(description="Rename aider-ce to cecli")
+    parser = argparse.ArgumentParser(description="Rename aider-ce to crewsaidarr")
     parser.add_argument(
         "--dry-run", action="store_true", help="Show what would be changed without making changes"
     )
@@ -68,7 +68,7 @@ def should_skip_file(filepath):
         "file_searcher.py",
         "pyproject.toml",
         "CHANGELOG.md",
-        "rename_to_cecli.py",  # Skip this script itself
+        "rename_to_crewsaidarr.py",  # Skip this script itself
     ]
 
     file_str = str(filepath)
@@ -101,22 +101,22 @@ def update_python_file(filepath, dry_run=False, backup=False):
     # 1. Update import statements
     # Pattern: import aider
     new_content = re.sub(
-        r"^(\s*)import aider(\s*(?:#.*)?)$", r"\1import cecli\2", content, flags=re.MULTILINE
+        r"^(\s*)import aider(\s*(?:#.*)?)$", r"\1import crewsaidarr\2", content, flags=re.MULTILINE
     )
 
     # Pattern: from aider import ...
     new_content = re.sub(
-        r"^(\s*)from aider import (.*)$", r"\1from cecli import \2", new_content, flags=re.MULTILINE
+        r"^(\s*)from aider import (.*)$", r"\1from crewsaidarr import \2", new_content, flags=re.MULTILINE
     )
 
     # Pattern: import aider.submodule
     new_content = re.sub(
-        r"^(\s*)import aider\.(.*)$", r"\1import cecli.\2", new_content, flags=re.MULTILINE
+        r"^(\s*)import aider\.(.*)$", r"\1import crewsaidarr.\2", new_content, flags=re.MULTILINE
     )
 
     # Pattern: from aider.submodule import ...
     new_content = re.sub(
-        r"^(\s*)from aider\.(.*)$", r"\1from cecli.\2", new_content, flags=re.MULTILINE
+        r"^(\s*)from aider\.(.*)$", r"\1from crewsaidarr.\2", new_content, flags=re.MULTILINE
     )
 
     # 2. Update aider.xxx references (but be careful with strings/comments)
@@ -139,7 +139,7 @@ def update_python_file(filepath, dry_run=False, backup=False):
         ):
             return match.group(0)
 
-        return match.group(0).replace("aider.", "cecli.")
+        return match.group(0).replace("aider.", "crewsaidarr.")
 
     # Apply the replacement
     new_content = re.sub(r"\baider\.(\w+)", replace_aider_dot, new_content)
@@ -151,64 +151,64 @@ def update_python_file(filepath, dry_run=False, backup=False):
         full_match = match.group(0)
         # Check if it's 'aider' or "aider" exactly
         if full_match in ["'aider'", '"aider"']:
-            return full_match.replace("aider", "cecli")
+            return full_match.replace("aider", "crewsaidarr")
         return full_match
 
     new_content = re.sub(r"'[^']*'|\"[^\"]*\"", replace_aider_string, new_content)
 
     # 4. Special case: aider.__version__ references
-    new_content = new_content.replace("aider.__version__", "cecli.__version__")
-    new_content = new_content.replace("aider.__version_tuple__", "cecli.__version_tuple__")
+    new_content = new_content.replace("aider.__version__", "crewsaidarr.__version__")
+    new_content = new_content.replace("aider.__version_tuple__", "crewsaidarr.__version_tuple__")
 
     # 5 Wensite references
-    new_content = new_content.replace("aider.chat", "cecli.dev")
+    new_content = new_content.replace("aider.chat", "crewsaidarr.github.io/CrewsAIdarr")
 
     # 6. Test-specific patterns
-    # patch("aider.module -> patch("cecli.module
-    new_content = re.sub(r'patch\("aider\.', 'patch("cecli.', new_content)
+    # patch("aider.module -> patch("crewsaidarr.module
+    new_content = re.sub(r'patch\("aider\.', 'patch("crewsaidarr.', new_content)
 
-    # monkeypatch.setattr("aider.module -> monkeypatch.setattr("cecli.module
+    # monkeypatch.setattr("aider.module -> monkeypatch.setattr("crewsaidarr.module
     new_content = re.sub(
-        r'monkeypatch\.setattr\("aider\.', 'monkeypatch.setattr("cecli.', new_content
+        r'monkeypatch\.setattr\("aider\.', 'monkeypatch.setattr("crewsaidarr.', new_content
     )
 
-    # unittest.mock.patch("aider.module -> unittest.mock.patch("cecli.module
+    # unittest.mock.patch("aider.module -> unittest.mock.patch("crewsaidarr.module
     new_content = re.sub(
-        r'unittest\.mock\.patch\("aider\.', 'unittest.mock.patch("cecli.', new_content
+        r'unittest\.mock\.patch\("aider\.', 'unittest.mock.patch("crewsaidarr.', new_content
     )
 
-    # mock.patch("aider.module -> mock.patch("cecli.module
-    new_content = re.sub(r'mock\.patch\("aider\.', 'mock.patch("cecli.', new_content)
+    # mock.patch("aider.module -> mock.patch("crewsaidarr.module
+    new_content = re.sub(r'mock\.patch\("aider\.', 'mock.patch("crewsaidarr.', new_content)
 
-    # @patch("aider.module -> @patch("cecli.module
-    new_content = re.sub(r'@patch\("aider\.', '@patch("cecli.', new_content)
+    # @patch("aider.module -> @patch("crewsaidarr.module
+    new_content = re.sub(r'@patch\("aider\.', '@patch("crewsaidarr.', new_content)
 
-    # @mock.patch("aider.module -> @mock.patch("cecli.module
-    new_content = re.sub(r'@mock\.patch\("aider\.', '@mock.patch("cecli.', new_content)
+    # @mock.patch("aider.module -> @mock.patch("crewsaidarr.module
+    new_content = re.sub(r'@mock\.patch\("aider\.', '@mock.patch("crewsaidarr.', new_content)
 
-    # @unittest.mock.patch("aider.module -> @unittest.mock.patch("cecli.module
+    # @unittest.mock.patch("aider.module -> @unittest.mock.patch("crewsaidarr.module
     new_content = re.sub(
-        r'@unittest\.mock\.patch\("aider\.', '@unittest.mock.patch("cecli.', new_content
+        r'@unittest\.mock\.patch\("aider\.', '@unittest.mock.patch("crewsaidarr.', new_content
     )
 
-    # MagicMock(spec=aider.module -> MagicMock(spec=cecli.module
-    new_content = re.sub(r"MagicMock\(spec=aider\.", "MagicMock(spec=cecli.", new_content)
+    # MagicMock(spec=aider.module -> MagicMock(spec=crewsaidarr.module
+    new_content = re.sub(r"MagicMock\(spec=aider\.", "MagicMock(spec=crewsaidarr.", new_content)
 
-    # create_autospec(aider.module -> create_autospec(cecli.module
-    new_content = re.sub(r"create_autospec\(aider\.", "create_autospec(cecli.", new_content)
+    # create_autospec(aider.module -> create_autospec(crewsaidarr.module
+    new_content = re.sub(r"create_autospec\(aider\.", "create_autospec(crewsaidarr.", new_content)
 
-    # Mock(spec=aider.module -> Mock(spec=cecli.module
-    new_content = re.sub(r"Mock\(spec=aider\.", "Mock(spec=cecli.", new_content)
+    # Mock(spec=aider.module -> Mock(spec=crewsaidarr.module
+    new_content = re.sub(r"Mock\(spec=aider\.", "Mock(spec=crewsaidarr.", new_content)
 
-    # mock.patch("aider. -> mock.patch("cecli.
-    new_content = re.sub(r'mock\.patch\("aider\.', 'mock.patch("cecli.', new_content)
+    # mock.patch("aider. -> mock.patch("crewsaidarr.
+    new_content = re.sub(r'mock\.patch\("aider\.', 'mock.patch("crewsaidarr.', new_content)
 
     # 7 aider.resources and aider.website
-    new_content = new_content.replace("aider.resources", "cecli.resources")
-    new_content = new_content.replace("aider.website", "cecli.website")
+    new_content = new_content.replace("aider.resources", "crewsaidarr.resources")
+    new_content = new_content.replace("aider.website", "crewsaidarr.website")
 
     # 8 explicit renames because we have a few variables to update globally
-    new_content = new_content.replace("_aider_coders", "_cecli_coders")
+    new_content = new_content.replace("_aider_coders", "_crewsaidarr_coders")
     new_content = new_content.replace("aider_commit_hashes", "coder_commit_hashes")
     new_content = new_content.replace("last_aider_commit_hash", "last_coder_commit_hash")
     new_content = new_content.replace("last_aider_commit_message", "last_coder_commit_message")
@@ -222,47 +222,47 @@ def update_python_file(filepath, dry_run=False, backup=False):
     new_content = new_content.replace("AIDER_SITE_URL", "SITE_URL")
 
     # 9 replace aider in strings
-    new_content = new_content.replace('"aider"', '"cecli"')
-    new_content = new_content.replace("Aider", "cecli")
-    new_content = new_content.replace("cecli-CE", "cecli")
-    new_content = new_content.replace("aider-ce", "cecli")
-    new_content = new_content.replace(".aider/", ".cecli/")
+    new_content = new_content.replace('"aider"', '"crewsaidarr"')
+    new_content = new_content.replace("Aider", "crewsaidarr")
+    new_content = new_content.replace("crewsaidarr-CE", "crewsaidarr")
+    new_content = new_content.replace("aider-ce", "crewsaidarr")
+    new_content = new_content.replace(".aider/", ".crewsaidarr/")
     new_content = new_content.replace('and not os.getenv("AIDER_CE_DEFAULT_TLS")', "")
-    new_content = new_content.replace("AIDER", "CECLI")
-    new_content = new_content.replace(".aider.model.settings.yml", ".cecli.model.settings.yml")
-    new_content = new_content.replace(".aider.model.metadata.json", ".cecli.model.metadata.json")
-    new_content = new_content.replace(".aider.model.overrides.yml", ".cecli.model.overrides.yml")
-    new_content = new_content.replace(".aider.", ".cecli.")
-    new_content = new_content.replace(" aider ", " cecli ")
-    new_content = new_content.replace("aider.conf.yml", "cecli.conf.yml")
-    new_content = new_content.replace("aider_default", "cecli_default")
+    new_content = new_content.replace("AIDER", "CREWSAIDARR")
+    new_content = new_content.replace(".aider.model.settings.yml", ".crewsaidarr.model.settings.yml")
+    new_content = new_content.replace(".aider.model.metadata.json", ".crewsaidarr.model.metadata.json")
+    new_content = new_content.replace(".aider.model.overrides.yml", ".crewsaidarr.model.overrides.yml")
+    new_content = new_content.replace(".aider.", ".crewsaidarr.")
+    new_content = new_content.replace(" aider ", " crewsaidarr ")
+    new_content = new_content.replace("aider.conf.yml", "crewsaidarr.conf.yml")
+    new_content = new_content.replace("aider_default", "crewsaidarr_default")
 
     # Fix things to change back (for now)
-    new_content = new_content.replace("cecli-AI", "Aider-AI")
+    new_content = new_content.replace("crewsaidarr-AI", "Aider-AI")
     new_content = new_content.replace(
-        "https://pypi.org/pypi/cecli/json", "https://pypi.org/pypi/aider-ce/json"
+        "https://pypi.org/pypi/crewsaidarr/json", "https://pypi.org/pypi/aider-ce/json"
     )
-    new_content = new_content.replace("CECLI_", "CECLI")
+    new_content = new_content.replace("CREWSAIDARR_", "CREWSAIDARR")
 
     # 10 changes related to .aiderignore
-    new_content = new_content.replace("AIDERIGNORE", "CECLI_IGNORE")
-    new_content = new_content.replace("--aiderignore", "--cecli-ignore")
-    new_content = new_content.replace("aiderignore =", "cecli_ignore =")
-    new_content = new_content.replace(" aiderignore", " cecli.ignore")
-    new_content = new_content.replace('".aiderignore"', '"cecli.ignore"')
-    new_content = new_content.replace("aiderignore", "cecli_ignore")
-    new_content = new_content.replace("aider_ignore", "cecli_ignore")
+    new_content = new_content.replace("AIDERIGNORE", "CREWSAIDARR_IGNORE")
+    new_content = new_content.replace("--aiderignore", "--crewsaidarr-ignore")
+    new_content = new_content.replace("aiderignore =", "crewsaidarr_ignore =")
+    new_content = new_content.replace(" aiderignore", " crewsaidarr.ignore")
+    new_content = new_content.replace('".aiderignore"', '"crewsaidarr.ignore"')
+    new_content = new_content.replace("aiderignore", "crewsaidarr_ignore")
+    new_content = new_content.replace("aider_ignore", "crewsaidarr_ignore")
 
     # 11 Final renames
-    new_content = new_content.replace("aider.", "cecli.")
-    new_content = new_content.replace(".aider*", ".cecli*")
-    new_content = new_content.replace('"aider/', '"cecli/')
-    new_content = new_content.replace("'aider/", "'cecli/")
-    new_content = new_content.replace("github.com/aider-chat/aider", "github.com/dwash96/cecli")
-    new_content = new_content.replace("aider", "cecli")
+    new_content = new_content.replace("aider.", "crewsaidarr.")
+    new_content = new_content.replace(".aider*", ".crewsaidarr*")
+    new_content = new_content.replace('"aider/', '"crewsaidarr/')
+    new_content = new_content.replace("'aider/", "'crewsaidarr/")
+    new_content = new_content.replace("github.com/aider-chat/aider", "github.com/CrewsAIdarr/CrewsAIdarr")
+    new_content = new_content.replace("aider", "crewsaidarr")
 
     # 12 Final renames back
-    new_content = new_content.replace("AIDER-AI/cecli", "AIDER-AI/aider")
+    new_content = new_content.replace("AIDER-AI/crewsaidarr", "AIDER-AI/aider")
 
     if new_content != original:
         # Find what changed for reporting
@@ -318,15 +318,15 @@ def update_other_file(filepath, dry_run=False, backup=False):
     original = content
     changes = []
 
-    # Update aider-ce to cecli (package name)
-    new_content = content.replace("aider-ce", "cecli")
+    # Update aider-ce to crewsaidarr (package name)
+    new_content = content.replace("aider-ce", "crewsaidarr")
 
     # Update GitHub URLs (but keep aider.chat external links)
-    new_content = new_content.replace("github.com/dwash96/aider-ce", "github.com/dwash96/cecli")
+    new_content = new_content.replace("github.com/dwash96/aider-ce", "github.com/CrewsAIdarr/CrewsAIdarr")
 
     # Update pip install commands
-    new_content = re.sub(r"pip install aider-ce(\s|$)", r"pip install cecli\1", new_content)
-    new_content = re.sub(r"pipx install aider-ce(\s|$)", r"pipx install cecli\1", new_content)
+    new_content = re.sub(r"pip install aider-ce(\s|$)", r"pip install crewsaidarr\1", new_content)
+    new_content = re.sub(r"pipx install aider-ce(\s|$)", r"pipx install crewsaidarr\1", new_content)
 
     # Update command examples (but be careful with aider.chat which is external)
     # Replace 'aider-ce' command but not URLs containing aider.chat
@@ -335,14 +335,14 @@ def update_other_file(filepath, dry_run=False, backup=False):
         # Don't replace if it's part of a URL
         if "://" in text or "aider.chat" in text:
             return text
-        return text.replace("aider-ce", "cecli")
+        return text.replace("aider-ce", "crewsaidarr")
 
     # Apply replacement for aider-ce as a command/word
     new_content = re.sub(r"\baider-ce\b", replace_aider_ce_command, new_content)
 
-    # Update Aider-CE (capitalized) to CECLI
-    new_content = re.sub(r"\bAider-CE\b", "CECLI", new_content)
-    new_content = re.sub(r"\bAider CE\b", "CECLI", new_content)
+    # Update Aider-CE (capitalized) to CREWSAIDARR
+    new_content = re.sub(r"\bAider-CE\b", "CREWSAIDARR", new_content)
+    new_content = re.sub(r"\bAider CE\b", "CREWSAIDARR", new_content)
 
     if new_content != original:
         # Find what changed for reporting
@@ -372,15 +372,15 @@ def update_path_assignments(filepath, dry_run=False, backup=False):
 
     Handles transformations like:
     1. self.cache_dir = Path.home() / ".aider" / "caches"
-       → self.cache_dir = handle_core_files(Path.home() / ".cecli" / "caches")
+       → self.cache_dir = handle_core_files(Path.home() / ".crewsaidarr" / "caches")
 
     2. todo_path = self.coder.abs_root_path(".aider.todo.txt")
-       → todo_path = self.coder.abs_root_path(handle_core_files(".cecli.todo.txt"))
+       → todo_path = self.coder.abs_root_path(handle_core_files(".crewsaidarr.todo.txt"))
 
     3. config_path = ".aider/config.yml"
-       → config_path = handle_core_files(".cecli/config.yml")
+       → config_path = handle_core_files(".crewsaidarr/config.yml")
 
-    4. Also adds import for cecli.helpers.file_searcher if needed
+    4. Also adds import for crewsaidarr.helpers.file_searcher if needed
     """
     if filepath.suffix != ".py":
         return False, []
@@ -406,7 +406,7 @@ def update_path_assignments(filepath, dry_run=False, backup=False):
         # First pass: check if import already exists
         for node in ast.walk(tree):
             if isinstance(node, ast.ImportFrom):
-                if node.module == "cecli.helpers.file_searcher" and any(
+                if node.module == "crewsaidarr.helpers.file_searcher" and any(
                     alias.name == "handle_core_files" for alias in node.names
                 ):
                     needs_import = False
@@ -443,8 +443,8 @@ def update_path_assignments(filepath, dry_run=False, backup=False):
                 elif isinstance(node.value, ast.Constant) and isinstance(node.value.value, str):
                     # Pattern 3: Direct string assignments
                     if ".aider" in node.value.value:
-                        # Change .aider to .cecli and wrap with handle_core_files
-                        new_str = node.value.value.replace(".aider", ".cecli")
+                        # Change .aider to .crewsaidarr and wrap with handle_core_files
+                        new_str = node.value.value.replace(".aider", ".crewsaidarr")
                         # Create handle_core_files(new_str) call
                         node.value = ast.Call(
                             func=ast.Name(id="handle_core_files", ctx=ast.Load()),
@@ -490,8 +490,8 @@ def update_path_assignments(filepath, dry_run=False, backup=False):
                 def find_and_replace_aider(node):
                     if isinstance(node, ast.Constant) and isinstance(node.value, str):
                         if ".aider" in node.value:
-                            # Replace .aider with .cecli
-                            node.value = node.value.replace(".aider", ".cecli")
+                            # Replace .aider with .crewsaidarr
+                            node.value = node.value.replace(".aider", ".crewsaidarr")
                             return True
                     elif isinstance(node, ast.BinOp):
                         left_changed = find_and_replace_aider(node.left)
@@ -532,8 +532,8 @@ def update_path_assignments(filepath, dry_run=False, backup=False):
                 for arg in node.args:
                     if isinstance(arg, ast.Constant) and isinstance(arg.value, str):
                         if ".aider" in arg.value:
-                            # Replace .aider with .cecli
-                            new_str = arg.value.replace(".aider", ".cecli")
+                            # Replace .aider with .crewsaidarr
+                            new_str = arg.value.replace(".aider", ".crewsaidarr")
 
                             if should_wrap_arguments:
                                 # Wrap the argument with handle_core_files()
@@ -582,7 +582,7 @@ def update_path_assignments(filepath, dry_run=False, backup=False):
         if needs_import and transformer.modified:
             # Create the import statement
             import_node = ast.ImportFrom(
-                module="cecli.helpers.file_searcher",
+                module="crewsaidarr.helpers.file_searcher",
                 names=[ast.alias(name="handle_core_files")],
                 level=0,
             )
@@ -683,7 +683,7 @@ def _update_path_assignments_regex(filepath, dry_run=False, backup=False):
     import_added = False
 
     # Check if import already exists
-    if "from cecli.helpers.file_searcher import handle_core_files" not in new_content:
+    if "from crewsaidarr.helpers.file_searcher import handle_core_files" not in new_content:
         # Try to add import after other imports
         import_pattern = r"^(from|import)\s+"
         import_lines = []
@@ -696,13 +696,13 @@ def _update_path_assignments_regex(filepath, dry_run=False, backup=False):
             # Add after the last import
             last_import_line = max(import_lines)
             lines.insert(
-                last_import_line + 1, "from cecli.helpers.file_searcher import handle_core_files"
+                last_import_line + 1, "from crewsaidarr.helpers.file_searcher import handle_core_files"
             )
             import_added = True
             changes.append(f"  Line {last_import_line + 2}: Added import for handle_core_files")
         else:
             # Add at the top of the file
-            lines.insert(0, "from cecli.helpers.file_searcher import handle_core_files")
+            lines.insert(0, "from crewsaidarr.helpers.file_searcher import handle_core_files")
             import_added = True
             changes.append("  Line 1: Added import for handle_core_files")
 
@@ -717,9 +717,9 @@ def _update_path_assignments_regex(filepath, dry_run=False, backup=False):
 
         # Check if the path expression contains .aider
         if ".aider" in path_expr:
-            # Change .aider to .cecli in the path expression
-            cecli_path_expr = path_expr.replace(".aider", ".cecli")
-            return f"{assignment}handle_core_files({cecli_path_expr})"
+            # Change .aider to .crewsaidarr in the path expression
+            crewsaidarr_path_expr = path_expr.replace(".aider", ".crewsaidarr")
+            return f"{assignment}handle_core_files({crewsaidarr_path_expr})"
         return match.group(0)
 
     new_content = "\n".join(lines)
@@ -734,9 +734,9 @@ def _update_path_assignments_regex(filepath, dry_run=False, backup=False):
         path_arg = match.group(2)  # e.g., ".aider.todo.txt"
         suffix = match.group(3)  # e.g., ")"
 
-        # Change .aider to .cecli in the path argument
-        cecli_path_arg = path_arg.replace(".aider", ".cecli")
-        return f'{prefix}handle_core_files("{cecli_path_arg}"){suffix}'
+        # Change .aider to .crewsaidarr in the path argument
+        crewsaidarr_path_arg = path_arg.replace(".aider", ".crewsaidarr")
+        return f'{prefix}handle_core_files("{crewsaidarr_path_arg}"){suffix}'
 
     new_content = re.sub(func_arg_pattern, wrap_arg_with_handle_core_files, new_content)
 
@@ -749,9 +749,9 @@ def _update_path_assignments_regex(filepath, dry_run=False, backup=False):
         path_str = match.group(2)  # e.g., ".aider/config.yml"
         suffix = match.group(3)  # e.g., '"'
 
-        # Change .aider to .cecli in the path string
-        cecli_path_str = path_str.replace(".aider", ".cecli")
-        return f'{prefix}handle_core_files("{cecli_path_str}"){suffix}'
+        # Change .aider to .crewsaidarr in the path string
+        crewsaidarr_path_str = path_str.replace(".aider", ".crewsaidarr")
+        return f'{prefix}handle_core_files("{crewsaidarr_path_str}"){suffix}'
 
     new_content = re.sub(direct_assignment_pattern, wrap_direct_with_handle_core_files, new_content)
 
@@ -764,7 +764,7 @@ def _update_path_assignments_regex(filepath, dry_run=False, backup=False):
             if orig != new and not (
                 import_added
                 and i == 0
-                and new == "from cecli.helpers.file_searcher import handle_core_files"
+                and new == "from crewsaidarr.helpers.file_searcher import handle_core_files"
             ):
                 # Skip reporting the import line we already tracked
                 changes.append(f"  Line {i+1}: {orig.strip()} -> {new.strip()}")
@@ -786,7 +786,7 @@ def main():
     args = parse_args()
     project_root = Path(".")
 
-    print("Renaming aider-ce to cecli")
+    print("Renaming aider-ce to crewsaidarr")
     print("=" * 50)
 
     if args.dry_run:

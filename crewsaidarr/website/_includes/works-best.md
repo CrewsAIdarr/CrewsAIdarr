@@ -1,1 +1,1 @@
-Cecli can [connect to almost any LLM, including local models](https://cecli.chat/docs/llms.html).
+Crewsaidarr can [connect to almost any LLM, including local models](https://crewsaidarr.chat/docs/llms.html).

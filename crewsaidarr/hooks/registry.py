@@ -5,8 +5,8 @@ from typing import Any, Dict, List, Optional
 
 import yaml
 
-from cecli.decoding import safe_open
-from cecli.helpers.plugin_manager import load_module
+from crewsaidarr.decoding import safe_open
+from crewsaidarr.helpers.plugin_manager import load_module
 
 from .base import BaseHook, CommandHook
 from .manager import HookManager
@@ -256,14 +256,14 @@ class HookRegistry:
         """Load hooks from default locations."""
         loaded_hooks = []
 
-        # Load from user's .cecli/hooks directory
-        user_hooks_dir = Path.home() / ".cecli" / "hooks"
+        # Load from user's .crewsaidarr/hooks directory
+        user_hooks_dir = Path.home() / ".crewsaidarr" / "hooks"
         if user_hooks_dir.exists():
             hooks = self.load_hooks_from_directory(user_hooks_dir)
             loaded_hooks.extend(hooks)
 
-        # Load from user's .cecli/hooks.yml configuration
-        user_config = Path.home() / ".cecli" / "hooks.yml"
+        # Load from user's .crewsaidarr/hooks.yml configuration
+        user_config = Path.home() / ".crewsaidarr" / "hooks.yml"
         if user_config.exists():
             hooks = self.load_hooks_from_config(user_config)
             loaded_hooks.extend(hooks)
@@ -318,7 +318,7 @@ class HookRegistry:
 
         # Clear module cache from plugin_manager
         try:
-            from cecli.helpers.plugin_manager import module_cache
+            from crewsaidarr.helpers.plugin_manager import module_cache
 
             module_cache.clear()
         except ImportError:

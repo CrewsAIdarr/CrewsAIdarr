@@ -10,11 +10,11 @@ base. No network: the family adapter / package dispatch are monkeypatched.
 import asyncio
 import json
 
-import cecli.helpers.llms as llms_pkg
-import cecli.helpers.llms.pipeline as pipeline
-from cecli.helpers.llms.config import resolve_model_config
-from cecli.helpers.llms.litellm_compat import litellm
-from cecli.helpers.llms.types import Choice, CompletionResponse, Message
+import crewsaidarr.helpers.llms as llms_pkg
+import crewsaidarr.helpers.llms.pipeline as pipeline
+from crewsaidarr.helpers.llms.config import resolve_model_config
+from crewsaidarr.helpers.llms.litellm_compat import litellm
+from crewsaidarr.helpers.llms.types import Choice, CompletionResponse, Message
 
 MSGS = [{"role": "user", "content": "hi"}]
 
@@ -57,7 +57,7 @@ def test_configured_provider_prefix_wins_over_metadata_record():
     ``bifrost`` is a configured provider, it must route through bifrost's
     api_base on the chat wire instead of the native gemini family.
     """
-    from cecli.helpers.model_providers import PROVIDER_CONFIGS, ModelProviderManager
+    from crewsaidarr.helpers.model_providers import PROVIDER_CONFIGS, ModelProviderManager
 
     # Without the provider configured, the colliding route stays native gemini.
     baseline = resolve_model_config("bifrost/gemini/gemini-2.5-pro")
@@ -210,7 +210,7 @@ class _FakeClient:
 
 
 def test_chat_domain_openai_api_base_overrides_request_url(monkeypatch):
-    import cecli.helpers.llms.domains.chat as chat_domain
+    import crewsaidarr.helpers.llms.domains.chat as chat_domain
 
     client = _FakeClient()
     monkeypatch.setattr(chat_domain, "make_client", lambda *a, **k: client)
@@ -236,7 +236,7 @@ def test_chat_domain_openai_api_base_overrides_request_url(monkeypatch):
 
 
 def test_chat_domain_malformed_openai_api_base_ignored(monkeypatch):
-    import cecli.helpers.llms.domains.chat as chat_domain
+    import crewsaidarr.helpers.llms.domains.chat as chat_domain
 
     client = _FakeClient()
     monkeypatch.setattr(chat_domain, "make_client", lambda *a, **k: client)
@@ -262,7 +262,7 @@ def test_chat_domain_malformed_openai_api_base_ignored(monkeypatch):
 
 
 def test_chat_domain_stream_uses_openai_api_base(monkeypatch):
-    import cecli.helpers.llms.domains.chat as chat_domain
+    import crewsaidarr.helpers.llms.domains.chat as chat_domain
 
     client = _FakeClient()
     monkeypatch.setattr(chat_domain, "make_client", lambda *a, **k: client)
@@ -294,7 +294,7 @@ def test_chat_domain_stream_uses_openai_api_base(monkeypatch):
 
 
 def test_pipeline_openai_env_overrides_chat_request(monkeypatch):
-    import cecli.helpers.llms.domains.chat as chat_domain
+    import crewsaidarr.helpers.llms.domains.chat as chat_domain
 
     client = _FakeClient()
     monkeypatch.setattr(chat_domain, "make_client", lambda *a, **k: client)

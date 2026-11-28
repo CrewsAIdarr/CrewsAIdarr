@@ -1,4 +1,4 @@
-"""AcpInputOutput - InputOutput adapter for ``cecli --acp``.
+"""AcpInputOutput - InputOutput adapter for ``crewsaidarr --acp``.
 
 Prompts come from the ACP client instead of a terminal, confirmations become
 ``session/request_permission`` requests, and output is translated into
@@ -10,10 +10,10 @@ from io import StringIO
 from rich.console import Console
 from rich.text import Text
 
-from cecli.helpers.server.acp.agent import get_agent
-from cecli.helpers.server.acp.agent.transport import log
-from cecli.helpers.server.acp.agent.updates import strip_ansi
-from cecli.io import InputOutput
+from crewsaidarr.helpers.server.acp.agent import get_agent
+from crewsaidarr.helpers.server.acp.agent.transport import log
+from crewsaidarr.helpers.server.acp.agent.updates import strip_ansi
+from crewsaidarr.io import InputOutput
 
 
 def _plain(*messages) -> str:

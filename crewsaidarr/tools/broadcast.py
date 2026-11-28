@@ -2,11 +2,11 @@
 
 import time
 
-from cecli.tools.utils.base_tool import BaseTool
-from cecli.tools.utils.helpers import ToolError
-from cecli.tools.utils.output import color_markers, tool_footer, tool_header
-from cecli.tools.utils.responses import ToolResponse
-from cecli.tools.validations import ToolValidations
+from crewsaidarr.tools.utils.base_tool import BaseTool
+from crewsaidarr.tools.utils.helpers import ToolError
+from crewsaidarr.tools.utils.output import color_markers, tool_footer, tool_header
+from crewsaidarr.tools.utils.responses import ToolResponse
+from crewsaidarr.tools.validations import ToolValidations
 
 
 class Tool(BaseTool):
@@ -65,7 +65,7 @@ class Tool(BaseTool):
         Returns:
             ToolResponse with a per-target delivery summary.
         """
-        from cecli.helpers.agents.service import AgentService
+        from crewsaidarr.helpers.agents.service import AgentService
 
         response = ToolResponse(cls.NORM_NAME, result_type=cls.RESULT_TYPE)
 
@@ -148,8 +148,8 @@ class Tool(BaseTool):
         UUID, UUID prefix, or agent name (including ``primary`` when visible);
         unknown or invisible IDs produce an error.
         """
-        from cecli.helpers.agents.service import SubAgentInfo, SubAgentStatus
-        from cecli.helpers.agents.tree import AgentTree
+        from crewsaidarr.helpers.agents.service import SubAgentInfo, SubAgentStatus
+        from crewsaidarr.helpers.agents.tree import AgentTree
 
         visible_uuids = AgentTree.get_visible_uuids(originator_uuid)
 
@@ -235,13 +235,13 @@ class Tool(BaseTool):
 
         Returns a short mode string describing how the message was delivered.
         """
-        from cecli.helpers.agents.service import SubAgentInfo
-        from cecli.helpers.conversation import (
+        from crewsaidarr.helpers.agents.service import SubAgentInfo
+        from crewsaidarr.helpers.conversation import (
             ConversationService,
             MessageTag,
             wrap_context,
         )
-        from cecli.helpers.coroutines import is_active
+        from crewsaidarr.helpers.coroutines import is_active
 
         sender_name = agent_service.get_agent_name(sender_coder) or "primary"
         sender_uuid = str(sender_coder.uuid)
@@ -286,7 +286,7 @@ class Tool(BaseTool):
         Sub-agents are labelled ``name (uuid)``; the primary agent is labelled
         ``primary (uuid)``.
         """
-        from cecli.helpers.agents.service import SubAgentInfo
+        from crewsaidarr.helpers.agents.service import SubAgentInfo
 
         if isinstance(target, SubAgentInfo):
             return f"{target.name} ({target.coder.uuid})"

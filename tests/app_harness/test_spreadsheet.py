@@ -9,10 +9,10 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
-from cecli.helpers.app_harness import clipboard, spreadsheet  # noqa: E402
-from cecli.helpers.app_harness.client import AppHarnessError  # noqa: E402
-from cecli.helpers.app_harness.models import ActionResult, Element, Window  # noqa: E402
-from cecli.helpers.app_harness.spreadsheet import (  # noqa: E402
+from crewsaidarr.helpers.app_harness import clipboard, spreadsheet  # noqa: E402
+from crewsaidarr.helpers.app_harness.client import AppHarnessError  # noqa: E402
+from crewsaidarr.helpers.app_harness.models import ActionResult, Element, Window  # noqa: E402
+from crewsaidarr.helpers.app_harness.spreadsheet import (  # noqa: E402
     Spreadsheet,
     format_cell,
     format_range,

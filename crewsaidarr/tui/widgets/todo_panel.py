@@ -116,7 +116,7 @@ class TodoPanel(OverlayPanelActions, Vertical):
 
     def _agent_snapshots(self) -> Dict[str, dict]:
         """Return the primary agent and every tracked sub-agent by UUID."""
-        from cecli.helpers.agents.service import AgentService
+        from crewsaidarr.helpers.agents.service import AgentService
 
         coder = getattr(getattr(self.app, "worker", None), "coder", None)
 

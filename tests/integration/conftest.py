@@ -5,13 +5,13 @@ The integration suite has two halves:
 * Protocol and CLI-contract tests run against an isolated fake bridge and are
   hermetic. They never touch a real desktop and run by default.
 * Platform acceptance tests (Windows UIA, Linux AT-SPI) need a real bridge and
-  are gated behind ``CECLI_INTEGRATION=1``.
+  are gated behind ``CREWSAIDARR_INTEGRATION=1``.
 
 The fake bridge starts from the first available source, in order:
 
 1. a compiled Rust test server (``target/debug/examples/fake_bridge``),
 2. the signed ``ce-underscore`` binary in ``--app-harness`` mode with
-   ``CECLI_BRIDGE_BACKEND=fake``,
+   ``CREWSAIDARR_BRIDGE_BACKEND=fake``,
 3. the in-process Python fake from ``tests/app_harness/conftest.py``.
 """
 
@@ -50,14 +50,14 @@ def pytest_configure(config: pytest.Config) -> None:
 
 @pytest.fixture(scope="session")
 def repo_root() -> Path:
-    """Repository root that contains the ``cecli`` package and ``venv``."""
+    """Repository root that contains the ``crewsaidarr`` package and ``venv``."""
 
     return Path(__file__).resolve().parents[2]
 
 
 @pytest.fixture(scope="session")
 def cli_python(repo_root: Path) -> str:
-    """Interpreter that can import ``cecli.helpers.app_harness.cli``."""
+    """Interpreter that can import ``crewsaidarr.helpers.app_harness.cli``."""
 
     for relative in ("venv/bin/python", "venv/Scripts/python.exe"):
         candidate = repo_root / relative
@@ -73,7 +73,7 @@ def cli(repo_root: Path, cli_python: str) -> "CliRunner":
     """Subprocess runner for the installed ``app-harness`` entry point."""
 
     probe = subprocess.run(
-        [cli_python, "-c", "import cecli.helpers.app_harness.cli"],
+        [cli_python, "-c", "import crewsaidarr.helpers.app_harness.cli"],
         cwd=str(repo_root),
         capture_output=True,
         text=True,
@@ -81,7 +81,7 @@ def cli(repo_root: Path, cli_python: str) -> "CliRunner":
     )
 
     if probe.returncode != 0:
-        pytest.skip(f"cecli.helpers.app_harness.cli is not importable: {probe.stderr.strip()}")
+        pytest.skip(f"crewsaidarr.helpers.app_harness.cli is not importable: {probe.stderr.strip()}")
 
     return CliRunner(python=cli_python, repo_root=repo_root)
 
@@ -90,7 +90,7 @@ def cli(repo_root: Path, cli_python: str) -> "CliRunner":
 def integration_enabled() -> bool:
     """True when the operator opted into host-desktop acceptance tests."""
 
-    return os.environ.get("CECLI_INTEGRATION") == "1"
+    return os.environ.get("CREWSAIDARR_INTEGRATION") == "1"
 
 
 @pytest.fixture()
@@ -102,14 +102,14 @@ def fake_bridge(
     handle = start_isolated_bridge(tmp_path=tmp_path, repo_root=repo_root)
 
     for name in (
-        "CECLI_BRIDGE_VERSION_SKIP",
-        "CECLI_APP_TIMEOUT_MS",
-        "CECLI_CE_UNDERSCORE",
-        "CECLI_BRIDGE_BACKEND",
+        "CREWSAIDARR_BRIDGE_VERSION_SKIP",
+        "CREWSAIDARR_APP_TIMEOUT_MS",
+        "CREWSAIDARR_CE_UNDERSCORE",
+        "CREWSAIDARR_BRIDGE_BACKEND",
     ):
         monkeypatch.delenv(name, raising=False)
 
-    monkeypatch.setenv("CECLI_BRIDGE_FILE", str(handle.bridge_path))
+    monkeypatch.setenv("CREWSAIDARR_BRIDGE_FILE", str(handle.bridge_path))
 
     try:
         yield handle
@@ -119,16 +119,16 @@ def fake_bridge(
 
 @pytest.fixture()
 def real_bridge(integration_enabled: bool) -> Iterator["BridgeHandle"]:
-    """Attach to the bridge named by ``CECLI_BRIDGE_FILE`` or skip clearly."""
+    """Attach to the bridge named by ``CREWSAIDARR_BRIDGE_FILE`` or skip clearly."""
 
     if not integration_enabled:
-        pytest.skip("set CECLI_INTEGRATION=1 to run host-desktop acceptance tests")
+        pytest.skip("set CREWSAIDARR_INTEGRATION=1 to run host-desktop acceptance tests")
 
     handle = discover_real_bridge()
 
     if handle is None:
         pytest.skip(
-            "no real bridge: set CECLI_BRIDGE_FILE to bridge.json written by "
+            "no real bridge: set CREWSAIDARR_BRIDGE_FILE to bridge.json written by "
             "ce-underscore --app-harness"
         )
 
@@ -156,7 +156,7 @@ class CliResult:
 
 @dataclass
 class CliRunner:
-    """Run ``python -m cecli.helpers.app_harness.cli`` with a clean environment."""
+    """Run ``python -m crewsaidarr.helpers.app_harness.cli`` with a clean environment."""
 
     python: str
     repo_root: Path
@@ -171,8 +171,8 @@ class CliRunner:
         """Run the CLI and capture output without raising on non-zero exits."""
 
         merged_env = os.environ.copy()
-        merged_env.pop("CECLI_BRIDGE_VERSION_SKIP", None)
-        merged_env.pop("CECLI_APP_TIMEOUT_MS", None)
+        merged_env.pop("CREWSAIDARR_BRIDGE_VERSION_SKIP", None)
+        merged_env.pop("CREWSAIDARR_APP_TIMEOUT_MS", None)
         merged_env["PYTHONPATH"] = str(self.repo_root)
 
         if env:
@@ -180,7 +180,7 @@ class CliRunner:
 
         started = time.monotonic()
         completed = subprocess.run(
-            [self.python, "-m", "cecli.helpers.app_harness.cli", *args],
+            [self.python, "-m", "crewsaidarr.helpers.app_harness.cli", *args],
             cwd=str(self.repo_root),
             env=merged_env,
             input=stdin,
@@ -225,7 +225,7 @@ class BridgeHandle:
     def env(self, **overrides: str) -> dict[str, str]:
         """Environment overrides that point the CLI at this bridge."""
 
-        environment = {"CECLI_BRIDGE_FILE": str(self.bridge_path)}
+        environment = {"CREWSAIDARR_BRIDGE_FILE": str(self.bridge_path)}
         environment.update(overrides)
         return environment
 
@@ -310,7 +310,7 @@ def start_isolated_bridge(tmp_path: Path, repo_root: Path) -> BridgeHandle:
             directory=tmp_path,
             bridge_path=bridge_path,
             expected_prefix="",
-            extra_env={"CECLI_BRIDGE_BACKEND": "fake"},
+            extra_env={"CREWSAIDARR_BRIDGE_BACKEND": "fake"},
         )
 
         if handle is not None:
@@ -320,9 +320,9 @@ def start_isolated_bridge(tmp_path: Path, repo_root: Path) -> BridgeHandle:
 
 
 def discover_real_bridge() -> BridgeHandle | None:
-    """Return a read-only handle for ``CECLI_BRIDGE_FILE`` when it answers."""
+    """Return a read-only handle for ``CREWSAIDARR_BRIDGE_FILE`` when it answers."""
 
-    override = os.environ.get("CECLI_BRIDGE_FILE")
+    override = os.environ.get("CREWSAIDARR_BRIDGE_FILE")
 
     if not override:
         return None
@@ -376,7 +376,7 @@ def _find_ce_underscore(repo_root: Path) -> Path | None:
     Python fake instead of starting a GUI for 15 seconds.
     """
 
-    override = os.environ.get("CECLI_CE_UNDERSCORE")
+    override = os.environ.get("CREWSAIDARR_CE_UNDERSCORE")
 
     if override:
         candidate = Path(override).expanduser()
@@ -407,7 +407,7 @@ def _supports_app_harness(binary: Path, timeout: float = 10.0) -> bool:
     """True when ``binary --help`` advertises the app-harness bridge mode."""
 
     environment = os.environ.copy()
-    environment["CECLI_TUI"] = "false"
+    environment["CREWSAIDARR_TUI"] = "false"
 
     try:
         completed = subprocess.run(
@@ -439,8 +439,8 @@ def _spawn_bridge_kind(
         bridge_path.unlink()
 
     environment = os.environ.copy()
-    environment["CECLI_BRIDGE_FILE"] = str(bridge_path)
-    environment.setdefault("CECLI_BRIDGE_BACKEND", "fake")
+    environment["CREWSAIDARR_BRIDGE_FILE"] = str(bridge_path)
+    environment.setdefault("CREWSAIDARR_BRIDGE_BACKEND", "fake")
 
     if extra_env:
         environment.update(extra_env)
@@ -543,7 +543,7 @@ def _state_responds(host: str, port: int, token: str, timeout: float = 1.0) -> b
     request = urllib.request.Request(
         f"http://{host}:{port}/api/app/state",
         method="GET",
-        headers={"X-Cecli-Token": token, "Accept": "application/json"},
+        headers={"X-Crewsaidarr-Token": token, "Accept": "application/json"},
     )
 
     try:

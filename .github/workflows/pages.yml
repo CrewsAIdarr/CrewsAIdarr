@@ -6,7 +6,7 @@ on:
     branches:
       - "main"
     paths:
-      - "cecli/website/**"
+      - "crewsaidarr/website/**"
       - ".github/workflows/pages.yml"
 
   # Allows you to run this workflow manually from the Actions tab
@@ -29,7 +29,7 @@ jobs:
     runs-on: ubuntu-latest
     defaults:
       run:
-        working-directory: cecli/website
+        working-directory: crewsaidarr/website
     steps:
       - name: Checkout
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
@@ -40,20 +40,20 @@ jobs:
         with:
           node-version: '20'
           cache: npm
-          cache-dependency-path: 'cecli/website/package-lock.json'
+          cache-dependency-path: 'crewsaidarr/website/package-lock.json'
       - name: Setup Pages
         id: pages
         uses: actions/configure-pages@b8130d9ab958b325bbde9786d62f2c97a9885a0e # v3
       - name: Install dependencies
         run: npm ci
-        working-directory: cecli/website
+        working-directory: crewsaidarr/website
       - name: Build site with docmd
         run: bash ../../scripts/docmd_build.sh
-        working-directory: cecli/website
+        working-directory: crewsaidarr/website
       - name: Upload artifact
         uses: actions/upload-pages-artifact@56afc609e74202658d3ffba0e8f6dda462b719fa # v3
         with:
-          path: "cecli/website/_site"
+          path: "crewsaidarr/website/_site"
 
   # Deployment job
   deploy:
@@ -80,8 +80,8 @@ jobs:
 
       - name: Run linkchecker
         run: |
-          # Check this fork's own Pages site, not upstream's: cecli.dev's own
+          # Check this fork's own Pages site, not upstream's: crewsaidarr.github.io/CrewsAIdarr's own
           # pages currently 404 on 80 of their links (docs live under /docs/
           # but link to root-absolute /config/* paths), so checking it can
           # never pass for this fork.
-          linkchecker --ignore-url='.+\.(mp4|mov|avi)' --ignore-url='github\.com/cecli-dev/cecli/releases' https://crewsaidarr.github.io/CrewsAIdarr/
+          linkchecker --ignore-url='.+\.(mp4|mov|avi)' --ignore-url='github\.com/crewsaidarr/crewsaidarr/releases' https://crewsaidarr.github.io/CrewsAIdarr/

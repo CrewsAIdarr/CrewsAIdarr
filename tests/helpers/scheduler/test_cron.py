@@ -1,4 +1,4 @@
-"""Tests for cecli.helpers.scheduler.cron (tests.md cases 40-44).
+"""Tests for crewsaidarr.helpers.scheduler.cron (tests.md cases 40-44).
 
 Self-contained (no conftest fixtures required).
 """
@@ -9,7 +9,7 @@ from datetime import timezone as dt_timezone
 
 import pytest
 
-from cecli.helpers.scheduler.cron import (
+from crewsaidarr.helpers.scheduler.cron import (
     is_due,
     next_run,
     parse_schedule,

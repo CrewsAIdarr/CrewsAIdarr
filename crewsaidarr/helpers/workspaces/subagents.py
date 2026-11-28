@@ -35,8 +35,8 @@ def register_workspace_subagents(
 
     Returns the list of registered agent names.
     """
-    from cecli.helpers.agents.config import SubAgentConfig
-    from cecli.helpers.agents.service import AgentService
+    from crewsaidarr.helpers.agents.config import SubAgentConfig
+    from crewsaidarr.helpers.agents.service import AgentService
 
     config = workspace_config or {}
     projects = config.get("projects") or []
@@ -52,7 +52,7 @@ def register_workspace_subagents(
     if workspace_root is not None:
         root_base = Path(workspace_root).resolve()
     elif layout == "clone":
-        root_base = Path(os.path.expanduser(f"~/.cecli/workspaces/{config.get('name')}"))
+        root_base = Path(os.path.expanduser(f"~/.crewsaidarr/workspaces/{config.get('name')}"))
     else:
         root_base = Path(".")
 

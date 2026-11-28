@@ -1,6 +1,6 @@
 """Shared helpers for the model config system.
 
-These string-scanning helpers mirror ``cecli/models.py``'s approach of working
+These string-scanning helpers mirror ``crewsaidarr/models.py``'s approach of working
 with raw JSON text so model metadata is never materialized into a full dict.
 """
 
@@ -10,7 +10,7 @@ from __future__ import annotations
 def get_entry_from_raw(raw, key):
     """Parse a single ``key`` entry from a raw JSON string (never the whole dict).
 
-    Mirrors ``ModelInfoManager._get_entry_from_raw`` in ``cecli/models.py``,
+    Mirrors ``ModelInfoManager._get_entry_from_raw`` in ``crewsaidarr/models.py``,
     with a tighter lookbehind so ``provider/...``-prefixed keys never shadow a
     bare route lookup (e.g. ``github_copilot/gpt-5`` vs ``gpt-5``).
     """

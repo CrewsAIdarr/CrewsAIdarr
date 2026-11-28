@@ -2,8 +2,8 @@
 
 import argparse
 
-from cecli.hooks.service import HookService
-from cecli.hooks.types import HookType
+from crewsaidarr.hooks.service import HookService
+from crewsaidarr.hooks.types import HookType
 
 
 def cmd_list(io, coder, args):

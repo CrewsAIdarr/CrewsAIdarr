@@ -2,7 +2,7 @@
 
 import pytest
 
-from cecli.hooks import BaseHook, CommandHook, HookType
+from crewsaidarr.hooks import BaseHook, CommandHook, HookType
 
 
 class MockHook(BaseHook):
@@ -139,7 +139,7 @@ class TestCommandHook:
     async def test_command_hook_execution(self, mocker):
         """Test command hook execution."""
         # Mock run_cmd to avoid actually running commands
-        mock_run_cmd = mocker.patch("cecli.hooks.base.run_cmd")
+        mock_run_cmd = mocker.patch("crewsaidarr.hooks.base.run_cmd")
         mock_run_cmd.return_value = (0, "test output")
 
         # Mock coder object
@@ -167,7 +167,7 @@ class TestCommandHook:
         import subprocess
 
         # Mock run_cmd to raise TimeoutExpired
-        mock_run_cmd = mocker.patch("cecli.hooks.base.run_cmd")
+        mock_run_cmd = mocker.patch("crewsaidarr.hooks.base.run_cmd")
         mock_run_cmd.side_effect = subprocess.TimeoutExpired("echo test", 30)
 
         # Mock coder object
@@ -187,7 +187,7 @@ class TestCommandHook:
     async def test_command_hook_exception(self, mocker):
         """Test command hook with general exception."""
         # Mock run_cmd to raise general exception
-        mock_run_cmd = mocker.patch("cecli.hooks.base.run_cmd")
+        mock_run_cmd = mocker.patch("crewsaidarr.hooks.base.run_cmd")
         mock_run_cmd.side_effect = Exception("Test error")
 
         # Mock coder object

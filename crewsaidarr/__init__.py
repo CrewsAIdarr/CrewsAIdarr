@@ -4,7 +4,7 @@ __version__ = "1.10.0.dev"
 safe_version = __version__
 
 try:
-    from cecli._version import __version__
+    from crewsaidarr._version import __version__
 except Exception:
     __version__ = safe_version + "+import"
 

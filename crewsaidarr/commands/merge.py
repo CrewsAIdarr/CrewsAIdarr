@@ -1,7 +1,7 @@
 """Merge command - merge a sub-agent's summary into a target agent's conversation."""
 
-from cecli.commands.utils.base_command import BaseCommand
-from cecli.helpers.agents.service import (
+from crewsaidarr.commands.utils.base_command import BaseCommand
+from crewsaidarr.helpers.agents.service import (
     DEFAULT_SUMMARY_COMPLETED,
     DEFAULT_SUMMARY_INTERRUPTED,
     DEFAULT_SUMMARY_NO_SUMMARY,
@@ -15,9 +15,9 @@ class MergeCommand(BaseCommand):
     @classmethod
     async def execute(cls, io, coder, args, **kwargs):
         """Execute the merge command - merge current sub-agent's summary into target."""
-        from cecli.helpers.agents.service import AgentService
-        from cecli.helpers.conversation.service import ConversationService
-        from cecli.helpers.conversation.tags import MessageTag
+        from crewsaidarr.helpers.agents.service import AgentService
+        from crewsaidarr.helpers.conversation.service import ConversationService
+        from crewsaidarr.helpers.conversation.tags import MessageTag
 
         parts = args.strip().split(maxsplit=1)
 
@@ -141,7 +141,7 @@ class MergeCommand(BaseCommand):
     @classmethod
     def get_completions(cls, io, coder, args) -> list[str]:
         """Return potential target names for tab-completion."""
-        from cecli.helpers.agents.service import AgentService
+        from crewsaidarr.helpers.agents.service import AgentService
 
         try:
             agent_service = AgentService.get_instance(coder)

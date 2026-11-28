@@ -1,7 +1,7 @@
-"""Shared HTTP client module selection for cecli.
+"""Shared HTTP client module selection for crewsaidarr.
 
 mcp SDK 2.x migrated from ``httpx`` to ``httpx2`` (a drop-in fork exposing the
-same public API). To keep a single HTTP stack loaded and to keep cecli's
+same public API). To keep a single HTTP stack loaded and to keep crewsaidarr's
 ``except httpx.*`` handlers compatible with the exceptions raised by the
 installed mcp SDK, :data:`httpx` here is the module the mcp SDK itself uses:
 
@@ -45,8 +45,8 @@ def _load_http_client():
 
 
 #: The HTTP client module used by the installed mcp SDK (``httpx2`` on mcp SDK
-#: 2.x, ``httpx`` otherwise). Import it as ``httpx`` so cecli code stays
-#: provider-agnostic: ``from cecli.http import httpx``.
+#: 2.x, ``httpx`` otherwise). Import it as ``httpx`` so crewsaidarr code stays
+#: provider-agnostic: ``from crewsaidarr.http import httpx``.
 httpx = _load_http_client()
 
 __all__ = ["httpx", "_mcp_major_version"]

@@ -289,7 +289,7 @@ class ToolProxy:
 
     async def _run_pre_tool_hooks(self, arg_string: str) -> bool:
         """Run pre-tool hooks; True when the call may proceed."""
-        from cecli.hooks import HookIntegration
+        from crewsaidarr.hooks import HookIntegration
 
         if not hasattr(self._coder, "uuid"):
             return True
@@ -303,7 +303,7 @@ class ToolProxy:
 
     async def _run_post_tool_hooks(self, arg_string: str, output: str) -> bool:
         """Run post-tool hooks; True when the output may be returned."""
-        from cecli.hooks import HookIntegration
+        from crewsaidarr.hooks import HookIntegration
 
         if not hasattr(self._coder, "uuid"):
             return True
@@ -346,7 +346,7 @@ class ToolProxy:
         attribute access (``result.result``).
         """
 
-        from cecli.tools.utils.responses import ToolResponse
+        from crewsaidarr.tools.utils.responses import ToolResponse
 
         if isinstance(result, ToolResponse):
             data = result.to_dict()

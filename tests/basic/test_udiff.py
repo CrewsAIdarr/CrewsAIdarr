@@ -1,5 +1,5 @@
-from cecli.coders.udiff_coder import find_diffs
-from cecli.dump import dump  # noqa: F401
+from crewsaidarr.coders.udiff_coder import find_diffs
+from crewsaidarr.dump import dump  # noqa: F401
 
 
 class TestUnifiedDiffCoder:
@@ -70,22 +70,22 @@ Some text...
         content = """
 To implement the `--check-update` option, I will make the following changes:
 
-1. Add the `--check-update` argument to the argument parser in `cecli/main.py`.
-2. Modify the `check_version` function in `cecli/versioncheck.py` to return a boolean indicating whether an update is available.
-3. Use the returned value from `check_version` in `cecli/main.py` to set the exit status code when `--check-update` is used.
+1. Add the `--check-update` argument to the argument parser in `crewsaidarr/main.py`.
+2. Modify the `check_version` function in `crewsaidarr/versioncheck.py` to return a boolean indicating whether an update is available.
+3. Use the returned value from `check_version` in `crewsaidarr/main.py` to set the exit status code when `--check-update` is used.
 
 Here are the diffs for those changes:
 
 ```diff
---- cecli/versioncheck.py
-+++ cecli/versioncheck.py
+--- crewsaidarr/versioncheck.py
++++ crewsaidarr/versioncheck.py
 @@ ... @@
      except Exception as err:
          print_cmd(f"Error checking pypi for new version: {err}")
 +        return False
 
---- cecli/main.py
-+++ cecli/main.py
+--- crewsaidarr/main.py
++++ crewsaidarr/main.py
 @@ ... @@
      other_group.add_argument(
          "--version",

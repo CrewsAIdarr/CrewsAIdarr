@@ -2,7 +2,7 @@
 
 import asyncio
 
-from cecli.commands.workflow_helpers.common import require
+from crewsaidarr.commands.workflow_helpers.common import require
 
 # Strong refs to in-flight background ``/workflows run`` tasks (the event loop
 # only weakly references tasks, so an unreferenced one can be GC'd mid-run).
@@ -11,7 +11,7 @@ _bg_runs: set = set()
 
 async def cmd_run(io, coder, name) -> None:
     """Start a background manual run of the named workflow."""
-    from cecli.helpers.workflows.runner import execute_workflow
+    from crewsaidarr.helpers.workflows.runner import execute_workflow
 
     wf = require(io, coder, name, "run")
     if wf is None:

@@ -1,10 +1,10 @@
 """/mcp — manage MCP servers (list, load, remove).
 
 Consolidates the former ``/list-mcp``, ``/load-mcp`` and ``/remove-mcp``
-commands; the per-subcommand logic lives in ``cecli.commands.mcp_helpers``.
+commands; the per-subcommand logic lives in ``crewsaidarr.commands.mcp_helpers``.
 """
 
-from cecli.commands.utils.base_command import BaseCommand
+from crewsaidarr.commands.utils.base_command import BaseCommand
 
 
 class McpCommand(BaseCommand):
@@ -14,9 +14,9 @@ class McpCommand(BaseCommand):
     SUBCOMMANDS = ("list", "load", "remove")
     NAME_SUBCOMMANDS = ("load", "remove")
     HELPER_MODULES = {
-        "list": "cecli.commands.mcp_helpers.list",
-        "load": "cecli.commands.mcp_helpers.load",
-        "remove": "cecli.commands.mcp_helpers.remove",
+        "list": "crewsaidarr.commands.mcp_helpers.list",
+        "load": "crewsaidarr.commands.mcp_helpers.load",
+        "remove": "crewsaidarr.commands.mcp_helpers.remove",
     }
     ALIASES = {
         "list-mcp": "list",

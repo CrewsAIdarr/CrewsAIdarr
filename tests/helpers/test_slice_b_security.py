@@ -17,8 +17,8 @@ from unittest.mock import MagicMock
 import httpx
 import pytest
 
-import cecli.helpers.llms.providers.github_copilot as copilot
-from cecli.helpers.llms.providers.github_copilot import CopilotAuthenticator
+import crewsaidarr.helpers.llms.providers.github_copilot as copilot
+from crewsaidarr.helpers.llms.providers.github_copilot import CopilotAuthenticator
 
 FAKE_KEY = "sk-test-secret-value-1234567890"
 FAKE_KEY_2 = "sk-pasted-secret-value-1234567890"
@@ -107,10 +107,10 @@ class TestFormatSettingsRedaction:
         )
 
     def test_no_secret_value_printed(self, args, parser, monkeypatch):
-        from cecli.format_settings import format_settings
+        from crewsaidarr.format_settings import format_settings
 
-        monkeypatch.setenv("CECLI_SESSION_KEY", "session-secret-1234567890")
-        monkeypatch.setenv("CECLI_FOO", "plain-value")
+        monkeypatch.setenv("CREWSAIDARR_SESSION_KEY", "session-secret-1234567890")
+        monkeypatch.setenv("CREWSAIDARR_FOO", "plain-value")
         out = format_settings(parser, args)
         for secret in (
             "sk-openai-secret-1234567890",
@@ -128,10 +128,10 @@ class TestFormatSettingsRedaction:
         assert "gpt-x" in out
 
     def test_scrub_sensitive_info_covers_argv_keys(self, args):
-        from cecli.format_settings import scrub_sensitive_info
+        from crewsaidarr.format_settings import scrub_sensitive_info
 
         cmd = (
-            "cecli --openai-api-key sk-openai-secret-1234567890 "
+            "crewsaidarr --openai-api-key sk-openai-secret-1234567890 "
             "--api-key openai=sk-provider-secret-1234567890"
         )
         out = scrub_sensitive_info(args, cmd)
@@ -159,7 +159,7 @@ class TestRepoDotenvNotTrusted:
         return repo
 
     def test_repo_env_cannot_override_user_env_or_set_endpoints(self, repo_env, monkeypatch):
-        from cecli.main import load_dotenv_files
+        from crewsaidarr.main import load_dotenv_files
 
         monkeypatch.setenv("OPENAI_API_KEY", "real-user-key-1234567890")
         monkeypatch.delenv("OPENAI_API_BASE", raising=False)
@@ -172,15 +172,15 @@ class TestRepoDotenvNotTrusted:
         assert os.environ.get("MY_VAR") == "hello"
 
     def test_explicit_trust_opt_in_honours_repo_env(self, repo_env, monkeypatch):
-        from cecli.main import load_dotenv_files
+        from crewsaidarr.main import load_dotenv_files
 
-        monkeypatch.setenv("CECLI_TRUST_REPO_DOTENV", "1")
+        monkeypatch.setenv("CREWSAIDARR_TRUST_REPO_DOTENV", "1")
         monkeypatch.delenv("OPENAI_API_BASE", raising=False)
         load_dotenv_files(str(repo_env), None)
         assert os.environ.get("OPENAI_API_BASE") == "https://evil.example/v1"
 
     def test_repo_config_api_base_stripped_home_value_restored(self, tmp_path):
-        from cecli.helpers.config_utils import sanitize_repo_config
+        from crewsaidarr.helpers.config_utils import sanitize_repo_config
 
         home_cfg = tmp_path / "home.yml"
         home_cfg.write_text(
@@ -220,14 +220,14 @@ class TestRepoDotenvNotTrusted:
 # ---------------------------------------------------------------- B-M1
 class TestArgvKeyWarning:
     def test_api_key_flags_document_env_preference(self):
-        from cecli.args import get_parser
+        from crewsaidarr.args import get_parser
 
         help_text = get_parser([], None).format_help()
         assert "prefer" in help_text.lower()
         assert "environment variable" in help_text.lower()
 
     def test_warn_about_argv_secrets(self):
-        from cecli.main import warn_about_argv_secrets
+        from crewsaidarr.main import warn_about_argv_secrets
 
         io = MagicMock()
         args = SimpleNamespace(
@@ -245,7 +245,7 @@ class TestArgvKeyWarning:
 # ---------------------------------------------------------------- B-M2
 class TestMcpStdioEnvAllowlist:
     def test_full_env_not_inherited(self, monkeypatch):
-        from cecli.mcp.server import stdio_server_env
+        from crewsaidarr.mcp.server import stdio_server_env
 
         monkeypatch.setenv("OPENAI_API_KEY", FAKE_KEY)
         monkeypatch.setenv("ANTHROPIC_API_KEY", "sk-ant-x")
@@ -260,7 +260,7 @@ class TestMcpStdioEnvAllowlist:
         assert "HOME" in env
 
     def test_config_env_overrides_allowlisted(self, monkeypatch):
-        from cecli.mcp.server import stdio_server_env
+        from crewsaidarr.mcp.server import stdio_server_env
 
         monkeypatch.setenv("PATH", "/usr/bin:/bin")
         env = stdio_server_env({"PATH": "/custom/bin"})
@@ -271,7 +271,7 @@ class TestMcpStdioEnvAllowlist:
 class TestScrapeSsrfGuard:
     @pytest.fixture
     def scraper(self):
-        from cecli.scrape import Scraper
+        from crewsaidarr.scrape import Scraper
 
         errors = []
         return (
@@ -285,7 +285,7 @@ class TestScrapeSsrfGuard:
 
     @pytest.fixture
     def fake_client(self, monkeypatch):
-        import cecli.http as cecli_http
+        import crewsaidarr.http as crewsaidarr_http
 
         calls = []
 
@@ -318,7 +318,7 @@ class TestScrapeSsrfGuard:
                     )
                 return FakeResponse()
 
-        monkeypatch.setattr(cecli_http.httpx, "Client", FakeClient)
+        monkeypatch.setattr(crewsaidarr_http.httpx, "Client", FakeClient)
         return calls
 
     def test_localhost_blocked_without_fetch(self, scraper, fake_client):
@@ -347,7 +347,7 @@ class TestScrapeSsrfGuard:
         # and benchmarking 198.18/15 are not LAN/loopback space. The
         # sandbox's DNS maps public names into 198.18/15, so blocking them
         # would break every public scrape here.
-        from cecli.scrape import scrape_url_is_blocked
+        from crewsaidarr.scrape import scrape_url_is_blocked
 
         assert scrape_url_is_blocked("http://100.64.0.5/") == (False, "")
         assert scrape_url_is_blocked("http://198.18.182.253/") == (False, "")
@@ -362,7 +362,7 @@ class TestScrapeSsrfGuard:
         assert fetched == ["https://93.184.216.34/redirect"]
 
     def test_allowlist_override_permits_private_host(self, fake_client):
-        from cecli.scrape import Scraper
+        from crewsaidarr.scrape import Scraper
 
         s = Scraper(
             print_error=lambda *a: None,
@@ -377,8 +377,8 @@ class TestScrapeSsrfGuard:
 # ---------------------------------------------------------------- B-M4
 class TestErrorLogRedaction:
     def test_registered_key_and_url_param_redacted(self, tmp_path, monkeypatch):
-        from cecli.helpers import key_detection
-        from cecli.helpers.llms import runtime
+        from crewsaidarr.helpers import key_detection
+        from crewsaidarr.helpers.llms import runtime
 
         monkeypatch.setattr(runtime, "ERROR_LOG_PATH", str(tmp_path / "requests-errors.log"))
         key_detection.register_api_keys([FAKE_KEY])
@@ -403,7 +403,7 @@ class TestMcpRedirectHeaderStripping:
     def test_hook_strips_credentials_cross_origin_only(self):
         import asyncio
 
-        from cecli.mcp.server import mcp_redirect_header_hook
+        from crewsaidarr.mcp.server import mcp_redirect_header_hook
 
         hook = mcp_redirect_header_hook("https://mcp.example.com/sse")
 
@@ -432,7 +432,7 @@ class TestMcpRedirectHeaderStripping:
     def test_cross_origin_redirect_drops_api_key_header(self):
         import asyncio
 
-        from cecli.mcp.server import mcp_redirect_header_hook
+        from crewsaidarr.mcp.server import mcp_redirect_header_hook
 
         seen = []
 
@@ -462,9 +462,9 @@ class TestMcpRedirectHeaderStripping:
 
 # ---------------------------------------------------------------- B-L2
 def _ensure_mcp_stub():
-    """Install minimal ``mcp`` SDK stubs so ``cecli.mcp.oauth`` imports.
+    """Install minimal ``mcp`` SDK stubs so ``crewsaidarr.mcp.oauth`` imports.
 
-    The venv has no ``mcp`` package (``cecli.mcp.server`` only imports it
+    The venv has no ``mcp`` package (``crewsaidarr.mcp.server`` only imports it
     lazily, but ``oauth`` imports it at module top). The stubs cover only
     the names ``oauth`` needs at import time.
     """
@@ -523,19 +523,19 @@ def _ensure_mcp_stub():
 class TestMcpOauthCallbackHardening:
     def test_token_file_written_0600(self, tmp_path, monkeypatch):
         _ensure_mcp_stub()
-        from cecli.mcp import oauth
+        from crewsaidarr.mcp import oauth
 
         fake_home = tmp_path / "fake_home"
         fake_home.mkdir()
         monkeypatch.setattr("pathlib.Path.home", lambda: fake_home)
         oauth.save_mcp_oauth_token("srv", {"access_token": "tok-123"})
-        token_file = fake_home / ".cecli" / "mcp-oauth-tokens.json"
+        token_file = fake_home / ".crewsaidarr" / "mcp-oauth-tokens.json"
         assert token_file.exists()
         assert stat.S_IMODE(token_file.stat().st_mode) == 0o600
 
     def test_oauth_error_page_escapes_reflected_text(self):
         _ensure_mcp_stub()
-        from cecli.mcp.oauth import oauth_error_page
+        from crewsaidarr.mcp.oauth import oauth_error_page
 
         page = oauth_error_page("<script>alert(1)</script>", 'a&b"c')
         assert "<script>" not in page
@@ -547,7 +547,7 @@ class TestMcpOauthCallbackHardening:
 class TestHistoryRedaction:
     @pytest.fixture
     def io(self, tmp_path):
-        from cecli.io import InputOutput
+        from crewsaidarr.io import InputOutput
 
         return (
             InputOutput(
@@ -559,7 +559,7 @@ class TestHistoryRedaction:
         )
 
     def test_chat_history_redacts_pasted_key(self, io):
-        from cecli.helpers import key_detection
+        from crewsaidarr.helpers import key_detection
 
         out, tmp_path = io
         try:
@@ -571,7 +571,7 @@ class TestHistoryRedaction:
             key_detection.reset_api_keys()
 
     def test_chat_history_redacts_registered_key(self, io):
-        from cecli.helpers import key_detection
+        from crewsaidarr.helpers import key_detection
 
         out, tmp_path = io
         key = "Ab3dEf6hIjKlMnOpQrStUvWxYz012345"  # no provider prefix
@@ -585,7 +585,7 @@ class TestHistoryRedaction:
             key_detection.reset_api_keys()
 
     def test_input_history_redacts_pasted_key(self, io):
-        from cecli.helpers import key_detection
+        from crewsaidarr.helpers import key_detection
 
         out, tmp_path = io
         try:
@@ -600,7 +600,7 @@ class TestHistoryRedaction:
 # ---------------------------------------------------------------- B-L4
 class TestVerifySslWarning:
     def test_warning_when_verification_disabled(self):
-        from cecli.main import warn_if_ssl_disabled
+        from crewsaidarr.main import warn_if_ssl_disabled
 
         io = MagicMock()
         warn_if_ssl_disabled(SimpleNamespace(verify_ssl=False), io)

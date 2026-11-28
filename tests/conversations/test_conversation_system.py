@@ -6,8 +6,8 @@ import uuid
 
 import pytest
 
-from cecli.helpers.conversation import BaseMessage, ConversationService, MessageTag
-from cecli.io import InputOutput
+from crewsaidarr.helpers.conversation import BaseMessage, ConversationService, MessageTag
+from crewsaidarr.io import InputOutput
 
 
 class MockCoder:

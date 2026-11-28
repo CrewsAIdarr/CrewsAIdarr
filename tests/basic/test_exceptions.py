@@ -1,5 +1,5 @@
-from cecli.exceptions import ExInfo, LiteLLMExceptions
-from cecli.llm import litellm
+from crewsaidarr.exceptions import ExInfo, LiteLLMExceptions
+from crewsaidarr.llm import litellm
 
 
 def test_litellm_exceptions_load():

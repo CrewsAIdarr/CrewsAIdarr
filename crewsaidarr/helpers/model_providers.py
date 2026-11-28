@@ -1,6 +1,6 @@
 """Unified model provider metadata caching and lookup.
 
-Historically cecli kept separate modules per provider (OpenRouter vs OpenAI-like).
+Historically crewsaidarr kept separate modules per provider (OpenRouter vs OpenAI-like).
 Those grew unwieldy and duplicated caching, request, and normalization logic.
 This helper centralizes that behavior so every OpenAI-compatible endpoint defines
 a small config blob and inherits the same cache + routing plumbing.
@@ -21,8 +21,8 @@ from typing import Dict, Optional
 
 import requests
 
-from cecli.helpers.file_searcher import handle_core_files
-from cecli.helpers.nested import getter
+from crewsaidarr.helpers.file_searcher import handle_core_files
+from crewsaidarr.helpers.nested import getter
 
 RESOURCE_FILE = "providers.json"
 
@@ -200,7 +200,7 @@ def _load_provider_configs() -> Dict[str, Dict]:
     """Load provider configuration overrides from the packaged JSON file."""
     configs: Dict[str, Dict] = {}
     try:
-        resource = importlib_resources.files("cecli.resources").joinpath(RESOURCE_FILE)
+        resource = importlib_resources.files("crewsaidarr.resources").joinpath(RESOURCE_FILE)
         data = json.loads(resource.read_text())
     except (FileNotFoundError, json.JSONDecodeError):
         data = {}
@@ -218,7 +218,7 @@ class ModelProviderManager:
     DEFAULT_TOKEN_PRICE_RATIO = 1000000
 
     def __init__(self, provider_configs: Optional[Dict[str, Dict]] = None) -> None:
-        self.cache_dir = handle_core_files(Path.home() / ".cecli" / "caches")
+        self.cache_dir = handle_core_files(Path.home() / ".crewsaidarr" / "caches")
         self.verify_ssl: bool = True
         self.provider_configs = provider_configs or deepcopy(PROVIDER_CONFIGS)
         self._provider_cache: Dict[str, Dict | None] = {}

@@ -1,5 +1,5 @@
 If you need more help, please check our
-[GitHub issues](https://github.com/cecli-dev/cecli/issues)
+[GitHub issues](https://github.com/CrewsAIdarr/CrewsAIdarr/issues)
 and file a new issue if your problem isn't discussed.
 Or drop into our
 [Discord](https://discord.gg/g4bF53fSWF)
@@ -7,7 +7,7 @@ to chat with us.
 
 When reporting problems, it is very helpful if you can provide:
 
-- cecli version
+- crewsaidarr version
 - LLM model you are using
 
 Including the "announcement" lines that

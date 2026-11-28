@@ -1,6 +1,6 @@
 import weakref
 
-from cecli.helpers.orchestration.environment import AgentExecutionEnv
+from crewsaidarr.helpers.orchestration.environment import AgentExecutionEnv
 
 
 class OrchestrationService:

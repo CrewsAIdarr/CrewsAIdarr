@@ -8,7 +8,7 @@
  * delivery channel here.
  */
 export function get_desktop_token() {
-  return typeof window !== 'undefined' ? window.__CECLI_TOKEN__ || '' : '';
+  return typeof window !== 'undefined' ? window.__CREWSAIDARR_TOKEN__ || '' : '';
 }
 
 /**

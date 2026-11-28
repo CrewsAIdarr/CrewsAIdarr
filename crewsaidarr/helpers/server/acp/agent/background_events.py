@@ -163,4 +163,4 @@ class BackgroundEventEmitter:
 
 def background_notification(params: dict) -> dict[str, Any]:
     """Wrap background event params in a JSON-RPC notification."""
-    return {"jsonrpc": "2.0", "method": "cecli/background/event", "params": params}
+    return {"jsonrpc": "2.0", "method": "crewsaidarr/background/event", "params": params}

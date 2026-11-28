@@ -21,11 +21,11 @@ from dataclasses import dataclass, field
 from typing import Any, Callable
 from urllib.parse import unquote, urlparse
 
-from cecli import __version__
-from cecli.helpers.completion import find_at_mention
-from cecli.helpers.server.acp.agent.config import SessionConfig, current_value
-from cecli.helpers.server.acp.agent.mcp import ClientMcpServers
-from cecli.helpers.server.acp.agent.transport import (
+from crewsaidarr import __version__
+from crewsaidarr.helpers.completion import find_at_mention
+from crewsaidarr.helpers.server.acp.agent.config import SessionConfig, current_value
+from crewsaidarr.helpers.server.acp.agent.mcp import ClientMcpServers
+from crewsaidarr.helpers.server.acp.agent.transport import (
     EOF,
     INTERNAL_ERROR,
     INVALID_PARAMS,
@@ -35,8 +35,8 @@ from cecli.helpers.server.acp.agent.transport import (
     log,
     result_message,
 )
-from cecli.helpers.server.acp.agent.updates import CONSOLE_FENCE, UpdateEmitter
-from cecli.helpers.server.acp.events import (
+from crewsaidarr.helpers.server.acp.agent.updates import CONSOLE_FENCE, UpdateEmitter
+from crewsaidarr.helpers.server.acp.events import (
     SCOPE_CONTEXT,
     SCOPE_HOOKS,
     SCOPE_MCP,
@@ -106,7 +106,7 @@ def _display_path(path: str, root: str) -> str:
 
 
 def prompt_to_text(blocks: list, root: str) -> tuple[str, list[str]]:
-    """Flatten ACP content blocks into cecli input text plus mentioned file paths."""
+    """Flatten ACP content blocks into crewsaidarr input text plus mentioned file paths."""
     parts: list[str] = []
     paths: list[str] = []
     for block in blocks or []:
@@ -152,7 +152,7 @@ class _Turn:
 
 @dataclass
 class _Subagent:
-    """A cecli sub-agent, shown to the client as a child session."""
+    """A crewsaidarr sub-agent, shown to the client as a child session."""
 
     agent_uuid: str
     session_id: str
@@ -235,7 +235,7 @@ class AcpAgent:
     def start(self) -> None:
         """Serve the protocol on the running loop (``main_async``'s)."""
         if not self.launched:
-            raise RuntimeError("--acp must be launched through the cecli command line")
+            raise RuntimeError("--acp must be launched through the crewsaidarr command line")
         loop = asyncio.get_running_loop()
         if self._loop is loop:
             return
@@ -258,13 +258,13 @@ class AcpAgent:
                 error_message(
                     request_id,
                     INTERNAL_ERROR,
-                    "cecli exited before the session was ready; see its stderr for details",
+                    "crewsaidarr exited before the session was ready; see its stderr for details",
                 )
             )
         self._deferred_new.clear()
         self._finish_turn()
         try:
-            from cecli.helpers.background_commands import BackgroundCommandManager
+            from crewsaidarr.helpers.background_commands import BackgroundCommandManager
 
             BackgroundCommandManager.stop_all_background_commands(timeout=2.0)
         except Exception:
@@ -272,7 +272,7 @@ class AcpAgent:
 
         emitter = getattr(self, "_background_emitter", None)
         if emitter is not None:
-            from cecli.helpers.background_commands import BackgroundCommandManager
+            from crewsaidarr.helpers.background_commands import BackgroundCommandManager
 
             BackgroundCommandManager.set_event_sink(None)
             emitter.close()
@@ -280,8 +280,8 @@ class AcpAgent:
 
     def _start_background_emitter(self) -> None:
         """Install the ordered background event sink for this bridge."""
-        from cecli.helpers.background_commands import BackgroundCommandManager
-        from cecli.helpers.server.acp.agent.background_events import (
+        from crewsaidarr.helpers.background_commands import BackgroundCommandManager
+        from crewsaidarr.helpers.server.acp.agent.background_events import (
             BackgroundEventEmitter,
         )
 
@@ -317,7 +317,7 @@ class AcpAgent:
             self._interrupt_coder()
         self._inputs.put_nowait(EOF)
         try:
-            from cecli.helpers.background_commands import BackgroundCommandManager
+            from crewsaidarr.helpers.background_commands import BackgroundCommandManager
 
             BackgroundCommandManager.stop_all_background_commands(timeout=2.0)
         except Exception:
@@ -337,19 +337,19 @@ class AcpAgent:
             "session/cancel": self._on_session_cancel,
             "session/set_config_option": self._on_set_config_option,
             "session/set_mode": self._on_set_mode,
-            "cecli/state": self._on_cecli_state,
-            "cecli/history": self._on_cecli_history,
-            "cecli/panels": self._on_cecli_panels,
-            "cecli/skill": self._on_cecli_skill,
-            "cecli/hook": self._on_cecli_hook,
-            "cecli/mcp": self._on_cecli_mcp,
-            "cecli/workflow": self._on_cecli_workflow,
-            "cecli/context": self._on_cecli_context,
-            "cecli/steer": self._on_cecli_steer,
-            "cecli/complete": self._on_cecli_complete,
-            "cecli/background": self._on_cecli_background,
-            "cecli/browser": self._on_cecli_browser,
-            "cecli/subagent/message": self._on_cecli_subagent_message,
+            "crewsaidarr/state": self._on_crewsaidarr_state,
+            "crewsaidarr/history": self._on_crewsaidarr_history,
+            "crewsaidarr/panels": self._on_crewsaidarr_panels,
+            "crewsaidarr/skill": self._on_crewsaidarr_skill,
+            "crewsaidarr/hook": self._on_crewsaidarr_hook,
+            "crewsaidarr/mcp": self._on_crewsaidarr_mcp,
+            "crewsaidarr/workflow": self._on_crewsaidarr_workflow,
+            "crewsaidarr/context": self._on_crewsaidarr_context,
+            "crewsaidarr/steer": self._on_crewsaidarr_steer,
+            "crewsaidarr/complete": self._on_crewsaidarr_complete,
+            "crewsaidarr/background": self._on_crewsaidarr_background,
+            "crewsaidarr/browser": self._on_crewsaidarr_browser,
+            "crewsaidarr/subagent/message": self._on_crewsaidarr_subagent_message,
         }
         handler = handlers.get(method)
         if handler is None:
@@ -385,17 +385,17 @@ class AcpAgent:
                 "mcpCapabilities": {"http": True, "sse": True},
             },
             "authMethods": [],
-            "agentInfo": {"name": "cecli", "title": "cecli", "version": __version__},
+            "agentInfo": {"name": "crewsaidarr", "title": "crewsaidarr", "version": __version__},
         }
 
     def _on_session_new(self, params: dict, request_id: Any) -> Any:
         cwd = _require_cwd(params)
         if self.cwd is None:
-            raise AcpError(INTERNAL_ERROR, "cecli is not running in ACP mode")
+            raise AcpError(INTERNAL_ERROR, "crewsaidarr is not running in ACP mode")
         if os.path.realpath(cwd) != os.path.realpath(self.cwd):
             raise AcpError(
                 INVALID_PARAMS,
-                f"This cecli process serves {self.cwd}; start another agent for {cwd}",
+                f"This crewsaidarr process serves {self.cwd}; start another agent for {cwd}",
             )
         self.mcp.want(params.get("mcpServers"))
         if not self._ready:
@@ -436,7 +436,7 @@ class AcpAgent:
         if commands is None:
             return False
 
-        from cecli.commands.utils.registry import CommandRegistry
+        from crewsaidarr.commands.utils.registry import CommandRegistry
 
         name = text.strip().split()[0][1:]
         alias = CommandRegistry.resolve_alias(name)
@@ -453,7 +453,7 @@ class AcpAgent:
         self, coder: Any, text: str, target_agent_uuid: str | None = None
     ) -> None:
         """Run a command outside the turn loop, then report it to the client."""
-        from cecli.commands.utils.registry import CommandRegistry
+        from crewsaidarr.commands.utils.registry import CommandRegistry
 
         name = text.strip().split()[0][1:]
         alias = CommandRegistry.resolve_alias(name)
@@ -468,10 +468,10 @@ class AcpAgent:
 
         self.send_update({"sessionUpdate": "command_complete", "command": command_name, "ok": ok})
 
-    def _on_cecli_steer(self, params: dict, request_id: Any) -> dict:
+    def _on_crewsaidarr_steer(self, params: dict, request_id: Any) -> dict:
         """Inject a prompt into the running turn instead of queueing a new one."""
-        from cecli.helpers.conversation.service import ConversationService
-        from cecli.helpers.conversation.tags import MessageTag
+        from crewsaidarr.helpers.conversation.service import ConversationService
+        from crewsaidarr.helpers.conversation.tags import MessageTag
 
         self._require_session(params.get("sessionId"))
         text, paths = prompt_to_text(params.get("prompt"), self.cwd or os.getcwd())
@@ -501,7 +501,7 @@ class AcpAgent:
             {
                 "sessionUpdate": "session_message",
                 "userMessage": True,
-                "messageId": f"cecli-message-{self._message_count}",
+                "messageId": f"crewsaidarr-message-{self._message_count}",
                 "senderSessionId": self.session_id,
                 "recipientSessionId": self.session_id,
                 "content": [{"type": "text", "text": text}],
@@ -569,20 +569,20 @@ class AcpAgent:
 
     # ── Desktop state and controls ───────────────────────────────────────
 
-    def _on_cecli_state(self, params: dict, request_id: Any) -> dict:
+    def _on_crewsaidarr_state(self, params: dict, request_id: Any) -> dict:
         """Return the TUI-level state the desktop sidebar renders."""
         coder = self._coder()
         if coder is None:
             return self._empty_state()
         return self._state_snapshot(coder)
 
-    def _on_cecli_history(self, params: dict, request_id: Any) -> dict:
+    def _on_crewsaidarr_history(self, params: dict, request_id: Any) -> dict:
         """Return each coder's visible conversation stream for transcript replay."""
         coder = self._coder()
         if coder is None:
             return {"messages": [], "subagents": [], "diffs": []}
 
-        from cecli.helpers.agents.service import AgentService
+        from crewsaidarr.helpers.agents.service import AgentService
 
         service = AgentService.get_instance(coder)
         infos = {str(info.coder.uuid): info for info in service.sub_agents.values()}
@@ -607,10 +607,10 @@ class AcpAgent:
             "diffs": _conversation_diffs(coder),
         }
 
-    def _on_cecli_panels(self, params: dict, request_id: Any) -> dict:
+    def _on_crewsaidarr_panels(self, params: dict, request_id: Any) -> dict:
         """Return every agent's todo list and the workspace's aside exchanges."""
-        from cecli.helpers.agents.service import AgentService
-        from cecli.helpers.asides import get_asides
+        from crewsaidarr.helpers.agents.service import AgentService
+        from crewsaidarr.helpers.asides import get_asides
 
         coder = self._coder()
         if coder is None:
@@ -646,7 +646,7 @@ class AcpAgent:
         asides = [{"prompt": aside.prompt, "response": aside.response} for aside in get_asides()]
         return {"agents": agents, "asides": asides}
 
-    def _on_cecli_skill(self, params: dict, request_id: Any) -> dict:
+    def _on_crewsaidarr_skill(self, params: dict, request_id: Any) -> dict:
         """Load, remove, include or exclude a skill on the serialised coder."""
         coder = self._require_coder()
         manager = getattr(coder, "skills_manager", None)
@@ -676,14 +676,14 @@ class AcpAgent:
         self._emit_state(scope=SCOPE_SKILLS)
         return {"result": result, "skills": self._skills_state(coder)}
 
-    def _on_cecli_hook(self, params: dict, request_id: Any) -> dict:
+    def _on_crewsaidarr_hook(self, params: dict, request_id: Any) -> dict:
         """Enable or disable a configured hook on the serialised coder.
 
         ``load``/``enable`` turn a hook on and ``remove``/``disable`` turn it off.
         The change only lives in the running session; nothing is written back to
         the YAML or Python hook sources.
         """
-        from cecli.hooks.service import HookService
+        from crewsaidarr.hooks.service import HookService
 
         coder = self._require_coder()
         name = params.get("name")
@@ -713,7 +713,7 @@ class AcpAgent:
         self._emit_state(scope=SCOPE_HOOKS)
         return {"result": bool(changed), "hooks": self._hooks_state(coder)}
 
-    def _on_cecli_mcp(self, params: dict, request_id: Any) -> Any:
+    def _on_crewsaidarr_mcp(self, params: dict, request_id: Any) -> Any:
         """Connect or disconnect an MCP server without blocking the dispatcher."""
         coder = self._require_coder()
         manager = getattr(coder, "mcp_manager", None)
@@ -744,7 +744,7 @@ class AcpAgent:
         asyncio.run_coroutine_threadsafe(run(), self._loop)
         return _DEFERRED
 
-    def _on_cecli_workflow(self, params: dict, request_id: Any) -> Any:
+    def _on_crewsaidarr_workflow(self, params: dict, request_id: Any) -> Any:
         """List workflows, or start a manual run in the background."""
         coder = self._require_coder()
         action = params.get("action", "list")
@@ -754,14 +754,14 @@ class AcpAgent:
         if action != "run":
             raise AcpError(INVALID_PARAMS, f"unknown workflow action: {action}")
 
-        from cecli.commands.workflow_helpers.common import find
+        from crewsaidarr.commands.workflow_helpers.common import find
 
         wf = find(coder, params.get("name"))
         if wf is None:
             raise AcpError(INVALID_PARAMS, f"unknown workflow: {params.get('name')}")
 
         async def run() -> None:
-            from cecli.helpers.workflows.runner import execute_workflow
+            from crewsaidarr.helpers.workflows.runner import execute_workflow
 
             try:
                 result = await execute_workflow(coder, wf, source="manual")
@@ -778,7 +778,7 @@ class AcpAgent:
         asyncio.run_coroutine_threadsafe(run(), self._loop)
         return _DEFERRED
 
-    def _on_cecli_context(self, params: dict, request_id: Any) -> dict:
+    def _on_crewsaidarr_context(self, params: dict, request_id: Any) -> dict:
         """Add or remove a file from a coder's context lists."""
         coder = self._require_coder()
         agent_session_id = params.get("agentSessionId")
@@ -802,7 +802,7 @@ class AcpAgent:
         self._emit_state(scope=SCOPE_CONTEXT)
         return {"contextFiles": self._context_state(coder)}
 
-    def _on_cecli_complete(self, params: dict, request_id: Any) -> dict:
+    def _on_crewsaidarr_complete(self, params: dict, request_id: Any) -> dict:
         """Return shell-style completion candidates for the desktop composer."""
         coder = self._require_coder()
         agent_session_id = params.get("agentSessionId")
@@ -813,9 +813,9 @@ class AcpAgent:
             raise AcpError(INVALID_PARAMS, "text is required")
         return _complete(coder, text)
 
-    def _on_cecli_browser(self, params: dict, request_id: Any) -> dict:
+    def _on_crewsaidarr_browser(self, params: dict, request_id: Any) -> dict:
         """Point browser-harness at the desktop's shared browser."""
-        from cecli.helpers import browser
+        from crewsaidarr.helpers import browser
 
         action = params.get("action", "set")
         if action == "clear":
@@ -834,9 +834,9 @@ class AcpAgent:
         value = browser.set_active_cdp_url(cdp_url, port)
         return {"ok": True, "cdpUrl": value, "port": port}
 
-    def _on_cecli_background(self, params: dict, request_id: Any) -> dict:
+    def _on_crewsaidarr_background(self, params: dict, request_id: Any) -> dict:
         """Handle background command introspection and control actions."""
-        from cecli.helpers.background_commands import BackgroundCommandManager
+        from crewsaidarr.helpers.background_commands import BackgroundCommandManager
 
         action = params.get("action", "list")
         commands = BackgroundCommandManager.list_background_commands()
@@ -961,9 +961,9 @@ class AcpAgent:
 
         raise AcpError(INVALID_PARAMS, f"unknown background action: {action}")
 
-    def _on_cecli_subagent_message(self, params: dict, request_id: Any) -> dict:
+    def _on_crewsaidarr_subagent_message(self, params: dict, request_id: Any) -> dict:
         """Send a message to an active sub-agent, starting one when it is idle."""
-        from cecli.helpers.agents.service import AgentService
+        from crewsaidarr.helpers.agents.service import AgentService
 
         coder = self._require_coder()
         session_id = params.get("sessionId")
@@ -989,8 +989,8 @@ class AcpAgent:
 
         if not self._run_mid_turn_command(info.coder, text, target_agent_uuid=subagent.agent_uuid):
             if subagent.running:
-                from cecli.helpers.conversation.service import ConversationService
-                from cecli.helpers.conversation.tags import MessageTag
+                from crewsaidarr.helpers.conversation.service import ConversationService
+                from crewsaidarr.helpers.conversation.tags import MessageTag
 
                 with service._get_lock(service._conversation_locks, info.coder.uuid):
                     ConversationService.get_manager(info.coder).add_message(
@@ -1012,7 +1012,7 @@ class AcpAgent:
             {
                 "sessionUpdate": "session_message",
                 "userMessage": True,
-                "messageId": f"cecli-message-{self._message_count}",
+                "messageId": f"crewsaidarr-message-{self._message_count}",
                 "senderSessionId": self.session_id,
                 "recipientSessionId": subagent.session_id,
                 "content": [{"type": "text", "text": text}],
@@ -1225,7 +1225,7 @@ class AcpAgent:
     def _context_messages(self, coder: Any) -> list[dict[str, Any]]:
         """The current conversation messages used to estimate context usage."""
         try:
-            from cecli.helpers.conversation import ConversationService
+            from crewsaidarr.helpers.conversation import ConversationService
 
             messages = ConversationService.get_manager(coder).get_messages_dict()
             if messages:
@@ -1249,7 +1249,7 @@ class AcpAgent:
             self.send_update({"sessionUpdate": "current_mode_update", "currentModeId": mode})
 
     def _announce_commands(self) -> None:
-        from cecli.commands.utils.registry import CommandRegistry
+        from crewsaidarr.commands.utils.registry import CommandRegistry
 
         commands = []
         for name in sorted(CommandRegistry.list_commands()):
@@ -1327,7 +1327,7 @@ class AcpAgent:
         return subagent.emitter if subagent is not None else self.emitter
 
     def subagent_event(self, agent_uuid: str, event: str, **details: Any) -> None:
-        """Show a cecli sub-agent to the client as a child session.
+        """Show a crewsaidarr sub-agent to the client as a child session.
 
         Clients that don't advertise the subagents capability see sub-agent
         output in the parent session instead, as before.
@@ -1419,7 +1419,7 @@ class AcpAgent:
             self.send_update(
                 {
                     "sessionUpdate": "session_message",
-                    "messageId": f"cecli-message-{self._message_count}",
+                    "messageId": f"crewsaidarr-message-{self._message_count}",
                     "senderSessionId": sender,
                     "recipientSessionId": recipient,
                     "content": content,
@@ -1443,7 +1443,7 @@ class AcpAgent:
         coder = self._coder()
         if coder is None:
             return
-        from cecli.helpers.agents.service import AgentService
+        from crewsaidarr.helpers.agents.service import AgentService
 
         # It reports the cancelled idle state itself once it has stopped
         AgentService.get_instance(coder).cancel_sub_agent(subagent.agent_uuid)
@@ -1453,12 +1453,12 @@ class AcpAgent:
     def _require_coder(self) -> Any:
         coder = self._coder()
         if coder is None:
-            raise AcpError(INTERNAL_ERROR, "cecli is not ready")
+            raise AcpError(INTERNAL_ERROR, "crewsaidarr is not ready")
         return coder
 
     def _coder_for_session(self, session_id: str) -> Any:
         """Return the live coder for a child ACP session, if one exists."""
-        from cecli.helpers.agents.service import AgentService
+        from crewsaidarr.helpers.agents.service import AgentService
 
         subagent = next(
             (item for item in self.subagents.values() if item.session_id == session_id),
@@ -1514,7 +1514,7 @@ class AcpAgent:
         }
 
     def _subagent_state(self, coder: Any) -> list[dict[str, Any]]:
-        from cecli.helpers.agents.service import AgentService
+        from crewsaidarr.helpers.agents.service import AgentService
 
         service = AgentService.get_instance(coder)
         infos = {str(info.coder.uuid): info for info in service.sub_agents.values()}
@@ -1633,8 +1633,8 @@ class AcpAgent:
 
         Types follow ``HookType`` declaration order with unknown types last.
         """
-        from cecli.hooks.service import HookService
-        from cecli.hooks.types import HookType
+        from crewsaidarr.hooks.service import HookService
+        from crewsaidarr.hooks.types import HookType
 
         try:
             manager = HookService.get_manager(coder)
@@ -1688,7 +1688,7 @@ class AcpAgent:
         return sorted(result, key=lambda item: item["name"])
 
     def _workflow_state(self, coder: Any) -> list[dict[str, Any]]:
-        from cecli.commands.workflow_helpers.common import workflows
+        from crewsaidarr.commands.workflow_helpers.common import workflows
 
         try:
             items = workflows(coder)
@@ -1852,8 +1852,8 @@ def _todo_entries(coder: Any) -> list[dict[str, Any]]:
 
 def _conversation_history(coder: Any, limit: int = 400) -> list[dict[str, Any]]:
     """Normalise a coder's CUR/DONE messages into a transcript-replay payload."""
-    from cecli.helpers.conversation.service import ConversationService
-    from cecli.helpers.conversation.tags import MessageTag
+    from crewsaidarr.helpers.conversation.service import ConversationService
+    from crewsaidarr.helpers.conversation.tags import MessageTag
 
     try:
         manager = ConversationService.get_manager(coder)
@@ -1905,8 +1905,8 @@ def _conversation_diffs(coder: Any) -> list[dict[str, Any]]:
     diffs also travel live as ``sessionUpdate: diff`` updates; replay dedupes
     identical payloads so a reconnect cannot double-render them.
     """
-    from cecli.helpers.conversation.service import ConversationService
-    from cecli.helpers.conversation.tags import MessageTag
+    from crewsaidarr.helpers.conversation.service import ConversationService
+    from crewsaidarr.helpers.conversation.tags import MessageTag
 
     try:
         manager = ConversationService.get_manager(coder)
@@ -2044,7 +2044,7 @@ def _command_completions(commands: Any, cmd_part: str) -> tuple[list[str], dict[
     if commands is None:
         return [], {}
 
-    from cecli.commands.utils.registry import CommandRegistry
+    from crewsaidarr.commands.utils.registry import CommandRegistry
 
     all_commands = commands.get_commands()
     if cmd_part == "/":
@@ -2104,7 +2104,7 @@ def _mention_completions(coder: Any, prefix: str) -> list[str]:
 
 def _path_completions(coder: Any, prefix: str) -> list[str]:
     """Prefix then fuzzy file lookup under the coder's root."""
-    from cecli.helpers.file_system import FileSystemService
+    from crewsaidarr.helpers.file_system import FileSystemService
 
     root = getattr(coder, "root", None) or os.getcwd()
     try:
@@ -2185,7 +2185,7 @@ def _log_user_input(coder: Any, text: str) -> None:
 
 
 def _add_mentions(coder: Any, paths: list[str]) -> None:
-    """Put @-mentioned files in the chat, as cecli would for /add."""
+    """Put @-mentioned files in the chat, as crewsaidarr would for /add."""
     root = os.path.realpath(coder.root)
     for path in paths:
         if not os.path.isfile(path):

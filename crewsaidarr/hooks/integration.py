@@ -1,4 +1,4 @@
-"""Integration of hooks into the cecli agent loop."""
+"""Integration of hooks into the crewsaidarr agent loop."""
 
 import time
 from typing import Any
@@ -15,7 +15,7 @@ _HOOK_OUTPUT_LIMIT = 4000
 
 def _scrub_hook_text(text: Any, limit: int) -> str:
     """Redact registered secrets and truncate text handed to a hook."""
-    from cecli.helpers.key_detection import redact_api_keys
+    from crewsaidarr.helpers.key_detection import redact_api_keys
 
     if not isinstance(text, str):
         text = "" if text is None else str(text)
@@ -28,7 +28,7 @@ def _scrub_hook_text(text: Any, limit: int) -> str:
 
 
 class HookIntegrationBase:
-    """Class to integrate hooks into the cecli agent loop.
+    """Class to integrate hooks into the crewsaidarr agent loop.
 
     Routes hook calls to the per-coder HookManager via HookService.
     """

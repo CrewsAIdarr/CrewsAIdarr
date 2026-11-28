@@ -1,6 +1,6 @@
 from dataclasses import dataclass
 
-from cecli.dump import dump  # noqa: F401
+from crewsaidarr.dump import dump  # noqa: F401
 
 
 @dataclass
@@ -62,12 +62,12 @@ class LiteLLMExceptions:
         self._load()
 
     def _load(self, strict=False):
-        from cecli.llm import litellm
+        from crewsaidarr.llm import litellm
 
         for var in dir(litellm):
             if var.endswith("Error"):
                 if var not in self.exception_info:
-                    raise ValueError(f"{var} is in litellm but not in cecli's exceptions list")
+                    raise ValueError(f"{var} is in litellm but not in crewsaidarr's exceptions list")
 
         for var in self.exception_info:
             ex = getattr(litellm, var, "default")
@@ -83,7 +83,7 @@ class LiteLLMExceptions:
 
     def get_ex_info(self, ex):
         """Return the ExInfo for a given exception instance"""
-        from cecli.llm import litellm
+        from crewsaidarr.llm import litellm
 
         if ex.__class__ is litellm.APIConnectionError:
             if "google.auth" in str(ex):

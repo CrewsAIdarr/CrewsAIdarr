@@ -2,9 +2,9 @@ import json
 import os
 from typing import Dict, List
 
-from cecli.helpers import nested
-from cecli.helpers.hashline import hashline_formatted, strip_hashline
-from cecli.helpers.hashpos.transformations import (
+from crewsaidarr.helpers import nested
+from crewsaidarr.helpers.hashline import hashline_formatted, strip_hashline
+from crewsaidarr.helpers.hashpos.transformations import (
     apply_contextual_marker,
     classify_search_type,
     compute_best_pair,
@@ -13,16 +13,16 @@ from cecli.helpers.hashpos.transformations import (
     reposition_indices,
     search_in_lines,
 )
-from cecli.tools.utils.base_tool import BaseTool
-from cecli.tools.utils.helpers import (
+from crewsaidarr.tools.utils.base_tool import BaseTool
+from crewsaidarr.tools.utils.helpers import (
     ToolError,
     is_provided,
     redact_tool_text,
     resolve_paths,
 )
-from cecli.tools.utils.output import color_markers, tool_footer, tool_header
-from cecli.tools.utils.responses import ToolResponse
-from cecli.tools.validations import ToolValidations
+from crewsaidarr.tools.utils.output import color_markers, tool_footer, tool_header
+from crewsaidarr.tools.utils.responses import ToolResponse
+from crewsaidarr.tools.validations import ToolValidations
 
 
 class Tool(BaseTool):
@@ -112,7 +112,7 @@ class Tool(BaseTool):
         Accepts an array of read operations to perform.
         Uses utility functions for path resolution and error handling.
         """
-        from cecli.helpers.conversation import ConversationService
+        from crewsaidarr.helpers.conversation import ConversationService
 
         already_up_to_date = []
         new_context_retrieved = []
@@ -884,7 +884,7 @@ class Tool(BaseTool):
 
     @classmethod
     def clear_old_messages(cls, coder):
-        from cecli.helpers.conversation import ConversationService, MessageTag
+        from crewsaidarr.helpers.conversation import ConversationService, MessageTag
 
         # Clean up stale file_context messages
         # If a file has 5 or more file_context_user messages, remove all but the most recent
@@ -1017,7 +1017,7 @@ class Tool(BaseTool):
         Extends the range [s_idx, e_idx] to include the stub result before
         and up to the stub result after the specified range.
         """
-        from cecli.repomap import RepoMap
+        from crewsaidarr.repomap import RepoMap
 
         try:
             if not hasattr(RepoMap, "_stub_instance"):
@@ -1075,7 +1075,7 @@ class Tool(BaseTool):
         Returns narrowed list of indices, or None if narrowing wasn't possible.
         """
         try:
-            from cecli.repomap import RepoMap
+            from crewsaidarr.repomap import RepoMap
 
             if not hasattr(RepoMap, "_stub_instance"):
                 RepoMap._stub_instance = RepoMap(map_tokens=0, io=coder.io)
@@ -1170,7 +1170,7 @@ class Tool(BaseTool):
         returns the index of the last line of each match instead of the first.
 
         Delegates to the core ``search_in_lines`` in
-        ``cecli.helpers.hashpos.transformations`` for unified matching.
+        ``crewsaidarr.helpers.hashpos.transformations`` for unified matching.
         """
 
         return search_in_lines(lines, pattern, return_last_line=return_last_line)
@@ -1486,7 +1486,7 @@ class Tool(BaseTool):
         Returns:
             str: Formatted preview — structural outline for code, sampled lines for text
         """
-        from cecli.repomap import RepoMap
+        from crewsaidarr.repomap import RepoMap
 
         io = coder.io
         abs_path, rel_path = resolve_paths(coder, abs_path)

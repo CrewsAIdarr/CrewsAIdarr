@@ -12,7 +12,7 @@ from typing import Dict, Type
 from .base import ProviderAdapter
 
 #: Provider slug -> adapter class. Imported lazily to keep startup light
-#: (mirrors the LazyLiteLLM deferral in cecli/llm.py).
+#: (mirrors the LazyLiteLLM deferral in crewsaidarr/llm.py).
 _PROVIDER_CLASSES: Dict[str, Type[ProviderAdapter]] = {}
 
 

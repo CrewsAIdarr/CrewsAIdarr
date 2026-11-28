@@ -1,12 +1,12 @@
 ---
 parent: More info
 nav_order: 490
-description: cecli uses various "edit formats" to let LLMs edit source files.
+description: crewsaidarr uses various "edit formats" to let LLMs edit source files.
 ---
 
 # Edit Formats
 
-Cecli uses various "edit formats" to let LLMs edit source files. Different models work better or worse with different edit formats. cecli is configured to use the optimal format for most popular, common models. You can always force use of a specific edit format with the `--edit-format` switch.
+Crewsaidarr uses various "edit formats" to let LLMs edit source files. Different models work better or worse with different edit formats. crewsaidarr is configured to use the optimal format for most popular, common models. You can always force use of a specific edit format with the `--edit-format` switch.
 
 ## whole
 
@@ -64,7 +64,7 @@ from flask import Flask
 
 ## udiff
 
-The "udiff" edit format is based on the widely used unified diff format, but [modified and simplified](https://cecli.dev/2023/12/21/unified-diffs.html). This is an efficient format, because the model only needs to return parts of the file which have changes.
+The "udiff" edit format is based on the widely used unified diff format, but [modified and simplified](https://crewsaidarr.github.io/CrewsAIdarr/2023/12/21/unified-diffs.html). This is an efficient format, because the model only needs to return parts of the file which have changes.
 
 It was mainly used to the GPT-4 Turbo family of models, because it reduced their "lazy coding" tendencies. With other edit formats the GPT-4 Turbo models tended to elide large sections of code and replace them with "# ... original code here ..." style comments.
 
@@ -83,4 +83,4 @@ It was mainly used to the GPT-4 Turbo family of models, because it reduced their
 
 ## editor-diff and editor-whole
 
-These are streamlined versions of the diff and whole formats, intended to be used with `--editor-edit-format` when using [architect mode](../usage/modes.html). The actual edit format is the same, but cecli uses a simpler prompt that is more narrowly focused on just editing the file as opposed to solving the coding task. The architect model resolves the coding task and provides plain text instructions about which file changes need to be made. The editor interprets those instructions to produce the syntactically correct diff or whole edits.
+These are streamlined versions of the diff and whole formats, intended to be used with `--editor-edit-format` when using [architect mode](../usage/modes.html). The actual edit format is the same, but crewsaidarr uses a simpler prompt that is more narrowly focused on just editing the file as opposed to solving the coding task. The architect model resolves the coding task and provides plain text instructions about which file changes need to be made. The editor interprets those instructions to produce the syntactically correct diff or whole edits.

@@ -5,9 +5,9 @@ from unittest.mock import AsyncMock, MagicMock, Mock, patch
 import pytest
 import pytest_asyncio
 
-from cecli.coders.agent_coder import AgentCoder
-from cecli.coders.sub_agent_coder import SubAgentCoder
-from cecli.tools.manage_resources import Tool as ManageResourcesTool
+from crewsaidarr.coders.agent_coder import AgentCoder
+from crewsaidarr.coders.sub_agent_coder import SubAgentCoder
+from crewsaidarr.tools.manage_resources import Tool as ManageResourcesTool
 
 
 @pytest.fixture
@@ -60,13 +60,13 @@ def mock_mcp_manager():
 def agent_coder(mock_mcp_manager):
     """Fixture for an AgentCoder with a mocked MCP manager."""
     # Reset AgentService class-level state to prevent test isolation issues
-    from cecli.helpers.agents.service import AgentService
+    from crewsaidarr.helpers.agents.service import AgentService
 
     AgentService._instances.clear()
     AgentService._uuid_coder_map.clear()
     AgentService._primary_agent_uuid = None
 
-    with patch("cecli.coders.agent_coder.McpServerManager", return_value=mock_mcp_manager):
+    with patch("crewsaidarr.coders.agent_coder.McpServerManager", return_value=mock_mcp_manager):
         coder = AgentCoder(
             main_model=MagicMock(),
             io=MagicMock(),
@@ -93,7 +93,7 @@ async def sub_agent_coder(agent_coder):
     sub_agent.interrupt_event = agent_coder.interrupt_event
     yield sub_agent
     # Clean up AgentService state to prevent test isolation issues
-    from cecli.helpers.agents.service import AgentService
+    from crewsaidarr.helpers.agents.service import AgentService
 
     AgentService._uuid_coder_map.pop(sub_agent.uuid, None)
     AgentService._instances.pop(sub_agent.uuid, None)

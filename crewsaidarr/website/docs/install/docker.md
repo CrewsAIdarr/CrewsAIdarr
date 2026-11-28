@@ -3,29 +3,29 @@ parent: Installation
 nav_order: 100
 ---
 
-# cecli with docker
+# crewsaidarr with docker
 
-Cecli is available as a docker image:
+Crewsaidarr is available as a docker image:
 
-- `dustinwashington/cecli` installs the cecli core, a smaller image that's good to get started quickly.
+- `dustinwashington/crewsaidarr` installs the crewsaidarr core, a smaller image that's good to get started quickly.
 
-### cecli core 
+### crewsaidarr core 
 
 ```bash
-docker pull dustinwashington/cecli
+docker pull dustinwashington/crewsaidarr
 docker run \
   -it \
   --user $(id -u):$(id -g) \
-  --volume $(pwd):/app dustinwashington/cecli \
-  --volume $(pwd)/.cecli.conf.yml:/.cecli.conf.yml \
-  --volume $(pwd)/.cecli.env:/.cecli/.env \
+  --volume $(pwd):/app dustinwashington/crewsaidarr \
+  --volume $(pwd)/.crewsaidarr.conf.yml:/.crewsaidarr.conf.yml \
+  --volume $(pwd)/.crewsaidarr.env:/.crewsaidarr/.env \
   [...other args...] \
-  --config /app/.cecli.conf.yml 
+  --config /app/.crewsaidarr.conf.yml 
 ```
 
 ## How to use it
 
-You should run the above commands from the root of your git repo, since the `--volume` arg maps your current directory into the docker container. Given that, you need to be in the root of your git repo for cecli to be able to see the repo and all its files.
+You should run the above commands from the root of your git repo, since the `--volume` arg maps your current directory into the docker container. Given that, you need to be in the root of your git repo for crewsaidarr to be able to see the repo and all its files.
 
 You should be sure your that git repo config contains your user name and email, since the docker container won't have your global git config. Run these commands while in your git repo, before you do the `docker run` command:
 

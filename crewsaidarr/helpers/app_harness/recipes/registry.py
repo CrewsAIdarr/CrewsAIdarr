@@ -61,7 +61,7 @@ def get_recipe(app: str) -> AppRecipe:
 def detect_app(window_or_process_name: Any) -> str | None:
     """Return the recipe key for a window, process name, or title.
 
-    Accepts a :class:`~cecli.helpers.app_harness.models.Window`-like object, a
+    Accepts a :class:`~crewsaidarr.helpers.app_harness.models.Window`-like object, a
     mapping with ``process_name``/``title`` keys, or a plain string. ``None``
     means no recipe matched and the caller should ask for an explicit ``app=``.
     """

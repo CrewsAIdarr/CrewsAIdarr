@@ -4,8 +4,8 @@ from unittest.mock import AsyncMock, MagicMock
 import pytest
 
 # Allow short keepalive intervals in tests
-import cecli.mcp.server as mcp_server
-from cecli.mcp.server import HttpBasedMcpServer, HttpStreamingServer
+import crewsaidarr.mcp.server as mcp_server
+from crewsaidarr.mcp.server import HttpBasedMcpServer, HttpStreamingServer
 from tests.mcp.mock_server import MockMcpServer
 
 mcp_server.MIN_KEEPALIVE_INTERVAL = 1
@@ -78,7 +78,7 @@ def http_based_server(http_server_config, mock_io) -> HttpBasedMcpServer:
     mock_session = AsyncMock()
     mock_session.initialize = AsyncMock()
     mock_session_class = MagicMock(return_value=mock_session)
-    server._session_patch = patch("cecli.mcp.server.ClientSession", mock_session_class)
+    server._session_patch = patch("crewsaidarr.mcp.server.ClientSession", mock_session_class)
     server._session_patch.start()
     return server
 
@@ -101,7 +101,7 @@ def http_streaming_server(http_streaming_server_config, mock_io) -> HttpStreamin
     mock_session = AsyncMock()
     mock_session.initialize = AsyncMock()
     mock_session_class = MagicMock(return_value=mock_session)
-    server._session_patch = patch("cecli.mcp.server.ClientSession", mock_session_class)
+    server._session_patch = patch("crewsaidarr.mcp.server.ClientSession", mock_session_class)
     server._session_patch.start()
     return server
 

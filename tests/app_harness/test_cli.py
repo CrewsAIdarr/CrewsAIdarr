@@ -11,7 +11,7 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
-from cecli.helpers.app_harness import cli  # noqa: E402
+from crewsaidarr.helpers.app_harness import cli  # noqa: E402
 from tests.app_harness.conftest import DIALOG_WINDOW, PNG_BYTES  # noqa: E402
 
 
@@ -281,7 +281,7 @@ def test_missing_window_exits_two(fake_bridge):
 
 
 def test_missing_bridge_exits_four(monkeypatch, tmp_path, capsys):
-    monkeypatch.setenv("CECLI_BRIDGE_FILE", str(tmp_path / "absent.json"))
+    monkeypatch.setenv("CREWSAIDARR_BRIDGE_FILE", str(tmp_path / "absent.json"))
 
     code = cli.main(["state"])
     err = capsys.readouterr().err
@@ -292,7 +292,7 @@ def test_missing_bridge_exits_four(monkeypatch, tmp_path, capsys):
 
 
 def test_missing_bridge_json_error(monkeypatch, tmp_path, capsys):
-    monkeypatch.setenv("CECLI_BRIDGE_FILE", str(tmp_path / "absent.json"))
+    monkeypatch.setenv("CREWSAIDARR_BRIDGE_FILE", str(tmp_path / "absent.json"))
 
     code = cli.main(["--json", "state"])
     payload = json.loads(capsys.readouterr().out)
@@ -405,8 +405,8 @@ def test_version_mismatch_exits_four(fake_bridge, capsys):
 
 
 def test_ensure_bridge_without_binary_exits_four(monkeypatch, tmp_path, capsys):
-    monkeypatch.setenv("CECLI_BRIDGE_FILE", str(tmp_path / "absent.json"))
-    monkeypatch.setenv("CECLI_CE_UNDERSCORE", "/nonexistent/ce-underscore")
+    monkeypatch.setenv("CREWSAIDARR_BRIDGE_FILE", str(tmp_path / "absent.json"))
+    monkeypatch.setenv("CREWSAIDARR_CE_UNDERSCORE", "/nonexistent/ce-underscore")
 
     code = cli.main(["--ensure-bridge", "state"])
     err = capsys.readouterr().err
@@ -1012,7 +1012,7 @@ def test_dialogs_verb_lists_dialog_windows(fake_bridge, capsys):
 
 
 def test_help_list_apps_works_without_a_bridge(monkeypatch, tmp_path, capsys):
-    monkeypatch.setenv("CECLI_BRIDGE_FILE", str(tmp_path / "absent.json"))
+    monkeypatch.setenv("CREWSAIDARR_BRIDGE_FILE", str(tmp_path / "absent.json"))
 
     code = cli.main(["help", "--list-apps"])
     out = capsys.readouterr().out
@@ -1023,7 +1023,7 @@ def test_help_list_apps_works_without_a_bridge(monkeypatch, tmp_path, capsys):
 
 
 def test_help_app_works_without_a_bridge(monkeypatch, tmp_path, capsys):
-    monkeypatch.setenv("CECLI_BRIDGE_FILE", str(tmp_path / "absent.json"))
+    monkeypatch.setenv("CREWSAIDARR_BRIDGE_FILE", str(tmp_path / "absent.json"))
 
     code = cli.main(["help", "--app", "excel"])
     out = capsys.readouterr().out
@@ -1034,7 +1034,7 @@ def test_help_app_works_without_a_bridge(monkeypatch, tmp_path, capsys):
 
 
 def test_help_unknown_app_prints_the_list_and_exits_two(monkeypatch, tmp_path, capsys):
-    monkeypatch.setenv("CECLI_BRIDGE_FILE", str(tmp_path / "absent.json"))
+    monkeypatch.setenv("CREWSAIDARR_BRIDGE_FILE", str(tmp_path / "absent.json"))
 
     code = cli.main(["help", "--app", "frobnicate"])
     captured = capsys.readouterr()

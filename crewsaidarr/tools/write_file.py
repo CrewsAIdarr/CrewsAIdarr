@@ -1,8 +1,8 @@
 import os
 import re
 
-from cecli.helpers import nested
-from cecli.helpers.hashline import (
+from crewsaidarr.helpers import nested
+from crewsaidarr.helpers.hashline import (
     HASH_DELIMITER,
     UNIQUE_HASH_DELIMITER,
     ContentHashError,
@@ -12,14 +12,14 @@ from cecli.helpers.hashline import (
     resolve_content_to_hashline_ids,
     strip_hashline,
 )
-from cecli.helpers.hashpos.hashpos import HashPos
-from cecli.helpers.hashpos.transformations import (
+from crewsaidarr.helpers.hashpos.hashpos import HashPos
+from crewsaidarr.helpers.hashpos.transformations import (
     extract_hint,
     resolve_at_l,
     strip_hashline_prefix,
 )
-from cecli.tools.utils.base_tool import BaseTool
-from cecli.tools.utils.helpers import (
+from crewsaidarr.tools.utils.base_tool import BaseTool
+from crewsaidarr.tools.utils.helpers import (
     ToolError,
     apply_change,
     enforce_path_within_root,
@@ -27,9 +27,9 @@ from cecli.tools.utils.helpers import (
     resolve_paths,
     validate_file_for_edit,
 )
-from cecli.tools.utils.output import color_markers, tool_footer, tool_header
-from cecli.tools.utils.responses import ToolResponse
-from cecli.tools.validations import ToolValidations
+from crewsaidarr.tools.utils.output import color_markers, tool_footer, tool_header
+from crewsaidarr.tools.utils.responses import ToolResponse
+from crewsaidarr.tools.validations import ToolValidations
 
 VALID_OPERATIONS = {"replace", "delete", "insert", "create"}
 OPERATION_NOUNS = {
@@ -180,7 +180,7 @@ class Tool(BaseTool):
         Can handle single edit or array of edits across multiple files.
         Each edit object must include its own file_path.
         """
-        from cecli.helpers.conversation import ConversationService, MessageTag
+        from crewsaidarr.helpers.conversation import ConversationService, MessageTag
 
         if not coder.edit_allowed:
             ConversationService.get_manager(coder).queue_message(
@@ -739,7 +739,7 @@ class Tool(BaseTool):
         Raises ToolError if the line number is out of range.
         """
 
-        from cecli.tools.utils.helpers import ToolError
+        from crewsaidarr.tools.utils.helpers import ToolError
 
         try:
             return resolve_at_l(line_spec, hp, source_lines)
@@ -893,7 +893,7 @@ class Tool(BaseTool):
         they are skipped rather than pulling their full contents into the
         prompt. Insertion is deferred so the diff sorts after this tool result.
         """
-        from cecli.helpers.conversation import ConversationService
+        from crewsaidarr.helpers.conversation import ConversationService
 
         if not getattr(coder, "uuid", None) or not getattr(coder, "file_diffs", True):
             return
@@ -914,7 +914,7 @@ class Tool(BaseTool):
         Raises ToolError when 'create' is mixed with other edits for the same
         file or when the target already exists.
         """
-        from cecli.helpers.conversation import ConversationService
+        from crewsaidarr.helpers.conversation import ConversationService
 
         if len(file_edits) > 1:
             raise ToolError(

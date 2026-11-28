@@ -21,7 +21,7 @@ start fast compared with an Electron bundle.
    and an exit path that asks the bridge to stop before force-killing it. On
    Linux, the bridge, every ACP child, the spawned browser and terminal shells
    also ask the kernel to terminate them when their parent exits, so a crashed
-   or SIGKILLed shell leaves no `cecli` processes or detached browsers behind.
+   or SIGKILLed shell leaves no `crewsaidarr` processes or detached browsers behind.
    processes behind.
 - **Cross-platform and mobile-capable.** The same Rust + web UI model runs on
 all three desktop platforms, and Tauri v2 has mobile targets (see
@@ -40,7 +40,7 @@ three engines.
 │                                                            │
 │  1. choose a free port on 127.0.0.1                        │
 │  2. spawn: <python> desktop/server.py --host 127.0.0.1 \   │
-│            --port <port> --workspace <dir> --cecli <bin>   │
+│            --port <port> --workspace <dir> --crewsaidarr <bin>   │
 │  3. probe the loopback port until the bridge accepts       │
 │  4. open the window at http://127.0.0.1:<port>/            │
 │  5. kill and reap the Python child when the app exits      │
@@ -57,7 +57,7 @@ three engines.
                  └─────────┬──────────┘
                            │ ACP / newline-delimited JSON-RPC on stdio
                  ┌─────────▼──────────┐
-                 │    cecli --acp     │
+                 │    crewsaidarr --acp     │
                  └────────────────────┘
 ```
 
@@ -69,10 +69,10 @@ and no Tauri IPC endpoint reachable from the HTTP origin.
 
 ### Process ownership
 
-Rust owns exactly one Python child. The child owns exactly one `cecli --acp`
+Rust owns exactly one Python child. The child owns exactly one `crewsaidarr --acp`
 child, as described in `CONTRACT.md`. On app exit the shell sends `SIGTERM` to
 Python on Unix (or `kill()` on Windows), waits up to six seconds, then force
-kills and reaps it. That lets the bridge terminate its own cecli child through
+kills and reaps it. That lets the bridge terminate its own crewsaidarr child through
 its normal shutdown path. If Python dies during startup, the shell reports the
 early exit and aborts; after startup it does not restart the bridge, so closing
 and relaunching is the only recovery.
@@ -83,7 +83,7 @@ and relaunching is the only recovery.
 actually bound:
 
 ```
-cecli desktop bridge listening on http://127.0.0.1:54321/
+crewsaidarr desktop bridge listening on http://127.0.0.1:54321/
 ```
 
 The shell does not parse stdout. It binds `127.0.0.1:0` itself, reads the port
@@ -110,7 +110,7 @@ terminal, rather than opening a blank window.
 The `_up_` directory is how Tauri preserves references to files outside
 `src-tauri/` when bundling resources. The lookup order is
 The managed runtime (bundled `uv` plus `resource_dir/server.py`) is chosen
-first. Otherwise the order is `CECLI_DESKTOP_SERVER`, the dev path,
+first. Otherwise the order is `CREWSAIDARR_DESKTOP_SERVER`, the dev path,
 `resource_dir/server.py`, then `resource_dir/_up_/server.py`. The bundle ships
 `../*.py` and `../static/**/*` as resources, so `server.py` keeps its sibling
 modules (`browser_bridge`, `terminal`, `conf_store`, ...). Because the dev path is
@@ -183,13 +183,13 @@ rustc --version   # needs 1.77.2 or newer
 Node 20.19+ or 22.12+ and npm, for Vite, Lit/daisyUI and the Tauri CLI. Vite 8
 sets the floor; use a current LTS release (Node 22 or 24) if you can.
 
-### cecli and Python
+### crewsaidarr and Python
 
-The bridge needs Python 3.11+ and a working `cecli` installation. For a
+The bridge needs Python 3.11+ and a working `crewsaidarr` installation. For a
 self-contained development build, `npm run runtime:install` creates
-`desktop/.runtime/venv` and installs this checkout (including the `cecli`
+`desktop/.runtime/venv` and installs this checkout (including the `crewsaidarr`
 console script) into it. The Rust shell prefers that interpreter, and
-`server.py` prefers the sibling `cecli` executable, so no global cecli is
+`server.py` prefers the sibling `crewsaidarr` executable, so no global crewsaidarr is
 needed. The runtime is build-host state: it is gitignored and not bundled, so a
 packaged app still falls back to system Python and `PATH` unless you ship a
 release bundle with uv.
@@ -200,13 +200,13 @@ release bundle with uv.
 cd desktop
 npm install          # app, UI and Tauri CLI dependencies
 npm run gen:icons    # writes src-tauri/icons/*
-npm run runtime:install  # create .runtime/venv and install cecli
+npm run runtime:install  # create .runtime/venv and install crewsaidarr
 npm run ui:build     # optional: compile the frontend on its own
 npm run dev          # tauri dev: rebuild UI, compile shell, open the window
 npm run build        # tauri build: rebuild UI, release binary and bundles
 ```
 
-`npm run gen:icons` renders `ui/public/cecli-temp-logo-favicon.svg` with CairoSVG
+`npm run gen:icons` renders `ui/public/crewsaidarr-temp-logo-favicon.svg` with CairoSVG
 and writes PNGs (`32x32.png`, `128x128.png`, `128x128@2x.png`, `512x512.png`,
 and the 1024px `icon.png`) plus `icon.ico` and `icon.icns`. The `tauri.conf.json`
 bundle uses those outputs (512 px is available for manual use). If CairoSVG is
@@ -228,18 +228,18 @@ development package is missing.
 `beforeBuildCommand` children trust the system certificate store.
 
 On Linux the Rust shell opts into WebKitGTK's software rendering paths when
-`CECLI_SOFTWARE_WEBKIT` is set to a truthy value (`1`, `true`, `yes`, `on`): it
+`CREWSAIDARR_SOFTWARE_WEBKIT` is set to a truthy value (`1`, `true`, `yes`, `on`): it
 then sets `WEBKIT_DISABLE_DMABUF_RENDERER=1` and
 `WEBKIT_DISABLE_COMPOSITING_MODE=1` before Tauri starts. Direct and packaged
 launches need the variable to avoid blank or flickering WebKit views on common
 WSL/GPU-driver setups; the dev/build wrapper sets those variables itself under
 WSL.
 
-Point the app at a project and a cecli build with environment variables:
+Point the app at a project and a crewsaidarr build with environment variables:
 
 ```bash
-CECLI_DESKTOP_WORKSPACE=~/code/my-app \
-CECLI_DESKTOP_CECLI=/home/dwash/cecli/venv/bin/cecli \
+CREWSAIDARR_DESKTOP_WORKSPACE=~/code/my-app \
+CREWSAIDARR_DESKTOP_CREWSAIDARR=/home/dwash/crewsaidarr/venv/bin/crewsaidarr \
 npm run dev
 ```
 
@@ -247,25 +247,25 @@ npm run dev
 
 | Variable | Purpose | Default |
 |----------|---------|---------|
-| `CECLI_DESKTOP_WORKSPACE` | Project directory the agent edits (passed as `--workspace`) | First non-flag argument, then the current directory; debug builds under `src-tauri` walk up to the repo root |
-| `CECLI_DESKTOP_PORT` | Pin the loopback port | An ephemeral `127.0.0.1` port, reserved at startup |
-| `CECLI_DESKTOP_SERVER` | Explicit path to `server.py` | Dev path, then bundled resource path |
-| `CECLI_DESKTOP_UV` | Explicit path to the bundled `uv` binary | Next to the app executable, then the resource directory; never `PATH` |
-| `CECLI_DESKTOP_RUNTIME` | Writable directory holding uv's CPython and the provisioned venv | `app_local_data_dir()/runtime` |
-| `CECLI_DESKTOP_RUNTIME_SPEC` | Package spec installed on first launch (overrides the compiled-in value) | `cecli-dev` at build time, pinned to `cecli-dev==<version>` for tagged releases |
-| `CECLI_DESKTOP_CECLI` | cecli executable (passed as `--cecli`) | The `cecli` shipped next to the app, then `CECLI_BIN`, then `cecli` on `PATH` |
-| `CECLI_DESKTOP_STATIC` | Directory holding the built UI | Directory of the running `server.py` |
-| `CECLI_PYTHON` | Python interpreter used to run the bridge | `desktop/.runtime/venv`, then `python3` on Unix; `python` then `python3` on Windows |
-| `CECLI_DESKTOP_TERMINAL` | Enable the terminal panel | Enabled on loopback; `--no-terminal` or `0/false/no/off` disables; forced off for non-loopback binds |
-| `CECLI_DESKTOP_TERMINAL_SHELL` | Shell used by the terminal panel | `$SHELL`/`/bin/sh` on POSIX; `pwsh.exe`, then `powershell.exe`, then `%COMSPEC%`/`cmd.exe` on Windows |
+| `CREWSAIDARR_DESKTOP_WORKSPACE` | Project directory the agent edits (passed as `--workspace`) | First non-flag argument, then the current directory; debug builds under `src-tauri` walk up to the repo root |
+| `CREWSAIDARR_DESKTOP_PORT` | Pin the loopback port | An ephemeral `127.0.0.1` port, reserved at startup |
+| `CREWSAIDARR_DESKTOP_SERVER` | Explicit path to `server.py` | Dev path, then bundled resource path |
+| `CREWSAIDARR_DESKTOP_UV` | Explicit path to the bundled `uv` binary | Next to the app executable, then the resource directory; never `PATH` |
+| `CREWSAIDARR_DESKTOP_RUNTIME` | Writable directory holding uv's CPython and the provisioned venv | `app_local_data_dir()/runtime` |
+| `CREWSAIDARR_DESKTOP_RUNTIME_SPEC` | Package spec installed on first launch (overrides the compiled-in value) | `crewsaidarr` at build time, pinned to `crewsaidarr==<version>` for tagged releases |
+| `CREWSAIDARR_DESKTOP_CREWSAIDARR` | crewsaidarr executable (passed as `--crewsaidarr`) | The `crewsaidarr` shipped next to the app, then `CREWSAIDARR_BIN`, then `crewsaidarr` on `PATH` |
+| `CREWSAIDARR_DESKTOP_STATIC` | Directory holding the built UI | Directory of the running `server.py` |
+| `CREWSAIDARR_PYTHON` | Python interpreter used to run the bridge | `desktop/.runtime/venv`, then `python3` on Unix; `python` then `python3` on Windows |
+| `CREWSAIDARR_DESKTOP_TERMINAL` | Enable the terminal panel | Enabled on loopback; `--no-terminal` or `0/false/no/off` disables; forced off for non-loopback binds |
+| `CREWSAIDARR_DESKTOP_TERMINAL_SHELL` | Shell used by the terminal panel | `$SHELL`/`/bin/sh` on POSIX; `pwsh.exe`, then `powershell.exe`, then `%COMSPEC%`/`cmd.exe` on Windows |
 
-Use `CECLI_DESKTOP_PORT=8765` when you want to inspect the running app from a
+Use `CREWSAIDARR_DESKTOP_PORT=8765` when you want to inspect the running app from a
 normal browser (`http://127.0.0.1:8765/`) or curl its API. Leave it unset in
 normal use so two instances, or another dev server, cannot collide.
 
 The workspace default is the process working directory, which is not always
 the project you expect — a desktop launcher may start the app in `$HOME` — so
-set `CECLI_DESKTOP_WORKSPACE` explicitly in a launcher or dev script. Tauri's
+set `CREWSAIDARR_DESKTOP_WORKSPACE` explicitly in a launcher or dev script. Tauri's
 dev command runs the binary from `src-tauri`; debug builds detect that and use
 the repository root instead, but an explicit override is still safer.
 
@@ -317,21 +317,21 @@ agent's process group.
   browsers; they do not authenticate. Any local process that can reach
   `127.0.0.1:<port>` can drive the agent.
 - **Local-only assumption.** The bridge can execute shell commands in the
-  workspace through cecli. Do not bind it to a non-loopback interface, do not
+  workspace through crewsaidarr. Do not bind it to a non-loopback interface, do not
   put it behind a tunnel or reverse proxy, and do not load untrusted remote
   URLs in the app window.
-- **Permissions are UX, not a sandbox.** The approval cards map to cecli's own
+- **Permissions are UX, not a sandbox.** The approval cards map to crewsaidarr's own
   permission flow; they do not constrain what the agent may do once approved.
   Treat the workspace and the user account as the security boundary.
 - **Child process environment.** The bridge inherits the app's environment,
-  including API keys. That is required for cecli to work, but it means the
+  including API keys. That is required for crewsaidarr to work, but it means the
   agent and anything it runs can read them.
 
 ## Packaging the Python side
 
 Release bundles do not embed Python. They ship the static `uv` binary plus the
 plain `server.py` and `static/` resources; on first launch uv provisions
-CPython 3.12 and `cecli-dev` into a per-user runtime directory.
+CPython 3.12 and `crewsaidarr` into a per-user runtime directory.
 
 ### Stage uv
 
@@ -366,48 +366,48 @@ release workflow writes that RPM-specific overlay to
 The workflow accepts `v1.2.3` and PEP 440 pre-release tags such as `v1.2.3rc1`,
 `v1.2.3b1`, `v1.2.3a1` and `v1.2.3.dev0`:
 
-| tag | `CECLI_RUNTIME_SPEC` | app version |
+| tag | `CREWSAIDARR_RUNTIME_SPEC` | app version |
 | --- | --- | --- |
-| `v1.12.2` | `cecli-dev==1.12.2` | `1.12.2` |
-| `v1.12.2rc3` | `cecli-dev==1.12.2rc3` | `1.12.2-rc3` |
-| `v2.0.0.dev0` | `cecli-dev==2.0.0.dev0` | `2.0.0-dev0` |
+| `v1.12.2` | `crewsaidarr==1.12.2` | `1.12.2` |
+| `v1.12.2rc3` | `crewsaidarr==1.12.2rc3` | `1.12.2-rc3` |
+| `v2.0.0.dev0` | `crewsaidarr==2.0.0.dev0` | `2.0.0-dev0` |
 
-`CECLI_RUNTIME_SPEC` keeps the PyPI spelling; the app version is normalised to
+`CREWSAIDARR_RUNTIME_SPEC` keeps the PyPI spelling; the app version is normalised to
 semver and written to `src-tauri/tauri.version.conf.json`, which is merged as a
 second `--config`, so installers carry the tag version. The release job marks
 `a`, `b` and `rc` tags as GitHub pre-releases.
 
 Before building, tagged builds retry the runtime resolution with
-`uv pip compile --quiet` until the matching `cecli-dev` release is resolvable on
+`uv pip compile --quiet` until the matching `crewsaidarr` release is resolvable on
 PyPI, waiting 30 seconds between attempts, up to 10 attempts. The compile targets Python 3.12 and
-passes `--exclude-newer-package "cecli-dev=0 days"` so the repo-wide
+passes `--exclude-newer-package "crewsaidarr=0 days"` so the repo-wide
 `exclude-newer = "2 days"` cooldown does not filter the freshly published version.
 A tag whose version never becomes resolvable fails CI instead of failing on a
 user's first launch.
 
-The tag pins only the shell, bridge and UI. The `cecli` agent itself comes from
-PyPI, so an rc build needs the matching `cecli-dev` rc published first.
+The tag pins only the shell, bridge and UI. The `crewsaidarr` agent itself comes from
+PyPI, so an rc build needs the matching `crewsaidarr` rc published first.
 
 ### First launch
 
 1. `locate_bridge` picks `Bridge::Managed` when both uv and the bundled
-   `server.py` are present; `CECLI_DESKTOP_UV` overrides the uv path.
-2. `ensure_runtime` provisions `<runtime>/<spec>/` when `.cecli-ready` is
+   `server.py` are present; `CREWSAIDARR_DESKTOP_UV` overrides the uv path.
+2. `ensure_runtime` provisions `<runtime>/<spec>/` when `.crewsaidarr-ready` is
    missing or names a different spec: `uv venv --python 3.12 --managed-python`
    followed by `uv pip install --native-tls --python <venv>/bin/python <spec>`.
    `UV_PYTHON_INSTALL_DIR` points at `<runtime>/python`, so deleting the
    runtime directory also removes CPython.
 3. The bridge runs from the provisioned interpreter with
-   `--cecli <venv>/bin/cecli`. The socket probe allows 15 minutes instead of
+   `--crewsaidarr <venv>/bin/crewsaidarr`. The socket probe allows 15 minutes instead of
    30 seconds so a cold install is not mistaken for a crash.
 
-`CECLI_RUNTIME_SPEC` is compiled in by `build.rs` (default `cecli-dev`,
-overridden at runtime by `CECLI_DESKTOP_RUNTIME_SPEC`). Tagged releases pin
-`cecli-dev==<version>`; `desktop-release.yml` derives it from the tag.
+`CREWSAIDARR_RUNTIME_SPEC` is compiled in by `build.rs` (default `crewsaidarr`,
+overridden at runtime by `CREWSAIDARR_DESKTOP_RUNTIME_SPEC`). Tagged releases pin
+`crewsaidarr==<version>`; `desktop-release.yml` derives it from the tag.
 
 ### Sizes and tradeoffs
 
-Measured on Linux with `cecli-dev1.12.1`: the AppImage drops from177 MB to
+Measured on Linux with `crewsaidarr1.12.1`: the AppImage drops from177 MB to
 about100 MB (WebKit libraries plus the36 MB uv binary), while the deb and rpm
 are about23 MB each.
 The first launch downloads ~100 MB of wheels plus ~33 MB of CPython, and the
@@ -463,7 +463,7 @@ naturally skipped locally. Do not pass a real GitHub token to `act`.
 
 ### 3. Future: native Rust bridge
 
-Implement the ACP client in Rust over the `cecli --acp` child's stdio and drop
+Implement the ACP client in Rust over the `crewsaidarr --acp` child's stdio and drop
 Python and HTTP entirely (or keep a thin local server for the web UI). That
 yields one signed binary, no interpreter discovery, and a straightforward path
 to mobile. It is a rewrite of `server.py`'s responsibilities, not a packaging
@@ -477,7 +477,7 @@ over loopback HTTP:
 
 - **iOS** does not allow spawning arbitrary executables, and background process
   lifetime is tightly controlled. Embedding CPython is possible but heavy and
-  does not give you a separate `cecli` process.
+  does not give you a separate `crewsaidarr` process.
 - **Android** can embed Python (for example via Chaquopy), but process and pipe
   management for an ACP child is fragile, and the loopback-server model fits the
   platform poorly.
@@ -501,20 +501,20 @@ implemented or attempted here.
   terminal that launched `npm run dev` (or the app, if it has one).
 - **`server.py not found`.** The dev path is baked in at compile time from
   `CARGO_MANIFEST_DIR`, so moving the checkout invalidates it; rebuild, or set
-  `CECLI_DESKTOP_SERVER`. In a packaged app, verify the resource layout.
-- **`Address already in use`.** `CECLI_DESKTOP_PORT` is pinned to a port another
+  `CREWSAIDARR_DESKTOP_SERVER`. In a packaged app, verify the resource layout.
+- **`Address already in use`.** `CREWSAIDARR_DESKTOP_PORT` is pinned to a port another
   process owns. Unset it to go back to an ephemeral port.
-- **Agent status stays amber or `cecli exited`.** The window only mirrors the
-  bridge. Run `cecli --acp` in the workspace to see startup errors, and check
-  that `CECLI_DESKTOP_CECLI`/`CECLI_BIN` point at a working executable.
+- **Agent status stays amber or `crewsaidarr exited`.** The window only mirrors the
+  bridge. Run `crewsaidarr --acp` in the workspace to see startup errors, and check
+  that `CREWSAIDARR_DESKTOP_CREWSAIDARR`/`CREWSAIDARR_BIN` point at a working executable.
 - **`ModuleNotFoundError` or a Python stack trace on startup.** The shell picked
-  the wrong interpreter. Set `CECLI_PYTHON` to the Python 3.11+ you use for
-  cecli, or fix `PATH`.
+  the wrong interpreter. Set `CREWSAIDARR_PYTHON` to the Python 3.11+ you use for
+  crewsaidarr, or fix `PATH`.
 - **Blank or flickering WebKit view under WSL.** `npm run dev` already forces
   `WEBKIT_DISABLE_DMABUF_RENDERER=1` and `WEBKIT_DISABLE_COMPOSITING_MODE=1`
   there, so confirm WSLg is available (`ls /mnt/wslg`) and that a simple GUI app
   can open a window. When launching the binary directly, set
-  `CECLI_SOFTWARE_WEBKIT=1` (the shell then sets both variables) or set both
+  `CREWSAIDARR_SOFTWARE_WEBKIT=1` (the shell then sets both variables) or set both
   variables yourself.
 - **Icons missing during `npm run build`.** Run `npm run gen:icons` first, or
   point the bundler at a generated icon set.
@@ -535,7 +535,7 @@ What was verified in this tree:
 - `cargo build --manifest-path src-tauri/Cargo.toml` produced
   `src-tauri/target/debug/ce-underscore`
 - a 15-second launch smoke test opened the window, started the Python bridge,
-  and reached a real `cecli --acp` session
+  and reached a real `crewsaidarr --acp` session
 - `npm run ui:build` (Vite: 50 modules -> hashed `static/assets/index-*.js` and
   `index-*.css`) and `npm run ui:check` (source hash matches `static/.build-hash`)
 - `python3 -m py_compile desktop/server.py`; `flake8` clean
@@ -546,7 +546,7 @@ What was verified in this tree:
   session filtering, multi-permission turns, snapshots, markdown escaping,
   send/failure/new-chat)
 - a browser session against the built UI with the fake ACP agent: empty state
-  with the cecli ASCII wordmark, control strip under the composer, prompt ->
+  with the crewsaidarr ASCII wordmark, control strip under the composer, prompt ->
   streamed turn, thought, tool card, plan, permission card -> resolve -> idle,
   working mode switch; 380 px and 1440 px viewports have no horizontal overflow
 - `scripts/gen_icons.py` output: PNGs at 32, 128, 256, 512, and 1024 px plus

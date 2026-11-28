@@ -2,14 +2,14 @@
 
 import logging
 
-from cecli.commands.workflow_helpers.common import require, scheduler_db
+from crewsaidarr.commands.workflow_helpers.common import require, scheduler_db
 
 logger = logging.getLogger(__name__)
 
 
 async def cmd_toggle(io, coder, name, enable) -> None:
     """Flip wf.enabled for the session and (un)register the wf: agent."""
-    from cecli.helpers.workflows.subagents import (
+    from crewsaidarr.helpers.workflows.subagents import (
         register_workflow_subagents,
         unregister_workflow_subagents,
     )

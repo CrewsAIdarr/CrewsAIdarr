@@ -1,6 +1,6 @@
 import argparse
 
-from cecli import urls
+from crewsaidarr import urls
 
 from .dump import dump  # noqa: F401
 
@@ -18,9 +18,9 @@ class DotEnvFormatter(argparse.HelpFormatter):
     def _format_text(self, text):
         return f"""
 ##########################################################
-# Sample cecli .env file.
+# Sample crewsaidarr .env file.
 # Place at the root of your git repo.
-# Or use `cecli --env <fname>` to specify.
+# Or use `crewsaidarr --env <fname>` to specify.
 ##########################################################
 
 #################
@@ -91,14 +91,14 @@ class YamlHelpFormatter(argparse.HelpFormatter):
     def _format_text(self, text):
         return """
 ##########################################################
-# Sample .cecli.conf.yml
+# Sample .crewsaidarr.conf.yml
 # This file lists *all* the valid configuration entries.
 # Place in your home dir, or at the root of your git repo.
 ##########################################################
 
 # Note: You can only put OpenAI and Anthropic API keys in the YAML
 # config file. Keys for all APIs can be stored in a .env file
-# https://cecli.dev/docs/config/dotenv.html
+# https://crewsaidarr.github.io/CrewsAIdarr/docs/config/dotenv.html
 
 """
 

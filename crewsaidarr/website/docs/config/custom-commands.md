@@ -1,17 +1,17 @@
 ---
 parent: Configuration
 nav_order: 25
-description: Create and use custom commands to extend cecli's functionality.
+description: Create and use custom commands to extend crewsaidarr's functionality.
 ---
 # Custom Commands
 
-Cecli allows you to create and use custom commands to extend its functionality. Custom commands are Python classes that extend the `BaseCommand` class and can be loaded from specified directories or files.
+Crewsaidarr allows you to create and use custom commands to extend its functionality. Custom commands are Python classes that extend the `BaseCommand` class and can be loaded from specified directories or files.
 
 ## How Custom Commands Work
 
 ### Command Registry System
 
-Cecli uses a centralized command registry that manages all available commands:
+Crewsaidarr uses a centralized command registry that manages all available commands:
 
 - **Built-in Commands**: Standard commands like `/add`, `/model`, `/help`, etc.
 - **Custom Commands**: User-defined commands loaded from specified paths
@@ -23,7 +23,7 @@ Custom commands can be configured using the `command-paths` configuration option
 
 ```yaml
 custom:
-    command-paths: [".cecli/custom/commands", "~/my-commands/", "./special_command.py"]
+    command-paths: [".crewsaidarr/custom/commands", "~/my-commands/", "./special_command.py"]
 ```
 
 The `command-paths` configuration option allows you to specify directories or files containing custom commands to load.
@@ -32,7 +32,7 @@ The `command-paths` can include:
 - **Directories**: All `.py` files in the directory will be scanned for `CustomCommand` classes
 - **Individual Python files**: Specific command files can be loaded directly
 
-When cecli starts, it:
+When crewsaidarr starts, it:
 1. **Parses configuration**: Reads `command-paths` from config files
 2. **Scans directories**: Looks for Python files in specified directories
 3. **Loads modules**: Imports each Python file as a module
@@ -45,8 +45,8 @@ Custom commands are created by writing Python files that follow this structure:
 
 ```python
 from typing import List
-from cecli.commands.utils.base_command import BaseCommand
-from cecli.commands.utils.helpers import format_command_result
+from crewsaidarr.commands.utils.base_command import BaseCommand
+from crewsaidarr.commands.utils.helpers import format_command_result
 
 class CustomCommand(BaseCommand):
     NORM_NAME = "custom-command"
@@ -103,7 +103,7 @@ class CustomCommand(BaseCommand):
 ### Important Requirements
 
 1. **Class Name**: The command class **must** be named exactly `CustomCommand`
-2. **Inheritance**: Must inherit from `BaseCommand` (from `cecli.commands.utils.base_command`)
+2. **Inheritance**: Must inherit from `BaseCommand` (from `crewsaidarr.commands.utils.base_command`)
 3. **Class Properties**: Must define `NORM_NAME` and `DESCRIPTION` class attributes
 4. **Execute Method**: Must implement the `execute` class method
 
@@ -113,8 +113,8 @@ Here's a complete example of a custom command that adds a list of numbers:
 
 ```python
 from typing import List
-from cecli.commands.utils.base_command import BaseCommand
-from cecli.commands.utils.helpers import format_command_result
+from crewsaidarr.commands.utils.base_command import BaseCommand
+from crewsaidarr.commands.utils.helpers import format_command_result
 
 class CustomCommand(BaseCommand):
     NORM_NAME = "add-list"
@@ -131,7 +131,7 @@ class CustomCommand(BaseCommand):
         """Get completion options for context command."""
         # The original completions_context raises CommandCompletionException
         # This is handled by the completion system
-        from cecli.io import CommandCompletionException
+        from crewsaidarr.io import CommandCompletionException
         raise CommandCompletionException()
 
     @classmethod
@@ -144,7 +144,7 @@ class CustomCommand(BaseCommand):
 
 #### Complete Configuration Example
 
-Complete configuration example in YAML configuration file (`.cecli.conf.yml` or `~/.cecli.conf.yml`):
+Complete configuration example in YAML configuration file (`.crewsaidarr.conf.yml` or `~/.crewsaidarr.conf.yml`):
 
 ```yaml
 # Model configuration
@@ -153,9 +153,9 @@ weak-model: gemini/gemini-3-flash-preview
 
 # Custom commands configuration
 custom:
-    command-paths: [".cecli/custom/commands"]
+    command-paths: [".crewsaidarr/custom/commands"]
 
-# Other cecli options
+# Other crewsaidarr options
 ...
 ```
 
@@ -163,7 +163,7 @@ custom:
 
 If there are errors loading custom commands:
 
-- **Invalid paths**: Warnings are logged but cecli continues to run
+- **Invalid paths**: Warnings are logged but crewsaidarr continues to run
 - **Syntax errors**: The specific file fails to load but other commands still work
 - **Missing requirements**: Commands that can't be imported are skipped
 
@@ -177,7 +177,7 @@ If there are errors loading custom commands:
 
 ### Integration with Other Features
 
-Custom commands work seamlessly with other cecli features:
+Custom commands work seamlessly with other crewsaidarr features:
 
 - **Command completion**: Custom commands appear in tab completion
 - **Help system**: Included in `/help` output
@@ -188,7 +188,7 @@ Custom commands work seamlessly with other cecli features:
 
 - **Extensibility**: Add project-specific functionality
 - **Automation**: Create commands for repetitive tasks
-- **Integration**: Connect cecli with other tools and systems
-- **Customization**: Tailor cecli to your specific workflow
+- **Integration**: Connect crewsaidarr with other tools and systems
+- **Customization**: Tailor crewsaidarr to your specific workflow
 
-Custom commands provide a powerful way to extend cecli's capabilities, allowing you to create specialized functionality for your specific needs while maintaining the familiar command interface.
+Custom commands provide a powerful way to extend crewsaidarr's capabilities, allowing you to create specialized functionality for your specific needs while maintaining the familiar command interface.

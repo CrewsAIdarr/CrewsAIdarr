@@ -70,7 +70,7 @@ const SESSION_READY_TIMEOUT: Duration = Duration::from_secs(5);
 const UIA_CALL_TIMEOUT: Duration = Duration::from_secs(5);
 /// Cap on one cross-process provider call, below `UIA_CALL_TIMEOUT` so UIA
 /// abandons a wedged call before the session budget runs out.
-/// `CECLI_UIA_TRANSACTION_TIMEOUT_MS` overrides it; Windows rejects values
+/// `CREWSAIDARR_UIA_TRANSACTION_TIMEOUT_MS` overrides it; Windows rejects values
 /// below a small minimum (1 ms fails with `E_INVALIDARG`).
 const DEFAULT_TRANSACTION_TIMEOUT_MS: u32 = 4_000;
 const MAX_WALK_DEPTH: u32 = 256;
@@ -642,10 +642,10 @@ fn create_automation() -> Result<IUIAutomation, ErrorInfo> {
 ///
 /// Without a cap the client waits indefinitely on a wedged provider. The value
 /// is advisory, but it turns the common case into a prompt `UIA_E_TIMEOUT`
-/// instead of a call that never returns. `CECLI_UIA_TRANSACTION_TIMEOUT_MS`
+/// instead of a call that never returns. `CREWSAIDARR_UIA_TRANSACTION_TIMEOUT_MS`
 /// overrides the default.
 fn apply_transaction_timeout(automation: &IUIAutomation) {
-    let timeout = std::env::var("CECLI_UIA_TRANSACTION_TIMEOUT_MS")
+    let timeout = std::env::var("CREWSAIDARR_UIA_TRANSACTION_TIMEOUT_MS")
         .ok()
         .and_then(|value| value.trim().parse::<u32>().ok())
         .filter(|value| *value > 0)

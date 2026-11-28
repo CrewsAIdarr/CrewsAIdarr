@@ -5,7 +5,7 @@ checks bridge.json against the binary that is installed afterwards.
 
 .DESCRIPTION
 Invoked by the NSIS installer hooks (desktop/scripts/nsis-hooks.nsh) and usable
-by packaging steps on Windows. "No bridge" is success, because a pip-only cecli
+by packaging steps on Windows. "No bridge" is success, because a pip-only crewsaidarr
 install has no desktop app and nothing to stop. A version skew exits 3 with a
 message that names both versions.
 
@@ -21,7 +21,7 @@ Explicit ce-underscore.exe path. Defaults to <InstallDir>\ce-underscore.exe or
 the copy on PATH.
 
 .PARAMETER BridgeFile
-Override for bridge.json (also CECLI_BRIDGE_FILE).
+Override for bridge.json (also CREWSAIDARR_BRIDGE_FILE).
 #>
 
 [CmdletBinding()]
@@ -111,8 +111,8 @@ function Test-BridgeVersion {
 }
 
 function Add-PathEntry {
-    if ($env:CECLI_ADD_TO_PATH -ne '1') {
-        Write-Host 'skipping the PATH entry; set CECLI_ADD_TO_PATH=1 to opt in'
+    if ($env:CREWSAIDARR_ADD_TO_PATH -ne '1') {
+        Write-Host 'skipping the PATH entry; set CREWSAIDARR_ADD_TO_PATH=1 to opt in'
         return 0
     }
 
@@ -178,14 +178,14 @@ function Get-BridgeFile {
     if ($BridgeFile) {
         return $BridgeFile
     }
-    if ($env:CECLI_BRIDGE_FILE) {
-        return $env:CECLI_BRIDGE_FILE
+    if ($env:CREWSAIDARR_BRIDGE_FILE) {
+        return $env:CREWSAIDARR_BRIDGE_FILE
     }
     if ($env:LOCALAPPDATA) {
-        return (Join-Path $env:LOCALAPPDATA 'cecli\bridge.json')
+        return (Join-Path $env:LOCALAPPDATA 'crewsaidarr\bridge.json')
     }
 
-    return (Join-Path $HOME '.cache/cecli/bridge.json')
+    return (Join-Path $HOME '.cache/crewsaidarr/bridge.json')
 }
 
 $result = switch ($Action) {

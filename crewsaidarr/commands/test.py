@@ -1,7 +1,7 @@
 from typing import List
 
-from cecli.commands.utils.base_command import BaseCommand
-from cecli.commands.utils.helpers import format_command_result
+from crewsaidarr.commands.utils.base_command import BaseCommand
+from crewsaidarr.commands.utils.helpers import format_command_result
 
 
 class TestCommand(BaseCommand):
@@ -22,7 +22,7 @@ class TestCommand(BaseCommand):
             if type(args) is not str:
                 raise ValueError(repr(args))
             # Use the run command with add_on_nonzero_exit=True
-            from cecli.commands import CommandRegistry
+            from crewsaidarr.commands import CommandRegistry
 
             return await CommandRegistry.execute("run", io, coder, args, add_on_nonzero_exit=True)
 
@@ -54,6 +54,6 @@ class TestCommand(BaseCommand):
         help_text += "If the test passes (exit code 0), the output is not added to the chat.\n"
         help_text += (
             "\nYou can set a default test command using the --test-cmd option when starting"
-            " cecli.\n"
+            " crewsaidarr.\n"
         )
         return help_text

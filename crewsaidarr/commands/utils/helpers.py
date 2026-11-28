@@ -2,7 +2,7 @@ import os
 from pathlib import Path
 from typing import List
 
-from cecli.helpers.file_system import FileSystemService
+from crewsaidarr.helpers.file_system import FileSystemService
 
 
 class CommandError(Exception):
@@ -323,7 +323,7 @@ def iter_all_coders(root_coder):
     """
 
     try:
-        from cecli.helpers.agents.service import AgentService
+        from crewsaidarr.helpers.agents.service import AgentService
 
         for coder in AgentService.get_all_agents():
             yield coder

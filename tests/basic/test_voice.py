@@ -3,7 +3,7 @@ from unittest.mock import MagicMock, mock_open, patch
 
 import pytest
 
-from cecli.voice import Voice
+from crewsaidarr.voice import Voice
 
 
 @pytest.fixture
@@ -136,7 +136,7 @@ def test_run_record_process_device_selection():
 
     with (
         patch.dict("sys.modules", {"sounddevice": mock_sd, "soundfile": mock_sf}),
-        patch("cecli.voice._transcribe_local", return_value="Test transcription"),
+        patch("crewsaidarr.voice._transcribe_local", return_value="Test transcription"),
         patch("tempfile.NamedTemporaryFile") as mock_tempfile,
         patch("builtins.open", mock_open()),
         patch("os.remove"),
@@ -172,7 +172,7 @@ def test_run_record_process_device_selection():
         # Mock stdin.readline to simulate user pressing ENTER
         with patch("sys.stdin.readline", return_value=""):
             # Call the function
-            from cecli.voice import _run_record_process
+            from crewsaidarr.voice import _run_record_process
 
             result = _run_record_process(stdin_fd, audio_format, device_name, history, language)
 
@@ -223,10 +223,10 @@ def test_run_record_process_no_device_found():
 
         mock_sf.SoundFile.return_value.__enter__.return_value.write = MagicMock()
 
-        with patch("cecli.voice._transcribe_local", return_value="Test transcription"):
+        with patch("crewsaidarr.voice._transcribe_local", return_value="Test transcription"):
             # Mock stdin.readline to simulate user pressing ENTER
             with patch("sys.stdin.readline", return_value=""):
-                from cecli.voice import _run_record_process
+                from crewsaidarr.voice import _run_record_process
 
                 result = _run_record_process(stdin_fd, audio_format, device_name, None, None)
 
@@ -236,7 +236,7 @@ def test_run_record_process_no_device_found():
 
 def test_resolve_moonshine_language():
     """Test language resolution precedence for the Moonshine model."""
-    from cecli.voice import resolve_moonshine_language
+    from crewsaidarr.voice import resolve_moonshine_language
 
     # Explicit voice-language value wins.
     assert resolve_moonshine_language("es", "English") == "es"
@@ -258,7 +258,7 @@ def test_resolve_moonshine_language():
 async def test_stop_bridge_accepts_any_payload(payload):
     import queue
 
-    from cecli.voice import _bridge_stop_queue
+    from crewsaidarr.voice import _bridge_stop_queue
 
     source = queue.Queue()
     destination = queue.Queue()
@@ -284,8 +284,8 @@ async def test_cancellation_waits_before_manager_shutdown(mock_audio_libs, worke
 
     with (
         patch("multiprocessing.Manager", return_value=manager),
-        patch("cecli.voice.ProcessPoolExecutor"),
-        patch("cecli.voice.sys.stdin") as stdin,
+        patch("crewsaidarr.voice.ProcessPoolExecutor"),
+        patch("crewsaidarr.voice.sys.stdin") as stdin,
         patch.object(loop, "run_in_executor", return_value=worker_future) as submit,
     ):
         stdin.fileno.side_effect = AssertionError("queue mode accessed stdin")
@@ -326,7 +326,7 @@ def test_worker_queue_mode_skips_stdin(streaming, payload):
     import queue
     from types import SimpleNamespace
 
-    from cecli.voice import _STREAM_END, _run_record_process
+    from crewsaidarr.voice import _STREAM_END, _run_record_process
 
     stop_queue = queue.Queue()
     stop_queue.put(payload)
@@ -346,13 +346,13 @@ def test_worker_queue_mode_skips_stdin(streaming, payload):
                 "moonshine_voice.transcriber": MagicMock(),
             },
         ),
-        patch("cecli.voice.sys.stdin") as stdin,
-        patch("cecli.voice.os.dup") as dup,
-        patch("cecli.voice.os.fdopen") as fdopen,
-        patch("cecli.voice.tempfile.NamedTemporaryFile") as tempfile,
-        patch("cecli.voice.os.path.exists", return_value=False),
-        patch("cecli.voice._transcribe_local", return_value="hello"),
-        patch("cecli.voice._build_transcriber", return_value=transcriber),
+        patch("crewsaidarr.voice.sys.stdin") as stdin,
+        patch("crewsaidarr.voice.os.dup") as dup,
+        patch("crewsaidarr.voice.os.fdopen") as fdopen,
+        patch("crewsaidarr.voice.tempfile.NamedTemporaryFile") as tempfile,
+        patch("crewsaidarr.voice.os.path.exists", return_value=False),
+        patch("crewsaidarr.voice._transcribe_local", return_value="hello"),
+        patch("crewsaidarr.voice._build_transcriber", return_value=transcriber),
     ):
         tempfile.return_value.__enter__.return_value.name = "unused.wav"
         result = _run_record_process(
@@ -385,7 +385,7 @@ def test_worker_queue_mode_skips_stdin(streaming, payload):
 def test_streaming_closes_transcriber_on_errors(failure):
     import queue
 
-    from cecli.voice import _record_and_stream
+    from crewsaidarr.voice import _record_and_stream
 
     sounddevice = MagicMock()
     transcriber = MagicMock()
@@ -405,7 +405,7 @@ def test_streaming_closes_transcriber_on_errors(failure):
                 "moonshine_voice.transcriber": MagicMock(),
             },
         ),
-        patch("cecli.voice._build_transcriber", return_value=transcriber),
+        patch("crewsaidarr.voice._build_transcriber", return_value=transcriber),
     ):
         with pytest.raises(RuntimeError, match=failure):
             _record_and_stream(
@@ -423,16 +423,16 @@ def test_streaming_closes_transcriber_on_errors(failure):
 
 
 def test_wait_for_stop_preserves_cli_readline():
-    from cecli.voice import _wait_for_stop
+    from crewsaidarr.voice import _wait_for_stop
 
-    with patch("cecli.voice.sys.stdin") as stdin:
+    with patch("crewsaidarr.voice.sys.stdin") as stdin:
         _wait_for_stop(None)
     stdin.readline.assert_called_once_with()
 
 
 def test_open_input_stream_retries_after_start_timeout():
     """A device that times out on start is skipped for a working fallback."""
-    from cecli.voice import _open_input_stream
+    from crewsaidarr.voice import _open_input_stream
 
     sounddevice = MagicMock()
     sounddevice.query_devices.return_value = [
@@ -465,7 +465,7 @@ def test_open_input_stream_retries_after_start_timeout():
 
 def test_open_input_stream_reports_when_nothing_starts():
     """A descriptive SoundDeviceError is raised when every candidate fails."""
-    from cecli.voice import SoundDeviceError, _open_input_stream
+    from crewsaidarr.voice import SoundDeviceError, _open_input_stream
 
     sounddevice = MagicMock()
     sounddevice.query_devices.return_value = [

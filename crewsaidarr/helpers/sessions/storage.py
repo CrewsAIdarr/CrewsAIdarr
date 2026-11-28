@@ -6,8 +6,8 @@ import json
 from pathlib import Path
 from typing import Dict, Optional
 
-from cecli.helpers import crypto as session_crypto
-from cecli.helpers.secure_files import write_private_bytes, write_private_text
+from crewsaidarr.helpers import crypto as session_crypto
+from crewsaidarr.helpers.secure_files import write_private_bytes, write_private_text
 
 from .layout import PRIMARY_PAYLOAD_NAME, SESSION_REFERENCE_TYPE, sub_agent_payloads
 
@@ -73,8 +73,8 @@ def resolve_payload_file(coder, io, session_file: Path, quiet: bool = False) -> 
         target = Path(coder.abs_root_path(reference))
 
     # Confine the reference target to the coder root (C-H4). Auto-save
-    # payloads legitimately live in {root}/.cecli/agents/... and single-file
-    # sessions in {root}/.cecli/sessions/ — both inside the root. An
+    # payloads legitimately live in {root}/.crewsaidarr/agents/... and single-file
+    # sessions in {root}/.crewsaidarr/sessions/ — both inside the root. An
     # absolute reference (or a ".." traversal) escaping the root, or a
     # symlink pointing outside it, is refused instead of being applied as
     # session state.

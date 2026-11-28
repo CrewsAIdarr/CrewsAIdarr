@@ -2,9 +2,9 @@
 
 import asyncio
 
-from cecli.commands.utils.helpers import format_command_result
-from cecli.helpers import command_queue
-from cecli.signals import SwitchCoderSignal
+from crewsaidarr.commands.utils.helpers import format_command_result
+from crewsaidarr.helpers import command_queue
+from crewsaidarr.signals import SwitchCoderSignal
 
 
 async def cmd_run(io, coder, args):

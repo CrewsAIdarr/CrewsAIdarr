@@ -5,22 +5,22 @@ from pathlib import Path
 
 import packaging.version
 
-import cecli
-from cecli import utils
-from cecli.dump import dump  # noqa
-from cecli.helpers.file_searcher import handle_core_files
+import crewsaidarr
+from crewsaidarr import utils
+from crewsaidarr.dump import dump  # noqa
+from crewsaidarr.helpers.file_searcher import handle_core_files
 
-VERSION_CHECK_FNAME = handle_core_files(Path.home() / ".cecli" / "caches" / "versioncheck")
+VERSION_CHECK_FNAME = handle_core_files(Path.home() / ".crewsaidarr" / "caches" / "versioncheck")
 
 
 async def install_from_main_branch(io):
     """
-    Install the latest version of cecli from the main branch of the GitHub repository.
+    Install the latest version of crewsaidarr from the main branch of the GitHub repository.
     """
     return await utils.check_pip_install_extra(
         io,
         None,
-        "Install the development version of cecli from the main branch?",
+        "Install the development version of crewsaidarr from the main branch?",
         ["git+https://github.com/CrewsAIdarr/CrewsAIdarr.git"],
         self_update=True,
     )
@@ -28,13 +28,13 @@ async def install_from_main_branch(io):
 
 async def install_upgrade(io, latest_version=None):
     """
-    Install the latest version of cecli from PyPI.
+    Install the latest version of crewsaidarr from PyPI.
     """
     if latest_version:
-        new_ver_text = f"Newer cecli version v{latest_version} is available."
+        new_ver_text = f"Newer crewsaidarr version v{latest_version} is available."
     else:
-        new_ver_text = "Install latest version of cecli?"
-    docker_image = os.environ.get("CECLI_DOCKER_IMAGE")
+        new_ver_text = "Install latest version of crewsaidarr?"
+    docker_image = os.environ.get("CREWSAIDARR_DOCKER_IMAGE")
     if docker_image:
         text = f"\n{new_ver_text} To upgrade, run:\n\n    docker pull {docker_image}\n"
         io.tool_warning(text)
@@ -43,7 +43,7 @@ async def install_upgrade(io, latest_version=None):
         io, None, new_ver_text, cmd=utils.get_self_upgrade_command(), self_update=True
     )
     if success:
-        io.tool_output("Re-run cecli to use new version.")
+        io.tool_output("Re-run crewsaidarr to use new version.")
         sys.exit()
     return
 
@@ -63,7 +63,7 @@ async def check_version(io, just_check=False, verbose=False, upgrade=False):
         response = requests.get("https://pypi.org/pypi/crewsaidarr/json")
         data = response.json()
         latest_version = data["info"]["version"]
-        current_version = cecli.__version__
+        current_version = crewsaidarr.__version__
         if just_check or verbose:
             io.tool_output(f"Current version: {current_version}")
         is_update_available = packaging.version.parse(latest_version) > packaging.version.parse(

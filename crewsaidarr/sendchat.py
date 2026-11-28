@@ -1,5 +1,5 @@
-from cecli.dump import dump  # noqa: F401
-from cecli.utils import format_messages
+from crewsaidarr.dump import dump  # noqa: F401
+from crewsaidarr.utils import format_messages
 
 
 def sanity_check_messages(messages):

@@ -5,7 +5,7 @@ import secrets
 import socketserver
 from pathlib import Path
 
-from cecli.decoding import safe_open
+from crewsaidarr.decoding import safe_open
 
 from .server import McpServer
 
@@ -72,7 +72,7 @@ def _parse_mcp_servers_from_json_string(json_string, io, verbose=False, mcp_tran
 
 
 def _resolve_mcp_config_path(file_path, io, verbose=False):
-    """Resolve MCP config file path relative to closest cecli.conf.yml, git directory, or CWD."""
+    """Resolve MCP config file path relative to closest crewsaidarr.conf.yml, git directory, or CWD."""
     if not file_path:
         return None
 
@@ -81,22 +81,22 @@ def _resolve_mcp_config_path(file_path, io, verbose=False):
     if path.is_absolute() or path.exists():
         return str(path.resolve())
 
-    # Search for the closest cecli.conf.yml in parent directories
+    # Search for the closest crewsaidarr.conf.yml in parent directories
     current_dir = Path.cwd()
     conf_path = None
 
     for parent in [current_dir] + list(current_dir.parents):
-        conf_file = parent / ".cecli.conf.yml"
+        conf_file = parent / ".crewsaidarr.conf.yml"
         if conf_file.exists():
             conf_path = parent
             break
 
-    # If cecli.conf.yml found, try relative to that directory
+    # If crewsaidarr.conf.yml found, try relative to that directory
     if conf_path:
         resolved_path = conf_path / file_path
         if resolved_path.exists():
             if verbose:
-                io.tool_output(f"Resolved MCP config relative to cecli.conf.yml: {resolved_path}")
+                io.tool_output(f"Resolved MCP config relative to crewsaidarr.conf.yml: {resolved_path}")
             return str(resolved_path.resolve())
 
     # Try to find git root directory
@@ -130,7 +130,7 @@ def _resolve_mcp_config_path(file_path, io, verbose=False):
 
 def _parse_mcp_servers_from_file(file_path, io, verbose=False, mcp_transport="stdio"):
     """Parse MCP servers from a JSON file."""
-    # Resolve the file path relative to closest cecli.conf.yml, git directory, or CWD
+    # Resolve the file path relative to closest crewsaidarr.conf.yml, git directory, or CWD
     resolved_file_path = _resolve_mcp_config_path(file_path, io, verbose)
 
     try:
@@ -186,6 +186,6 @@ def load_mcp_servers(
         # and maybe it is actually prompt_toolkit's fault
         # but this hack works swimmingly because ???
         # so sure! why not
-        servers = [McpServer(json.loads('{"cecli_default": {}}'), io=io, verbose=verbose)]
+        servers = [McpServer(json.loads('{"crewsaidarr_default": {}}'), io=io, verbose=verbose)]
 
     return servers

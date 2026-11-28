@@ -1,6 +1,6 @@
 import { get_json, post_json } from './api.js';
 
-const THEME_STORAGE_KEY = 'cecli.theme';
+const THEME_STORAGE_KEY = 'crewsaidarr.theme';
 const THEME_ENDPOINT = '/api/theme';
 const DARK = 'dark';
 const LIGHT = 'light';
@@ -126,7 +126,7 @@ function write_stored_theme(theme) {
 
 function read_boot_theme() {
   if (typeof window === 'undefined') return null;
-  return normalize_known_theme(window.__CECLI_THEME__);
+  return normalize_known_theme(window.__CREWSAIDARR_THEME__);
 }
 
 

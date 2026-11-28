@@ -2,11 +2,11 @@
 
 import asyncio
 
-from cecli.tools.utils.base_tool import BaseTool
-from cecli.tools.utils.helpers import ToolError
-from cecli.tools.utils.output import color_markers, tool_footer, tool_header
-from cecli.tools.utils.responses import ToolResponse
-from cecli.tools.validations import ToolValidations
+from crewsaidarr.tools.utils.base_tool import BaseTool
+from crewsaidarr.tools.utils.helpers import ToolError
+from crewsaidarr.tools.utils.output import color_markers, tool_footer, tool_header
+from crewsaidarr.tools.utils.responses import ToolResponse
+from crewsaidarr.tools.validations import ToolValidations
 
 
 class Tool(BaseTool):
@@ -108,7 +108,7 @@ class Tool(BaseTool):
                 )
                 return response
 
-        from cecli.helpers.agents.service import AgentService
+        from crewsaidarr.helpers.agents.service import AgentService
 
         agent_service = AgentService.get_instance(coder)
 

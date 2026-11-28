@@ -3,14 +3,14 @@ from unittest.mock import AsyncMock, MagicMock, patch
 import pytest
 from textual import events
 
-# Assuming TUI is in cecli.tui.app
-from cecli.tui.app import TUI
+# Assuming TUI is in crewsaidarr.tui.app
+from crewsaidarr.tui.app import TUI
 
 
 @pytest.fixture
 def tui_instance(monkeypatch):
     """A pytest fixture to create a mocked TUI instance."""
-    monkeypatch.setattr("cecli.tui.app.TUI.__init__", lambda *args, **kwargs: None)
+    monkeypatch.setattr("crewsaidarr.tui.app.TUI.__init__", lambda *args, **kwargs: None)
     tui = TUI(coder_worker=None, output_queue=None, input_queue=None, args=None)
     tui._mouse_hold_timer = None
     tui._currently_generating = False
@@ -26,7 +26,7 @@ def test_on_mouse_move_windows(tui_instance):
     """
     Test that on_mouse_move stops the event on Windows.
     """
-    with patch("cecli.tui.app.IS_WINDOWS", True):
+    with patch("crewsaidarr.tui.app.IS_WINDOWS", True):
         mock_event = MagicMock(spec=events.MouseMove)
         tui_instance.on_mouse_move(mock_event)
         mock_event.stop.assert_called_once()
@@ -36,7 +36,7 @@ def test_on_mouse_move_linux(tui_instance):
     """
     Test that on_mouse_move does not stop the event on Linux.
     """
-    with patch("cecli.tui.app.IS_WINDOWS", False):
+    with patch("crewsaidarr.tui.app.IS_WINDOWS", False):
         mock_event = MagicMock(spec=events.MouseMove)
         tui_instance.on_mouse_move(mock_event)
         mock_event.stop.assert_not_called()
@@ -92,7 +92,7 @@ def test_handle_output_message_spinner_with_agent_name(tui_instance, monkeypatch
     mock_agent_service.coder = mock_coder
 
     monkeypatch.setattr(
-        "cecli.helpers.agents.service.AgentService.get_instance",
+        "crewsaidarr.helpers.agents.service.AgentService.get_instance",
         lambda *args: mock_agent_service,
     )
 
@@ -164,7 +164,7 @@ def test_handle_output_message_confirmation_with_agent_name(tui_instance, monkey
     mock_agent_service.coder = mock_coder
 
     monkeypatch.setattr(
-        "cecli.helpers.agents.service.AgentService.get_instance",
+        "crewsaidarr.helpers.agents.service.AgentService.get_instance",
         lambda *args: mock_agent_service,
     )
 
@@ -227,7 +227,7 @@ def test_handle_output_message_error_with_agent_name(tui_instance, monkeypatch):
 
     # Mock AgentService - unknown UUID should return None (no prefix)
     monkeypatch.setattr(
-        "cecli.helpers.agents.service.AgentService.get_instance",
+        "crewsaidarr.helpers.agents.service.AgentService.get_instance",
         lambda *args: MagicMock(sub_agents={}, coder=mock_coder),
     )
 
@@ -254,7 +254,7 @@ def test_show_error_uses_query_one(tui_instance):
     tui_instance.query_one = MagicMock(return_value=mock_status_bar)
 
     # Import StatusBar for the assertion
-    from cecli.tui.widgets import StatusBar
+    from crewsaidarr.tui.widgets import StatusBar
 
     tui_instance.show_error("A test error", agent_name="test_agent")
 
@@ -314,7 +314,7 @@ def test_handle_spawn_agent_command_dispatches_to_worker_loop(tui_instance):
     import asyncio
 
     with patch(
-        "cecli.commands.spawn_agent.SpawnAgentCommand.execute", new=AsyncMock()
+        "crewsaidarr.commands.spawn_agent.SpawnAgentCommand.execute", new=AsyncMock()
     ) as mock_execute:
         asyncio.run(coro)
         mock_execute.assert_awaited_once_with(worker.coder.io, worker.coder, "reviewer")
@@ -379,7 +379,7 @@ def test_handle_workspace_command_dispatches_to_worker_loop(tui_instance):
     import asyncio
 
     with patch(
-        "cecli.commands.workspace.WorkspaceCommand.execute", new=AsyncMock()
+        "crewsaidarr.commands.workspace.WorkspaceCommand.execute", new=AsyncMock()
     ) as mock_execute:
         asyncio.run(coro)
         mock_execute.assert_awaited_once_with(worker.coder.io, worker.coder, "ws:app")
@@ -414,9 +414,9 @@ async def test_voice_toggle_runs_background_and_stops_only_once(tui_instance):
     tui_instance.update_key_hints = MagicMock()
 
     with (
-        patch("cecli.commands.voice.VoiceCommand.execute", new_callable=AsyncMock) as execute,
-        patch("cecli.tui.app.queues.push_coder_input") as push_input,
-        patch("cecli.tui.app.queues.wake_input_waiters") as wake_input,
+        patch("crewsaidarr.commands.voice.VoiceCommand.execute", new_callable=AsyncMock) as execute,
+        patch("crewsaidarr.tui.app.queues.push_coder_input") as push_input,
+        patch("crewsaidarr.tui.app.queues.wake_input_waiters") as wake_input,
     ):
         tui_instance.action_start_voice()
         stop_queue = tui_instance._voice_stop_queue
@@ -468,7 +468,7 @@ async def test_run_voice_resets_state_on_every_outcome(tui_instance, outcome):
     ]
 
     with patch(
-        "cecli.commands.voice.VoiceCommand.execute", new=AsyncMock(side_effect=error)
+        "crewsaidarr.commands.voice.VoiceCommand.execute", new=AsyncMock(side_effect=error)
     ) as execute:
         if outcome == "cancel":
             with pytest.raises(asyncio.CancelledError):
@@ -501,8 +501,8 @@ def test_submit_voice_intercepts_without_agent_queue(tui_instance, text):
     tui_instance.input_queue = queue.Queue()
 
     with (
-        patch("cecli.tui.app.queues.push_coder_input") as push_input,
-        patch("cecli.tui.app.queues.wake_input_waiters") as wake_input,
+        patch("crewsaidarr.tui.app.queues.push_coder_input") as push_input,
+        patch("crewsaidarr.tui.app.queues.wake_input_waiters") as wake_input,
     ):
         tui_instance.on_input_area_submit(MagicMock(value=text))
 
@@ -529,7 +529,7 @@ async def test_run_paste_executes_paste_command(tui_instance):
     tui_instance.run_worker.assert_called_once_with(coroutine, group="paste")
     tui_instance._get_visible_coder.assert_called_once_with()
 
-    with patch("cecli.commands.paste.PasteCommand.execute", new=AsyncMock()) as execute:
+    with patch("crewsaidarr.commands.paste.PasteCommand.execute", new=AsyncMock()) as execute:
         await coroutine
         execute.assert_awaited_once_with(coder.io, coder, "")
     tui_instance._refresh_file_list.assert_called_once_with(coder)
@@ -542,7 +542,7 @@ async def test_run_paste_reports_errors(tui_instance):
     tui_instance.show_error = MagicMock()
 
     with patch(
-        "cecli.commands.paste.PasteCommand.execute",
+        "crewsaidarr.commands.paste.PasteCommand.execute",
         new=AsyncMock(side_effect=RuntimeError("no clipboard")),
     ):
         await tui_instance._run_paste(coder)
@@ -563,8 +563,8 @@ def test_submit_paste_intercepts_without_agent_queue(tui_instance, text):
     tui_instance.input_queue = queue.Queue()
 
     with (
-        patch("cecli.tui.app.queues.push_coder_input") as push_input,
-        patch("cecli.tui.app.queues.wake_input_waiters") as wake_input,
+        patch("crewsaidarr.tui.app.queues.push_coder_input") as push_input,
+        patch("crewsaidarr.tui.app.queues.wake_input_waiters") as wake_input,
     ):
         tui_instance.on_input_area_submit(MagicMock(value=text))
 

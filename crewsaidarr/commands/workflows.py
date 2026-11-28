@@ -5,7 +5,7 @@ enable/disable <name>, reload. ``run`` starts a background task so the REPL
 is never blocked by a workflow.
 """
 
-from cecli.commands.utils.base_command import BaseCommand
+from crewsaidarr.commands.utils.base_command import BaseCommand
 
 
 class WorkflowCommand(BaseCommand):
@@ -16,13 +16,13 @@ class WorkflowCommand(BaseCommand):
     SUBCOMMANDS = ("list", "run", "show", "status", "last", "enable", "disable", "reload")
     NAME_SUBCOMMANDS = ("run", "show", "status", "last", "enable", "disable")
     HELPER_MODULES = {
-        "list": "cecli.commands.workflow_helpers.list",
-        "run": "cecli.commands.workflow_helpers.run",
-        "show": "cecli.commands.workflow_helpers.show",
-        "status": "cecli.commands.workflow_helpers.status",
-        "last": "cecli.commands.workflow_helpers.last",
-        "toggle": "cecli.commands.workflow_helpers.toggle",
-        "reload": "cecli.commands.workflow_helpers.reload",
+        "list": "crewsaidarr.commands.workflow_helpers.list",
+        "run": "crewsaidarr.commands.workflow_helpers.run",
+        "show": "crewsaidarr.commands.workflow_helpers.show",
+        "status": "crewsaidarr.commands.workflow_helpers.status",
+        "last": "crewsaidarr.commands.workflow_helpers.last",
+        "toggle": "crewsaidarr.commands.workflow_helpers.toggle",
+        "reload": "crewsaidarr.commands.workflow_helpers.reload",
     }
     ALIASES = {
         "list-workflows": "list",
@@ -98,7 +98,7 @@ class WorkflowCommand(BaseCommand):
     @classmethod
     def get_completions(cls, io, coder, args) -> list:
         """Complete subcommands, then workflow names for the name-taking ones."""
-        from cecli.commands.workflow_helpers.common import workflows
+        from crewsaidarr.commands.workflow_helpers.common import workflows
 
         raw = args or ""
         partial = raw.strip()

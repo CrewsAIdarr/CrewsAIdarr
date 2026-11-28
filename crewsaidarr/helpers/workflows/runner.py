@@ -1,7 +1,7 @@
 """The single dispatch path for workflow runs (manual or scheduled).
 
 A run composes two existing mechanisms verbatim: the ``wf:`` sub-agent
-registration (see :mod:`cecli.helpers.workflows.subagents`) and the CLI-33
+registration (see :mod:`crewsaidarr.helpers.workflows.subagents`) and the CLI-33
 per-coder prompt queue. The worker is spawned *without* a prompt so the whole
 task list can be enqueued first; ``run_one`` then drains the queue as nested
 recursion, executing each prompt exactly as if it had been typed.
@@ -19,8 +19,8 @@ from datetime import datetime, timezone
 from types import MappingProxyType
 from typing import Any, List, Optional
 
-from cecli.helpers.workflows import checkpoint
-from cecli.helpers.workflows.models import RunResult, TaskResult, WorkflowConfig
+from crewsaidarr.helpers.workflows import checkpoint
+from crewsaidarr.helpers.workflows.models import RunResult, TaskResult, WorkflowConfig
 
 logger = logging.getLogger(__name__)
 
@@ -42,9 +42,9 @@ async def execute_workflow(
         run_id: Optional scheduler ``runs`` row id, used for the log file name
             and placeholder expansion.
     """
-    from cecli.helpers import command_queue
-    from cecli.helpers.workflows import logs
-    from cecli.helpers.workflows.subagents import register_workflow_subagents
+    from crewsaidarr.helpers import command_queue
+    from crewsaidarr.helpers.workflows import logs
+    from crewsaidarr.helpers.workflows.subagents import register_workflow_subagents
 
     result = RunResult(
         name=wf.name,
@@ -59,7 +59,7 @@ async def execute_workflow(
     service = None
     state = {"statuses": {}, "last_error": "", "step": "", "prompt": None}
     try:
-        from cecli.helpers.agents.service import AgentService
+        from crewsaidarr.helpers.agents.service import AgentService
 
         register_workflow_subagents([wf])
         service = AgentService.get_instance(coder)
@@ -209,7 +209,7 @@ async def _await_run(info: Any) -> Any:
     """
     import asyncio
 
-    from cecli.helpers.agents.service import SubAgentStatus
+    from crewsaidarr.helpers.agents.service import SubAgentStatus
 
     try:
         await info.generate_task
@@ -266,7 +266,7 @@ async def _prepare_reused_worker(info: Any, wf: WorkflowConfig) -> None:
 
 def _worker_prompt(wf: WorkflowConfig) -> str:
     """System prompt of the registered ``wf:`` agent that runs *wf*."""
-    from cecli.helpers.agents.service import AgentService
+    from crewsaidarr.helpers.agents.service import AgentService
 
     config = AgentService.get_registry().get(wf.agent_name)
     return getattr(config, "prompt", "") or ""
@@ -290,7 +290,7 @@ def _save_outputs(wf, result) -> None:
     if not result.summary:
         return
 
-    from cecli.helpers.workflows import outputs
+    from crewsaidarr.helpers.workflows import outputs
 
     for idx, task in enumerate(wf.tasks):
         if not task.save_to:
@@ -315,7 +315,7 @@ def _save_outputs(wf, result) -> None:
 
 def _reap_worker(service, worker) -> None:
     """Reap the run's worker coder (mirrors the /reap-agent teardown)."""
-    from cecli.hooks.service import HookService
+    from crewsaidarr.hooks.service import HookService
 
     try:
         HookService.destroy_instances(worker.uuid)
@@ -368,7 +368,7 @@ def _stage_steps(
     worker, wf: WorkflowConfig, steps: dict, *, start: Any = None, prompt: Any = None
 ) -> None:
     """Load steps into the worker's prompt queue, optionally from *start*."""
-    from cecli.helpers import command_queue
+    from crewsaidarr.helpers import command_queue
 
     names = list(steps)
 
@@ -397,14 +397,14 @@ async def _drive_steps(
     """Drain the step queue, running each step's ``post_run`` hook afterwards."""
     import asyncio
 
-    from cecli.commands import SwitchCoderSignal
-    from cecli.helpers import command_queue
-    from cecli.helpers.agents.service import (
+    from crewsaidarr.commands import SwitchCoderSignal
+    from crewsaidarr.helpers import command_queue
+    from crewsaidarr.helpers.agents.service import (
         DEFAULT_SUMMARY_INTERRUPTED,
         SubAgentStatus,
         _subagent_event,
     )
-    from cecli.helpers.workflows.hooks import WorkflowRunContext, run_task_hooks
+    from crewsaidarr.helpers.workflows.hooks import WorkflowRunContext, run_task_hooks
 
     statuses = state["statuses"]
     info.status = SubAgentStatus.RUNNING
@@ -500,7 +500,7 @@ async def _drive_steps(
 
 def _jump(worker, wf: WorkflowConfig, steps: dict, target: str, prompt) -> None:
     """Replace the remaining queue with *target* and the steps after it."""
-    from cecli.helpers import command_queue
+    from crewsaidarr.helpers import command_queue
 
     names = list(steps)
     if target not in steps:
@@ -579,8 +579,8 @@ def _save_session(worker, coder, wf, result, state: Any = None) -> None:
 
 def _reset_worker(worker, wf: WorkflowConfig) -> None:
     """Clear a worker's queue, files and conversation for a fresh run."""
-    from cecli.helpers import command_queue
-    from cecli.helpers.conversation.service import ConversationService
+    from crewsaidarr.helpers import command_queue
+    from crewsaidarr.helpers.conversation.service import ConversationService
 
     command_queue.clear_queue(worker)
     worker._queue_counter = 0

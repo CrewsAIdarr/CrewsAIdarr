@@ -4,28 +4,28 @@ import test from 'node:test';
 import { active_agent_location, shorten_home_path } from '../src/core/format.js';
 
 test('main workspace uses top-level cwd and branch', () => {
-  const state = { cwd: '/home/alice/cecli', git_branch: 'main', subagents: [] };
-  assert.equal(active_agent_location(state, '/home/alice'), '~/cecli • main');
+  const state = { cwd: '/home/alice/crewsaidarr', git_branch: 'main', subagents: [] };
+  assert.equal(active_agent_location(state, '/home/alice'), '~/crewsaidarr • main');
 });
 
 test('selected sub-agent overrides the main workspace', () => {
   const state = {
-    cwd: '/home/alice/cecli',
+    cwd: '/home/alice/crewsaidarr',
     git_branch: 'main',
     active_agent_session_id: 'child-1',
-    subagents: [{ sessionId: 'child-1', cwd: '/home/alice/cecli-wt', gitBranch: 'feature/x' }],
+    subagents: [{ sessionId: 'child-1', cwd: '/home/alice/crewsaidarr-wt', gitBranch: 'feature/x' }],
   };
-  assert.equal(active_agent_location(state, '/home/alice'), '~/cecli-wt • feature/x');
+  assert.equal(active_agent_location(state, '/home/alice'), '~/crewsaidarr-wt • feature/x');
 });
 
 test('unmatched active id falls back to the main workspace', () => {
   const state = {
-    cwd: '/home/alice/cecli',
+    cwd: '/home/alice/crewsaidarr',
     git_branch: 'main',
     active_agent_session_id: 'missing',
     subagents: [],
   };
-  assert.equal(active_agent_location(state, '/home/alice'), '~/cecli • main');
+  assert.equal(active_agent_location(state, '/home/alice'), '~/crewsaidarr • main');
 });
 
 test('missing branch is omitted', () => {
@@ -43,9 +43,9 @@ test('missing both parts yields an empty label', () => {
 });
 
 test('home shortening handles explicit and detected homes', () => {
-  assert.equal(shorten_home_path('/home/alice/cecli', '/home/alice'), '~/cecli');
+  assert.equal(shorten_home_path('/home/alice/crewsaidarr', '/home/alice'), '~/crewsaidarr');
   assert.equal(shorten_home_path('/home/alice', '/home/alice'), '~');
-  assert.equal(shorten_home_path('/home/bob/cecli'), '~/cecli');
+  assert.equal(shorten_home_path('/home/bob/crewsaidarr'), '~/crewsaidarr');
   assert.equal(shorten_home_path('/root/project'), '~/project');
   assert.equal(shorten_home_path('/tmp/project', '/home/alice'), '/tmp/project');
   assert.equal(shorten_home_path('', '/home/alice'), '');

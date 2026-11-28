@@ -6,5 +6,5 @@ nav_order: 200
 
 ## LLM code editing skill by model release date
 
-[![connecting to many LLMs](/assets/models-over-time.svg)](https://cecli.dev/assets/models-over-time.svg)
+[![connecting to many LLMs](/assets/models-over-time.svg)](https://crewsaidarr.github.io/CrewsAIdarr/assets/models-over-time.svg)
 

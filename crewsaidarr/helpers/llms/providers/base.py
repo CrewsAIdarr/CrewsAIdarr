@@ -1,9 +1,9 @@
 """Extensible base shape for per-provider custom logic.
 
-Each provider module in :mod:`cecli.helpers.llms.providers` subclasses
+Each provider module in :mod:`crewsaidarr.helpers.llms.providers` subclasses
 :class:`ProviderAdapter` and overrides only the hooks it needs (auth, header
 injection, response repair, routing overrides). The default implementations
-delegate to the generic family adapters in :mod:`cecli.helpers.llms.domains`.
+delegate to the generic family adapters in :mod:`crewsaidarr.helpers.llms.domains`.
 """
 
 from __future__ import annotations

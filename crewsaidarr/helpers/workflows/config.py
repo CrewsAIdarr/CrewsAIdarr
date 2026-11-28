@@ -1,19 +1,19 @@
 """Workflow discovery, loading and validation.
 
-Structural analogue of :mod:`cecli.helpers.workspaces.config`, but a workflow
+Structural analogue of :mod:`crewsaidarr.helpers.workspaces.config`, but a workflow
 source may define *many* workflows, so everything here resolves to a list of
-:class:`~cecli.helpers.workflows.models.WorkflowConfig` (design §7).
+:class:`~crewsaidarr.helpers.workflows.models.WorkflowConfig` (design §7).
 
 Resolution order, highest precedence first:
 
 1. ``config_arg`` — an inline JSON/YAML string, or a path to a workflows file.
    ``None``, ``''``, ``'{}'``, ``'[]'`` and ``'null'`` count as *absent* so that
    lower-precedence sources still load.
-2. ``<git_root or cwd>/.cecli.workflows.yml`` / ``.cecli.workflows.yaml``.
-3. ``<git_root or cwd>/.cecli/workflows/*.yml`` / ``*.yaml`` — globbed in stable sorted order.
+2. ``<git_root or cwd>/.crewsaidarr.workflows.yml`` / ``.crewsaidarr.workflows.yaml``.
+3. ``<git_root or cwd>/.crewsaidarr/workflows/*.yml`` / ``*.yaml`` — globbed in stable sorted order.
 4. ``<git_root or cwd>/.agents/workflows/*.yml`` / ``*.yaml`` — globbed in stable sorted order.
-5. ``merged_config["workflows"]`` — the deep-merged ``.cecli.conf.yml`` value.
-6. ``~/.cecli/workflows/*.yml`` / ``*.yaml`` — globbed in stable sorted order.
+5. ``merged_config["workflows"]`` — the deep-merged ``.crewsaidarr.conf.yml`` value.
+6. ``~/.crewsaidarr/workflows/*.yml`` / ``*.yaml`` — globbed in stable sorted order.
 7. ``~/.agents/workflows/*.yml`` / ``*.yaml`` — globbed in stable sorted order.
 
 Each source may hold a single workflow mapping or a ``workflows: [...]`` list.
@@ -34,15 +34,15 @@ from typing import Any, Dict, List, Optional, Tuple
 
 import yaml
 
-from cecli.decoding import safe_open
+from crewsaidarr.decoding import safe_open
 
 from .models import ON_FAILURE_MODES, WORKFLOW_NAME_RE, TaskConfig, WorkflowConfig
 
 logger = logging.getLogger(__name__)
 
-WORKFLOW_FILENAMES = (".cecli.workflows.yml", ".cecli.workflows.yaml")
+WORKFLOW_FILENAMES = (".crewsaidarr.workflows.yml", ".crewsaidarr.workflows.yaml")
 
-WORKFLOW_DIR = Path(".cecli") / "workflows"
+WORKFLOW_DIR = Path(".crewsaidarr") / "workflows"
 
 AGENTS_WORKFLOW_DIR = Path(".agents") / "workflows"
 
@@ -58,7 +58,7 @@ _KNOWN_TASK_KEYS = frozenset(f.name for f in fields(TaskConfig))
 _Discovered = Tuple[Dict[str, Any], Optional[str], str]
 
 _INLINE_LABEL = "inline --workflows value"
-_CONFIG_LABEL = ".cecli.conf.yml 'workflows' key"
+_CONFIG_LABEL = ".crewsaidarr.conf.yml 'workflows' key"
 
 
 def load_workflows(
@@ -119,7 +119,7 @@ def validate_workflow_config(wf: WorkflowConfig, raw: Optional[Dict[str, Any]] =
     impossible, because ``from_dict`` happily turns ``tasks: "oops"`` or
     ``skills: "gitlab"`` into a list of bogus entries.
     """
-    from cecli.helpers.config_utils import _normalize_keys
+    from crewsaidarr.helpers.config_utils import _normalize_keys
 
     where = f"workflow '{wf.name or '?'}' ({_display(wf.source_path)})"
     norm = _normalize_keys(dict(raw)) if isinstance(raw, dict) else {}
@@ -190,7 +190,7 @@ def validate_workflow_config(wf: WorkflowConfig, raw: Optional[Dict[str, Any]] =
     _check_schedule(wf.schedule, where)
 
     if wf.timezone and wf.timezone != "local":
-        from cecli.helpers.scheduler.cron import resolve_timezone
+        from crewsaidarr.helpers.scheduler.cron import resolve_timezone
 
         try:
             resolve_timezone(wf.timezone)
@@ -319,7 +319,7 @@ def _entries_from_arg(config_arg: str) -> List[_Discovered]:
 
 
 def _entries_from_local(git_root: Optional[Any]) -> List[_Discovered]:
-    """Resolve a repo-local ``.cecli.workflows.yml`` if one exists."""
+    """Resolve a repo-local ``.crewsaidarr.workflows.yml`` if one exists."""
     base = Path(git_root).expanduser() if git_root else Path.cwd()
 
     for name in WORKFLOW_FILENAMES:
@@ -331,7 +331,7 @@ def _entries_from_local(git_root: Optional[Any]) -> List[_Discovered]:
 
 
 def _entries_from_local_dir(git_root: Optional[Any]) -> List[_Discovered]:
-    """Resolve a repo-local ``.cecli/workflows/*.yml|*.yaml`` directory."""
+    """Resolve a repo-local ``.crewsaidarr/workflows/*.yml|*.yaml`` directory."""
     base = Path(git_root).expanduser() if git_root else Path.cwd()
 
     return _entries_from_dir(base / WORKFLOW_DIR)
@@ -345,7 +345,7 @@ def _entries_from_local_agents_dir(git_root: Optional[Any]) -> List[_Discovered]
 
 
 def _entries_from_home() -> List[_Discovered]:
-    """Resolve ``~/.cecli/workflows/*.yml|*.yaml`` in stable sorted order."""
+    """Resolve ``~/.crewsaidarr/workflows/*.yml|*.yaml`` in stable sorted order."""
 
     return _entries_from_dir(Path.home() / WORKFLOW_DIR)
 

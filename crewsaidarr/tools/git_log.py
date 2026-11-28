@@ -1,6 +1,6 @@
-from cecli.repo import ANY_GIT_ERROR
-from cecli.tools.utils.base_tool import BaseTool
-from cecli.tools.utils.responses import ToolResponse
+from crewsaidarr.repo import ANY_GIT_ERROR
+from crewsaidarr.tools.utils.base_tool import BaseTool
+from crewsaidarr.tools.utils.responses import ToolResponse
 
 
 class Tool(BaseTool):

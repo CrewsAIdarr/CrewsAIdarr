@@ -1,7 +1,7 @@
 """Browser-harness CDP integration helpers.
 
 browser-harness drives a running Chrome/Chromium over the Chrome DevTools
-Protocol. It reads the endpoint from ``BU_CDP_URL``, so cecli detects or
+Protocol. It reads the endpoint from ``BU_CDP_URL``, so crewsaidarr detects or
 launches a CDP-enabled browser and exports that variable before running a
 browser-harness command. Browser settings can override the endpoint, launch
 command, port, profile directory, and headless mode.
@@ -145,8 +145,8 @@ def get_browser_config(browser_config=None):
 
 
 def default_user_data_dir():
-    """Return the persistent Chrome profile directory used for cecli launches."""
-    configured = os.environ.get("CECLI_BROWSER_PROFILE_DIR")
+    """Return the persistent Chrome profile directory used for crewsaidarr launches."""
+    configured = os.environ.get("CREWSAIDARR_BROWSER_PROFILE_DIR")
     if configured:
         return configured
 
@@ -158,7 +158,7 @@ def default_user_data_dir():
         # browser helpers stay usable instead of aborting.
         home = Path(tempfile.gettempdir())
 
-    return str(home / ".cecli" / "browser-profile")
+    return str(home / ".crewsaidarr" / "browser-profile")
 
 
 def cdp_available(cdp_url, timeout=1.0):

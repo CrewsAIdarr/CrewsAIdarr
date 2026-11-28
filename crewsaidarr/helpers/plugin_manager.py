@@ -1,5 +1,5 @@
 """
-Dynamic module loading utilities for cecli.
+Dynamic module loading utilities for crewsaidarr.
 
 Provides functions for dynamically loading Python modules from files.
 Based on the dynamic loading concepts from:

@@ -6,9 +6,9 @@ description: Configure custom OpenAI-compatible model providers.
 
 # Model Providers
 
-Model providers allow you to use OpenAI-compatible API endpoints with cecli. You can define custom providers that point to any OpenAI-compatible API, including self-hosted models, proprietary endpoints, or third-party services.
+Model providers allow you to use OpenAI-compatible API endpoints with crewsaidarr. You can define custom providers that point to any OpenAI-compatible API, including self-hosted models, proprietary endpoints, or third-party services.
 
-Built-in providers are defined in [`providers.json`](https://github.com/cecli/cecli/blob/main/cecli/resources/providers.json) and are automatically available. Use the `--model-providers` option to add your own.
+Built-in providers are defined in [`providers.json`](https://github.com/crewsaidarr/crewsaidarr/blob/main/crewsaidarr/resources/providers.json) and are automatically available. Use the `--model-providers` option to add your own.
 
 ## Configuration Format
 
@@ -32,7 +32,7 @@ Each provider is defined as a JSON object with the following keys:
 
 ## Configuration File Usage
 
-You can also define model providers in your `~/.cecli/conf.yml` or `.cecli.conf.yml` configuration file:
+You can also define model providers in your `~/.crewsaidarr/conf.yml` or `.crewsaidarr.conf.yml` configuration file:
 
 ```yaml
 model-providers:
@@ -48,7 +48,7 @@ model-providers:
 Use the `--model-providers` option to define custom providers as a JSON string:
 
 ```bash
-cecli --model-providers '{
+crewsaidarr --model-providers '{
   "my-provider": {
     "api_base": "https://api.myprovider.com/v1",
     "api_key_env": ["MY_PROVIDER_API_KEY"],
@@ -62,22 +62,22 @@ cecli --model-providers '{
 Once a provider is configured, you can use its models by referencing them with the provider slug as a prefix:
 
 ```bash
-cecli --model my-provider/model-name
+crewsaidarr --model my-provider/model-name
 ```
 
 For example, if you configure provider `my-provider` and it serves a model called `gpt-4o-mini`, you would use:
 
 ```bash
-cecli --model my-provider/gpt-4o-mini
+crewsaidarr --model my-provider/gpt-4o-mini
 ```
 
 ## Setting API Keys
 
-Set the environment variable(s) specified in `api_key_env` before running cecli:
+Set the environment variable(s) specified in `api_key_env` before running crewsaidarr:
 
 ```bash
 export MY_PROVIDER_API_KEY="sk-your-key-here"
-cecli --model my-provider/gpt-4o-mini
+crewsaidarr --model my-provider/gpt-4o-mini
 ```
 
 
@@ -143,7 +143,7 @@ This will prefix model names with `hf:` (e.g., `hf:meta-llama/Llama-2-7b`).
 
 ## Built-in Providers
 
-Cecli ships with several built-in providers defined in `providers.json`. These are automatically available without any configuration:
+Crewsaidarr ships with several built-in providers defined in `providers.json`. These are automatically available without any configuration:
 
 | Provider | Slug | API Base |
 |----------|------|----------|
@@ -218,12 +218,12 @@ Cecli ships with several built-in providers defined in `providers.json`. These a
 Ensure the provider slug is correctly spelled and that you are using it as a prefix in the model name:
 
 ```bash
-cecli --model my-provider/model-name
+crewsaidarr --model my-provider/model-name
 ```
 
 ### "Missing API key"
 
-Set the appropriate environment variable defined in `api_key_env` before running cecli:
+Set the appropriate environment variable defined in `api_key_env` before running crewsaidarr:
 
 ```bash
 export MY_PROVIDER_API_KEY="sk-..."

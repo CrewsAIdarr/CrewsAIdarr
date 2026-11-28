@@ -2,8 +2,8 @@ import os
 import tempfile
 from pathlib import Path
 
-from cecli.helpers.workspaces.workspace import WorkspaceManager
-from cecli.utils import make_repo
+from crewsaidarr.helpers.workspaces.workspace import WorkspaceManager
+from crewsaidarr.utils import make_repo
 
 
 def _make_git_repo(base: Path, name: str) -> Path:
@@ -47,12 +47,12 @@ def test_exists_and_initialize_local():
         manager = WorkspaceManager("ws", {"name": "ws", "projects": []}, root=base)
         manager.initialize()
         assert manager.exists()
-        assert (base / ".cecli" / ".workspace-meta.json").is_file()
+        assert (base / ".crewsaidarr" / ".workspace-meta.json").is_file()
 
 
-def test_clone_workspace_uses_cecli_workspaces_dir():
+def test_clone_workspace_uses_crewsaidarr_workspaces_dir():
     config = {"name": "my-ws", "projects": [{"name": "app", "repo": "https://x/r.git"}]}
     manager = WorkspaceManager("my-ws", config)
     assert manager.layout == "clone"
-    assert manager.path == Path(os.path.expanduser("~/.cecli/workspaces/my-ws"))
+    assert manager.path == Path(os.path.expanduser("~/.crewsaidarr/workspaces/my-ws"))
     assert manager.get_working_directory() == manager.path

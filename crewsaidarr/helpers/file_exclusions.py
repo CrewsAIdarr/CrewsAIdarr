@@ -12,7 +12,7 @@ DEFAULT_EXCLUDE_DIRS = frozenset(
         ".git",
         ".hg",
         ".svn",
-        ".cecli",
+        ".crewsaidarr",
         ".venv",
         "venv",
         "site-packages",
@@ -65,7 +65,7 @@ SCANDIR_KEEP_DIRS = frozenset(
     {
         ".hg",
         ".svn",
-        ".cecli",
+        ".crewsaidarr",
         "site-packages",
         "bower_components",
         ".nox",

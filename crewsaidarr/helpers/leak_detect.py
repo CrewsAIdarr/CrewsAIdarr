@@ -4,7 +4,7 @@ Provides a MemorySnapshot class to inspect the largest allocated objects
 in the Python heap: dicts, lists, and custom class instances.
 
 Usage:
-    from cecli.helpers.leak_detect import MemorySnapshot
+    from crewsaidarr.helpers.leak_detect import MemorySnapshot
 
     snap = MemorySnapshot()
     snap.print_report()
@@ -126,7 +126,7 @@ class MemorySnapshot:
 
     Usage
     -------
-    from cecli.helpers.leak_detect import MemorySnapshot
+    from crewsaidarr.helpers.leak_detect import MemorySnapshot
     MemorySnapshot().print_report()
     """
 

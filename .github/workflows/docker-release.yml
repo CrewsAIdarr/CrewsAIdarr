@@ -26,7 +26,7 @@ jobs:
       uses: docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f # v3
 
     # D-M4: log in with a scoped DockerHub access token (read/write on the
-    # cecli repositories only), never the account password. Operator step
+    # crewsaidarr repositories only), never the account password. Operator step
     # (one-time): create the token in DockerHub and store it as the
     # DOCKERHUB_ACCESS_TOKEN secret, then delete DOCKERHUB_PASSWORD.
     - name: Login to DockerHub
@@ -46,11 +46,11 @@ jobs:
         # :latest is intentionally floating; the digest recorded below is the
         # immutable reference for this release (D-M4).
         tags: |
-          ${{ secrets.DOCKERHUB_USERNAME }}/cecli:${{ github.ref_name }}
-          ${{ secrets.DOCKERHUB_USERNAME }}/cecli:latest
+          ${{ secrets.DOCKERHUB_USERNAME }}/crewsaidarr:${{ github.ref_name }}
+          ${{ secrets.DOCKERHUB_USERNAME }}/crewsaidarr:latest
           ${{ secrets.DOCKERHUB_USERNAME }}/aider-ce:${{ github.ref_name }}
           ${{ secrets.DOCKERHUB_USERNAME }}/aider-ce:latest
-        target: cecli
+        target: crewsaidarr
         # D-M4: build cache lives in the GitHub Actions cache, not in a
         # mutable registry ref, so a poisoned registry layer cannot
         # propagate into a release image.

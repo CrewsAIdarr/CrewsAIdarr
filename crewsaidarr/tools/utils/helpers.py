@@ -4,8 +4,8 @@ import os
 import re
 import traceback
 
-from cecli.helpers import responses
-from cecli.helpers.hashline import strip_hashline
+from crewsaidarr.helpers import responses
+from crewsaidarr.helpers.hashline import strip_hashline
 
 
 class ToolError(Exception):
@@ -33,7 +33,7 @@ def is_creator_coder(coder) -> bool:
     """Return True for the creator sub-agent or agents allowed external paths.
 
     The creator frequently edits files outside the project root (global config,
-    user skills, hooks) and inside ``.cecli`` directories, so path guards must
+    user skills, hooks) and inside ``.crewsaidarr`` directories, so path guards must
     not confine it to the project.
     """
     agent_config = getattr(coder, "agent_config", {}) or {}
@@ -50,7 +50,7 @@ def is_creator_coder(coder) -> bool:
         return False
 
     try:
-        from cecli.helpers.agents.service import AgentService
+        from crewsaidarr.helpers.agents.service import AgentService
 
         return AgentService.get_instance(coder).get_agent_name(coder) == "creator"
     except Exception:
@@ -116,17 +116,17 @@ def _protected_roots(coder) -> list[str]:
     coder_root = getattr(coder, "root", None)
     if isinstance(coder_root, str) and coder_root:
         for sub in PROTECTED_AGENT_DIRS:
-            roots.append(os.path.join(coder_root, ".cecli", sub))
+            roots.append(os.path.join(coder_root, ".crewsaidarr", sub))
     home = os.path.expanduser("~")
     for sub in PROTECTED_AGENT_DIRS:
-        roots.append(os.path.join(home, ".cecli", sub))
+        roots.append(os.path.join(home, ".crewsaidarr", sub))
     return roots
 
 
 def is_protected_agent_path(coder, abs_path) -> bool:
     """True when *abs_path* (already resolved) is an agent-definition file.
 
-    Covers ``<root>/.cecli/{agents,subagents}`` and ``~/.cecli/{agents,subagents}``.
+    Covers ``<root>/.crewsaidarr/{agents,subagents}`` and ``~/.crewsaidarr/{agents,subagents}``.
     """
     try:
         resolved = _resolve_for_containment(abs_path)
@@ -169,8 +169,8 @@ def enforce_path_within_root(coder, abs_path) -> str:
 def enforce_not_protected_agent_path(coder, abs_path) -> None:
     """Raise :class:`ToolError` when *abs_path* is an agent-definition file.
 
-    Non-creator coders must not read or write ``.cecli/agents`` /
-    ``.cecli/subagents`` definitions through the standard tools.
+    Non-creator coders must not read or write ``.crewsaidarr/agents`` /
+    ``.crewsaidarr/subagents`` definitions through the standard tools.
     """
     if is_external_path_allowed(coder):
         return
@@ -188,7 +188,7 @@ def redact_tool_text(text: str) -> str:
     user has in their environment are replaced with ``<redacted>``. Text
     with no registered secret is returned untouched.
     """
-    from cecli.helpers.key_detection import redact_api_keys
+    from crewsaidarr.helpers.key_detection import redact_api_keys
 
     redacted = redact_api_keys(text)
     return redacted if isinstance(redacted, str) else text

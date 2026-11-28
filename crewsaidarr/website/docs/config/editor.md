@@ -1,28 +1,28 @@
 ---
 parent: Configuration
 nav_order: 100
-description: How to configure a custom editor for cecli's /editor command
+description: How to configure a custom editor for crewsaidarr's /editor command
 ---
 
 # Editor Configuration
 
-Cecli allows you to configure your preferred text editor for use with the `/editor` command. The editor must be capable of running in "blocking mode", meaning the command line will wait until you close the editor before proceeding.
+Crewsaidarr allows you to configure your preferred text editor for use with the `/editor` command. The editor must be capable of running in "blocking mode", meaning the command line will wait until you close the editor before proceeding.
 
 ## Using `--editor`
 
-You can specify the text editor with the `--editor` switch or using `editor:` in cecli's [YAML config file](conf.html).
+You can specify the text editor with the `--editor` switch or using `editor:` in crewsaidarr's [YAML config file](conf.html).
 
 ## Environment variables
 
-Cecli checks the following environment variables in order to determine which editor to use:
+Crewsaidarr checks the following environment variables in order to determine which editor to use:
 
-1. `CECLI_EDITOR`
+1. `CREWSAIDARR_EDITOR`
 2. `VISUAL`
 3. `EDITOR`
 
 ## Default behavior
 
-If no editor is configured, cecli will use these platform-specific defaults:
+If no editor is configured, crewsaidarr will use these platform-specific defaults:
 
 - Windows: `notepad`
 - macOS: `vim`
@@ -33,7 +33,7 @@ If no editor is configured, cecli will use these platform-specific defaults:
 You can set your preferred editor in your shell's configuration file (e.g., `.bashrc`, `.zshrc`):
 
 ```bash
-export CECLI_EDITOR=vim
+export CREWSAIDARR_EDITOR=vim
 ```
 
 ## Popular Editors by Platform
@@ -42,71 +42,71 @@ export CECLI_EDITOR=vim
 
 1. **vim**
    ```bash
-   export CECLI_EDITOR=vim
+   export CREWSAIDARR_EDITOR=vim
    ```
 
 2. **Emacs**
    ```bash
-   export CECLI_EDITOR=emacs
+   export CREWSAIDARR_EDITOR=emacs
    ```
 
 3. **VSCode**
    ```bash
-   export CECLI_EDITOR="code --wait"
+   export CREWSAIDARR_EDITOR="code --wait"
    ```
 
 4. **Sublime Text**
    ```bash
-   export CECLI_EDITOR="subl --wait"
+   export CREWSAIDARR_EDITOR="subl --wait"
    ```
 
 5. **BBEdit**
    ```bash
-   export CECLI_EDITOR="bbedit --wait"
+   export CREWSAIDARR_EDITOR="bbedit --wait"
    ```
 
 ### Linux
 
 1. **vim**
    ```bash
-   export CECLI_EDITOR=vim
+   export CREWSAIDARR_EDITOR=vim
    ```
 
 2. **Emacs**
    ```bash
-   export CECLI_EDITOR=emacs
+   export CREWSAIDARR_EDITOR=emacs
    ```
 
 3. **nano**
    ```bash
-   export CECLI_EDITOR=nano
+   export CREWSAIDARR_EDITOR=nano
    ```
 
 4. **VSCode**
    ```bash
-   export CECLI_EDITOR="code --wait"
+   export CREWSAIDARR_EDITOR="code --wait"
    ```
 
 5. **Sublime Text**
    ```bash
-   export CECLI_EDITOR="subl --wait"
+   export CREWSAIDARR_EDITOR="subl --wait"
    ```
 
 ### Windows
 
 1. **Notepad**
    ```bat
-   set CECLI_EDITOR=notepad
+   set CREWSAIDARR_EDITOR=notepad
    ```
 
 2. **VSCode**
    ```bat
-   set CECLI_EDITOR="code --wait"
+   set CREWSAIDARR_EDITOR="code --wait"
    ```
 
 3. **Notepad++**
    ```bat
-   set CECLI_EDITOR="notepad++ -multiInst -notabbar -nosession -noPlugin -waitForClose"
+   set CREWSAIDARR_EDITOR="notepad++ -multiInst -notabbar -nosession -noPlugin -waitForClose"
    ```
 
 ## Editor command arguments
@@ -121,5 +121,5 @@ If you encounter issues with your editor not blocking (returning to the prompt i
 2. You've included the necessary command-line arguments for blocking mode
 3. The editor command is properly quoted if it contains spaces or special characters, e.g.:
    ```bash
-   export CECLI_EDITOR="code --wait"
+   export CREWSAIDARR_EDITOR="code --wait"
    ```

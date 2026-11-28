@@ -1,6 +1,6 @@
 """Sectional per-domain formatters for the llms package.
 
-Mirrors ``cecli/helpers/model_config/formatters/``: each module is a
+Mirrors ``crewsaidarr/helpers/model_config/formatters/``: each module is a
 cross-cutting concern (reasoning, thinking) exporting provider-specific
 functions plus a ``format_*`` dispatcher selected by provider/route/record.
 """

@@ -4,7 +4,7 @@ Bedrock authenticates every request with AWS Signature V4 (service
 ``bedrock``) using ambient AWS credentials — there is no API key. This adapter
 resolves the region (``{region}`` placeholder in the api_base template is
 substituted from the environment) and leaves auth to the bedrock domain, which
-signs the final URL + body via :mod:`cecli.helpers.llms.aws_sigv4`.
+signs the final URL + body via :mod:`crewsaidarr.helpers.llms.aws_sigv4`.
 """
 
 from __future__ import annotations

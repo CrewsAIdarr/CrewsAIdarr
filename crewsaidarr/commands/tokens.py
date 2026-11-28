@@ -1,9 +1,9 @@
 import json
 from typing import Any, Dict, List, Optional
 
-from cecli.commands.utils.base_command import BaseCommand
-from cecli.commands.utils.helpers import format_command_result
-from cecli.helpers.conversation import ConversationService, MessageTag
+from crewsaidarr.commands.utils.base_command import BaseCommand
+from crewsaidarr.commands.utils.helpers import format_command_result
+from crewsaidarr.helpers.conversation import ConversationService, MessageTag
 
 
 class TokensCommand(BaseCommand):

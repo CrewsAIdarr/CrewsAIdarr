@@ -1,4 +1,4 @@
-"""Footer widget for cecli TUI."""
+"""Footer widget for crewsaidarr TUI."""
 
 from rich.text import Text
 from textual.reactive import reactive
@@ -71,7 +71,7 @@ class MainFooter(Static):
         if not self.model_name:
             return ""
         try:
-            from cecli.helpers.agents.service import AgentService
+            from crewsaidarr.helpers.agents.service import AgentService
 
             coder = self.app.worker.coder
             agent_service = AgentService.get_instance(coder)
@@ -121,7 +121,7 @@ class MainFooter(Static):
                 left.append(" • ")
                 left.append(self.spinner_suffix)
         else:
-            left.append("cecli")
+            left.append("crewsaidarr")
             left.append(" • ")
             left.append(self._get_display_model())
         # Build right side: mode + model + project + git
@@ -202,8 +202,8 @@ class MainFooter(Static):
         # Check if any agent is still actively generating output
         try:
             coder = self.app.worker.coder
-            from cecli.helpers.agents.service import AgentService
-            from cecli.helpers.coroutines import is_active
+            from crewsaidarr.helpers.agents.service import AgentService
+            from crewsaidarr.helpers.coroutines import is_active
 
             # Check if primary coder is generating
             if is_active(getattr(coder.io, "output_task", None)):
@@ -228,8 +228,8 @@ class MainFooter(Static):
         """Check if any agent is currently generating output."""
         try:
             coder = self.app.worker.coder
-            from cecli.helpers.agents.service import AgentService
-            from cecli.helpers.coroutines import is_active
+            from crewsaidarr.helpers.agents.service import AgentService
+            from crewsaidarr.helpers.coroutines import is_active
 
             # Check if primary coder is generating
             if is_active(getattr(coder.io, "output_task", None)):

@@ -3,7 +3,7 @@
 import weakref
 from typing import List
 
-from cecli.helpers.agents.service import AgentService
+from crewsaidarr.helpers.agents.service import AgentService
 
 from .utils.base_command import BaseCommand
 
@@ -92,7 +92,7 @@ class ReapAgentCommand(BaseCommand):
         # --- Cleanup ------------------------------------------------ #
         try:
             # Cleanup conversation resources
-            from cecli.helpers.conversation.service import ConversationService
+            from crewsaidarr.helpers.conversation.service import ConversationService
 
             ConversationService.destroy_instances(agent_uuid)
 

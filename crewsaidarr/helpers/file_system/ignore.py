@@ -9,8 +9,8 @@ from pathlib import Path
 
 import pathspec
 
-from cecli.decoding import safe_open
-from cecli.helpers.file_exclusions import DEFAULT_EXCLUDE_DIRS, SCANDIR_KEEP_DIRS
+from crewsaidarr.decoding import safe_open
+from crewsaidarr.helpers.file_exclusions import DEFAULT_EXCLUDE_DIRS, SCANDIR_KEEP_DIRS
 
 # Directories to always ignore (common noise sources). The scanner keeps
 # walking source-like trees that the repo map and grep prune.
@@ -35,15 +35,15 @@ DEFAULT_IGNORE_PATTERNS = frozenset(
 class FileIgnoreFilter:
     """
     Combined ignore filter that checks:
-      1. .cecli.ignore file (if present)
+      1. .crewsaidarr.ignore file (if present)
       2. Common default patterns
     """
 
-    def __init__(self, cecli_ignore_path: str | None = None):
-        self.cecli_ignore_spec = None
-        if cecli_ignore_path and Path(cecli_ignore_path).is_file():
-            with safe_open(cecli_ignore_path) as f:
-                self.cecli_ignore_spec = pathspec.PathSpec.from_lines(
+    def __init__(self, crewsaidarr_ignore_path: str | None = None):
+        self.crewsaidarr_ignore_spec = None
+        if crewsaidarr_ignore_path and Path(crewsaidarr_ignore_path).is_file():
+            with safe_open(crewsaidarr_ignore_path) as f:
+                self.crewsaidarr_ignore_spec = pathspec.PathSpec.from_lines(
                     pathspec.patterns.GitWildMatchPattern, f
                 )
 
@@ -52,12 +52,12 @@ class FileIgnoreFilter:
         dirname = Path(rel_dir).name
         if dirname in DEFAULT_IGNORE_DIRS:
             return True
-        if self.cecli_ignore_spec and self.cecli_ignore_spec.match_file(rel_dir):
+        if self.crewsaidarr_ignore_spec and self.crewsaidarr_ignore_spec.match_file(rel_dir):
             return True
         return False
 
     def is_file_ignored(self, rel_path: str) -> bool:
         """Check if a file should be ignored."""
-        if self.cecli_ignore_spec and self.cecli_ignore_spec.match_file(rel_path):
+        if self.crewsaidarr_ignore_spec and self.crewsaidarr_ignore_spec.match_file(rel_path):
             return True
         return False

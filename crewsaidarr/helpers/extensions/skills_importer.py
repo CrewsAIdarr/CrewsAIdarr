@@ -1,10 +1,10 @@
-"""Import skills from the cecli community-resources registry and skills.sh.
+"""Import skills from the crewsaidarr community-resources registry and skills.sh.
 
 Skills are looked up in the community registry (``SKILLS_REGISTRY.json`` in the
 ``cecli-dev/community-resources`` repo) first, then on skills.sh. A skill is
 resolved to a GitHub repo plus a folder path, downloaded from the repo tarball,
-and installed into a local ``.cecli/skills`` directory or the global
-``~/.cecli/skills`` directory.
+and installed into a local ``.crewsaidarr/skills`` directory or the global
+``~/.crewsaidarr/skills`` directory.
 
 Skills resolved from skills.sh are gated on the public security-audit endpoint
 (``/api/v1/skills/audit/...``) and are only auto-downloaded when every reported
@@ -51,7 +51,7 @@ class SkillSource:
 
 
 def _cache_dir() -> Path:
-    return Path.home() / ".cecli" / "caches"
+    return Path.home() / ".crewsaidarr" / "caches"
 
 
 def _ssl_safe_get(url: str, **kwargs: Any) -> requests.Response:
@@ -388,10 +388,10 @@ def install_skill(
             return {"ok": False, "message": audits_msg}
 
     if global_install:
-        base = Path.home() / ".cecli" / "skills"
+        base = Path.home() / ".crewsaidarr" / "skills"
     else:
         anchor = Path(root).expanduser().resolve() if root else Path.cwd()
-        base = anchor / ".cecli" / "skills"
+        base = anchor / ".crewsaidarr" / "skills"
 
     dest_dir = base / source.name
 
@@ -410,14 +410,14 @@ def install_skill(
 
 
 def _find_local_config(root: Optional[str] = None) -> Optional[Path]:
-    """Find the project ``.cecli.conf.yml`` config file."""
+    """Find the project ``.crewsaidarr.conf.yml`` config file."""
     start = Path(root).expanduser().resolve() if root else Path.cwd()
     for parent in [start] + list(start.parents):
-        candidate = parent / ".cecli.conf.yml"
+        candidate = parent / ".crewsaidarr.conf.yml"
         if candidate.exists():
             return candidate
 
-    home_candidate = Path.home() / ".cecli.conf.yml"
+    home_candidate = Path.home() / ".crewsaidarr.conf.yml"
     return home_candidate if home_candidate.exists() else None
 
 
@@ -464,7 +464,7 @@ def _add_skill_to_config_file(config_path: Path, skill_name: str) -> bool:
 def add_skill_to_config(skill_name: str, root: Optional[str] = None) -> str:
     """Persist a skill name into a config include-list so it survives restarts."""
     local = _find_local_config(root)
-    global_cfg = Path.home() / ".cecli" / "conf.yml"
+    global_cfg = Path.home() / ".crewsaidarr" / "conf.yml"
 
     if local is not None and _add_skill_to_config_file(local, skill_name):
         return f"Added '{skill_name}' to the include list in {local}."

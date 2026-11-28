@@ -10,9 +10,9 @@ try:
 except ImportError:
     import tomli as toml
 
-from cecli.commands.utils.base_command import BaseCommand
-from cecli.commands.utils.helpers import format_command_result
-from cecli.decoding import safe_open
+from crewsaidarr.commands.utils.base_command import BaseCommand
+from crewsaidarr.commands.utils.helpers import format_command_result
+from crewsaidarr.decoding import safe_open
 
 
 class TerminalSetupCommand(BaseCommand):
@@ -20,7 +20,7 @@ class TerminalSetupCommand(BaseCommand):
     DESCRIPTION = "Configure terminal config files to support shift+enter for newline"
     show_completion_notification = True
 
-    KITTY_BINDING = "\n# Added by cecli terminal-setup command\nmap shift+enter send_text all \\n\n"
+    KITTY_BINDING = "\n# Added by crewsaidarr terminal-setup command\nmap shift+enter send_text all \\n\n"
 
     WT_ACTION = {
         "command": {"action": "sendInput", "input": "\n"},

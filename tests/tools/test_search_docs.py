@@ -5,8 +5,8 @@ from unittest.mock import Mock
 
 import pytest
 
-from cecli.helpers.conversation import ConversationService
-from cecli.tools import search_docs
+from crewsaidarr.helpers.conversation import ConversationService
+from crewsaidarr.tools import search_docs
 
 
 def _result(response):
@@ -24,7 +24,7 @@ async def test_search_docs_returns_retrieved_chunks(monkeypatch):
             return_value=[
                 {
                     "id": "config/hooks.md#0",
-                    "url": "https://cecli.dev/docs/config/hooks/",
+                    "url": "https://crewsaidarr.github.io/CrewsAIdarr/docs/config/hooks/",
                     "document": "Hook documentation body.",
                 }
             ]
@@ -42,7 +42,7 @@ async def test_search_docs_returns_retrieved_chunks(monkeypatch):
     assert call.kwargs["n_results"] == 9
     result = _result(response)["result"]
     assert len(result) == 1
-    assert "https://cecli.dev/docs/config/hooks/" in result[0]["content"]
+    assert "https://crewsaidarr.github.io/CrewsAIdarr/docs/config/hooks/" in result[0]["content"]
     assert "Hook documentation body." in result[0]["content"]
     assert result[0]["_"]["id"] == "config/hooks.md#0"
 
@@ -113,7 +113,7 @@ async def test_search_docs_appends_ranked_navigation(monkeypatch):
             return_value=[
                 {
                     "id": "config/hooks.md#0",
-                    "url": "https://cecli.dev/docs/config/hooks/",
+                    "url": "https://crewsaidarr.github.io/CrewsAIdarr/docs/config/hooks/",
                     "document": "Hook documentation body.",
                 }
             ]
@@ -123,7 +123,7 @@ async def test_search_docs_appends_ranked_navigation(monkeypatch):
                 "files": [
                     {
                         "path": "config/hooks.md",
-                        "url": "https://cecli.dev/docs/config/hooks/",
+                        "url": "https://crewsaidarr.github.io/CrewsAIdarr/docs/config/hooks/",
                         "matched_terms": ["hook", "config"],
                         "score": 2,
                         "section_count": 4,
@@ -132,7 +132,7 @@ async def test_search_docs_appends_ranked_navigation(monkeypatch):
                 "sections": [
                     {
                         "path": "config/hooks.md",
-                        "url": "https://cecli.dev/docs/config/hooks/",
+                        "url": "https://crewsaidarr.github.io/CrewsAIdarr/docs/config/hooks/",
                         "heading": "Hooks > Configuration",
                         "line": 12,
                         "matched_terms": ["hook", "config"],
@@ -199,7 +199,7 @@ async def test_navigation_failure_does_not_hide_chunks(monkeypatch):
             return_value=[
                 {
                     "id": "config/hooks.md#0",
-                    "url": "https://cecli.dev/docs/config/hooks/",
+                    "url": "https://crewsaidarr.github.io/CrewsAIdarr/docs/config/hooks/",
                     "document": "Hook documentation body.",
                 }
             ]

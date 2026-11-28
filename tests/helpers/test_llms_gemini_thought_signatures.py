@@ -13,8 +13,8 @@ Covers the Gemini 3/4 function-call validation rules:
 
 from types import SimpleNamespace
 
-from cecli.helpers.llms.config import resolve_model_config
-from cecli.helpers.llms.domains.gemini import (
+from crewsaidarr.helpers.llms.config import resolve_model_config
+from crewsaidarr.helpers.llms.domains.gemini import (
     DUMMY_THOUGHT_SIGNATURE,
     _build_call_meta,
     _model_content,
@@ -25,7 +25,7 @@ from cecli.helpers.llms.domains.gemini import (
     normalize_gemini_response,
     parse_gemini_chunk,
 )
-from cecli.helpers.requests import model_request_parser
+from crewsaidarr.helpers.requests import model_request_parser
 
 TOOLS = [
     {

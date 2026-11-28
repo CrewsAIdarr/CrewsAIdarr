@@ -7,7 +7,7 @@ litellm param and lets litellm map it onto the provider's own field.  For
 example, Gemini uses ``thinkingConfig`` under the hood: litellm maps a
 top-level ``reasoning_effort`` to ``thinkingLevel`` (Gemini 3) or
 ``thinkingBudget`` (Gemini 2.5).  ``set_reasoning_effort`` in
-:mod:`cecli.models` invokes the formatter chosen by the pipeline
+:mod:`crewsaidarr.models` invokes the formatter chosen by the pipeline
 (``helpers.format_reasoning``) after it has applied the generic shape.
 """
 

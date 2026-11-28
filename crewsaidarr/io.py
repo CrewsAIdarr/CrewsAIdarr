@@ -37,11 +37,11 @@ from rich.spinner import SPINNERS
 from rich.style import Style as RichStyle
 from rich.text import Text
 
-from cecli.decoding import safe_open
-from cecli.helpers import coroutines
-from cecli.helpers.threading import ThreadSafeEvent
-from cecli.report import update_error_prefix
-from cecli.signals import ReloadProgramSignal, SwitchCoderSignal
+from crewsaidarr.decoding import safe_open
+from crewsaidarr.helpers import coroutines
+from crewsaidarr.helpers.threading import ThreadSafeEvent
+from crewsaidarr.report import update_error_prefix
+from crewsaidarr.signals import ReloadProgramSignal, SwitchCoderSignal
 
 from .dump import dump  # noqa: F401
 from .editor import pipe_editor
@@ -50,7 +50,7 @@ from .utils import is_image_file, run_fzf
 from .waiting import Spinner
 
 # Constants
-NOTIFICATION_MESSAGE = "cecli is waiting for your input"
+NOTIFICATION_MESSAGE = "crewsaidarr is waiting for your input"
 
 
 def ensure_hash_prefix(color):
@@ -108,7 +108,7 @@ def _redact_text_for_history(text):
     provider prefix — so commit hashes, UUIDs, and other long identifiers
     in the transcript are left alone.
     """
-    from cecli.helpers.key_detection import redact_api_keys, redact_known_key_tokens
+    from crewsaidarr.helpers.key_detection import redact_api_keys, redact_known_key_tokens
 
     return redact_api_keys(redact_known_key_tokens(text))
 
@@ -581,7 +581,7 @@ class InputOutput:
 
         # Validate color settings after console is initialized
         self._validate_color_settings()
-        self.append_chat_history(f"\n# cecli chat started at {current_time}\n\n")
+        self.append_chat_history(f"\n# crewsaidarr chat started at {current_time}\n\n")
 
     def _spinner_supports_unicode(self) -> bool:
         if not self.is_tty:
@@ -1631,7 +1631,7 @@ class InputOutput:
         """Structured GUI event, for front ends that render richer state than text.
 
         ``event`` is an ACP-style ``session/update`` payload (see
-        ``cecli.helpers.server.acp.events``). Terminal output already renders
+        ``crewsaidarr.helpers.server.acp.events``). Terminal output already renders
         the same information as text, so this is a no-op here; the ACP adapter
         forwards events to its client.
         """
@@ -1849,16 +1849,16 @@ class InputOutput:
             if system == "Darwin":
                 if shutil.which("terminal-notifier"):
                     notif_cmd = (
-                        f"terminal-notifier -title 'cecli' -message '{NOTIFICATION_MESSAGE}'"
+                        f"terminal-notifier -title 'crewsaidarr' -message '{NOTIFICATION_MESSAGE}'"
                     )
                 else:
-                    notif_cmd = f'osascript -e \'display notification "{NOTIFICATION_MESSAGE}" with title "cecli"\''
+                    notif_cmd = f'osascript -e \'display notification "{NOTIFICATION_MESSAGE}" with title "crewsaidarr"\''
 
             elif system == "Linux":
                 for cmd in ["notify-send", "zenity"]:
                     if shutil.which(cmd):
                         if cmd == "notify-send":
-                            notif_cmd = f"notify-send 'cecli' '{NOTIFICATION_MESSAGE}'"
+                            notif_cmd = f"notify-send 'crewsaidarr' '{NOTIFICATION_MESSAGE}'"
                         elif cmd == "zenity":
                             notif_cmd = f"zenity --notification --text='{NOTIFICATION_MESSAGE}'"
                         break
@@ -1873,11 +1873,11 @@ class InputOutput:
                     "([Windows.UI.Notifications.ToastTemplateType]::ToastText02); "
                     "$toastXml = $template.GetXml(); "
                     "$toastXml.GetElementsByTagName('text')[0].AppendChild"
-                    "($template.CreateTextNode('cecli')) > $null; "
+                    "($template.CreateTextNode('crewsaidarr')) > $null; "
                     "$toastXml.GetElementsByTagName('text')[1].AppendChild"
                     f"($template.CreateTextNode('{NOTIFICATION_MESSAGE}')) > $null; "
                     "$toast = [Windows.UI.Notifications.ToastNotification]::new($toastXml); "
-                    "[Windows.UI.Notifications.ToastNotificationManager]::CreateToastNotifier('cecli')"
+                    "[Windows.UI.Notifications.ToastNotificationManager]::CreateToastNotifier('crewsaidarr')"
                     '.Show($toast)"'
                 )
                 notif_cmd = f"powershell -WindowStyle Hidden -Command {ps_body}"

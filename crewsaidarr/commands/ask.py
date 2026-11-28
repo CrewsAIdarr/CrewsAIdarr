@@ -1,6 +1,6 @@
 from typing import List
 
-from cecli.commands.utils.base_command import BaseCommand
+from crewsaidarr.commands.utils.base_command import BaseCommand
 
 
 class AskCommand(BaseCommand):
@@ -21,7 +21,7 @@ class AskCommand(BaseCommand):
         """Get completion options for ask command."""
         # The original completions_ask raises CommandCompletionException
         # This is handled by the completion system
-        from cecli.io import CommandCompletionException
+        from crewsaidarr.io import CommandCompletionException
 
         raise CommandCompletionException()
 

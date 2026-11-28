@@ -1,6 +1,6 @@
 """Self-contained AWS Signature Version 4 request signing (stdlib only).
 
-Reimplements the subset of botocore's ``SigV4Auth`` that cecli needs for the
+Reimplements the subset of botocore's ``SigV4Auth`` that crewsaidarr needs for the
 Bedrock / Bedrock Mantle providers, so ``boto3`` is not a runtime dependency.
 The signing-header filter mirrors litellm's
 ``BaseAWSLLM._filter_headers_for_aws_signature``: only ``host``,

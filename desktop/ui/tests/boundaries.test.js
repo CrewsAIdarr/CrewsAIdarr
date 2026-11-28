@@ -90,7 +90,7 @@ test('a snapshot during a stop keeps the stopping state', () => {
     workspace: '/tmp/project',
     configOptions: [],
     modes: {},
-    agent: { name: 'cecli', version: '1' },
+    agent: { name: 'crewsaidarr', version: '1' },
     permissions: [],
   });
 
@@ -133,7 +133,7 @@ test('a snapshot that prunes every card returns the turn to running', () => {
 
   assert.equal(store.state.permissions.length, 0);
   assert.equal(store.state.turn_state, 'running');
-  assert.equal(store.state.busy_message, 'cecli is working…');
+  assert.equal(store.state.busy_message, 'crewsaidarr is working…');
 });
 
 test('a session message for a sub-agent lands in its transcript', () => {

@@ -11,7 +11,7 @@ from typing import Any, Dict, Optional
 
 import yaml
 
-from cecli.decoding import safe_open
+from crewsaidarr.decoding import safe_open
 
 logger = logging.getLogger(__name__)
 
@@ -20,7 +20,7 @@ logger = logging.getLogger(__name__)
 # switch off confirmations, grant creator mode / external paths, widen the
 # shell allowlist, force nested delegation, smuggle in hook commands, or
 # rewrite which tools/servers the agent may use. Untrusted definitions get
-# them stripped at load time; only user-owned definitions (``~/.cecli``,
+# them stripped at load time; only user-owned definitions (``~/.crewsaidarr``,
 # built-in defaults, or an explicit user-configured path) keep them.
 _STRIPPED_METADATA_KEYS = frozenset({"root", "worktree"})
 _STRIPPED_AGENT_CONFIG_KEYS = frozenset(
@@ -84,7 +84,7 @@ def parse_subagent_file(file_path: str, trusted: bool = False) -> Optional[SubAg
     Args:
         file_path: Path to the .md file.
         trusted: True when the file comes from a user-owned location
-            (``~/.cecli``, built-in defaults, an explicit user-configured
+            (``~/.crewsaidarr``, built-in defaults, an explicit user-configured
             path). Repo-supplied definitions (``trusted=False``, the
             default) have privilege keys stripped — see
             :data:`_STRIPPED_AGENT_CONFIG_KEYS`.
@@ -152,7 +152,7 @@ def parse_subagent_file(file_path: str, trusted: bool = False) -> Optional[SubAg
         if stripped:
             logger.warning(
                 "Ignoring privilege keys %s in untrusted sub-agent definition %s; "
-                "move the definition to ~/.cecli/subagents to keep them.",
+                "move the definition to ~/.crewsaidarr/subagents to keep them.",
                 ", ".join(stripped),
                 file_path,
             )

@@ -1,13 +1,13 @@
 import asyncio
 import logging
 
-from cecli.helpers import coroutines
-from cecli.helpers.threading import ThreadSafeEvent
-from cecli.tools.utils.base_tool import BaseTool
-from cecli.tools.utils.helpers import ToolError
-from cecli.tools.utils.output import color_markers, tool_footer, tool_header
-from cecli.tools.utils.responses import ToolResponse
-from cecli.tools.validations import ToolValidations
+from crewsaidarr.helpers import coroutines
+from crewsaidarr.helpers.threading import ThreadSafeEvent
+from crewsaidarr.tools.utils.base_tool import BaseTool
+from crewsaidarr.tools.utils.helpers import ToolError
+from crewsaidarr.tools.utils.output import color_markers, tool_footer, tool_header
+from crewsaidarr.tools.utils.responses import ToolResponse
+from crewsaidarr.tools.validations import ToolValidations
 
 logger = logging.getLogger(__name__)
 
@@ -56,7 +56,7 @@ class Tool(BaseTool):
 
         This gives the LLM explicit control over when it can stop looping
         """
-        from cecli.helpers.agents.service import AgentService, SubAgentStatus
+        from crewsaidarr.helpers.agents.service import AgentService, SubAgentStatus
 
         cls.clear_invocation_cache()
 
@@ -234,7 +234,7 @@ class Tool(BaseTool):
                 try:
                     agent_service = AgentService.get_instance(coder)
                     if agent_service.get_agent_name(coder) == "creator":
-                        from cecli.helpers.creator.utils import (
+                        from crewsaidarr.helpers.creator.utils import (
                             reload_creator_extensions,
                         )
 
@@ -257,7 +257,7 @@ class Tool(BaseTool):
             ):
                 agent_service = AgentService.get_instance(coder)
                 if agent_service.get_agent_name(coder) != "memorizer":
-                    from cecli.helpers.memory.utils import invoke_memorizer
+                    from crewsaidarr.helpers.memory.utils import invoke_memorizer
 
                     coroutines.fire_and_forget(
                         invoke_memorizer(coder, additional_context=f"Yield summary: {summary}")

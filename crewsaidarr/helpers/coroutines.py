@@ -1,7 +1,7 @@
 import asyncio
 import logging
 
-from cecli.helpers.threading import ThreadSafeEvent
+from crewsaidarr.helpers.threading import ThreadSafeEvent
 
 logger = logging.getLogger(__name__)
 

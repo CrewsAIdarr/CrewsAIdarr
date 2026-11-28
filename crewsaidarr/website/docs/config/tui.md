@@ -9,10 +9,10 @@ TUI (Terminal User Interface) Mode provides a modern, visually rich terminal int
 
 ## Activation
 
-The TUI is the default in current versions of Cecli and on older versions it can be started explicitly in the terminal with:
+The TUI is the default in current versions of Crewsaidarr and on older versions it can be started explicitly in the terminal with:
 
 ```
-cecli ... --tui
+crewsaidarr ... --tui
 ```
 
 ## Configuration
@@ -27,7 +27,7 @@ tui: true
 
 ### Complete Configuration Example
 
-The base theme is pretty nice but if you want different colors and key bindings, you can specify them in the configuration files (`~/.cecli/conf.yml` or `.cecli.conf.yml`):
+The base theme is pretty nice but if you want different colors and key bindings, you can specify them in the configuration files (`~/.crewsaidarr/conf.yml` or `.crewsaidarr.conf.yml`):
 
 ```yaml
 tui: true
@@ -147,7 +147,7 @@ Warning: key bindings may not work if they conflict with the textual library def
 
 ## Integration with Other Modes
 
-TUI Mode works seamlessly with other cecli features:
+TUI Mode works seamlessly with other crewsaidarr features:
 
 - **Agent Mode**: Visual feedback for tool calls and autonomous operations
 - **Skills**: Clean display of skill outputs and interactions
@@ -157,7 +157,7 @@ TUI Mode works seamlessly with other cecli features:
 ## Legacy Mode
 
 For an interactive session without the full-screen TUI, use this canonical
-profile in `~/.cecli/conf.yml` or `.cecli.conf.yml`:
+profile in `~/.crewsaidarr/conf.yml` or `.crewsaidarr.conf.yml`:
 
 ```yaml
 tui: false
@@ -168,14 +168,14 @@ stream: true
 
 This keeps the sophisticated `prompt_toolkit` input editor, including history
 and completion, while making output unsophisticated and sequential. Streaming
-responses remain enabled, but Cecli does not redraw earlier application output.
+responses remain enabled, but Crewsaidarr does not redraw earlier application output.
 That linear application-output stream contains no cursor-motion or erasure
 sequences, and a carriage return appears only immediately before a line feed as
 part of a CRLF line ending. The input editor may still use terminal controls
 while editing the current prompt.
 
 This conservative output profile is useful over SSH, in limited terminals, and
-when preserving output in logs or passing it through scripts and pipes. Cecli
+when preserving output in logs or passing it through scripts and pipes. Crewsaidarr
 automatically disables fancy input when it detects a dumb terminal. For other
 terminals that cannot reliably support `prompt_toolkit`, set
 `fancy-input: false`.
@@ -199,7 +199,7 @@ TEXTUAL_ANIMATIONS=none
 ```
 
 To hide only the activity spinner, use `--no-spinner` or set `spinner: false`
-in a Cecli configuration file.
+in a Crewsaidarr configuration file.
 
 ### Terminal Requirements
 

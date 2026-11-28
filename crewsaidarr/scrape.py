@@ -10,11 +10,11 @@ from urllib.parse import urlparse
 
 import pypandoc
 
-from cecli import __version__, urls
-from cecli.dump import dump  # noqa: F401
-from cecli.helpers.browser import is_browser_harness_available
+from crewsaidarr import __version__, urls
+from crewsaidarr.dump import dump  # noqa: F401
+from crewsaidarr.helpers.browser import is_browser_harness_available
 
-coder_user_agent = f"cecli/{__version__} +{urls.website}"
+coder_user_agent = f"crewsaidarr/{__version__} +{urls.website}"
 
 #: Maximum redirects followed by the httpx scraper (each hop is re-checked
 #: against the SSRF guard, so a redirect to a private address is blocked).
@@ -25,7 +25,7 @@ def _allowed_private_hosts(allow_private_hosts=None):
     """Normalise the private-host allowlist (B-M3).
 
     ``allow_private_hosts`` may be an explicit set of hostnames/IPs, True
-    (allow any private host), or None (read ``CECLI_ALLOW_PRIVATE_HOSTS``,
+    (allow any private host), or None (read ``CREWSAIDARR_ALLOW_PRIVATE_HOSTS``,
     a comma-separated list of hostnames/IPs). The default is empty: no
     private host is fetchable.
     """
@@ -34,7 +34,7 @@ def _allowed_private_hosts(allow_private_hosts=None):
     allowed = set()
     if allow_private_hosts:
         allowed.update(h.lower() for h in allow_private_hosts)
-    env = os.environ.get("CECLI_ALLOW_PRIVATE_HOSTS", "")
+    env = os.environ.get("CREWSAIDARR_ALLOW_PRIVATE_HOSTS", "")
     allowed.update(h.strip().lower() for h in env.split(",") if h.strip())
     return allowed
 
@@ -130,7 +130,7 @@ class Scraper:
         `print_error` - a function to call to print error/debug info.
         `verify_ssl` - if False, disable SSL certificate verification when scraping.
         `allow_private_hosts` - hostnames/IPs the SSRF guard permits (B-M3);
-            True allows any private host; None reads CECLI_ALLOW_PRIVATE_HOSTS.
+            True allows any private host; None reads CREWSAIDARR_ALLOW_PRIVATE_HOSTS.
         """
         if print_error:
             self.print_error = print_error
@@ -209,7 +209,7 @@ class Scraper:
         import os
         import tempfile
 
-        from cecli.helpers.browser import (
+        from crewsaidarr.helpers.browser import (
             browser_harness_env,
             get_browser_config,
             is_browser_harness_available,
@@ -219,7 +219,7 @@ class Scraper:
             return None, None
 
         config = get_browser_config(self.browser_config)
-        output_fd, output_path = tempfile.mkstemp(prefix="cecli-browser-", suffix=".json")
+        output_fd, output_path = tempfile.mkstemp(prefix="crewsaidarr-browser-", suffix=".json")
         os.close(output_fd)
 
         url_literal = json.dumps(url)
@@ -306,7 +306,7 @@ pathlib.Path({output_literal}).write_text(json.dumps(data), encoding="utf-8")
         return content, mime_type
 
     def scrape_with_httpx(self, url):
-        from cecli.http import httpx
+        from crewsaidarr.http import httpx
 
         headers = {"User-Agent": f"Mozilla./5.0 ({coder_user_agent})"}
         try:
@@ -401,7 +401,7 @@ def slimdown_html(soup):
 
 
 async def main(url):
-    from cecli.helpers.browser import is_browser_harness_available
+    from crewsaidarr.helpers.browser import is_browser_harness_available
 
     scraper = Scraper(
         browser_harness_available=is_browser_harness_available(),

@@ -1,6 +1,6 @@
 """Subcommand helper for ``/hooks remove``."""
 
-from cecli.hooks.service import HookService
+from crewsaidarr.hooks.service import HookService
 
 
 def cmd_remove(io, coder, args):

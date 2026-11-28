@@ -1,4 +1,4 @@
-from cecli.helpers.diff.diff_helpers import unified_diff_compacted
+from crewsaidarr.helpers.diff.diff_helpers import unified_diff_compacted
 
 
 def _added_lines(diff):

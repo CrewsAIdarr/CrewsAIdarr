@@ -7,10 +7,10 @@ from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
 
-from cecli.helpers.agents.service import SubAgentInfo, SubAgentStatus
-from cecli.helpers.workflows.models import TaskConfig, WorkflowConfig
-from cecli.helpers.workflows.runner import execute_workflow
-from cecli.signals import SwitchCoderSignal
+from crewsaidarr.helpers.agents.service import SubAgentInfo, SubAgentStatus
+from crewsaidarr.helpers.workflows.models import TaskConfig, WorkflowConfig
+from crewsaidarr.helpers.workflows.runner import execute_workflow
+from crewsaidarr.signals import SwitchCoderSignal
 
 
 def jump_to_end(coder, context):
@@ -27,7 +27,7 @@ def stop_after_middle(coder, context):
 
 @pytest.fixture(autouse=True)
 def isolate_home(tmp_path, monkeypatch):
-    """Keep run logs out of the real ~/.cecli."""
+    """Keep run logs out of the real ~/.crewsaidarr."""
     monkeypatch.setenv("HOME", str(tmp_path))
     monkeypatch.setenv("USERPROFILE", str(tmp_path))
     return tmp_path
@@ -101,11 +101,11 @@ class FakeService:
 async def _execute(service, wf, coder, source="manual", run_id=None):
     with (
         patch(
-            "cecli.helpers.workflows.subagents.register_workflow_subagents",
+            "crewsaidarr.helpers.workflows.subagents.register_workflow_subagents",
             return_value=[wf.agent_name],
         ),
-        patch("cecli.helpers.agents.service.AgentService.get_instance", return_value=service),
-        patch("cecli.hooks.service.HookService") as mock_hooks,
+        patch("crewsaidarr.helpers.agents.service.AgentService.get_instance", return_value=service),
+        patch("crewsaidarr.hooks.service.HookService") as mock_hooks,
     ):
         result = await execute_workflow(coder, wf, source=source, run_id=run_id)
     service.mock_hooks = mock_hooks
@@ -319,7 +319,7 @@ async def test_save_to_writes_persistent_output_file(coder, isolate_home):
 
     assert result.status == "ok"
     path = Path(result.tasks[0].message.split("saved to ", 1)[1])
-    assert path.is_relative_to(isolate_home / ".cecli" / "workflows" / "outputs" / "demo")
+    assert path.is_relative_to(isolate_home / ".crewsaidarr" / "workflows" / "outputs" / "demo")
     assert path.name == "pipeline_summary"
     assert path.read_text(encoding="utf-8") == "all done"
 
@@ -332,7 +332,7 @@ async def test_save_to_path_is_logged(coder):
 
     result = await _execute(service, wf, coder, run_id=7)
 
-    from cecli.helpers.workflows.logs import read_log_lines
+    from crewsaidarr.helpers.workflows.logs import read_log_lines
 
     task_lines = [e for e in read_log_lines(result.log_path) if e.get("event") == "task"]
     assert "saved to" in task_lines[0]["message"]
@@ -346,7 +346,7 @@ async def test_save_to_failure_is_not_fatal(coder):
     wf = _wf(TaskConfig(prompt="x", save_to="note"))
 
     with patch(
-        "cecli.helpers.workflows.outputs.save_output", side_effect=RuntimeError("disk full")
+        "crewsaidarr.helpers.workflows.outputs.save_output", side_effect=RuntimeError("disk full")
     ):
         result = await _execute(service, wf, coder)
 
@@ -382,7 +382,7 @@ async def test_source_recorded_and_logged(coder, isolate_home):
     assert result.source == "scheduler"
     assert result.log_path
 
-    from cecli.helpers.workflows.logs import read_log_lines
+    from crewsaidarr.helpers.workflows.logs import read_log_lines
 
     lines = read_log_lines(result.log_path)
     events = [line["event"] for line in lines]
@@ -399,9 +399,9 @@ async def test_unexpected_failure_returns_error_result(coder):
     service.spawn = MagicMock(side_effect=ValueError("Unknown sub-agent"))
 
     with (
-        patch("cecli.helpers.workflows.subagents.register_workflow_subagents"),
-        patch("cecli.helpers.agents.service.AgentService.get_instance", return_value=service),
-        patch("cecli.hooks.service.HookService"),
+        patch("crewsaidarr.helpers.workflows.subagents.register_workflow_subagents"),
+        patch("crewsaidarr.helpers.agents.service.AgentService.get_instance", return_value=service),
+        patch("crewsaidarr.hooks.service.HookService"),
     ):
         result = await execute_workflow(coder, _wf(TaskConfig(prompt="x")))
 
@@ -415,8 +415,8 @@ async def test_worker_session_archived_to_run_outputs(coder):
     service = FakeService(worker)
 
     with (
-        patch("cecli.helpers.sessions.payload.build_payload", return_value={"ok": True}) as bp,
-        patch("cecli.helpers.sessions.storage.write_payload", return_value=True) as wp,
+        patch("crewsaidarr.helpers.sessions.payload.build_payload", return_value={"ok": True}) as bp,
+        patch("crewsaidarr.helpers.sessions.storage.write_payload", return_value=True) as wp,
     ):
         result = await _execute(service, _wf(TaskConfig(prompt="x")), coder, run_id=4)
 
@@ -436,7 +436,7 @@ async def test_session_archive_failure_is_not_fatal(coder):
     service = FakeService(worker)
 
     with patch(
-        "cecli.helpers.sessions.payload.build_payload",
+        "crewsaidarr.helpers.sessions.payload.build_payload",
         side_effect=RuntimeError("no conversation"),
     ):
         result = await _execute(service, _wf(TaskConfig(prompt="x")), coder)
@@ -471,9 +471,9 @@ async def test_persist_reuses_existing_worker(coder):
     wf = _wf(TaskConfig(prompt="fresh"), TaskConfig(prompt="tail"), persist=True)
 
     with (
-        patch("cecli.helpers.conversation.service.ConversationService.get_chunks") as get_chunks,
-        patch("cecli.helpers.conversation.service.ConversationService.get_manager") as get_manager,
-        patch("cecli.helpers.conversation.service.ConversationService.get_files") as get_files,
+        patch("crewsaidarr.helpers.conversation.service.ConversationService.get_chunks") as get_chunks,
+        patch("crewsaidarr.helpers.conversation.service.ConversationService.get_manager") as get_manager,
+        patch("crewsaidarr.helpers.conversation.service.ConversationService.get_files") as get_files,
     ):
         result = await _execute(service, wf, coder)
 
@@ -494,16 +494,16 @@ async def test_worktree_recorded_and_logged(coder):
 
     class Record:
         def to_dict(self):
-            return {"branch": "cecli/wf-demo-1234", "path": "/tmp/wt"}
+            return {"branch": "crewsaidarr/wf-demo-1234", "path": "/tmp/wt"}
 
     worker.worktree = Record()
     service = FakeService(worker)
 
     result = await _execute(service, _wf(TaskConfig(prompt="x")), coder)
 
-    assert result.worktree == {"branch": "cecli/wf-demo-1234", "path": "/tmp/wt"}
+    assert result.worktree == {"branch": "crewsaidarr/wf-demo-1234", "path": "/tmp/wt"}
 
-    from cecli.helpers.workflows.logs import read_log_lines
+    from crewsaidarr.helpers.workflows.logs import read_log_lines
 
     finish = [e for e in read_log_lines(result.log_path) if e.get("event") == "finish"][-1]
     assert finish["worktree"] == result.worktree
@@ -541,7 +541,7 @@ async def test_interrupted_run_resumes_at_recorded_step(coder):
         TaskConfig(prompt="end", name="end"),
     )
 
-    from cecli.helpers.workflows import outputs
+    from crewsaidarr.helpers.workflows import outputs
 
     session_path = outputs.run_output_dir(wf.name, 3, "2026-01-01T00:00:00+00:00") / "session.json"
     session_path.write_text(
@@ -565,11 +565,11 @@ async def test_interrupted_run_resumes_at_recorded_step(coder):
 
     with (
         patch(
-            "cecli.helpers.sessions.payload.apply_payload",
+            "crewsaidarr.helpers.sessions.payload.apply_payload",
             new=AsyncMock(return_value=(True, None)),
         ),
-        patch("cecli.helpers.conversation.service.ConversationService.get_chunks"),
-        patch("cecli.helpers.sessions.payload.build_payload", return_value={"ok": True}),
+        patch("crewsaidarr.helpers.conversation.service.ConversationService.get_chunks"),
+        patch("crewsaidarr.helpers.sessions.payload.build_payload", return_value={"ok": True}),
     ):
         result = await _execute(service, wf, coder, run_id=4)
 

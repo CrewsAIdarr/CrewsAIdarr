@@ -1,9 +1,9 @@
 import argparse
 
-import cecli.prompts.utils.system as prompts
-from cecli import models
-from cecli.decoding import safe_open
-from cecli.dump import dump  # noqa: F401
+import crewsaidarr.prompts.utils.system as prompts
+from crewsaidarr import models
+from crewsaidarr.decoding import safe_open
+from crewsaidarr.dump import dump  # noqa: F401
 
 
 class ChatSummary:

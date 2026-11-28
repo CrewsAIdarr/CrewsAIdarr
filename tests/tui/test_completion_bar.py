@@ -4,7 +4,7 @@ from unittest import mock
 
 import pytest
 
-from cecli.tui.widgets.completion_bar import CompletionBar
+from crewsaidarr.tui.widgets.completion_bar import CompletionBar
 
 IS_WINDOWS = sys.platform == "win32"
 
@@ -88,7 +88,7 @@ def test_relpath_cross_drive_falls_back():
         # Must not raise; the cross-drive suggestion is displayed as-is.
         bar = CompletionBar(
             suggestions=[
-                "../.cecli/rules.md",
+                "../.crewsaidarr/rules.md",
                 "E:\\My_Mods\\data\\file1.txt",
             ],
             prefix="/drop ",

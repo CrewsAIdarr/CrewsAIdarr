@@ -22,8 +22,8 @@ from typing import Any
 import websockets
 from websockets.asyncio.server import ServerConnection, serve
 
-from cecli.helpers import queues
-from cecli.helpers.server import signals as server_signals
+from crewsaidarr.helpers import queues
+from crewsaidarr.helpers.server import signals as server_signals
 
 logger = logging.getLogger(__name__)
 
@@ -53,21 +53,21 @@ class WebSocketSignalBridge:
     def __init__(self, port: int = 0, host: str = "127.0.0.1", token: str | None = None) -> None:
         # Loopback only by default (C-M5): a non-loopback bind is silently
         # narrowed to 127.0.0.1 unless the operator opts in with
-        # CECLI_ACP_ALLOW_REMOTE=1 — and even then a token is required.
-        if not _is_loopback_host(host) and os.environ.get("CECLI_ACP_ALLOW_REMOTE") != "1":
+        # CREWSAIDARR_ACP_ALLOW_REMOTE=1 — and even then a token is required.
+        if not _is_loopback_host(host) and os.environ.get("CREWSAIDARR_ACP_ALLOW_REMOTE") != "1":
             logger.warning(
                 "ACP WebSocket host %s is not loopback; binding 127.0.0.1 instead "
-                "(set CECLI_ACP_ALLOW_REMOTE=1 to allow a remote bind)",
+                "(set CREWSAIDARR_ACP_ALLOW_REMOTE=1 to allow a remote bind)",
                 host,
             )
             host = "127.0.0.1"
         self.port = port
         self.host = host
-        # Token auth (C-M5): explicit token, CECLI_ACP_TOKEN, or a fresh
+        # Token auth (C-M5): explicit token, CREWSAIDARR_ACP_TOKEN, or a fresh
         # per-run token. The server never runs unauthenticated; a generated
         # token is logged once at start for the operator to hand to clients.
-        self.token = token or os.environ.get("CECLI_ACP_TOKEN") or secrets.token_urlsafe(24)
-        self.token_generated = token is None and not os.environ.get("CECLI_ACP_TOKEN")
+        self.token = token or os.environ.get("CREWSAIDARR_ACP_TOKEN") or secrets.token_urlsafe(24)
+        self.token_generated = token is None and not os.environ.get("CREWSAIDARR_ACP_TOKEN")
         self._connections: set[ServerConnection] = set()
         self._server: Any = None
         self._subscribers: list[Any] = []
@@ -132,7 +132,7 @@ class WebSocketSignalBridge:
             )
         self._loop = asyncio.get_running_loop()
 
-        from cecli.helpers.server.acp.bridge import AcpSignalBridge
+        from crewsaidarr.helpers.server.acp.bridge import AcpSignalBridge
 
         self._acp_bridge = AcpSignalBridge(
             broadcast_coro=self._broadcast_acp,
@@ -392,7 +392,7 @@ class WebSocketSignalBridge:
         Parses the message, dispatches to the appropriate handler, and
         sends responses back to the WebSocket client.
         """
-        from cecli.helpers.server.acp.protocol import dispatch_inbound
+        from crewsaidarr.helpers.server.acp.protocol import dispatch_inbound
 
         session_id = self._acp_bridge.session_id if self._acp_bridge else ""
         primary_id = queues.get_primary_coder_id() or ""

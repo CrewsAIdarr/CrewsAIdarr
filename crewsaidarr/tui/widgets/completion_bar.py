@@ -7,7 +7,7 @@ from textual.message import Message
 from textual.widget import Widget
 from textual.widgets import Static
 
-from cecli.utils import safe_relpath
+from crewsaidarr.utils import safe_relpath
 
 
 class CompletionBar(Widget, can_focus=False):

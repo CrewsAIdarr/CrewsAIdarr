@@ -11,8 +11,8 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
-from cecli.helpers.app_harness import client as client_module  # noqa: E402
-from cecli.helpers.app_harness.client import (  # noqa: E402
+from crewsaidarr.helpers.app_harness import client as client_module  # noqa: E402
+from crewsaidarr.helpers.app_harness.client import (  # noqa: E402
     AppClient,
     AppHarnessError,
     BridgeUnavailable,
@@ -20,11 +20,11 @@ from cecli.helpers.app_harness.client import (  # noqa: E402
     discover_bridge_file,
     load_bridge_file,
 )
-from cecli.helpers.app_harness.models import ActionResult, Element  # noqa: E402
+from crewsaidarr.helpers.app_harness.models import ActionResult, Element  # noqa: E402
 from tests.app_harness.conftest import DIALOG_WINDOW  # noqa: E402
 
 
-def test_discovery_honors_cecli_bridge_file(fake_bridge, tmp_path):
+def test_discovery_honors_crewsaidarr_bridge_file(fake_bridge, tmp_path):
     path = discover_bridge_file()
 
     assert path == fake_bridge.bridge_path
@@ -65,7 +65,7 @@ def test_version_mismatch(fake_bridge):
 
 def test_version_check_can_be_skipped(fake_bridge, monkeypatch):
     fake_bridge.write_bridge("9.9.9")
-    monkeypatch.setenv("CECLI_BRIDGE_VERSION_SKIP", "1")
+    monkeypatch.setenv("CREWSAIDARR_BRIDGE_VERSION_SKIP", "1")
 
     bridge = load_bridge_file()
 
@@ -73,7 +73,7 @@ def test_version_check_can_be_skipped(fake_bridge, monkeypatch):
 
 
 def test_missing_bridge_file_raises(monkeypatch, tmp_path):
-    monkeypatch.setenv("CECLI_BRIDGE_FILE", str(tmp_path / "absent.json"))
+    monkeypatch.setenv("CREWSAIDARR_BRIDGE_FILE", str(tmp_path / "absent.json"))
 
     with pytest.raises(BridgeUnavailable):
         load_bridge_file()
@@ -247,8 +247,8 @@ def test_envelope_tolerates_missing_fields(fake_bridge):
 
 
 def test_bridge_file_is_not_started_without_ensure(monkeypatch, tmp_path):
-    monkeypatch.setenv("CECLI_BRIDGE_FILE", str(tmp_path / "absent.json"))
-    monkeypatch.setenv("CECLI_CE_UNDERSCORE", "/nonexistent/ce-underscore")
+    monkeypatch.setenv("CREWSAIDARR_BRIDGE_FILE", str(tmp_path / "absent.json"))
+    monkeypatch.setenv("CREWSAIDARR_CE_UNDERSCORE", "/nonexistent/ce-underscore")
 
     with pytest.raises(BridgeUnavailable):
         AppClient()

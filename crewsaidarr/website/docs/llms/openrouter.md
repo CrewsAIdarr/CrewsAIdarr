@@ -5,12 +5,12 @@ nav_order: 500
 
 # OpenRouter
 
-Cecli can connect to [models provided by OpenRouter](https://openrouter.ai/models?o=top-weekly): You'll need an [OpenRouter API key](https://openrouter.ai/keys).
+Crewsaidarr can connect to [models provided by OpenRouter](https://openrouter.ai/models?o=top-weekly): You'll need an [OpenRouter API key](https://openrouter.ai/keys).
 
-First, install cecli:
+First, install crewsaidarr:
 
 ```bash
-uv tool install cecli-dev
+uv tool install crewsaidarr
 ```
 
 Then configure your API keys:
@@ -20,20 +20,20 @@ export OPENROUTER_API_KEY=<key> # Mac/Linux
 setx   OPENROUTER_API_KEY <key> # Windows, restart shell after setx
 ```
 
-Start working with cecli and OpenRouter on your codebase:
+Start working with crewsaidarr and OpenRouter on your codebase:
 
 ```bash
 # Change directory into your codebase
 cd /to/your/project
 
 # Or any other open router model
-cecli --model openrouter/<provider>/<model>
+crewsaidarr --model openrouter/<provider>/<model>
 
 # List models available from OpenRouter
-cecli --list-models openrouter/
+crewsaidarr --list-models openrouter/
 ```
 
-In particular, many cecli users access Sonnet via OpenRouter:
+In particular, many crewsaidarr users access Sonnet via OpenRouter:
 
 > **Tip:** If you get errors, check your [OpenRouter privacy settings](https://openrouter.ai/settings/privacy). Be sure to "enable providers that may train on inputs" to allow use of all models.
 
@@ -44,7 +44,7 @@ OpenRouter often has multiple providers serving each model. You can control whic
 1. By "ignoring" certain providers in your
 [OpenRouter account settings](https://openrouter.ai/settings/preferences). This disables those named providers across all the models that you access via OpenRouter.
 
-2. By configuring "provider routing" in a `.cecli.model.settings.yml` file.
+2. By configuring "provider routing" in a `.crewsaidarr.model.settings.yml` file.
 
 Place that file in your home directory or the root of your git project, with entries like this:
 

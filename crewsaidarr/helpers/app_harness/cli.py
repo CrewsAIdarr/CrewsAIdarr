@@ -2,7 +2,7 @@
 
 Script mode is the default surface: a bare script path, ``-``, or no subcommand
 at all runs a Python program against one long-lived
-:class:`~cecli.helpers.app_harness.client.AppClient` and exposes helpers in the program
+:class:`~crewsaidarr.helpers.app_harness.client.AppClient` and exposes helpers in the program
 namespace. One-shot subcommands remain for single calls.
 """
 

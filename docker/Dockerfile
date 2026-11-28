@@ -28,30 +28,30 @@ ENV PATH="/venv/bin:$PATH"
 RUN /venv/bin/python -m pip install --no-cache-dir uv==0.13.10
 
 # Create directories with proper permissions
-RUN mkdir -p /home/appuser/.cecli /home/appuser/.cache && \
+RUN mkdir -p /home/appuser/.crewsaidarr /home/appuser/.cache && \
     chown -R appuser:appuser /home/appuser /app /venv && \
-    chmod -R 755 /home/appuser/.cecli /home/appuser/.cache
+    chmod -R 755 /home/appuser/.crewsaidarr /home/appuser/.cache
 
 # So git doesn't complain about unusual permissions
 RUN git config --system --add safe.directory /app
 
-# This puts the container's ~/.cecli into the host's project directory (usually host's cwd).
+# This puts the container's ~/.crewsaidarr into the host's project directory (usually host's cwd).
 # That way caches, version checks, etc get stored in the host filesystem not
 # simply discarded every time the container exits.
 ENV HOME=/app
 
 #########################
-FROM base AS cecli
+FROM base AS crewsaidarr
 
-ENV CECLI_DOCKER_IMAGE=dustinwashington/cecli
+ENV CREWSAIDARR_DOCKER_IMAGE=dustinwashington/crewsaidarr
 
 # Copy requirements files
-COPY requirements.txt /tmp/cecli/
-COPY requirements/ /tmp/cecli/requirements/
+COPY requirements.txt /tmp/crewsaidarr/
+COPY requirements/ /tmp/crewsaidarr/requirements/
 
 # Install dependencies as root
-RUN uv pip install --no-cache-dir -r /tmp/cecli/requirements.txt && \
-    rm -rf /tmp/cecli
+RUN uv pip install --no-cache-dir -r /tmp/crewsaidarr/requirements.txt && \
+    rm -rf /tmp/crewsaidarr
 
 # Fix site-packages permissions (readable/executable, never world-writable)
 RUN find /venv/lib/python3.12/site-packages \( -type d -exec chmod a+rx {} + \) -o \( -type f -exec chmod a+r {} + \)
@@ -66,4 +66,4 @@ RUN uv pip install . && \
 # Switch to appuser
 USER appuser
 
-ENTRYPOINT ["/venv/bin/cecli"]
+ENTRYPOINT ["/venv/bin/crewsaidarr"]

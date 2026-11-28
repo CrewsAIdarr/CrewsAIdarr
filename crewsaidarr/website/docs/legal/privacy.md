@@ -5,7 +5,7 @@ nav_order: 500
 
 # Privacy policy
 
-[cecli AI LLC](contributor-agreement.html) (“cecli,” “we,” “our,” and/or “us”) values the privacy of individuals who use our website, programming tools, and related services (collectively, our “Services”). This privacy policy (the “Privacy Policy”) explains how we collect, use, and disclose information from users of our Services. By using our Services, you agree to the collection, use, disclosure, and procedures this Privacy Policy describes.
+[crewsaidarr AI LLC](contributor-agreement.html) (“crewsaidarr,” “we,” “our,” and/or “us”) values the privacy of individuals who use our website, programming tools, and related services (collectively, our “Services”). This privacy policy (the “Privacy Policy”) explains how we collect, use, and disclose information from users of our Services. By using our Services, you agree to the collection, use, disclosure, and procedures this Privacy Policy describes.
 
 ### Information We Collect
 
@@ -65,7 +65,7 @@ We make reasonable efforts to protect your information by using physical and ele
 
 ### Children’s Privacy
 
-We do not knowingly collect, maintain, or use personal information from children under 18 years of age, and no part of our Service(s) is directed to children. If you learn that a child has provided us with personal information in violation of this Privacy Policy, then you may alert us at privacy@cecli.dev.
+We do not knowingly collect, maintain, or use personal information from children under 18 years of age, and no part of our Service(s) is directed to children. If you learn that a child has provided us with personal information in violation of this Privacy Policy, then you may alert us at privacy@crewsaidarr.github.io/CrewsAIdarr.
 
 ### International Visitors
 
@@ -77,7 +77,7 @@ We will post any adjustments to the Privacy Policy on this page, and the revised
 
 ### Contact Information
 
-If you have any questions, comments, or concerns about our processing activities, please email us at privacy@cecli.dev.
+If you have any questions, comments, or concerns about our processing activities, please email us at privacy@crewsaidarr.github.io/CrewsAIdarr.
 
 ----
 

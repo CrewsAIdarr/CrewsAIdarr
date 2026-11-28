@@ -48,8 +48,8 @@ def sanitize_session_name(session_name: str) -> str | None:
 
 
 def session_directory(coder) -> Path:
-    """Return (and create) the coder's ``.cecli/sessions`` directory."""
-    session_dir = Path(coder.abs_root_path(".cecli/sessions"))
+    """Return (and create) the coder's ``.crewsaidarr/sessions`` directory."""
+    session_dir = Path(coder.abs_root_path(".crewsaidarr/sessions"))
     os.makedirs(session_dir, exist_ok=True)
 
     return session_dir

@@ -5,12 +5,12 @@ nav_order: 500
 
 # Cohere
 
-Cohere offers *free* API access to their models. Their Command-R+ model works well with cecli as a *very basic* coding assistant. You'll need a [Cohere API key](https://dashboard.cohere.com/welcome/login).
+Cohere offers *free* API access to their models. Their Command-R+ model works well with crewsaidarr as a *very basic* coding assistant. You'll need a [Cohere API key](https://dashboard.cohere.com/welcome/login).
 
-First, install cecli:
+First, install crewsaidarr:
 
 ```bash
-uv tool install cecli-dev
+uv tool install crewsaidarr
 ```
 
 Then configure your API keys:
@@ -20,14 +20,14 @@ export COHERE_API_KEY=<key> # Mac/Linux
 setx   COHERE_API_KEY <key> # Windows, restart shell after setx
 ```
 
-Start working with cecli and Cohere on your codebase:
+Start working with crewsaidarr and Cohere on your codebase:
 
 ```bash
 # Change directory into your codebase
 cd /to/your/project
 
-cecli --model command-r-plus-08-2024
+crewsaidarr --model command-r-plus-08-2024
 
 # List models available from Cohere
-cecli --list-models cohere_chat/
+crewsaidarr --list-models cohere_chat/
 ```

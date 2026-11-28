@@ -1,7 +1,7 @@
 """Subcommand helper for ``/queue add``."""
 
-from cecli.commands.utils.helpers import format_command_result
-from cecli.helpers import command_queue
+from crewsaidarr.commands.utils.helpers import format_command_result
+from crewsaidarr.helpers import command_queue
 
 
 def cmd_add(io, coder, args):

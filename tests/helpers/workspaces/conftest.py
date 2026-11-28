@@ -1,6 +1,6 @@
 import pytest
 
-from cecli.helpers.agents.service import AgentService
+from crewsaidarr.helpers.agents.service import AgentService
 
 
 @pytest.fixture(autouse=True)

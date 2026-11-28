@@ -14,7 +14,7 @@ export class BrandLogo extends LitElement {
   }
 
   render() {
-    return html`<pre class="cecli-logo" role="img" aria-label="ce_">${BRAND_ART}</pre>`;
+    return html`<pre class="crewsaidarr-logo" role="img" aria-label="ce_">${BRAND_ART}</pre>`;
   }
 }
 

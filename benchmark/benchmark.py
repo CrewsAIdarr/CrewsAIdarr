@@ -34,15 +34,15 @@ import typer
 from dotenv import load_dotenv
 from rich.console import Console
 
-from cecli.dump import dump  # noqa: F401
+from crewsaidarr.dump import dump  # noqa: F401
 
-logger = logging.getLogger("cecli.benchmark")
+logger = logging.getLogger("crewsaidarr.benchmark")
 
 # Cache for commit-hash -> version lookup
 _VERSION_CACHE = {}
 
-BENCHMARK_DNAME = Path(os.environ.get("CECLI_BENCHMARK_DIR", "tmp.benchmarks"))
-EXERCISES_DIR_DEFAULT = "cecli-cat"
+BENCHMARK_DNAME = Path(os.environ.get("CREWSAIDARR_BENCHMARK_DIR", "tmp.benchmarks"))
+EXERCISES_DIR_DEFAULT = "crewsaidarr-cat"
 RESULTS_DIR_DEFAULT = "cat-results"
 
 app = typer.Typer(add_completion=False, pretty_exceptions_enable=False)
@@ -113,7 +113,7 @@ def main(
     replay: str = typer.Option(
         None,
         "--replay",
-        help="Replay previous .cecli.dev.history.md responses from previous benchmark run",
+        help="Replay previous .crewsaidarr.dev.history.md responses from previous benchmark run",
     ),
     keywords: str = typer.Option(
         None,
@@ -130,7 +130,7 @@ def main(
     cont: bool = typer.Option(False, "--cont", help="Continue the (single) matching testdir"),
     make_new: bool = typer.Option(False, "--new", help="Make a new dated testdir"),
     no_unit_tests: bool = typer.Option(False, "--no-unit-tests", help="Do not run unit tests"),
-    no_cecli: bool = typer.Option(False, "--no-cecli", help="Do not run cecli"),
+    no_crewsaidarr: bool = typer.Option(False, "--no-crewsaidarr", help="Do not run crewsaidarr"),
     verbose: int = typer.Option(0, "--verbose", "-v", count=True, help="Verbose output"),
     quiet: bool = typer.Option(False, "--quiet", "-q", help="Quiet output"),
     tries: int = typer.Option(2, "--tries", "-r", help="Number of tries for running tests"),
@@ -140,7 +140,7 @@ def main(
         None, "--num-ctx", help="Override model context window size"
     ),
     read_model_settings: str = typer.Option(
-        None, "--read-model-settings", help="Load cecli model settings from YAML file"
+        None, "--read-model-settings", help="Load crewsaidarr model settings from YAML file"
     ),
     reasoning_effort: Optional[str] = typer.Option(
         None,
@@ -171,7 +171,7 @@ def main(
             " match the nth character (e.g., '^.{2}[4-7]' for the 3rd char in range 4-7)."
         ),
     ),
-    dry: bool = typer.Option(False, "--dry", help="Run in dry mode (no cecli, no tests)"),
+    dry: bool = typer.Option(False, "--dry", help="Run in dry mode (no crewsaidarr, no tests)"),
     stats: bool = typer.Option(
         False, "--stats", help="Generate statistics YAML file from benchmark results"
     ),
@@ -263,10 +263,10 @@ def main(
         print(f"Tarball created at: {output_path}")
         return 0
 
-    from cecli import models
+    from crewsaidarr import models
 
     if dry:
-        no_cecli = True
+        no_crewsaidarr = True
         no_unit_tests = True
         commit_hash = "???????"
     else:
@@ -274,8 +274,8 @@ def main(
         import git  # Heavy
         import lox  # Only needed for threaded runs
 
-        from cecli import sendchat
-        from cecli.coders import base_coder
+        from crewsaidarr import sendchat
+        from crewsaidarr.coders import base_coder
 
         repo = git.Repo(search_parent_directories=True)
         commit_hash = repo.head.object.hexsha[:7]
@@ -290,9 +290,9 @@ def main(
         return 1
     results_dir = resolved_results_dir
 
-    if not dry and "CECLI_DOCKER" not in os.environ:
+    if not dry and "CREWSAIDARR_DOCKER" not in os.environ:
         logger.warning("Warning: Benchmarking runs unvetted code. Run in a docker container.")
-        logger.warning("Set CECLI_DOCKER in the environment to bypass this check at your own risk.")
+        logger.warning("Set CREWSAIDARR_DOCKER in the environment to bypass this check at your own risk.")
         return
 
     # Check dirs exist
@@ -412,7 +412,7 @@ def main(
 
     test_dnames = sorted(d.name for d in exercise_dirs)
 
-    resource_metadata = importlib_resources.files("cecli.resources").joinpath("model-metadata.json")
+    resource_metadata = importlib_resources.files("crewsaidarr.resources").joinpath("model-metadata.json")
     model_metadata_files_loaded = models.register_litellm_models([resource_metadata])
     dump(model_metadata_files_loaded)
 
@@ -435,7 +435,7 @@ def main(
     if num_tests > 0:
         test_dnames = test_dnames[:num_tests]
 
-    if not no_cecli:
+    if not no_crewsaidarr:
         # Don't give up when benchmarking
         LONG_TIMEOUT = 24 * 60 * 60
         sendchat.RETRY_TIMEOUT = LONG_TIMEOUT
@@ -450,7 +450,7 @@ def main(
         edit_format=edit_format,
         tries=tries,
         no_unit_tests=no_unit_tests,
-        no_cecli=no_cecli,
+        no_crewsaidarr=no_crewsaidarr,
         verbose=verbose,
         commit_hash=commit_hash,
         replay=replay,
@@ -494,7 +494,7 @@ def load_results(results_dir, stats_languages=None):
 
     # BUG20251223
     logger.debug(f"Globbing {results_dir} for results")
-    files = list(results_dir.glob("*/.cecli.results.json"))
+    files = list(results_dir.glob("*/.crewsaidarr.results.json"))
     logger.debug(f"Found {len(files)} files")
 
     for fname in files:
@@ -550,7 +550,7 @@ def summarize_results(results_dir, verbose, stats_languages=None):
     lang_to_results = load_results(results_dir, stats_languages)
 
     res = SimpleNamespace()
-    res.total_tests = len(list(results_dir.glob("*/.cecli.results.json")))
+    res.total_tests = len(list(results_dir.glob("*/.crewsaidarr.results.json")))
 
     try:
         tries = max(
@@ -779,7 +779,7 @@ def summarize_results(results_dir, verbose, stats_languages=None):
 
     if variants["model"]:
         a_model = set(variants["model"]).pop()
-        command = f"cecli --model {a_model}"
+        command = f"crewsaidarr --model {a_model}"
         print(f"  command: {command}")
 
     print(f"  date: {date}")
@@ -917,7 +917,7 @@ def get_versions(commit_hashes):
 
         try:
             version_src = subprocess.check_output(
-                ["git", "show", f"{short}:cecli/__init__.py"], universal_newlines=True
+                ["git", "show", f"{short}:crewsaidarr/__init__.py"], universal_newlines=True
             )
             match = re.search(r'__version__ = "(.*)"', version_src)
             ver = match.group(1) if match else None
@@ -936,7 +936,7 @@ def get_replayed_content(replay_dname, test_dname):
     dump(replay_dname, test_dname)
 
     test_name = test_dname.name
-    replay_fname = replay_dname / test_name / ".cecli.dev.history.md"
+    replay_fname = replay_dname / test_name / ".crewsaidarr.dev.history.md"
     dump(replay_fname)
 
     res = replay_fname.read_text()
@@ -956,7 +956,7 @@ def run_test(original_dname, testdir, *args, **kwargs):
         logger.error(traceback.format_exc())
 
         testdir = Path(testdir)
-        results_fname = testdir / ".cecli.results.json"
+        results_fname = testdir / ".crewsaidarr.results.json"
         results_fname.write_text(json.dumps(dict(exception=traceback.format_exc())))
 
 
@@ -967,7 +967,7 @@ async def run_test_real(
     edit_format,
     tries,
     no_unit_tests,
-    no_cecli,
+    no_crewsaidarr,
     verbose,
     commit_hash,
     replay,
@@ -986,11 +986,11 @@ async def run_test_real(
     # Lazy imports: only needed in the actual benchmark execution path
     import git
 
-    from cecli import models
-    from cecli.coders import Coder
-    from cecli.helpers.conversation import ConversationService
-    from cecli.io import InputOutput
-    from cecli.main import SwitchCoderSignal
+    from crewsaidarr import models
+    from crewsaidarr.coders import Coder
+    from crewsaidarr.helpers.conversation import ConversationService
+    from crewsaidarr.io import InputOutput
+    from crewsaidarr.main import SwitchCoderSignal
 
     if not os.path.isdir(testdir):
         if dry:
@@ -1000,9 +1000,9 @@ async def run_test_real(
 
     testdir = Path(testdir)
 
-    history_fname = testdir / ".cecli.dev.history.md"
+    history_fname = testdir / ".crewsaidarr.dev.history.md"
 
-    results_fname = testdir / ".cecli.results.json"
+    results_fname = testdir / ".crewsaidarr.results.json"
     if results_fname.exists():
         try:
             res = json.loads(results_fname.read_text())
@@ -1152,13 +1152,13 @@ async def run_test_real(
                 r = git.Repo.init(testdir)
                 # Set a local identity to avoid commit failures in clean containers
                 with r.config_writer() as cw:
-                    cw.set_value("user", "name", "cecli-benchmark")
-                    cw.set_value("user", "email", "cecli-benchmark@example.com")
+                    cw.set_value("user", "name", "crewsaidarr-benchmark")
+                    cw.set_value("user", "email", "crewsaidarr-benchmark@example.com")
                 # Add existing files (solution set and any current files)
                 r.index.add(
                     [str(p.relative_to(testdir)) for p in testdir.rglob("*") if p.is_file()]
                 )
-                r.index.commit("Initial commit for cecli benchmark")
+                r.index.commit("Initial commit for crewsaidarr benchmark")
         except Exception as e:
             logger.debug(f"Warning: failed to initialize git repo in {testdir}: {e}")
 
@@ -1219,7 +1219,7 @@ async def run_test_real(
     for i in range(tries):
         start = time.time()
 
-        if no_cecli:
+        if no_crewsaidarr:
             pass
         elif replay:
             response = get_replayed_content(replay, testdir)
@@ -1238,7 +1238,7 @@ async def run_test_real(
 
         dur += time.time() - start
 
-        if not no_cecli:
+        if not no_crewsaidarr:
             pat = r"^[+]? *[#].* [.][.][.] "
             # Count the number of lines that match pat in response
             dump(response)
@@ -1362,8 +1362,8 @@ def run_unit_tests(original_dname, testdir, history_fname, test_files):
         ".py": ["pytest"],
         ".rs": ["cargo", "test", "--", "--include-ignored"],
         ".go": ["go", "test", "./..."],
-        ".js": ["/cecli/benchmark/npm-test.sh"],
-        ".cpp": ["/cecli/benchmark/cpp-test.sh"],
+        ".js": ["/crewsaidarr/benchmark/npm-test.sh"],
+        ".cpp": ["/crewsaidarr/benchmark/cpp-test.sh"],
         ".java": ["./gradlew", "test"],
     }
 
@@ -1435,13 +1435,13 @@ def cleanup_test_output(output, testdir):
 
 def parse_test_results_from_history(history_file_path, total_cases=None, test_dir=None):
     """
-    Parse .cecli.dev.history.md file to extract test results.
+    Parse .crewsaidarr.dev.history.md file to extract test results.
     Returns a tuple of (test_cases_total, test_cases_passed) or (None, None) if not found.
     """
     try:
-        # First, check if we can get test results from .cecli.results.json
+        # First, check if we can get test results from .crewsaidarr.results.json
         if test_dir:
-            results_json_path = Path(test_dir) / ".cecli.results.json"
+            results_json_path = Path(test_dir) / ".crewsaidarr.results.json"
             if results_json_path.exists():
                 try:
                     import json
@@ -1470,7 +1470,7 @@ def parse_test_results_from_history(history_file_path, total_cases=None, test_di
                         else:
                             logger.debug("All tests passed but no total cases available")
                 except Exception as e:
-                    logger.debug(f"Failed to parse .cecli.results.json: {e}")
+                    logger.debug(f"Failed to parse .crewsaidarr.results.json: {e}")
 
         # Determine language from cat.yaml if test_dir is provided
         language = None
@@ -1682,8 +1682,8 @@ def get_test_case_counts_from_directory(test_dir):
         logger.debug(f"Failed to parse tests.toml from {tests_toml_path}: {e}")
         return None, None
 
-    # Check for .cecli.dev.history.md file to get passed test counts
-    history_file_path = test_dir / ".cecli.dev.history.md"
+    # Check for .crewsaidarr.dev.history.md file to get passed test counts
+    history_file_path = test_dir / ".crewsaidarr.dev.history.md"
     if not history_file_path.exists():
         return total_cases, None
 

@@ -73,13 +73,13 @@ class ClipboardWatcher:
                     break
                 except ClipboardError as err:
                     if self.verbose:
-                        from cecli.dump import dump
+                        from crewsaidarr.dump import dump
 
                         dump(f"Clipboard watcher error: {err}")
                     continue
                 except Exception as err:  # pragma: no cover - unexpected errors
                     if self.verbose:
-                        from cecli.dump import dump
+                        from crewsaidarr.dump import dump
 
                         dump(f"Clipboard watcher unexpected error: {err}")
                     continue
@@ -105,7 +105,7 @@ class ClipboardWatcher:
 
 def main():
     """Example usage of the clipboard watcher."""
-    from cecli.io import InputOutput
+    from crewsaidarr.io import InputOutput
 
     io = InputOutput()
     watcher = ClipboardWatcher(io, verbose=True)

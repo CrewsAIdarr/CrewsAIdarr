@@ -1,10 +1,10 @@
 """acompletion() dispatcher for the llms package.
 
 Resolves a model's config (provider / API family / base / key), then routes to
-the family adapter in :mod:`cecli.helpers.llms.domains`, applying per-provider
-hooks (auth, headers, response repair) via :mod:`cecli.helpers.llms.providers`.
-Returns a :class:`~cecli.helpers.llms.types.CompletionResponse` (non-stream) or
-an async iterator of :class:`~cecli.helpers.llms.types.CompletionChunk`
+the family adapter in :mod:`crewsaidarr.helpers.llms.domains`, applying per-provider
+hooks (auth, headers, response repair) via :mod:`crewsaidarr.helpers.llms.providers`.
+Returns a :class:`~crewsaidarr.helpers.llms.types.CompletionResponse` (non-stream) or
+an async iterator of :class:`~crewsaidarr.helpers.llms.types.CompletionChunk`
 (stream).
 """
 

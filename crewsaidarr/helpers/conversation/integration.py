@@ -7,7 +7,7 @@ from typing import Any, Dict, List
 
 import xxhash
 
-from cecli.utils import is_image_file
+from crewsaidarr.utils import is_image_file
 
 from .service import ConversationService
 from .tags import DEFAULT_TAG_PRIORITY, MessageTag
@@ -498,7 +498,7 @@ class ConversationChunks:
             return []
 
         if coder.edit_format in ["subagent"]:
-            from cecli.helpers.agents.service import AgentService
+            from crewsaidarr.helpers.agents.service import AgentService
 
             agent_service = AgentService.get_instance(coder)
             if agent_service.get_agent_name(coder) == "memorizer":
@@ -1087,7 +1087,7 @@ class ConversationChunks:
     def retrieve_creator_docs(self, coder, query, n_results=8) -> list:
         """Retrieve documentation chunks, degrading to keyword search if needed."""
         try:
-            from cecli.help import Help, keyword_retrieve
+            from crewsaidarr.help import Help, keyword_retrieve
 
             try:
                 help_instance = Help(coder=coder)
@@ -1105,7 +1105,7 @@ class ConversationChunks:
     def retrieve_creator_doc_addresses(self, coder, query, n_results=5) -> dict:
         """Return feed-back-able docs addresses ranked by query-term coverage."""
         try:
-            from cecli.help import rank_doc_addresses
+            from crewsaidarr.help import rank_doc_addresses
 
             return rank_doc_addresses(query, max_results=n_results)
         except Exception:
@@ -1114,7 +1114,7 @@ class ConversationChunks:
     def retrieve_creator_doc_navigation(self, coder, query, n_files=5, n_sections=10) -> dict:
         """Return files and heading sections ranked by query-term coverage."""
         try:
-            from cecli.help import navigate_docs
+            from crewsaidarr.help import navigate_docs
 
             return navigate_docs(query, n_files=n_files, n_sections=n_sections)
         except Exception:
@@ -1123,7 +1123,7 @@ class ConversationChunks:
     def retrieve_creator_doc(self, coder, path, n_results=20) -> dict:
         """Return a whole doc file, or matching paths for a directory or glob."""
         try:
-            from cecli.help import get_doc
+            from crewsaidarr.help import get_doc
 
             return get_doc(path, max_results=n_results)
         except Exception:

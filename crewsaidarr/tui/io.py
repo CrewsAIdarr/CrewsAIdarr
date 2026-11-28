@@ -5,9 +5,9 @@ import time
 
 from rich.console import Console
 
-from cecli.helpers import queues
-from cecli.helpers.server import signals as server_signals
-from cecli.io import InputOutput, get_rel_fname
+from crewsaidarr.helpers import queues
+from crewsaidarr.helpers.server import signals as server_signals
+from crewsaidarr.io import InputOutput, get_rel_fname
 
 
 class TextualInputOutput(InputOutput):

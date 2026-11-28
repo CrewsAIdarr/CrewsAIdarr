@@ -1,4 +1,4 @@
-"""cecli/helpers/queues.py — Global per-coder queue registry."""
+"""crewsaidarr/helpers/queues.py — Global per-coder queue registry."""
 
 from __future__ import annotations
 

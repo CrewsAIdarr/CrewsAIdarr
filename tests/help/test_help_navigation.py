@@ -1,5 +1,5 @@
-import cecli.help as help_module
-from cecli.help import navigate_docs
+import crewsaidarr.help as help_module
+from crewsaidarr.help import navigate_docs
 
 
 def _write_doc(root, relative_path, text):

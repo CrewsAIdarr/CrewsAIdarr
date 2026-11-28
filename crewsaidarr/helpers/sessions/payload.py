@@ -5,8 +5,8 @@ from __future__ import annotations
 import os
 from typing import Dict, Optional
 
-from cecli import models
-from cecli.helpers.conversation import ConversationService, MessageTag
+from crewsaidarr import models
+from crewsaidarr.helpers.conversation import ConversationService, MessageTag
 
 
 def build_payload(
@@ -199,7 +199,7 @@ async def apply_payload(
         agent_config_data = session_data.get("tools")
         if not sub_agent and agent_config_data and hasattr(coder, "agent_config"):
             coder.agent_config.update(agent_config_data)
-            from cecli.tools.utils.registry import ToolRegistry
+            from crewsaidarr.tools.utils.registry import ToolRegistry
 
             ToolRegistry.build_registry(agent_config=coder.agent_config)
             coder.loaded_custom_tools = ToolRegistry.loaded_custom_tools

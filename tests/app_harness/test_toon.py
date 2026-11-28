@@ -7,7 +7,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
-from cecli.helpers.app_harness import toon  # noqa: E402
+from crewsaidarr.helpers.app_harness import toon  # noqa: E402
 
 
 def test_encodes_a_nested_object() -> None:
@@ -28,7 +28,7 @@ def test_uniform_objects_use_tabular_form() -> None:
 
 
 def test_lean_element_geometry_keeps_tabular_form() -> None:
-    from cecli.helpers.app_harness.models import Element, Rect
+    from crewsaidarr.helpers.app_harness.models import Element, Rect
 
     rows = [
         Element(id=1, control_type="Button", name="Save", bounds=Rect(300, 20, 80, 24)).to_dict(

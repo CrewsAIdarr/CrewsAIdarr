@@ -602,7 +602,7 @@ class TerminalManager:
     ) -> None:
         self.enabled = bool(enabled)
         requested = (
-            (backend or os.environ.get("CECLI_DESKTOP_TERMINAL_BACKEND", "")).strip().lower()
+            (backend or os.environ.get("CREWSAIDARR_DESKTOP_TERMINAL_BACKEND", "")).strip().lower()
         )
         if requested and requested not in ("pty", "pipe", "conpty"):
             raise TerminalError(400, f"unknown terminal backend: {requested}")
@@ -661,7 +661,7 @@ class TerminalManager:
                 raise TerminalError(
                     500,
                     "ConPTY requires Windows with the optional pywinpty package; "
-                    "set CECLI_DESKTOP_TERMINAL_BACKEND=pty or pipe",
+                    "set CREWSAIDARR_DESKTOP_TERMINAL_BACKEND=pty or pipe",
                 )
             conpty_fallback = True
         if not self.available() and not conpty_fallback:

@@ -1,8 +1,8 @@
 from typing import List
 
-from cecli.commands.utils.base_command import BaseCommand
-from cecli.commands.utils.helpers import format_command_result
-from cecli.utils import expand_glob_patterns
+from crewsaidarr.commands.utils.base_command import BaseCommand
+from crewsaidarr.commands.utils.helpers import format_command_result
+from crewsaidarr.utils import expand_glob_patterns
 
 
 class LintCommand(BaseCommand):
@@ -60,7 +60,7 @@ class LintCommand(BaseCommand):
             # Commit everything before we start fixing lint errors
             if coder.repo.is_dirty() and coder.dirty_commits:
                 # Use the commit command from registry
-                from cecli.commands import CommandRegistry
+                from crewsaidarr.commands import CommandRegistry
 
                 await CommandRegistry.execute("commit", io, coder, "")
 
@@ -78,7 +78,7 @@ class LintCommand(BaseCommand):
 
         if lint_coder and coder.repo.is_dirty() and coder.auto_commits:
             # Use the commit command from registry
-            from cecli.commands import CommandRegistry
+            from crewsaidarr.commands import CommandRegistry
 
             await CommandRegistry.execute("commit", io, coder, "")
 

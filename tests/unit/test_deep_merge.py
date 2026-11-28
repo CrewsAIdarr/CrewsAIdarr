@@ -1,20 +1,20 @@
 import json
 import unittest
 
-from cecli.helpers.nested import (
+from crewsaidarr.helpers.nested import (
     _deduplicate_list,
     deep_merge,
     deep_merge_config_dicts,
-    is_cecli_conf_file,
+    is_crewsaidarr_conf_file,
 )
 
 
 class TestDeepMergeArrays(unittest.TestCase):
     def test_deep_merge_simple_arrays(self):
         dict1 = {
-            "skills_paths": [".cecli/skills"],
-            "subagent_paths": [".cecli/subagents"],
-            "tools_paths": [".cecli/tools"],
+            "skills_paths": [".crewsaidarr/skills"],
+            "subagent_paths": [".crewsaidarr/subagents"],
+            "tools_paths": [".crewsaidarr/tools"],
             "allowed_commands": ["git", "npm"],
         }
         dict2 = {
@@ -24,9 +24,9 @@ class TestDeepMergeArrays(unittest.TestCase):
             "allowed_commands": ["docker", "git"],
         }
         expected = {
-            "skills_paths": [".cecli/skills", "./project-skills"],
-            "subagent_paths": [".cecli/subagents", "./custom-subagents"],
-            "tools_paths": [".cecli/tools", "./project-tools"],
+            "skills_paths": [".crewsaidarr/skills", "./project-skills"],
+            "subagent_paths": [".crewsaidarr/subagents", "./custom-subagents"],
+            "tools_paths": [".crewsaidarr/tools", "./project-tools"],
             "allowed_commands": ["git", "npm", "docker"],
         }
         merged = deep_merge(dict1, dict2, deep_merge_arrays=True)
@@ -90,10 +90,10 @@ class TestDeepMergeArrays(unittest.TestCase):
 
 
 class TestConfigHelpers(unittest.TestCase):
-    def test_is_cecli_conf_file(self):
-        self.assertTrue(is_cecli_conf_file("/path/to/.cecli.conf.yml"))
-        self.assertFalse(is_cecli_conf_file("/path/to/.cecli/conf.yml"))
-        self.assertFalse(is_cecli_conf_file("conf.yml"))
+    def test_is_crewsaidarr_conf_file(self):
+        self.assertTrue(is_crewsaidarr_conf_file("/path/to/.crewsaidarr.conf.yml"))
+        self.assertFalse(is_crewsaidarr_conf_file("/path/to/.crewsaidarr/conf.yml"))
+        self.assertFalse(is_crewsaidarr_conf_file("conf.yml"))
 
     def test_deep_merge_config_dicts(self):
         config1 = {"a": [1], "b": 2}

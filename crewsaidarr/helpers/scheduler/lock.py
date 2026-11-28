@@ -1,7 +1,7 @@
 """Job leases: the handle returned by a successful slot claim.
 
 The lease itself is just data — the locking lives in SQLite
-(:mod:`cecli.helpers.scheduler.db`, ``UNIQUE(name, slot, attempts)`` plus
+(:mod:`crewsaidarr.helpers.scheduler.db`, ``UNIQUE(name, slot, attempts)`` plus
 ``lease_expires_at``). This module provides the value object and the
 background renewal helper a runner starts alongside a workflow run.
 """

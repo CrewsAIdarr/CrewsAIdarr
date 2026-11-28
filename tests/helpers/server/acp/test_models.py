@@ -6,7 +6,7 @@ of all major ACP types.
 
 from __future__ import annotations
 
-from cecli.helpers.server.acp.models import (
+from crewsaidarr.helpers.server.acp.models import (
     AgentCapabilities,
     AgentMessageChunk,
     AgentMessageUpdate,
@@ -94,10 +94,10 @@ class TestImplementationInfo:
         assert info.title is None
 
     def test_with_values(self):
-        info = ImplementationInfo(name="cecli", version="1.0.0", title="CECLI Agent")
-        assert info.name == "cecli"
+        info = ImplementationInfo(name="crewsaidarr", version="1.0.0", title="CREWSAIDARR Agent")
+        assert info.name == "crewsaidarr"
         assert info.version == "1.0.0"
-        assert info.title == "CECLI Agent"
+        assert info.title == "CREWSAIDARR Agent"
 
 
 class TestContentBlocks:

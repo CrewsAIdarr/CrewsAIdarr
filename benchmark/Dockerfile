@@ -58,8 +58,8 @@ RUN curl -fsSL https://deb.nodesource.com/setup_20.x | bash - && \
     eslint@8.49.0
 
 RUN pip3 install --no-cache-dir --upgrade pip uv
-COPY . /cecli
-RUN uv pip install --system --no-cache-dir -e /cecli[dev]
+COPY . /crewsaidarr
+RUN uv pip install --system --no-cache-dir -e /crewsaidarr[dev]
 RUN npm i -g jest
-RUN git config --global --add safe.directory /cecli
-WORKDIR /cecli
+RUN git config --global --add safe.directory /crewsaidarr
+WORKDIR /crewsaidarr

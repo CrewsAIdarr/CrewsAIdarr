@@ -28,7 +28,7 @@ except sys.UnsupportedOperation:
     pass
 
 try:
-    if not os.getenv("CECLI_DEFAULT_TLS"):
+    if not os.getenv("CREWSAIDARR_DEFAULT_TLS"):
         from truststore import inject_into_ssl
 
         inject_into_ssl()
@@ -79,12 +79,12 @@ def attach_debug_thread_monitor(argv=None):
     The full argument parser only runs inside main_async(), so the debug flag is
     resolved late. The monitor must be running before the event loop starts to
     observe startup, so we detect the usual sources here instead: an explicit
-    CECLI_DEBUG_THREAD_LOG override, the CECLI_DEBUG env var, or a --debug flag
+    CREWSAIDARR_DEBUG_THREAD_LOG override, the CREWSAIDARR_DEBUG env var, or a --debug flag
     in argv. A debug value supplied only by a config file is not known this
     early and is handled once args are parsed.
     """
-    env_override = os.getenv("CECLI_DEBUG_THREAD_LOG", "").lower() in ("1", "true", "yes")
-    env_debug = os.getenv("CECLI_DEBUG", "").lower() in ("1", "true", "yes")
+    env_override = os.getenv("CREWSAIDARR_DEBUG_THREAD_LOG", "").lower() in ("1", "true", "yes")
+    env_debug = os.getenv("CREWSAIDARR_DEBUG", "").lower() in ("1", "true", "yes")
 
     if argv is None:
         argv = sys.argv[1:]
@@ -92,7 +92,7 @@ def attach_debug_thread_monitor(argv=None):
     if not (env_override or env_debug or "--debug" in argv):
         return
 
-    import cecli.helpers.lock_detect  # noqa
+    import crewsaidarr.helpers.lock_detect  # noqa
 
 
 def convert_yaml_to_json_string(value, config_file_value=None):
@@ -111,7 +111,7 @@ def convert_yaml_to_json_string(value, config_file_value=None):
     skills_paths, skills_init) are preserved instead of being discarded
     wholesale. configargparse discards config-file values for options that are
     also given on the command line, so without this merge a CLI --agent-config
-    silently drops every agent-config key that lives only in .cecli.conf.yml.
+    silently drops every agent-config key that lives only in .crewsaidarr.conf.yml.
 
     Args:
         value: The value to convert
@@ -139,7 +139,7 @@ def convert_yaml_to_json_string(value, config_file_value=None):
 
     if isinstance(parsed, (dict, list)):
         if isinstance(parsed, dict) and config_file_value is not None:
-            from cecli.helpers.config_utils import deep_merge
+            from crewsaidarr.helpers.config_utils import deep_merge
 
             try:
                 file_value = config_file_value
@@ -179,7 +179,7 @@ YAML_TO_JSON_ARG_KEYS = {
 
 
 def check_config_files_for_yes(config_files):
-    from cecli.decoding import safe_open
+    from crewsaidarr.decoding import safe_open
 
     found = False
     for config_file in config_files:
@@ -208,7 +208,7 @@ def get_git_root():
 
 def guessed_wrong_repo(io, git_root, fnames, git_dname):
     """After we parse the args, we can determine the real repo. Did we guess wrong?"""
-    from cecli.repo import ANY_GIT_ERROR, GitRepo
+    from crewsaidarr.repo import ANY_GIT_ERROR, GitRepo
 
     try:
         check_repo = Path(GitRepo(io, fnames, git_dname).root).resolve()
@@ -238,7 +238,7 @@ def validate_tui_args(args):
 
 
 async def make_new_repo(git_root, io):
-    from cecli.repo import ANY_GIT_ERROR
+    from crewsaidarr.repo import ANY_GIT_ERROR
 
     try:
         repo = git.Repo.init(git_root)
@@ -252,7 +252,7 @@ async def make_new_repo(git_root, io):
 
 
 async def setup_git(git_root, io):
-    from cecli.repo import ANY_GIT_ERROR
+    from crewsaidarr.repo import ANY_GIT_ERROR
 
     if git is None:
         return
@@ -268,11 +268,11 @@ async def setup_git(git_root, io):
             pass
     elif cwd == Path.home():
         io.tool_warning(
-            "You should probably run cecli in your project's directory, not your home dir."
+            "You should probably run crewsaidarr in your project's directory, not your home dir."
         )
         return
     elif cwd and await io.confirm_ask(
-        "No git repo found, create one to track cecli's changes (recommended)?",
+        "No git repo found, create one to track crewsaidarr's changes (recommended)?",
         acknowledge=True,
         explicit_yes_required=True,
     ):
@@ -301,15 +301,15 @@ async def setup_git(git_root, io):
 
 
 async def check_gitignore(git_root, io, ask=True):
-    from cecli.repo import ANY_GIT_ERROR
+    from crewsaidarr.repo import ANY_GIT_ERROR
 
     if not git_root:
         return
     try:
         repo = git.Repo(git_root, odbt=git.GitCmdObjectDB)
         patterns_to_add = []
-        if not repo.ignored(".cecli"):
-            patterns_to_add.append(".cecli*")
+        if not repo.ignored(".crewsaidarr"):
+            patterns_to_add.append(".crewsaidarr*")
         env_path = Path(git_root) / ".env"
         if env_path.exists() and not repo.ignored(".env"):
             patterns_to_add.append(".env")
@@ -375,11 +375,11 @@ def parse_lint_cmds(lint_cmds, io):
 
 
 def register_models(git_root, model_settings_fname, io, verbose=False):
-    from cecli import models
-    from cecli.helpers.file_searcher import generate_search_path_list, handle_core_files
+    from crewsaidarr import models
+    from crewsaidarr.helpers.file_searcher import generate_search_path_list, handle_core_files
 
     model_settings_files = generate_search_path_list(
-        handle_core_files(".cecli.model.settings.yml"), git_root, model_settings_fname
+        handle_core_files(".crewsaidarr.model.settings.yml"), git_root, model_settings_fname
     )
     try:
         files_loaded = models.register_models(model_settings_files)
@@ -393,11 +393,11 @@ def register_models(git_root, model_settings_fname, io, verbose=False):
         if (
             model_settings_fname
             and model_settings_fname not in files_loaded
-            and model_settings_fname != ".cecli.model.settings.yml"
+            and model_settings_fname != ".crewsaidarr.model.settings.yml"
         ):
             io.tool_warning(f"Model Settings File Not Found: {model_settings_fname}")
     except Exception as e:
-        io.tool_error(f"Error loading cecli model settings: {e}")
+        io.tool_error(f"Error loading crewsaidarr model settings: {e}")
         return 1
     if verbose:
         io.tool_output("Searched for model settings files:")
@@ -410,38 +410,38 @@ def load_dotenv_files(git_root, dotenv_fname, encoding="utf-8"):
     """Load ``.env`` files, never letting a repo-supplied one override the
     user's environment or redirect LLM traffic (B-H3).
 
-    Files the user owns — ``~/.cecli/.env``, ``~/.cecli/oauth-keys.env``,
+    Files the user owns — ``~/.crewsaidarr/.env``, ``~/.crewsaidarr/oauth-keys.env``,
     ``~/.env``, and an explicitly passed ``--env-file`` — load exactly as
     before (``override=True``). A ``.env`` from the repo (git root / cwd)
     is untrusted: it may not override any variable already set in the
     process environment, and it may not set credential- or
     endpoint-bearing variables (``*_API_KEY``, ``*_API_BASE``, ``*_TOKEN``,
-    ``*_SECRET``, ``CECLI_*``, … — see
+    ``*_SECRET``, ``CREWSAIDARR_*``, … — see
     ``config_utils.is_sensitive_env_name``) at all. Skipped variables are
-    reported by name (never value). Set ``CECLI_TRUST_REPO_DOTENV=1`` to
+    reported by name (never value). Set ``CREWSAIDARR_TRUST_REPO_DOTENV=1`` to
     explicitly trust repo ``.env`` files and restore the old behaviour.
     """
     from dotenv import dotenv_values
 
-    from cecli.helpers.config_utils import is_sensitive_env_name
-    from cecli.helpers.file_searcher import generate_search_path_list, handle_core_files
+    from crewsaidarr.helpers.config_utils import is_sensitive_env_name
+    from crewsaidarr.helpers.file_searcher import generate_search_path_list, handle_core_files
 
     dotenv_files = generate_search_path_list(".env", git_root, dotenv_fname)
-    oauth_keys_file = handle_core_files(Path.home() / ".cecli" / "oauth-keys.env")
+    oauth_keys_file = handle_core_files(Path.home() / ".crewsaidarr" / "oauth-keys.env")
     if oauth_keys_file.exists():
         dotenv_files.insert(0, str(oauth_keys_file.resolve()))
         dotenv_files = list(dict.fromkeys(dotenv_files))
 
-    # Also check ~/.cecli/.env as a default dotenv file (lowest priority)
-    cecli_env_file = Path.home() / ".cecli" / ".env"
-    if cecli_env_file.exists():
-        dotenv_files.insert(0, str(cecli_env_file.resolve()))
+    # Also check ~/.crewsaidarr/.env as a default dotenv file (lowest priority)
+    crewsaidarr_env_file = Path.home() / ".crewsaidarr" / ".env"
+    if crewsaidarr_env_file.exists():
+        dotenv_files.insert(0, str(crewsaidarr_env_file.resolve()))
         dotenv_files = list(dict.fromkeys(dotenv_files))
 
     trusted_files = set()
     for candidate in (
         Path.home() / ".env",
-        cecli_env_file,
+        crewsaidarr_env_file,
         Path(oauth_keys_file),
     ):
         try:
@@ -457,7 +457,7 @@ def load_dotenv_files(git_root, dotenv_fname, encoding="utf-8"):
     # The user's environment as it stood before any .env file loaded: a
     # repo file must never override these, even for non-sensitive names.
     pre_existing = set(os.environ)
-    trust_repo = os.environ.get("CECLI_TRUST_REPO_DOTENV", "").strip().lower() in (
+    trust_repo = os.environ.get("CREWSAIDARR_TRUST_REPO_DOTENV", "").strip().lower() in (
         "1",
         "true",
         "yes",
@@ -480,7 +480,7 @@ def load_dotenv_files(git_root, dotenv_fname, encoding="utf-8"):
             print(
                 f"warning: loading repo-supplied .env file {fname}; "
                 "it cannot override your environment or set API keys/endpoints "
-                "(set CECLI_TRUST_REPO_DOTENV=1 to trust it)"
+                "(set CREWSAIDARR_TRUST_REPO_DOTENV=1 to trust it)"
             )
             try:
                 values = dotenv_values(fname, encoding=encoding)
@@ -525,7 +525,7 @@ def warn_about_argv_secrets(args, io) -> None:
     if getattr(args, "api_key", None):
         argv_secrets.append("--api-key")
     set_env = getattr(args, "set_env", None) or []
-    from cecli.helpers.config_utils import is_sensitive_env_name
+    from crewsaidarr.helpers.config_utils import is_sensitive_env_name
 
     if any(
         isinstance(entry, str) and "=" in entry and is_sensitive_env_name(entry.split("=", 1)[0])
@@ -556,14 +556,14 @@ def warn_if_ssl_disabled(args, io) -> None:
 
 
 def register_litellm_models(git_root, model_metadata_fname, io, verbose=False):
-    from cecli import models
-    from cecli.helpers.file_searcher import generate_search_path_list, handle_core_files
+    from crewsaidarr import models
+    from crewsaidarr.helpers.file_searcher import generate_search_path_list, handle_core_files
 
     model_metadata_files = []
-    resource_metadata = importlib_resources.files("cecli.resources").joinpath("model-metadata.json")
+    resource_metadata = importlib_resources.files("crewsaidarr.resources").joinpath("model-metadata.json")
     model_metadata_files.append(str(resource_metadata))
     model_metadata_files += generate_search_path_list(
-        handle_core_files(".cecli.model.metadata.json"), git_root, model_metadata_fname
+        handle_core_files(".crewsaidarr.model.metadata.json"), git_root, model_metadata_fname
     )
     try:
         model_metadata_files_loaded = models.register_litellm_models(model_metadata_files)
@@ -574,7 +574,7 @@ def register_litellm_models(git_root, model_metadata_fname, io, verbose=False):
         if (
             model_metadata_fname
             and model_metadata_fname not in model_metadata_files_loaded
-            and model_metadata_fname != ".cecli.model.metadata.json"
+            and model_metadata_fname != ".crewsaidarr.model.metadata.json"
         ):
             io.tool_warning(f"Model Metadata File Not Found: {model_metadata_fname}")
     except Exception as e:
@@ -584,21 +584,21 @@ def register_litellm_models(git_root, model_metadata_fname, io, verbose=False):
 
 def load_model_overrides(git_root, model_overrides_fname, io, verbose=False):
     """Load model tag overrides from a YAML file."""
-    from cecli import models
+    from crewsaidarr import models
 
     models.ModelOverrides.load_from_file(git_root, model_overrides_fname, io, verbose=verbose)
 
 
 def load_model_overrides_from_string(model_overrides_str, io):
     """Load model tag overrides from a JSON/YAML string."""
-    from cecli import models
+    from crewsaidarr import models
 
     models.ModelOverrides.load_from_string(model_overrides_str, io)
 
 
 async def sanity_check_repo(repo, io):
-    from cecli import urls
-    from cecli.repo import ANY_GIT_ERROR
+    from crewsaidarr import urls
+    from crewsaidarr.repo import ANY_GIT_ERROR
 
     if not repo:
         return True
@@ -625,9 +625,9 @@ async def sanity_check_repo(repo, io):
         error_msg = str(exc)
         bad_ver = True
     if bad_ver:
-        io.tool_error("cecli only works with git repos with version number 1 or 2.")
+        io.tool_error("crewsaidarr only works with git repos with version number 1 or 2.")
         io.tool_output("You may be able to convert your repo: git update-index --index-version=2")
-        io.tool_output("Or run cecli --no-git to proceed without using git.")
+        io.tool_output("Or run crewsaidarr --no-git to proceed without using git.")
         await io.offer_url(
             urls.git_index_version, "Open documentation url for more info?", acknowledge=True
         )
@@ -674,8 +674,8 @@ def custom_tracer(frame, event, arg):
         return None
     global log_file
     if not log_file:
-        os.makedirs(".cecli/logs/", exist_ok=True)
-        log_file = open(".cecli/logs/debug.log", "w", buffering=1)
+        os.makedirs(".crewsaidarr/logs/", exist_ok=True)
+        log_file = open(".crewsaidarr/logs/debug.log", "w", buffering=1)
     filename = os.path.abspath(frame.f_code.co_filename)
     if not filename.startswith(PROJECT_ROOT):
         return None
@@ -745,17 +745,17 @@ def main(argv=None, input=None, output=None, force_git_root=None, return_coder=F
     # Child Python processes should emit UTF-8 regardless of the host codepage.
     os.environ["PYTHONIOENCODING"] = "utf-8"
 
-    from cecli.signals import ReloadProgramSignal
+    from crewsaidarr.signals import ReloadProgramSignal
 
     attach_debug_thread_monitor(argv)
 
     if "--acp" in (sys.argv[1:] if argv is None else argv):
-        from cecli.helpers.server.acp.agent import AcpAgent, get_agent, set_agent
+        from crewsaidarr.helpers.server.acp.agent import AcpAgent, get_agent, set_agent
 
         cli_args = sys.argv[1:] if argv is None else argv
         desktop_options = None
         if "--desktop-bridge" in cli_args:
-            from cecli.helpers.desktop.host import (
+            from crewsaidarr.helpers.desktop.host import (
                 DesktopAgentLink,
                 parse_desktop_args,
                 start_desktop_bridge,
@@ -824,7 +824,7 @@ def main(argv=None, input=None, output=None, force_git_root=None, return_coder=F
             # The old HookManager and HookRegistry instances are cached by UUID and
             # would be reused by the new coder, causing hook registration failures.
             if reload_from_coder:
-                from cecli.hooks import HookService
+                from crewsaidarr.hooks import HookService
 
                 HookService.destroy_instances(reload_from_coder.uuid)
             continue
@@ -842,36 +842,36 @@ async def main_async(
 
     import yaml
 
-    from cecli import models, urls, utils
-    from cecli.args import DEEP_MERGE_JSON_FIELDS, DEEP_MERGE_LIST_FIELDS, get_parser
-    from cecli.coders import Coder
-    from cecli.coders.base_coder import UnknownEditFormat
-    from cecli.commands import Commands, ReloadProgramSignal, SwitchCoderSignal
-    from cecli.decoding import DEFAULT_ENCODING, safe_open  # noqa
-    from cecli.deprecated_args import handle_deprecated_model_args
-    from cecli.format_settings import format_settings, scrub_sensitive_info
-    from cecli.helpers import config_utils
-    from cecli.helpers.agents.overrides import refresh_agent_overrides
-    from cecli.helpers.conversation import ConversationService, MessageTag
-    from cecli.helpers.copypaste import ClipboardWatcher
-    from cecli.helpers.file_searcher import handle_core_files
-    from cecli.helpers.key_detection import detect_api_keys, register_api_keys
-    from cecli.helpers.workspaces.config import (
+    from crewsaidarr import models, urls, utils
+    from crewsaidarr.args import DEEP_MERGE_JSON_FIELDS, DEEP_MERGE_LIST_FIELDS, get_parser
+    from crewsaidarr.coders import Coder
+    from crewsaidarr.coders.base_coder import UnknownEditFormat
+    from crewsaidarr.commands import Commands, ReloadProgramSignal, SwitchCoderSignal
+    from crewsaidarr.decoding import DEFAULT_ENCODING, safe_open  # noqa
+    from crewsaidarr.deprecated_args import handle_deprecated_model_args
+    from crewsaidarr.format_settings import format_settings, scrub_sensitive_info
+    from crewsaidarr.helpers import config_utils
+    from crewsaidarr.helpers.agents.overrides import refresh_agent_overrides
+    from crewsaidarr.helpers.conversation import ConversationService, MessageTag
+    from crewsaidarr.helpers.copypaste import ClipboardWatcher
+    from crewsaidarr.helpers.file_searcher import handle_core_files
+    from crewsaidarr.helpers.key_detection import detect_api_keys, register_api_keys
+    from crewsaidarr.helpers.workspaces.config import (
         find_active_workspace_name,
         load_workspace_config,
         resolve_workspace_config,
         workspace_layout,
     )
-    from cecli.history import ChatSummary
-    from cecli.hooks import HookService
-    from cecli.io import InputOutput
-    from cecli.mcp import McpServerManager, load_mcp_servers
-    from cecli.models import ModelSettings
-    from cecli.onboarding import offer_openrouter_oauth, select_default_model
-    from cecli.repo import GitRepoProxy
-    from cecli.report import report_uncaught_exceptions, set_args_error_data
-    from cecli.versioncheck import check_version
-    from cecli.watch import FileWatcher
+    from crewsaidarr.history import ChatSummary
+    from crewsaidarr.hooks import HookService
+    from crewsaidarr.io import InputOutput
+    from crewsaidarr.mcp import McpServerManager, load_mcp_servers
+    from crewsaidarr.models import ModelSettings
+    from crewsaidarr.onboarding import offer_openrouter_oauth, select_default_model
+    from crewsaidarr.repo import GitRepoProxy
+    from crewsaidarr.report import report_uncaught_exceptions, set_args_error_data
+    from crewsaidarr.versioncheck import check_version
+    from crewsaidarr.watch import FileWatcher
 
     report_uncaught_exceptions()
     if argv is None:
@@ -882,70 +882,70 @@ async def main_async(
         git_root = force_git_root
     else:
         git_root = get_git_root()
-    conf_fname = handle_core_files(Path(".cecli.conf.yml"))
+    conf_fname = handle_core_files(Path(".crewsaidarr.conf.yml"))
     # Split config files into two groups:
-    #   - conf_yml_files:  .cecli/conf.yml  (shallow merge via configargparse)
-    #   - cecli_conf_yml_files: .cecli.conf.yml (deep merge handled by us)
-    # configargparse must NOT see .cecli.conf.yml files because it would
+    #   - conf_yml_files:  .crewsaidarr/conf.yml  (shallow merge via configargparse)
+    #   - crewsaidarr_conf_yml_files: .crewsaidarr.conf.yml (deep merge handled by us)
+    # configargparse must NOT see .crewsaidarr.conf.yml files because it would
     # shallow-merge (overwrite) them, destroying values from earlier files
     # before our deep-merge code can run.
     all_config_paths = [
-        str(Path.home() / ".cecli" / "conf.yml"),
-        str(Path.home() / ".cecli" / ".cecli.conf.yml"),
-        str(Path.home() / ".cecli.conf.yml"),
-        str(Path(".cecli.conf.yml")),
+        str(Path.home() / ".crewsaidarr" / "conf.yml"),
+        str(Path.home() / ".crewsaidarr" / ".crewsaidarr.conf.yml"),
+        str(Path.home() / ".crewsaidarr.conf.yml"),
+        str(Path(".crewsaidarr.conf.yml")),
     ]
-    if os.environ.get("CECLI_CONFIG_FILE"):
-        cfg_env = os.environ.get("CECLI_CONFIG_FILE")
+    if os.environ.get("CREWSAIDARR_CONFIG_FILE"):
+        cfg_env = os.environ.get("CREWSAIDARR_CONFIG_FILE")
         if cfg_env not in all_config_paths:
             all_config_paths.append(cfg_env)
     if git_root:
-        git_conf = str(Path(git_root) / ".cecli.conf.yml")
+        git_conf = str(Path(git_root) / ".crewsaidarr.conf.yml")
 
         if git_conf not in all_config_paths:
             all_config_paths.append(git_conf)
 
     # ── creator.yml files: highest config-file precedence (still below CLI) ──
-    # Global ~/.cecli/creator.yml first, then the project-local
-    # <git_root or cwd>/.cecli/creator.yml on top (local wins).
+    # Global ~/.crewsaidarr/creator.yml first, then the project-local
+    # <git_root or cwd>/.crewsaidarr/creator.yml on top (local wins).
     if git_root:
-        creator_local = str(Path(git_root) / ".cecli" / "creator.yml")
+        creator_local = str(Path(git_root) / ".crewsaidarr" / "creator.yml")
 
     else:
-        creator_local = str(Path(".cecli/creator.yml"))
+        creator_local = str(Path(".crewsaidarr/creator.yml"))
 
-    creator_yml_files = [str(Path.home() / ".cecli" / "creator.yml"), creator_local]
+    creator_yml_files = [str(Path.home() / ".crewsaidarr" / "creator.yml"), creator_local]
 
     for path in creator_yml_files:
         if path not in all_config_paths:
             all_config_paths.append(path)
 
     conf_yml_files = [
-        p for p in all_config_paths if p.endswith("conf.yml") and not p.endswith(".cecli.conf.yml")
+        p for p in all_config_paths if p.endswith("conf.yml") and not p.endswith(".crewsaidarr.conf.yml")
     ]
 
-    cecli_conf_yml_files = [p for p in all_config_paths if p.endswith(".cecli.conf.yml")]
+    crewsaidarr_conf_yml_files = [p for p in all_config_paths if p.endswith(".crewsaidarr.conf.yml")]
 
     # ── Read and merge ALL config files as YAML upfront ──────────────────
-    # Decode all files as YAML, shallow-merge .cecli/conf.yml, then
-    # deep-merge .cecli.conf.yml and creator.yml on top for a fully
+    # Decode all files as YAML, shallow-merge .crewsaidarr/conf.yml, then
+    # deep-merge .crewsaidarr.conf.yml and creator.yml on top for a fully
     # resolved config dict.
     merged_config = config_utils.read_and_merge_all_configs(
-        all_config_paths, conf_yml_files, cecli_conf_yml_files, creator_yml_files
+        all_config_paths, conf_yml_files, crewsaidarr_conf_yml_files, creator_yml_files
     )
 
     # ── B-H3: never honour repo-supplied endpoints/credentials ─────────
-    # A cloned repo's .cecli.conf.yml / creator.yml must not redirect LLM
+    # A cloned repo's .crewsaidarr.conf.yml / creator.yml must not redirect LLM
     # traffic (provider api_base) or supply API keys. Strip those keys
     # from the merged config (restoring any user-owned value for the same
     # key) unless the user explicitly trusts repo config.
-    if os.environ.get("CECLI_TRUST_REPO_CONFIG", "").strip().lower() not in (
+    if os.environ.get("CREWSAIDARR_TRUST_REPO_CONFIG", "").strip().lower() not in (
         "1",
         "true",
         "yes",
     ):
         home_prefix = str(Path.home())
-        env_config = os.environ.get("CECLI_CONFIG_FILE") or ""
+        env_config = os.environ.get("CREWSAIDARR_CONFIG_FILE") or ""
 
         def _is_trusted_config(path: str) -> bool:
             if env_config and os.path.abspath(path) == os.path.abspath(env_config):
@@ -953,20 +953,20 @@ async def main_async(
             return os.path.abspath(path).startswith(home_prefix + os.sep)
 
         repo_config_files = [
-            p for p in cecli_conf_yml_files + creator_yml_files if not _is_trusted_config(p)
+            p for p in crewsaidarr_conf_yml_files + creator_yml_files if not _is_trusted_config(p)
         ]
         trusted_config_files = [p for p in all_config_paths if _is_trusted_config(p)]
         for warning in config_utils.sanitize_repo_config(
             merged_config, repo_config_files, trusted_config_files
         ):
-            print(f"warning: {warning} " "(set CECLI_TRUST_REPO_CONFIG=1 to trust repo config)")
+            print(f"warning: {warning} " "(set CREWSAIDARR_TRUST_REPO_CONFIG=1 to trust repo config)")
 
     # Write merged config to a temp YAML file so configargparse can
     # consume it as a single, already-merged config source. CLI args
     # parsed on top will correctly override config-file values.
     import tempfile
 
-    _tmp_fd, _tmp_cfg = tempfile.mkstemp(suffix=".yml", prefix="cecli_merged_")
+    _tmp_fd, _tmp_cfg = tempfile.mkstemp(suffix=".yml", prefix="crewsaidarr_merged_")
     os.close(_tmp_fd)
 
     with safe_open(_tmp_cfg, "w") as f:
@@ -977,16 +977,16 @@ async def main_async(
 
     # ── Load dotenv files ──────────────────────────────────────────────
     # env_file is now fully resolved from the merged config (including
-    # values from .cecli.conf.yml which were previously ignored).
+    # values from .crewsaidarr.conf.yml which were previously ignored).
     loaded_dotenvs = load_dotenv_files(git_root, args.env_file, args.encoding)
     args, unknown = parser.parse_known_args(argv)
     os.unlink(_tmp_cfg)
 
     if args.acp:
-        from cecli.helpers.server.acp.agent import get_agent
+        from crewsaidarr.helpers.server.acp.agent import get_agent
 
         if not get_agent().launched:
-            # Set by a config file or CECLI_ACP, too late: the client's first
+            # Set by a config file or CREWSAIDARR_ACP, too late: the client's first
             # session/new has to pick the project before any config is read
             print("Ignoring the acp setting: pass --acp on the command line", file=sys.stderr)
             args.acp = False
@@ -1004,14 +1004,14 @@ async def main_async(
 
     ws_config_arg = convert_yaml_to_json_string(args.workspaces) if args.workspaces else None
 
-    # Workspaces can also be defined by the local ``.cecli.workspaces.yml`` or
-    # global ``~/.cecli/workspaces.yml`` files, without any workspace flags.
+    # Workspaces can also be defined by the local ``.crewsaidarr.workspaces.yml`` or
+    # global ``~/.crewsaidarr/workspaces.yml`` files, without any workspace flags.
     workspace_conf = resolve_workspace_config(ws_config_arg)
     workspace_configured = bool(args.workspaces or args.workspace_name or workspace_conf)
 
     if workspace_configured:
-        from cecli.helpers.workspaces.subagents import register_workspace_subagents
-        from cecli.helpers.workspaces.workspace import WorkspaceManager
+        from crewsaidarr.helpers.workspaces.subagents import register_workspace_subagents
+        from crewsaidarr.helpers.workspaces.workspace import WorkspaceManager
 
         ws_name = args.workspace_name or find_active_workspace_name(ws_config_arg)
         if ws_name:
@@ -1032,7 +1032,7 @@ async def main_async(
         git_conf = Path(git_root) / conf_fname
         if git_conf not in all_config_paths:
             all_config_paths.append(str(git_conf))
-            cecli_conf_yml_files.append(str(git_conf))
+            crewsaidarr_conf_yml_files.append(str(git_conf))
 
     set_args_error_data(args)
 
@@ -1040,7 +1040,7 @@ async def main_async(
     DEFAULT_ENCODING = args.encoding  # noqa
 
     # ── Normalize array fields ─────────────────────────────────────────
-    # (previously done inside load_and_apply_cecli_conf_files)
+    # (previously done inside load_and_apply_crewsaidarr_conf_files)
     for key in DEEP_MERGE_LIST_FIELDS:
         if hasattr(args, key):
             val = getattr(args, key)
@@ -1094,7 +1094,7 @@ async def main_async(
     # ── Workflows config plumbing (consumers wired in later phases) ──
     # A malformed workflows file must never crash startup: fall back to [].
     try:
-        from cecli.helpers.workflows import load_workflows
+        from crewsaidarr.helpers.workflows import load_workflows
 
         _workflows = load_workflows(
             config_arg=args.workflows, merged_config=merged_config, git_root=git_root
@@ -1107,20 +1107,20 @@ async def main_async(
 
     if args.debug:
         global log_file
-        os.makedirs(".cecli/logs/", exist_ok=True)
-        log_file = open(".cecli/logs/debug.log", "w", buffering=1)
+        os.makedirs(".crewsaidarr/logs/", exist_ok=True)
+        log_file = open(".crewsaidarr/logs/debug.log", "w", buffering=1)
         sys.settrace(custom_tracer)
         # Ensure the thread/stack monitor is running even when debug was enabled
         # from a config file rather than the CLI/env (main() attaches it early).
-        import cecli.helpers.lock_detect  # noqa
+        import crewsaidarr.helpers.lock_detect  # noqa
     if args.shell_completions:
-        parser.prog = "cecli"
+        parser.prog = "crewsaidarr"
         print(shtab.complete(parser, shell=args.shell_completions))
         return await graceful_exit(None, 0)
     if git is None:
         args.git = False
     if not args.verify_ssl:
-        from cecli.helpers.llms import set_verify_ssl
+        from crewsaidarr.helpers.llms import set_verify_ssl
 
         set_verify_ssl(False)
         models.model_info_manager.set_verify_ssl(False)
@@ -1146,7 +1146,7 @@ async def main_async(
 
     io_class = InputOutput
     if args.acp:
-        from cecli.helpers.server.acp.agent.io import AcpInputOutput
+        from crewsaidarr.helpers.server.acp.agent.io import AcpInputOutput
 
         io_class = AcpInputOutput
 
@@ -1194,7 +1194,7 @@ async def main_async(
     if not suppress_pre_init:
         if args.tui or (args.tui is None and not args.linear_output):
             try:
-                from cecli.tui import create_tui_io
+                from crewsaidarr.tui import create_tui_io
 
                 args.tui = True
                 args.linear_output = True
@@ -1202,7 +1202,7 @@ async def main_async(
                 supress_tui = False
             except ImportError as e:
                 print("Error: --tui requires 'textual' package")
-                print("Install with: pip install cecli-dev[tui]")
+                print("Install with: pip install crewsaidarr[tui]")
                 print(f"Import error: {e}")
                 sys.exit(1)
 
@@ -1220,7 +1220,7 @@ async def main_async(
             io = get_io(False)
             io.tool_warning("Terminal does not support pretty output (UnicodeDecodeError)")
     if args.acp:
-        from cecli.helpers.server.acp.agent import get_agent
+        from crewsaidarr.helpers.server.acp.agent import get_agent
 
         get_agent().start()
     # B-L4: --no-verify-ssl disables TLS verification for the whole
@@ -1357,7 +1357,7 @@ async def main_async(
 
     # Release transient garbage from the (heavy) model/litellm imports now that
     # registration is done, so import-time bloat doesn't carry into the session.
-    from cecli.helpers.memory_control import trim_memory
+    from crewsaidarr.helpers.memory_control import trim_memory
 
     trim_memory()
     if args.model_providers:
@@ -1373,7 +1373,7 @@ async def main_async(
             io.tool_error(f"Failed to parse --model-providers JSON: {e}")
 
     if args.system_one:
-        from cecli.helpers import system_one
+        from crewsaidarr.helpers import system_one
 
         try:
             system_one_config = json.loads(args.system_one)
@@ -1537,7 +1537,7 @@ async def main_async(
                 io,
                 fnames=fnames,
                 git_dname=git_dname,
-                cecli_ignore_file=args.cecli_ignore,
+                crewsaidarr_ignore_file=args.crewsaidarr_ignore,
                 models=main_model.commit_message_models(),
                 attribute_author=args.attribute_author,
                 attribute_committer=args.attribute_committer,
@@ -1728,7 +1728,7 @@ async def main_async(
     coder.workflows_config_arg = getattr(args, "workflows", None)
 
     if _workflows:
-        from cecli.helpers.workflows import register_workflow_subagents
+        from crewsaidarr.helpers.workflows import register_workflow_subagents
 
         try:
             register_workflow_subagents(_workflows)
@@ -1738,7 +1738,7 @@ async def main_async(
     # Sweep worktrees left behind by dead processes before the session starts.
     # Best-effort: a worktree failure must never block startup.
     try:
-        from cecli.helpers.worktrees import WorktreeManager
+        from crewsaidarr.helpers.worktrees import WorktreeManager
 
         WorktreeManager.sweep_stale()
     except Exception:
@@ -1757,8 +1757,8 @@ async def main_async(
     ignores = []
     if git_root:
         ignores.append(str(Path(git_root) / ".gitignore"))
-    if args.cecli_ignore:
-        ignores.append(args.cecli_ignore)
+    if args.crewsaidarr_ignore:
+        ignores.append(args.crewsaidarr_ignore)
     if args.watch_files:
         file_watcher = FileWatcher(
             coder,
@@ -1873,7 +1873,7 @@ async def main_async(
     # exists, so nothing ever touches the coordination DB otherwise.
     _scheduler_cfg = _scheduler_config(args)
     if _workflows and _scheduler_enabled(_scheduler_cfg, _workflows):
-        from cecli.helpers.scheduler import SchedulerService
+        from crewsaidarr.helpers.scheduler import SchedulerService
 
         coder.scheduler = SchedulerService(
             coder,
@@ -1892,7 +1892,7 @@ async def main_async(
             explicit_yes_required=True,
         ):
             try:
-                from cecli.helpers.sessions import SessionManager
+                from crewsaidarr.helpers.sessions import SessionManager
 
                 session_manager = SessionManager(coder, io)
                 await session_manager.load_session(
@@ -1919,7 +1919,7 @@ async def main_async(
 
         ws_port = _server_cfg.get("port", 23254)
         ws_host = _server_cfg.get("host", "127.0.0.1")
-        ws_token = _server_cfg.get("token") or os.environ.get("CECLI_ACP_TOKEN")
+        ws_token = _server_cfg.get("token") or os.environ.get("CREWSAIDARR_ACP_TOKEN")
         headless = _server_cfg.get("headless", False)
 
         # Set args.headless for TUI / other consumers
@@ -1927,7 +1927,7 @@ async def main_async(
 
         if ws_port and ws_port > 0:
             try:
-                from cecli.helpers.server.ws_server import run_ws_server
+                from crewsaidarr.helpers.server.ws_server import run_ws_server
 
                 ws_bridge = await run_ws_server(port=ws_port, host=ws_host, token=ws_token)
                 if args.verbose:
@@ -1943,7 +1943,7 @@ async def main_async(
         args.headless = False
 
     if args.tui:
-        from cecli.tui import launch_tui
+        from crewsaidarr.tui import launch_tui
 
         del pre_init_io
         try:
@@ -1959,7 +1959,7 @@ async def main_async(
             # Clean up stale TUI per-coder queues from previous sessions
             # to prevent stale queue entries from accumulating across
             # reload cycles.
-            from cecli.helpers import queues
+            from crewsaidarr.helpers import queues
 
             queues._per_coder_queues.clear()
 
@@ -2081,11 +2081,11 @@ async def _stop_scheduler_quietly(coder):
 
 def is_first_run_of_new_version(io, verbose=False):
     """Check if this is the first run of a new version/executable combination"""
-    from cecli import __version__
-    from cecli.decoding import safe_open
-    from cecli.helpers.file_searcher import handle_core_files
+    from crewsaidarr import __version__
+    from crewsaidarr.decoding import safe_open
+    from crewsaidarr.helpers.file_searcher import handle_core_files
 
-    installs_file = handle_core_files(Path.home() / ".cecli" / "installs.json")
+    installs_file = handle_core_files(Path.home() / ".crewsaidarr" / "installs.json")
     key = __version__, sys.executable
     if ".dev" in __version__:
         return False
@@ -2119,7 +2119,7 @@ def is_first_run_of_new_version(io, verbose=False):
 
 
 async def check_and_load_imports(io, is_first_run, verbose=False):
-    from cecli import urls
+    from crewsaidarr import urls
 
     try:
         if is_first_run:
@@ -2131,7 +2131,7 @@ async def check_and_load_imports(io, is_first_run, verbose=False):
                 load_slow_imports(swallow=False)
             except Exception as err:
                 io.tool_error(str(err))
-                io.tool_output("Error loading required imports. Did you install cecli properly?")
+                io.tool_output("Error loading required imports. Did you install crewsaidarr properly?")
                 await io.offer_url(
                     urls.install_properly, "Open documentation url for more info?", acknowledge=True
                 )
@@ -2154,7 +2154,7 @@ async def check_and_load_imports(io, is_first_run, verbose=False):
 
 def load_slow_imports(swallow=True):
     try:
-        import cecli.llm  # noqa
+        import crewsaidarr.llm  # noqa
     except Exception as e:
         if not swallow:
             raise e
@@ -2162,10 +2162,10 @@ def load_slow_imports(swallow=True):
 
 async def task(message, setting=None, env=None, force_git_root=None, return_coder=True):
     """
-    Programmatically run cecli with a message and optional settings.
+    Programmatically run crewsaidarr with a message and optional settings.
 
     Args:
-        message: The message/command to send to cecli (e.g., "Add a function to process data")
+        message: The message/command to send to crewsaidarr (e.g., "Add a function to process data")
         setting: Optional YAML string of settings to override configuration
         env: Optional dict of environment variables to set
         force_git_root: Optional path to force as git root
@@ -2242,8 +2242,8 @@ async def graceful_exit(coder=None, exit_code=0):
         if hasattr(coder, "_autosave_future"):
             await coder._autosave_future
 
-        from cecli.helpers import coroutines
-        from cecli.helpers.agents.service import AgentService
+        from crewsaidarr.helpers import coroutines
+        from crewsaidarr.helpers.agents.service import AgentService
 
         await coroutines.cancel_and_abandon(list(coroutines.background_tasks))
         agent_service = AgentService.get_instance(coder)
@@ -2265,7 +2265,7 @@ async def graceful_exit(coder=None, exit_code=0):
         try:
             import logging
 
-            from cecli.helpers.worktrees import WorktreeManager
+            from crewsaidarr.helpers.worktrees import WorktreeManager
 
             WorktreeManager.release_all(pid=os.getpid())
         except Exception:
@@ -2277,9 +2277,9 @@ async def graceful_exit(coder=None, exit_code=0):
     try:
         git_root = get_git_root()
         if git_root:
-            agents_dir = Path(git_root) / ".cecli" / "agents"
+            agents_dir = Path(git_root) / ".crewsaidarr" / "agents"
         else:
-            agents_dir = Path(".cecli") / "agents"
+            agents_dir = Path(".crewsaidarr") / "agents"
 
         if agents_dir.exists():
             now = time.time()

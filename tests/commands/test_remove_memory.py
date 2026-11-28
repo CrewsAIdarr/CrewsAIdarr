@@ -5,7 +5,7 @@ from unittest.mock import MagicMock, patch
 
 import pytest
 
-from cecli.commands.remove_memory import RemoveMemoryCommand
+from crewsaidarr.commands.remove_memory import RemoveMemoryCommand
 
 
 @pytest.fixture
@@ -22,7 +22,7 @@ class TestRemoveMemoryCommand:
     @pytest.mark.asyncio
     async def test_execute_parses_ids_with_any_separators(self, mock_coder, mock_io):
         """Continuous numbers are parsed into fact ids regardless of separators."""
-        with patch("cecli.helpers.memory.utils.remove_facts", return_value=3) as mock_remove:
+        with patch("crewsaidarr.helpers.memory.utils.remove_facts", return_value=3) as mock_remove:
             result = await RemoveMemoryCommand.execute(mock_io, mock_coder, "1,2,3 7 10,30")
 
         mock_remove.assert_called_once_with(mock_coder, id_facts=[1, 2, 3, 7, 10, 30])
@@ -32,7 +32,7 @@ class TestRemoveMemoryCommand:
     @pytest.mark.asyncio
     async def test_execute_single_id(self, mock_coder, mock_io):
         """A single id is handled."""
-        with patch("cecli.helpers.memory.utils.remove_facts", return_value=1) as mock_remove:
+        with patch("crewsaidarr.helpers.memory.utils.remove_facts", return_value=1) as mock_remove:
             result = await RemoveMemoryCommand.execute(mock_io, mock_coder, "42")
 
         mock_remove.assert_called_once_with(mock_coder, id_facts=[42])
@@ -49,7 +49,7 @@ class TestRemoveMemoryCommand:
     @pytest.mark.asyncio
     async def test_execute_remove_failure(self, mock_coder, mock_io):
         """A failing removal reports the error."""
-        with patch("cecli.helpers.memory.utils.remove_facts", side_effect=Exception("boom")):
+        with patch("crewsaidarr.helpers.memory.utils.remove_facts", side_effect=Exception("boom")):
             result = await RemoveMemoryCommand.execute(mock_io, mock_coder, "1,2")
 
         mock_io.tool_error.assert_any_call("Error in remove-memory: boom")
@@ -73,7 +73,7 @@ class TestRemoveMemoryCommandIntegration:
     @pytest.fixture(autouse=True)
     def _fresh_db_state(self, tmp_path):
         """Point the memory DB at a temp root and reset cached connection state."""
-        import cecli.helpers.memory.db as memory_db
+        import crewsaidarr.helpers.memory.db as memory_db
 
         # C-M2: state is now per-root — a set of initialised roots and a
         # per-path connection dict (was a process-global bool + one conn).
@@ -93,8 +93,8 @@ class TestRemoveMemoryCommandIntegration:
     @pytest.mark.asyncio
     async def test_execute_removes_facts_from_db(self):
         """Facts added to a real DB are deleted by the command."""
-        from cecli.helpers.memory.db import _get_connection
-        from cecli.helpers.memory.utils import add_fact
+        from crewsaidarr.helpers.memory.db import _get_connection
+        from crewsaidarr.helpers.memory.utils import add_fact
 
         coder = SimpleNamespace(root=self.root)
         io = MagicMock()

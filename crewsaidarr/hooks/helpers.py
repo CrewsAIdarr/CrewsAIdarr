@@ -5,7 +5,7 @@ calls, and working with sub-agents from within hook implementations.
 
 Typical usage:
 
-    from cecli.hooks import HookHelpers
+    from crewsaidarr.hooks import HookHelpers
 
     class MyHook(BaseHook):
         type = HookType.POST_TOOL
@@ -54,7 +54,7 @@ class HookHelpers:
             A list of message dicts sorted by priority then timestamp,
             each with keys ``role``, ``content``, etc.
         """
-        from cecli.helpers.conversation.service import ConversationService
+        from crewsaidarr.helpers.conversation.service import ConversationService
 
         manager = ConversationService.get_manager(coder)
         # NOTE: intentionally no flush_queue() here. Hooks (esp. post_tool) run
@@ -92,7 +92,7 @@ class HookHelpers:
         Returns:
             The ``BaseMessage`` instance that was created or updated.
         """
-        from cecli.helpers.conversation.service import ConversationService
+        from crewsaidarr.helpers.conversation.service import ConversationService
 
         return ConversationService.get_manager(coder).add_message(
             message_dict=message_dict,
@@ -132,7 +132,7 @@ class HookHelpers:
         Returns:
             The generated text content, or ``None`` on failure.
         """
-        from cecli.models import Model
+        from crewsaidarr.models import Model
 
         if messages is None:
             msgs: List[Dict[str, Any]] = []
@@ -186,7 +186,7 @@ class HookHelpers:
             The sub-agent's summary string, or ``None`` if it failed or
             was invoked non-blocking.
         """
-        from cecli.helpers.agents.service import AgentService
+        from crewsaidarr.helpers.agents.service import AgentService
 
         agent_service = AgentService.get_instance(coder)
 
@@ -215,7 +215,7 @@ class HookHelpers:
             state: Content to evaluate (str, object or array). When ``None``,
                 the last ``last_n`` conversation messages are used.
             questions: Map of question id to a question dict (see
-                ``cecli.helpers.system_one.noul`` / ``choice`` / ``score``).
+                ``crewsaidarr.helpers.system_one.noul`` / ``choice`` / ``score``).
                 A bare string is treated as a yes/no question.
             decide: Option map (or ``{"choices": ..., "instructions": ...}``)
                 for a single Choice question.
@@ -238,7 +238,7 @@ class HookHelpers:
                 failures) propagate; guard the call when the decision is only
                 advisory or the endpoint may be down.
         """
-        from cecli.helpers.system_one import integrations
+        from crewsaidarr.helpers.system_one import integrations
 
         if state is None:
             state = HookHelpers.get_messages(coder, last_n=last_n)

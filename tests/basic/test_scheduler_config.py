@@ -3,8 +3,8 @@ import tempfile
 
 import yaml
 
-from cecli.args import get_parser
-from cecli.main import (
+from crewsaidarr.args import get_parser
+from crewsaidarr.main import (
     _scheduler_config,
     _scheduler_enabled,
     convert_yaml_to_json_string,

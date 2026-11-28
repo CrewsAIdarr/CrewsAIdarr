@@ -8,7 +8,7 @@ from pathlib import Path
 import requests
 
 # Create the directory if it doesn't exist
-ICONS_DIR = Path("cecli/website/assets/icons")
+ICONS_DIR = Path("crewsaidarr/website/assets/icons")
 ICONS_DIR.mkdir(parents=True, exist_ok=True)
 
 # D-L2: pinned @mdi/svg release (was @latest) + content validation, so a

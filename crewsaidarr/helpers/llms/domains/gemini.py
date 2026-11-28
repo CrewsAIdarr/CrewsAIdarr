@@ -320,7 +320,7 @@ def normalize_gemini_response(data: Dict[str, Any], model: str) -> CompletionRes
 
     if response_signature:
         # Content-level ``thoughtSignature`` is invalid; the encoder attaches
-        # this to the part that carried it. Keep the snake_case alias the cecli
+        # this to the part that carried it. Keep the snake_case alias the crewsaidarr
         # request pipeline reads so it does not replace a real signature with
         # its dummy validator.
         provider_fields["response_signature"] = response_signature

@@ -3,9 +3,9 @@
 A ``creator.yml`` may declare an ``agents:`` mapping whose keys are agent names
 (``reviewer``), wildcard patterns (``*``, ``wf:*``) or dynamic agent definitions
 (``writer`` with a ``prompt``). The map is honored **only** in ``creator.yml``
-(global ``~/.cecli/creator.yml`` and the project-local
-``<root>/.cecli/creator.yml``); an ``agents:`` key in ``conf.yml`` or
-``.cecli.conf.yml`` has no consumer. Global and project-local files are merged
+(global ``~/.crewsaidarr/creator.yml`` and the project-local
+``<root>/.crewsaidarr/creator.yml``); an ``agents:`` key in ``conf.yml`` or
+``.crewsaidarr.conf.yml`` has no consumer. Global and project-local files are merged
 global-first (local wins), then :func:`resolve_agent_overrides` collapses the
 patterns that match a spawned agent into one override dictionary.
 
@@ -21,7 +21,7 @@ from typing import Any, Dict, Iterator, List, Optional, Tuple
 
 import yaml
 
-from cecli.decoding import safe_open
+from crewsaidarr.decoding import safe_open
 
 logger = logging.getLogger(__name__)
 
@@ -50,8 +50,8 @@ ENTRY_ONLY_KEYS = frozenset(
 def load_agent_overrides(primary_root: Optional[str] = None) -> Dict[str, Any]:
     """Return the global + local ``creator.yml`` ``agents:`` map.
 
-    Global (``~/.cecli/creator.yml``) is read first and the project-local
-    ``<primary_root>/.cecli/creator.yml`` is deep-merged on top, so local
+    Global (``~/.crewsaidarr/creator.yml``) is read first and the project-local
+    ``<primary_root>/.crewsaidarr/creator.yml`` is deep-merged on top, so local
     entries win and array keys concatenate/dedupe.
 
     Only the two ``creator.yml`` files are read; ``agents:`` entries in other
@@ -66,8 +66,8 @@ def load_agent_overrides(primary_root: Optional[str] = None) -> Dict[str, Any]:
         Relative ``prompt_file`` values are resolved against the file that
         declared them.
     """
-    from cecli.helpers.config_utils import deep_merge
-    from cecli.helpers.creator.utils import creator_yml_paths
+    from crewsaidarr.helpers.config_utils import deep_merge
+    from crewsaidarr.helpers.creator.utils import creator_yml_paths
 
     merged: Dict[str, Any] = {}
 
@@ -97,7 +97,7 @@ def refresh_agent_overrides(primary_root: Optional[str] = None) -> Dict[str, Any
     """
     overrides = load_agent_overrides(primary_root)
 
-    from cecli.helpers.agents.service import AgentService
+    from crewsaidarr.helpers.agents.service import AgentService
 
     AgentService.set_agent_overrides(overrides)
     register_creator_agents(overrides)
@@ -130,7 +130,7 @@ def resolve_agent_overrides(name: str, overrides: Optional[Dict[str, Any]]) -> D
     ]
     matched.sort(key=lambda item: _pattern_specificity(item[0]))
 
-    from cecli.helpers.config_utils import deep_merge
+    from crewsaidarr.helpers.config_utils import deep_merge
 
     resolved: Dict[str, Any] = {}
 
@@ -154,7 +154,7 @@ def apply_agent_override(agent_config: Any, override: Any) -> Dict[str, Any]:
         A new mapping; list-valued keys are concatenated and de-duplicated by
         ``config_utils.deep_merge``.
     """
-    from cecli.helpers.config_utils import deep_merge
+    from crewsaidarr.helpers.config_utils import deep_merge
 
     base = dict(agent_config) if isinstance(agent_config, dict) else {}
 
@@ -179,7 +179,7 @@ def apply_hooks_override(hooks: Any, override: Any) -> Dict[str, Any]:
     Returns:
         A new merged hooks mapping.
     """
-    from cecli.helpers.config_utils import deep_merge
+    from crewsaidarr.helpers.config_utils import deep_merge
 
     base = dict(hooks) if isinstance(hooks, dict) else {}
 
@@ -234,8 +234,8 @@ def register_creator_agents(
     Returns:
         The registered ``creator:<name>`` agent names.
     """
-    from cecli.helpers.agents.config import SubAgentConfig
-    from cecli.helpers.agents.service import AgentService
+    from crewsaidarr.helpers.agents.config import SubAgentConfig
+    from crewsaidarr.helpers.agents.service import AgentService
 
     registered: List[str] = []
 

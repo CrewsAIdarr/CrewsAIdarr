@@ -1,20 +1,20 @@
 from typing import List
 
-import cecli.prompts.utils.system as prompts
-from cecli.commands.utils.base_command import BaseCommand
-from cecli.commands.utils.helpers import format_command_result
-from cecli.repo import ANY_GIT_ERROR
+import crewsaidarr.prompts.utils.system as prompts
+from crewsaidarr.commands.utils.base_command import BaseCommand
+from crewsaidarr.commands.utils.helpers import format_command_result
+from crewsaidarr.repo import ANY_GIT_ERROR
 
 
 class UndoCommand(BaseCommand):
     NORM_NAME = "undo"
-    DESCRIPTION = "Undo the last git commit if it was done by cecli"
+    DESCRIPTION = "Undo the last git commit if it was done by crewsaidarr"
 
     @classmethod
     async def execute(cls, io, coder, args, **kwargs):
         try:
             # Clear chat history using ConversationManager
-            from cecli.helpers.conversation import ConversationService, MessageTag
+            from crewsaidarr.helpers.conversation import ConversationService, MessageTag
 
             ConversationService.get_manager(coder).clear_tag(MessageTag.DIFFS)
             ConversationService.get_manager(coder).clear_tag(MessageTag.FILE_CONTEXTS)
@@ -40,12 +40,12 @@ class UndoCommand(BaseCommand):
         last_commit_message = coder.repo.get_head_commit_message("(unknown)").strip()
         last_commit_message = (last_commit_message.splitlines() or [""])[0]
         if last_commit_hash not in coder.coder_commit_hashes:
-            io.tool_error("The last commit was not made by cecli in this chat session.")
+            io.tool_error("The last commit was not made by crewsaidarr in this chat session.")
             io.tool_output(
                 "You could try `/git reset --hard HEAD^` but be aware that this is a destructive"
                 " command!"
             )
-            return format_command_result(io, "undo", "Last commit not made by cecli")
+            return format_command_result(io, "undo", "Last commit not made by crewsaidarr")
 
         if len(last_commit.parents) > 1:
             io.tool_error(
@@ -130,7 +130,7 @@ class UndoCommand(BaseCommand):
         if coder.main_model.send_undo_reply:
             return prompts.undo_command_reply
 
-        return format_command_result(io, "undo", "Successfully undone last cecli commit")
+        return format_command_result(io, "undo", "Successfully undone last crewsaidarr commit")
 
     @classmethod
     def get_completions(cls, io, coder, args) -> List[str]:
@@ -142,13 +142,13 @@ class UndoCommand(BaseCommand):
         """Get help text for the undo command."""
         help_text = super().get_help()
         help_text += "\nUsage:\n"
-        help_text += "  /undo  # Undo the last git commit if it was made by cecli\n"
+        help_text += "  /undo  # Undo the last git commit if it was made by crewsaidarr\n"
         help_text += (
-            "\nThis command undoes the last git commit if it was made by cecli in the current chat"
+            "\nThis command undoes the last git commit if it was made by crewsaidarr in the current chat"
             " session.\n"
         )
         help_text += "It checks various safety conditions before performing the undo:\n"
-        help_text += "  - The commit must have been made by cecli in this session\n"
+        help_text += "  - The commit must have been made by crewsaidarr in this session\n"
         help_text += "  - The commit must not have multiple parents (merge commit)\n"
         help_text += "  - Files must not have uncommitted changes\n"
         help_text += "  - Files must exist in the previous commit\n"

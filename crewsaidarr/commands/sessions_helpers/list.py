@@ -1,11 +1,11 @@
 """Subcommand helper for ``/sessions list``."""
 
-from cecli.commands.utils.helpers import format_command_result
+from crewsaidarr.commands.utils.helpers import format_command_result
 
 
 def cmd_list(io, coder, args):
     """List all saved sessions."""
-    from cecli.helpers import sessions
+    from crewsaidarr.helpers import sessions
 
     session_manager = sessions.SessionManager(coder, io)
     sessions_list = session_manager.list_sessions()

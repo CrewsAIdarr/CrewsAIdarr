@@ -2,7 +2,7 @@
 
 A bridge running on Windows is not reachable from WSL under NAT networking, so
 ``--host windows`` (or ``--interop``) re-runs the CLI with a Windows Python and
-lets it talk to the local bridge. The child receives ``CECLI_INTEROP_CHILD=1``
+lets it talk to the local bridge. The child receives ``CREWSAIDARR_INTEROP_CHILD=1``
 so a forwarded invocation never forwards again.
 """
 
@@ -20,9 +20,9 @@ from typing import Iterable, Sequence
 
 from .client import AppHarnessError
 
-CHILD_ENV = "CECLI_INTEROP_CHILD"
-PYTHON_ENV = "CECLI_WINDOWS_PYTHON"
-TEMP_ENV = "CECLI_WINDOWS_TEMP"
+CHILD_ENV = "CREWSAIDARR_INTEROP_CHILD"
+PYTHON_ENV = "CREWSAIDARR_WINDOWS_PYTHON"
+TEMP_ENV = "CREWSAIDARR_WINDOWS_TEMP"
 DISCOVERY_TIMEOUT_SECONDS = 20.0
 IMPORT_TIMEOUT_SECONDS = 30.0
 
@@ -51,11 +51,11 @@ def is_wsl() -> bool:
 def discover_windows_python() -> str | None:
     """Return a Windows Python executable that can import this package.
 
-    Candidates are tried in this order: ``CECLI_WINDOWS_PYTHON``, common
+    Candidates are tried in this order: ``CREWSAIDARR_WINDOWS_PYTHON``, common
     ``Scripts/python.exe`` locations under the current project and home
     directory, executables already on PATH, and finally the path reported by
     ``powershell.exe (Get-Command python.exe).Source`` or ``where.exe``. Every
-    candidate is validated with an import, so a Windows Python without cecli
+    candidate is validated with an import, so a Windows Python without crewsaidarr
     installed is rejected.
     """
 
@@ -89,7 +89,7 @@ def maybe_forward(argv: Sequence[str] | None = None) -> int | None:
 
     if not python:
         detail = "; ".join(errors[:3])
-        message = "cannot find a Windows Python that can import cecli.helpers.app_harness.cli"
+        message = "cannot find a Windows Python that can import crewsaidarr.helpers.app_harness.cli"
 
         if detail:
             message = f"{message}: {detail}"
@@ -141,7 +141,7 @@ def _can_import(python: str) -> tuple[bool, str]:
     """Return whether ``python`` can import the app-harness CLI module."""
 
     _, error = _capture(
-        [python, "-c", "import cecli.helpers.app_harness.cli"],
+        [python, "-c", "import crewsaidarr.helpers.app_harness.cli"],
         timeout=IMPORT_TIMEOUT_SECONDS,
     )
 
@@ -259,7 +259,7 @@ def _run_windows(python: str, args: Sequence[str]) -> int:
     elif not _stdin_is_tty():
         stdin_data = _read_stdin_bytes()
 
-    command = [python, "-m", "cecli.helpers.app_harness.cli", *forward_args]
+    command = [python, "-m", "crewsaidarr.helpers.app_harness.cli", *forward_args]
     env = os.environ.copy()
     env[CHILD_ENV] = "1"
     timeout = _interop_timeout() if stdin_data is not None else None
@@ -299,7 +299,7 @@ def _windows_temp_script(data: bytes) -> tuple[str, str] | None:
 
     try:
         descriptor, local_path = tempfile.mkstemp(
-            prefix="cecli-interop-", suffix=".py", dir=directory
+            prefix="crewsaidarr-interop-", suffix=".py", dir=directory
         )
 
         with os.fdopen(descriptor, "wb") as handle:
@@ -622,7 +622,7 @@ def _remove_temp(path: str) -> None:
 def _interop_timeout() -> float:
     """Return the forwarded-child timeout in seconds, overridable by env."""
 
-    raw = os.environ.get("CECLI_INTEROP_TIMEOUT")
+    raw = os.environ.get("CREWSAIDARR_INTEROP_TIMEOUT")
 
     if not raw:
         return 600.0

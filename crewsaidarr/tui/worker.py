@@ -10,10 +10,10 @@ import traceback
 import warnings
 from typing import Optional
 
-from cecli.coders import Coder
-from cecli.commands import ReloadProgramSignal, SwitchCoderSignal
-from cecli.helpers.conversation import ConversationService, MessageTag
-from cecli.helpers.coroutines import (
+from crewsaidarr.coders import Coder
+from crewsaidarr.commands import ReloadProgramSignal, SwitchCoderSignal
+from crewsaidarr.helpers.conversation import ConversationService, MessageTag
+from crewsaidarr.helpers.coroutines import (
     cancel_and_abandon,
     task_is_cancelling,
 )
@@ -26,7 +26,7 @@ logging.getLogger("asyncio").setLevel(logging.CRITICAL)
 warnings.filterwarnings("ignore", message=".*Task was destroyed.*")
 warnings.filterwarnings("ignore", message=".*coroutine.*was never awaited.*")
 
-CRASH_LOG_DIR = ".cecli/logs"
+CRASH_LOG_DIR = ".crewsaidarr/logs"
 CRASH_LOG_PATH = os.path.join(CRASH_LOG_DIR, "worker-crash.log")
 
 
@@ -69,7 +69,7 @@ class CoderWorker:
         # producers (TUI, WebSocket, ACP) wake consumers on the correct
         # loop. A fresh binding is required after a hot reload, where the
         # previous worker loop was closed.
-        from cecli.helpers import queues
+        from crewsaidarr.helpers import queues
 
         queues.set_input_loop(self.loop)
 
@@ -205,7 +205,7 @@ class CoderWorker:
     async def _handle_switch_coder_signal(self, switch):
         """Handle a SwitchCoderSignal, creating a new coder and notifying the TUI."""
         try:
-            from cecli.helpers.agents.service import AgentService
+            from crewsaidarr.helpers.agents.service import AgentService
 
             # Determine the active coder — could be a sub-agent in the foreground
             target_coder = self.coder
@@ -290,7 +290,7 @@ class CoderWorker:
         # Determine the active coder — could be a sub-agent in the foreground
         target_coder = self.coder
         try:
-            from cecli.helpers.agents.service import AgentService
+            from crewsaidarr.helpers.agents.service import AgentService
 
             agent_service = AgentService.get_instance(self.coder)
             foreground = agent_service.foreground_coder
@@ -436,28 +436,28 @@ class CoderWorker:
 
         The thread-dump monitor only runs in debug mode, so skip registration
         otherwise; a normal run should not stream periodic task dumps to
-        ``.cecli/logs/threads.log``.
+        ``.crewsaidarr/logs/threads.log``.
         """
-        if "cecli.helpers.lock_detect" not in sys.modules or not self._thread_dump_enabled():
+        if "crewsaidarr.helpers.lock_detect" not in sys.modules or not self._thread_dump_enabled():
             return
 
-        from cecli.helpers import lock_detect
+        from crewsaidarr.helpers import lock_detect
 
         lock_detect.register_async_loop("worker", self.loop)
         lock_detect.register_async_state_provider("worker", self._format_async_state)
 
     def _thread_dump_enabled(self):
         """Return True when debug tracing that starts the thread monitor is on."""
-        env_override = os.getenv("CECLI_DEBUG_THREAD_LOG", "").lower() in ("1", "true", "yes")
-        env_debug = os.getenv("CECLI_DEBUG", "").lower() in ("1", "true", "yes")
+        env_override = os.getenv("CREWSAIDARR_DEBUG_THREAD_LOG", "").lower() in ("1", "true", "yes")
+        env_debug = os.getenv("CREWSAIDARR_DEBUG", "").lower() in ("1", "true", "yes")
         args = getattr(getattr(self, "coder", None), "args", None)
 
         return bool(env_override or env_debug or getattr(args, "debug", False))
 
     def _format_async_state(self):
         """Return coder task/flag state for the lock_detect async dump."""
-        from cecli.helpers.background_commands import BackgroundCommandManager
-        from cecli.helpers.coroutines import is_active
+        from crewsaidarr.helpers.background_commands import BackgroundCommandManager
+        from crewsaidarr.helpers.coroutines import is_active
 
         lines = ["\n------------------- CODER STATE -------------------\n"]
         coder = self.coder

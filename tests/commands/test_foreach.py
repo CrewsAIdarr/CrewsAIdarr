@@ -5,7 +5,7 @@ from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
 
-from cecli.commands.foreach import ForeachCommand, safe_substitute
+from crewsaidarr.commands.foreach import ForeachCommand, safe_substitute
 
 
 def test_safe_substitute():
@@ -98,7 +98,7 @@ async def test_execute_clears_context_when_flag_present(tmp_path):
     src_dir.mkdir()
     (src_dir / "item1.txt").write_text("1", encoding="utf-8")
 
-    from cecli.tools.read_file import Tool as ReadFileTool
+    from crewsaidarr.tools.read_file import Tool as ReadFileTool
 
     ReadFileTool._last_invocation["x"] = {"start_idx": 0, "end_idx": 1}
     ReadFileTool._last_read_turn["x"] = 1
@@ -112,8 +112,8 @@ async def test_execute_clears_context_when_flag_present(tmp_path):
     )
 
     with (
-        patch("cecli.helpers.conversation.ConversationService.get_manager") as mock_get_manager,
-        patch("cecli.helpers.conversation.ConversationService.get_files") as mock_get_files,
+        patch("crewsaidarr.helpers.conversation.ConversationService.get_manager") as mock_get_manager,
+        patch("crewsaidarr.helpers.conversation.ConversationService.get_files") as mock_get_files,
     ):
         mock_manager = MagicMock()
         mock_get_manager.return_value = mock_manager

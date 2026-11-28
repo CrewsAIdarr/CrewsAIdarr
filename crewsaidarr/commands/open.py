@@ -6,7 +6,7 @@ plans (todo lists for the primary and every sub-agent), asides (raw /btw answers
 
 from typing import List
 
-from cecli.commands.utils.base_command import BaseCommand
+from crewsaidarr.commands.utils.base_command import BaseCommand
 
 
 class OpenCommand(BaseCommand):

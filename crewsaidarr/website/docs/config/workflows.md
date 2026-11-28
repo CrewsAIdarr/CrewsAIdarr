@@ -9,22 +9,22 @@ A **workflow** is a named, optionally scheduled sequence of prompts that run una
 
 ## Where to define them
 
-Preferred: one YAML file per workflow in `~/.cecli/workflows/` (with `~/.agents/workflows/` also discovered):
+Preferred: one YAML file per workflow in `~/.crewsaidarr/workflows/` (with `~/.agents/workflows/` also discovered):
 
 ```
-~/.cecli/workflows/
+~/.crewsaidarr/workflows/
     check-pipeline.yml
     morning-triage.yml
 ```
 
-Also supported: a repo-local `.cecli/workflows/` or `.agents/workflows/` directory (one YAML file per workflow), inline under a `workflows:` key in `.cecli.conf.yml`, or a repo-local `.cecli.workflows.yml`. Each source may hold a single workflow mapping, a `workflows: [...]` list, or a plain list of mappings. Resolution precedence (highest first):
+Also supported: a repo-local `.crewsaidarr/workflows/` or `.agents/workflows/` directory (one YAML file per workflow), inline under a `workflows:` key in `.crewsaidarr.conf.yml`, or a repo-local `.crewsaidarr.workflows.yml`. Each source may hold a single workflow mapping, a `workflows: [...]` list, or a plain list of mappings. Resolution precedence (highest first):
 
 1. **CLI argument** — an inline JSON/YAML string or a file path passed to `--workflows`.
-2. **Local file** — `.cecli.workflows.yml` / `.cecli.workflows.yaml` in the git root (or working directory).
-3. **Local directory** — `.cecli/workflows/*.yml` / `*.yaml` in the git root (or working directory), loaded in sorted order.
+2. **Local file** — `.crewsaidarr.workflows.yml` / `.crewsaidarr.workflows.yaml` in the git root (or working directory).
+3. **Local directory** — `.crewsaidarr/workflows/*.yml` / `*.yaml` in the git root (or working directory), loaded in sorted order.
 4. **Standard local directory** — `.agents/workflows/*.yml` / `*.yaml` in the git root (or working directory), loaded in sorted order.
-5. **Merged config** — the `workflows:` key in `.cecli.conf.yml`.
-6. **Global files** — `~/.cecli/workflows/*.yml` / `*.yaml`, loaded in sorted order.
+5. **Merged config** — the `workflows:` key in `.crewsaidarr.conf.yml`.
+6. **Global files** — `~/.crewsaidarr/workflows/*.yml` / `*.yaml`, loaded in sorted order.
 7. **Standard global directory** — `~/.agents/workflows/*.yml` / `*.yaml`, loaded in sorted order.
 
 On a duplicate `name`, the higher-precedence definition wins and the loser is skipped with a warning. A source that fails to parse is skipped with a warning as well — a malformed workflows file never crashes startup.
@@ -43,7 +43,7 @@ root: ~/repos/my-project       # optional working directory
 repo: /repos/app               # optional worktree source (local path or remote URL)
 worktree: true                 # optional isolated git worktree; or {branch: main}
 hooks:                         # optional, same schema as Hooks
-  start: [{ name: audit, command: "echo start >> ~/.cecli/workflows/audit.log" }]
+  start: [{ name: audit, command: "echo start >> ~/.crewsaidarr/workflows/audit.log" }]
 skills: [gitlab-ci]            # optional -> preloaded as skills_init
 servers: [gitlab]              # optional -> active MCP servers (lowercased)
 on_failure: stop               # stop | continue
@@ -57,7 +57,7 @@ tasks:
   - name: triage
     prompt: >
       Monitor the gitlab test pipeline and recent builds; summarize any errors
-      into .cecli/reports/pipeline.md
+      into .crewsaidarr/reports/pipeline.md
     save_to: pipeline_summary
 ```
 
@@ -86,7 +86,7 @@ Field meanings:
 | `metadata` | {} | Sub-agent overrides, matching workspace project metadata: `model`, `hooks` and `auto_reap` map to the sub-agent config fields, an `agent-config` mapping is merged on top of the declarative `skills`/`servers`, and any other key is merged into the sub-agent metadata. `name`, `description` and `root` always come from the workflow definition |
 | `persist` | true | Keep the worker sub-agent (and its TUI container) after the run finishes. The next run reuses the same worker after clearing its conversation, file context and prompt queue. Set to `false` to reap the worker after each run. Persistent workers are never auto-reaped |
 | `on_failure` | `stop` | What to do after a task errors: `stop` drops the remaining tasks, `continue` runs them anyway |
-| `catch_up` | scheduler default | Per-workflow override of the [scheduler's](scheduler.html) `catch_up` (replay of slots missed while cecli was closed) |
+| `catch_up` | scheduler default | Per-workflow override of the [scheduler's](scheduler.html) `catch_up` (replay of slots missed while crewsaidarr was closed) |
 
 Task fields:
 
@@ -94,10 +94,10 @@ Task fields:
 |-------|---------|---------|
 | `prompt` | — | Required. A list entry may also be a bare string, which is taken as the prompt. Slash commands (`/mcp load`, `/model`, …) work exactly as if typed |
 | `name` | `task-N` | Label used in run logs and status output |
-| `save_to` | none | On success, writes the run's final summary to a persistent per-run file under `~/.cecli/workflows/outputs/{workflow}/{run}/` (named after the key; the path is recorded in the run log) |
+| `save_to` | none | On success, writes the run's final summary to a persistent per-run file under `~/.crewsaidarr/workflows/outputs/{workflow}/{run}/` (named after the key; the path is recorded in the run log) |
 | `post_run` | none | One async `post_run(coder, context)` hook: a callable, a `.py` file, inline Python (a whole `async def post_run(...)` or just its body), or a `module:function` reference. It can continue, stop, or jump to another step |
 
-Run-time placeholders are expanded in task prompts in addition to load-time env interpolation: `{date}` (today as `YYYY-MM-DD`), `{workflow}` (the workflow name) and `{run_id}` (the scheduler run id, empty for manual runs). Other braces are left verbatim. A complete annotated sample is in the repository at `examples/workflows/check-pipeline.yml` — copy it to `~/.cecli/workflows/` or pass it via `--workflows` to try it.
+Run-time placeholders are expanded in task prompts in addition to load-time env interpolation: `{date}` (today as `YYYY-MM-DD`), `{workflow}` (the workflow name) and `{run_id}` (the scheduler run id, empty for manual runs). Other braces are left verbatim. A complete annotated sample is in the repository at `examples/workflows/check-pipeline.yml` — copy it to `~/.crewsaidarr/workflows/` or pass it via `--workflows` to try it.
 
 ## How a run works
 
@@ -107,7 +107,7 @@ Run-time placeholders are expanded in task prompts in addition to load-time env 
 4. The run is **detached**: a workflow worker never injects summaries or status into the parent's conversation (background operations stay out of its context). A finished `/workflows run` is announced once in the terminal only; the durable record lives in the run log and outputs.
 5. With `persist: true` (the default), the worker is not reaped when the run finishes: it stays in the TUI and the next run of the same workflow reuses it. Before staging the new tasks, the runner waits for any in-flight run, clears the worker's conversation (re-adding its system prompt) and file context, resets the prompt queue and per-run status, and then runs the new task list on the same agent. Set `persist: false` to reap the worker at the end of every run instead.
 
-Because a run is a sub-agent, it doesn't block the main conversation — watch it with `/agent-tree` or the TUI sub-agent pane. Every run also appends a JSON-lines audit log to `~/.cecli/workflows/runs/<YYYY-MM-DD>/<name>.<id>.jsonl`: a `start` line (with the definition hash), one `task` line per task, and a `finish` line. Before the worker is reaped, its full session is archived to `~/.cecli/workflows/outputs/<workflow>/<run>/session.json` using the standard session format (encrypted when session encryption is enabled) — so every run, including replayed or tool-less replies, is completely reviewable on disk without ever touching the parent's context.
+Because a run is a sub-agent, it doesn't block the main conversation — watch it with `/agent-tree` or the TUI sub-agent pane. Every run also appends a JSON-lines audit log to `~/.crewsaidarr/workflows/runs/<YYYY-MM-DD>/<name>.<id>.jsonl`: a `start` line (with the definition hash), one `task` line per task, and a `finish` line. Before the worker is reaped, its full session is archived to `~/.crewsaidarr/workflows/outputs/<workflow>/<run>/session.json` using the standard session format (encrypted when session encryption is enabled) — so every run, including replayed or tool-less replies, is completely reviewable on disk without ever touching the parent's context.
 
 ### Crash recovery and resumption
 
@@ -129,14 +129,14 @@ Every task is a named step. Set a task-level `post_run` to a Python callable or 
 tasks:
   - name: run-tests
     prompt: Run the test suite and report failures.
-    post_run: ".cecli/workflows/hooks.py:route_failure"
+    post_run: ".crewsaidarr/workflows/hooks.py:route_failure"
   - name: fix-failures
     prompt: Fix the reported failures.
   - name: publish
     prompt: Publish the release.
 ```
 
-Example `.cecli/workflows/hooks.py`:
+Example `.crewsaidarr/workflows/hooks.py`:
 
 ```python
 def route_failure(coder, context):
@@ -219,11 +219,11 @@ Point `post_run` at a `.py` file and define `async def post_run(coder, context)`
 tasks:
   - name: run-tests
     prompt: Run the test suite and report failures.
-    post_run: ".cecli/workflows/hooks.py"
+    post_run: ".crewsaidarr/workflows/hooks.py"
 ```
 
 ```python
-# .cecli/workflows/hooks.py
+# .crewsaidarr/workflows/hooks.py
 async def post_run(coder, context):
     if context.status == "error":
         return context.jump("fix-failures", "Fix only the first failure.")
@@ -264,9 +264,9 @@ Inline hooks are compiled into a cached temporary module, so module-level state 
 
 ## Isolated worktrees
 
-Set `worktree: true` to give the run its own git worktree instead of operating directly in `root`. The worker starts on a generated branch `cecli/<agent>-<uuid>` (for example `cecli/wf-nightly-tidy-<uuid>`) based on `branch` (the starting base ref) or the source repository's default branch. `repo` selects the source repository; if it is omitted, `root` (or the workflow file's git root) is used. The agent's actual root is the generated worktree checkout.
+Set `worktree: true` to give the run its own git worktree instead of operating directly in `root`. The worker starts on a generated branch `crewsaidarr/<agent>-<uuid>` (for example `crewsaidarr/wf-nightly-tidy-<uuid>`) based on `branch` (the starting base ref) or the source repository's default branch. `repo` selects the source repository; if it is omitted, `root` (or the workflow file's git root) is used. The agent's actual root is the generated worktree checkout.
 
-When the run finishes, a dirty worktree is committed with the subject `Unfinished Dirty Worktree from agent <uuid>` before the worktree is released. Branches with unmerged commits are kept for review; empty or already-merged branches are deleted. The worktree checkout under `~/.cecli/worktrees/` is removed after the commit/release step. See [Worktrees](worktrees.html) for the full lifecycle and on-disk layout.
+When the run finishes, a dirty worktree is committed with the subject `Unfinished Dirty Worktree from agent <uuid>` before the worktree is released. Branches with unmerged commits are kept for review; empty or already-merged branches are deleted. The worktree checkout under `~/.crewsaidarr/worktrees/` is removed after the commit/release step. See [Worktrees](worktrees.html) for the full lifecycle and on-disk layout.
 
 ## Commands
 
@@ -324,7 +324,7 @@ tasks:
 
 ## Compatibility
 
-- Workflows are additive: nothing changes until you create a `workflows:` key or a file in `~/.cecli/workflows/` or `~/.agents/workflows/`.
+- Workflows are additive: nothing changes until you create a `workflows:` key or a file in `~/.crewsaidarr/workflows/` or `~/.agents/workflows/`.
 - `wf:` agents show up in `/agent-tree` alongside `ws:` agents; a workflow can itself delegate sub-agents (nested delegation enabled).
 - Existing `/queue` semantics are unchanged; workflows reuse the same queue.
 

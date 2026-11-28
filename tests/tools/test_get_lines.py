@@ -4,7 +4,7 @@ from unittest.mock import Mock
 
 import pytest
 
-from cecli.tools import read_file
+from crewsaidarr.tools import read_file
 
 
 class DummyIO:
@@ -121,8 +121,8 @@ def test_conflicting_pattern_and_line_number_raise(coder_with_file):
 
 
 def test_target_symbol_empty_string_treated_as_missing():
-    from cecli.tools.utils import helpers
-    from cecli.tools.utils.helpers import ToolError
+    from crewsaidarr.tools.utils import helpers
+    from crewsaidarr.tools.utils.helpers import ToolError
 
     with pytest.raises(ToolError, match="Must specify either target_symbol or start_pattern"):
         helpers.determine_line_range(
@@ -163,7 +163,7 @@ def test_empty_file_includes_edit_hint(tmp_path):
 
     from unittest.mock import patch
 
-    with patch("cecli.helpers.conversation.ConversationService") as conv:
+    with patch("crewsaidarr.helpers.conversation.ConversationService") as conv:
         conv.get_files.return_value.clear_ranges = Mock()
         conv.get_files.return_value.push_range = Mock()
         conv.get_chunks.return_value.add_file_context_messages = Mock()
@@ -186,7 +186,7 @@ def test_empty_file_includes_edit_hint(tmp_path):
 
 def test_read_after_edit_resends_changed_range(coder_with_file):
     """ReadFile must not claim cached context is current after the file is edited."""
-    from cecli.helpers.conversation import ConversationService
+    from crewsaidarr.helpers.conversation import ConversationService
 
     coder, file_path = coder_with_file
     params = [

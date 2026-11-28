@@ -21,7 +21,7 @@ Sub-agents can be used for:
 
 Sub-agents are defined using Markdown files (`.md`) with YAML front matter. The front matter specifies the agent's name and optional model override, while the body content becomes the agent's system prompt.
 
-Sub-agent definition files can be placed in any directory. You can configure which directories cecli scans using the `subagent_paths` option.
+Sub-agent definition files can be placed in any directory. You can configure which directories crewsaidarr scans using the `subagent_paths` option.
 
 ### Sub-Agent File Format
 
@@ -43,7 +43,7 @@ and suggestions for improvement.
 | `name` | Yes | Unique name used to reference the sub-agent in commands and the Delegate tool |
 | `model` | No | Model override for this sub-agent. Accepts a model name or one of the [model sentinels](#sub-agents-configuration-sub-agent-file-format-model-sentinels). If omitted, inherits the parent agent's model |
 | `hooks` | No | Per-agent hooks configuration (see [Hooks](hooks.html) for syntax) |
-| `agent-config` | No | Override `agent-config` property of cecli configuration with custom values for sub agent |
+| `agent-config` | No | Override `agent-config` property of crewsaidarr configuration with custom values for sub agent |
 | `auto_reap` | No | Controls whether this sub-agent is automatically reaped when the limit is reached. Defaults to `true` if omitted |
 | `keep_files` | No | When `true`, the sub-agent inherits the parent's editable and read-only files instead of starting with an empty file context. Defaults to `false` if omitted |
 
@@ -90,11 +90,11 @@ This is useful for review or testing sub-agents that need the same working set o
 Add sub-agent paths to your YAML configuration file:
 
 ```yaml
-# .cecli.conf.yml or ~/.cecli.conf.yml
+# .crewsaidarr.conf.yml or ~/.crewsaidarr.conf.yml
 agent-config:
     max_sub_agents: 30  # Maximum concurrent sub-agents (default: 3)
     subagent_paths:
-        - ".cecli/subagents"  # Default path
+        - ".crewsaidarr/subagents"  # Default path
         - "~/team-agents"     # Custom path for shared agent definitions
 ```
 
@@ -240,7 +240,7 @@ Sub-agents with `auto_reap: true` that finish their work are candidates for auto
 ### Example 1: Code Review Workflow
 
 ```yaml
-# .cecli/subagents/reviewer.md
+# .crewsaidarr/subagents/reviewer.md
 ---
 name: reviewer
 model: deepseek/deepseek-v4-pro
@@ -259,7 +259,7 @@ and suggestions for improvement.
 ### Example 2: Test Writing Workflow
 
 ```yaml
-# .cecli/subagents/tester.md
+# .crewsaidarr/subagents/tester.md
 ---
 name: tester
 model: gemini/gemini-3-flash-preview
@@ -298,12 +298,12 @@ model: gemini/gemini-3-flash-preview
 hooks:
   start:
     - name: log_test_start
-      command: "echo 'Test session started at {timestamp}' >> .cecli/hooks_log.txt"
+      command: "echo 'Test session started at {timestamp}' >> .crewsaidarr/hooks_log.txt"
       priority: 10
       enabled: true
   end:
     - name: log_test_end
-      command: "echo 'Test session ended at {timestamp}' >> .cecli/hooks_log.txt"
+      command: "echo 'Test session ended at {timestamp}' >> .crewsaidarr/hooks_log.txt"
       priority: 10
       enabled: true
 ---

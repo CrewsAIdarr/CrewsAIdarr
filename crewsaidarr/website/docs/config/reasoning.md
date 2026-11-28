@@ -8,24 +8,24 @@ description: How to configure reasoning model settings from secondary providers.
 
 ## Basic usage
 
-Cecli is configured to work with most popular reasoning models out of the box. You can use them like this:
+Crewsaidarr is configured to work with most popular reasoning models out of the box. You can use them like this:
 
 ```bash
 # Sonnet uses a thinking token budget
-cecli --model claude-sonnet-5 --thinking-tokens 8k
+crewsaidarr --model claude-sonnet-5 --thinking-tokens 8k
 
 # o3-mini uses low/medium/high reasoning effort
-cecli --model gpt-5.6-terra --reasoning-effort high
+crewsaidarr --model gpt-5.6-terra --reasoning-effort high
 
 ```
 
-Inside the cecli chat, you can use `/thinking-tokens 4k` or `/reasoning-effort low` to change the amount of reasoning. Use `/thinking-tokens 0` to disable thinking tokens.
+Inside the crewsaidarr chat, you can use `/thinking-tokens 4k` or `/reasoning-effort low` to change the amount of reasoning. Use `/thinking-tokens 0` to disable thinking tokens.
 
-The rest of this document describes more advanced details which are mainly needed if you're configuring cecli to work with a lesser known reasoning model or one served via an unusual provider.
+The rest of this document describes more advanced details which are mainly needed if you're configuring crewsaidarr to work with a lesser known reasoning model or one served via an unusual provider.
 
 ## Reasoning settings
 
-Different models support different reasoning settings. cecli provides several ways to control reasoning behavior:
+Different models support different reasoning settings. crewsaidarr provides several ways to control reasoning behavior:
 
 ### Reasoning effort
 
@@ -37,7 +37,7 @@ You can use the `--thinking-tokens` switch to request the model use a certain nu
 
 ### Model compatibility and settings
 
-Not all models support these two settings. cecli uses the [model's metadata](adv-model-settings.html) to determine which settings each model accepts:
+Not all models support these two settings. crewsaidarr uses the [model's metadata](adv-model-settings.html) to determine which settings each model accepts:
 
 ```yaml
 - name: gpt-5-mini
@@ -45,7 +45,7 @@ Not all models support these two settings. cecli uses the [model's metadata](adv
   accepts_settings: ["reasoning_effort"]
 ```
 
-If you try to use a setting that a model doesn't explicitly support, cecli will warn you:
+If you try to use a setting that a model doesn't explicitly support, crewsaidarr will warn you:
 
 ```
 Warning: gpt-5-mini does not support 'thinking_tokens', ignoring.

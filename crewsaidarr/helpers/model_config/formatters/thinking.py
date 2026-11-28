@@ -11,7 +11,7 @@ param and lets litellm map it onto the provider's own field.  For example:
 - Anthropic consumes the top-level ``thinking`` kwarg directly; riding inside
   ``extra_body`` makes the API reject it as extra inputs.
 
-``set_thinking_tokens`` in :mod:`cecli.models` invokes the formatter chosen by
+``set_thinking_tokens`` in :mod:`crewsaidarr.models` invokes the formatter chosen by
 the pipeline (``helpers.format_thinking``) after it has applied the generic
 shape.
 """

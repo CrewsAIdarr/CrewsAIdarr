@@ -57,7 +57,7 @@ _OPTION_ALIASES = {"max_tokens": "num_predict", "max_completion_tokens": "num_pr
 #: Reasoning hints that explicitly turn thinking off.
 _THINK_DISABLED = frozenset({"none", "disabled", "off", "false"})
 
-#: cecli effort levels mapped onto Ollama's native ``think`` levels.
+#: crewsaidarr effort levels mapped onto Ollama's native ``think`` levels.
 _THINK_LEVELS = {"low": "low", "medium": "medium", "high": "high", "max": "high"}
 
 #: Ollama's default native origin when no base URL resolves.

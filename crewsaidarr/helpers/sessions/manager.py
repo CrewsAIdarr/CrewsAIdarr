@@ -224,7 +224,7 @@ class SessionManager:
             await self._reload_sub_agents(data_file)
 
         if applied and switch:
-            from cecli.commands import SwitchCoderSignal
+            from crewsaidarr.commands import SwitchCoderSignal
 
             edit_format_to_switch_to = self.coder.edit_format
             if loaded_edit_format:
@@ -250,7 +250,7 @@ class SessionManager:
         if not payloads:
             return
 
-        from cecli.helpers.agents.service import AgentService
+        from crewsaidarr.helpers.agents.service import AgentService
 
         service = AgentService.get_instance(self.coder)
 

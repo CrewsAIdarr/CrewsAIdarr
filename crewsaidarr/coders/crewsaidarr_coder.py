@@ -28,7 +28,7 @@ class CrewsAIdarrCoder(AskCoder):
     """
     A coder that delegates the planning and execution of changes to a CrewAI
     agent crew. The crew is responsible for generating a detailed plan and
-    applying edits, while this coder handles the surrounding cecli workflow.
+    applying edits, while this coder handles the surrounding crewsaidarr workflow.
     """
 
     edit_format = "crewsaidarr"
@@ -39,7 +39,7 @@ class CrewsAIdarrCoder(AskCoder):
         """
         Override the base implementation to hand off the user's request to a
         CrewAI crew. The crew will produce the final edited files, and this
-        method will then integrate the results back into cecli's workflow.
+        method will then integrate the results back into crewsaidarr's workflow.
         """
         content = self.partial_response_content
 

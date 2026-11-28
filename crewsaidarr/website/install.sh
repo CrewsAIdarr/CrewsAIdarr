@@ -1191,10 +1191,10 @@ install() {
     say "Installing crewsaidarr..."
     say ""
     # Install crewsaidarr using the newly installed uv
-    # Pinned cecli release (D-H2); bump with each release. --force is only
+    # Pinned crewsaidarr release (D-H2); bump with each release. --force is only
     # passed with an explicit opt-in so a re-run never silently overwrites
-    # an existing install (set CECLI_INSTALL_FORCE=1 to allow it).
-    if [ "${CECLI_INSTALL_FORCE:-0}" = "1" ]; then
+    # an existing install (set CREWSAIDARR_INSTALL_FORCE=1 to allow it).
+    if [ "${CREWSAIDARR_INSTALL_FORCE:-0}" = "1" ]; then
         ensure "${_install_dir}/uv" tool install --force --python python3.12 --with pip crewsaidarr
     else
         ensure "${_install_dir}/uv" tool install --python python3.12 --with pip crewsaidarr

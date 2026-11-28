@@ -1,7 +1,7 @@
 """OpenAI-compatible /v1/chat/completions adapter.
 
 Covers deepseek, openrouter, chutes, and github_copilot chat models. Reasoning
-is extracted via :func:`cecli.helpers.llms.utils.extract_reasoning` which
+is extracted via :func:`crewsaidarr.helpers.llms.utils.extract_reasoning` which
 handles the three wild shapes (reasoning_content / reasoning /
 reasoning_details). Reasoning tokens reported without streamed text are marked
 redacted (``Message.reasoning_redacted``).

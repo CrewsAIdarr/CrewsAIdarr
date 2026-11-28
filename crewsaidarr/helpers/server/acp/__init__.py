@@ -5,13 +5,13 @@ and signal-to-ACP notification translators that bridge the existing
 blinker-signal IO system to the Agent Client Protocol v2 JSON-RPC format.
 """
 
-from cecli.helpers.server.acp.bridge import (
+from crewsaidarr.helpers.server.acp.bridge import (
     AcpSignalBridge,
     ReasoningTracker,
     make_message_id,
     make_tool_call_id,
 )
-from cecli.helpers.server.acp.models import (
+from crewsaidarr.helpers.server.acp.models import (
     AgentCapabilities,
     AgentMessageChunk,
     AgentMessageUpdate,
@@ -42,7 +42,7 @@ from cecli.helpers.server.acp.models import (
     UserMessageChunk,
     UserMessageUpdate,
 )
-from cecli.helpers.server.acp.protocol import (
+from crewsaidarr.helpers.server.acp.protocol import (
     build_error_response,
     build_notification,
     build_request,

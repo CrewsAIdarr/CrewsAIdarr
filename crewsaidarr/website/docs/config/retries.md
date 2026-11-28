@@ -1,12 +1,12 @@
 ---
 parent: Configuration
 nav_order: 600
-description: How to configure cecli retry behavior for failed API calls.
+description: How to configure crewsaidarr retry behavior for failed API calls.
 ---
 
 # Retries
 
-Cecli can be configured to retry failed API calls. This is useful for handling intermittent network issues or other transient errors. The `retries` option is a JSON object that can be configured with the following keys:
+Crewsaidarr can be configured to retry failed API calls. This is useful for handling intermittent network issues or other transient errors. The `retries` option is a JSON object that can be configured with the following keys:
 
 - `retry-timeout`: The timeout in seconds for each retry.
 - `retry-backoff-factor`: The backoff factor to use between retries.
@@ -30,7 +30,7 @@ in order:
    Entries are environment-variable names; unset ones are skipped. Providers
    with dedicated auth flows (GitHub Copilot, Bedrock, Ollama) ignore pools.
 2. **Model chains** (`fallbacks.models`): when credentials cannot serve the
-   request, cecli switches mid-request to the next model in the chain for the
+   request, crewsaidarr switches mid-request to the next model in the chain for the
    model's role (`model`, `agent`, `weak`, `editor`). A model is never skipped
    over without at least one retry against it, so the retry timeout is always
    honored on the current model before a switch (rate-limit waits are capped
@@ -42,7 +42,7 @@ in order:
 
 Chain entries accept the same names as `--model` (aliases included). A bare
 list under `fallbacks:` is treated as the main chain. Candidate models are
-used exactly as configured: cecli does not validate that a fallback matches
+used exactly as configured: crewsaidarr does not validate that a fallback matches
 the primary's context window or tool-calling ability, so curate chains
 yourself.
 
@@ -65,7 +65,7 @@ retries:
         - OPENAI_API_KEY_2
 ```
 
-Example usage in `.cecli.conf.yml`:
+Example usage in `.crewsaidarr.conf.yml`:
 
 ```yaml
 retries:
@@ -78,13 +78,13 @@ retries:
 This can also be set with the `--retries` command line switch, passing a JSON string:
 
 ```
-$ cecli --retries '{"retry-timeout": 30, "retry-backoff-factor": 1.50, "retry-on-unavailable": true, "retry-on-unauthorized": false}'
+$ crewsaidarr --retries '{"retry-timeout": 30, "retry-backoff-factor": 1.50, "retry-on-unavailable": true, "retry-on-unauthorized": false}'
 ```
 
-Or by setting the `CECLI_RETRIES` environment variable:
+Or by setting the `CREWSAIDARR_RETRIES` environment variable:
 
 ```
-export CECLI_RETRIES='{"retry-timeout": 30, "retry-backoff-factor": 1.50, "retry-on-unavailable": true, "retry-on-unauthorized": false}'
+export CREWSAIDARR_RETRIES='{"retry-timeout": 30, "retry-backoff-factor": 1.50, "retry-on-unavailable": true, "retry-on-unauthorized": false}'
 ```
 
 > **Tip:**

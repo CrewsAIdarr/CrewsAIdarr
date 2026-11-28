@@ -3,7 +3,7 @@
 A workflow is a named, optionally-scheduled sequence of prompts executed
 unattended on a dedicated ``wf:{name}`` worker sub-agent. Definitions live in
 YAML; these dataclasses are the in-memory form produced by
-:mod:`cecli.helpers.workflows.config`.
+:mod:`crewsaidarr.helpers.workflows.config`.
 """
 
 from __future__ import annotations
@@ -125,8 +125,8 @@ class WorkflowConfig:
         expansion). Unknown top-level keys are ignored (validated with a warning
         elsewhere).
         """
-        from cecli.helpers.config_utils import _normalize_keys
-        from cecli.main import interpolate_env_vars
+        from crewsaidarr.helpers.config_utils import _normalize_keys
+        from crewsaidarr.main import interpolate_env_vars
 
         data = _normalize_keys(dict(raw or {}))
 

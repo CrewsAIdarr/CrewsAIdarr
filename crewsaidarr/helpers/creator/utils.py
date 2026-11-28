@@ -15,7 +15,7 @@ def is_creator(coder) -> bool:
         return True
 
     try:
-        from cecli.helpers.agents.service import AgentService
+        from crewsaidarr.helpers.agents.service import AgentService
 
         return AgentService.get_instance(coder).get_agent_name(coder) == "creator"
     except Exception:
@@ -26,7 +26,7 @@ def resolve_config_paths(coder):
     """Return the config paths used by the current session.
 
     The result mirrors ``main.main_async``: global ``conf.yml`` files are
-    shallow-merged, ``.cecli.conf.yml`` files are deep-merged, and
+    shallow-merged, ``.crewsaidarr.conf.yml`` files are deep-merged, and
     ``creator.yml`` files are deep-merged last (highest config precedence).
     """
     home = Path.home()
@@ -34,48 +34,48 @@ def resolve_config_paths(coder):
     root = getattr(coder, "root", None) or cwd
 
     paths = [
-        str(home / ".cecli" / "conf.yml"),
-        str(home / ".cecli" / ".cecli.conf.yml"),
-        str(home / ".cecli.conf.yml"),
-        str(cwd / ".cecli.conf.yml"),
-        str(Path(root) / ".cecli.conf.yml"),
+        str(home / ".crewsaidarr" / "conf.yml"),
+        str(home / ".crewsaidarr" / ".crewsaidarr.conf.yml"),
+        str(home / ".crewsaidarr.conf.yml"),
+        str(cwd / ".crewsaidarr.conf.yml"),
+        str(Path(root) / ".crewsaidarr.conf.yml"),
     ]
 
-    env_path = os.environ.get("CECLI_CONFIG_FILE")
+    env_path = os.environ.get("CREWSAIDARR_CONFIG_FILE")
     if env_path:
         paths.append(env_path)
 
     creator_paths = list(creator_yml_paths(root))
     paths = list(dict.fromkeys(paths + creator_paths))
     conf_yml_paths = [
-        p for p in paths if p.endswith("conf.yml") and not p.endswith(".cecli.conf.yml")
+        p for p in paths if p.endswith("conf.yml") and not p.endswith(".crewsaidarr.conf.yml")
     ]
-    cecli_conf_paths = [p for p in paths if p.endswith(".cecli.conf.yml")]
+    crewsaidarr_conf_paths = [p for p in paths if p.endswith(".crewsaidarr.conf.yml")]
 
-    return paths, conf_yml_paths, cecli_conf_paths, creator_paths
+    return paths, conf_yml_paths, crewsaidarr_conf_paths, creator_paths
 
 
 def creator_yml_paths(root=None) -> tuple:
     """Return (global_path, local_path) for creator.yml config files.
 
-    global: ~/.cecli/creator.yml ; local: <root or cwd>/.cecli/creator.yml
+    global: ~/.crewsaidarr/creator.yml ; local: <root or cwd>/.crewsaidarr/creator.yml
     """
     base = Path(root) if root else Path.cwd()
 
     return (
-        str(Path.home() / ".cecli" / "creator.yml"),
-        str(base / ".cecli" / "creator.yml"),
+        str(Path.home() / ".crewsaidarr" / "creator.yml"),
+        str(base / ".crewsaidarr" / "creator.yml"),
     )
 
 
 def read_merged_config(coder) -> dict:
     """Read and merge the session's config files into a single dict."""
     try:
-        from cecli.helpers import config_utils
+        from crewsaidarr.helpers import config_utils
 
-        paths, conf_yml_paths, cecli_conf_paths, creator_paths = resolve_config_paths(coder)
+        paths, conf_yml_paths, crewsaidarr_conf_paths, creator_paths = resolve_config_paths(coder)
         return config_utils.read_and_merge_all_configs(
-            paths, conf_yml_paths, cecli_conf_paths, creator_paths
+            paths, conf_yml_paths, crewsaidarr_conf_paths, creator_paths
         )
     except Exception:
         return {}
@@ -96,7 +96,7 @@ def reload_skills(coder, config=None) -> list:
     _apply_agent_config(coder, coders, agent_config, skill_keys, overrides)
 
     try:
-        from cecli.helpers.skills import _skill_state_store
+        from crewsaidarr.helpers.skills import _skill_state_store
     except Exception:
         _skill_state_store = None
 
@@ -131,7 +131,7 @@ def reload_hooks(coder, config=None) -> list:
     messages = []
     for item in _iter_coders(coder):
         try:
-            from cecli.hooks import HookService
+            from crewsaidarr.hooks import HookService
 
             registry = HookService.get_registry(item)
             registry.reload_hooks()
@@ -160,8 +160,8 @@ def reload_workflows(coder, config=None) -> list:
     config = config if config is not None else read_merged_config(coder)
 
     try:
-        from cecli.helpers.workflows import load_workflows
-        from cecli.helpers.workflows.subagents import (
+        from crewsaidarr.helpers.workflows import load_workflows
+        from crewsaidarr.helpers.workflows.subagents import (
             get_workflow_configs,
             register_workflow_subagents,
             unregister_workflow_subagents,
@@ -209,7 +209,7 @@ async def reload_custom_tools(coder, config=None) -> list:
     _apply_agent_config(coder, coders, agent_config, tool_keys, overrides)
 
     try:
-        from cecli.tools.utils.registry import ToolRegistry
+        from crewsaidarr.tools.utils.registry import ToolRegistry
 
         tool_paths = set()
         for item in coders:
@@ -299,7 +299,7 @@ async def reload_mcp_servers(coder, config=None) -> list:
         server_files = [server_files]
 
     try:
-        from cecli.mcp import load_mcp_servers
+        from crewsaidarr.mcp import load_mcp_servers
 
         args = getattr(coder, "args", None)
         servers = load_mcp_servers(
@@ -365,7 +365,7 @@ def _iter_coders(coder) -> list:
     """Return all live coders, including *coder* when it is not tracked."""
     coders = []
     try:
-        from cecli.helpers.agents.service import AgentService
+        from crewsaidarr.helpers.agents.service import AgentService
 
         coders = AgentService.get_all_agents()
     except Exception:
@@ -405,7 +405,7 @@ def _override_agent_config_for(name, overrides) -> dict:
         return {}
 
     try:
-        from cecli.helpers.agents.overrides import resolve_agent_overrides
+        from crewsaidarr.helpers.agents.overrides import resolve_agent_overrides
 
         resolved = resolve_agent_overrides(name, overrides)
     except Exception:
@@ -419,7 +419,7 @@ def _override_agent_config_for(name, overrides) -> dict:
 def _agent_name(coder) -> str:
     """Return *coder*'s sub-agent name, or '' for the primary."""
     try:
-        from cecli.helpers.agents.service import AgentService
+        from crewsaidarr.helpers.agents.service import AgentService
 
         return AgentService.get_instance(coder).get_agent_name(coder) or ""
     except Exception:
@@ -449,10 +449,10 @@ def _apply_agent_config(coder, coders, agent_config, keys, overrides=None) -> No
 
 def _tool_paths(coder) -> set:
     """Return every directory/file that may contain custom tools."""
-    paths = {Path.home() / ".cecli" / "tools"}
+    paths = {Path.home() / ".crewsaidarr" / "tools"}
     root = getattr(coder, "primary_root", None) or getattr(coder, "root", None)
     if root:
-        paths.add(Path(root) / ".cecli" / "tools")
+        paths.add(Path(root) / ".crewsaidarr" / "tools")
 
     agent_config = getattr(coder, "agent_config", {}) or {}
     configured = agent_config.get("tools_paths", agent_config.get("tool_paths", []))
@@ -469,7 +469,7 @@ def _tool_paths(coder) -> set:
 def _invalidate_module_cache(target) -> None:
     """Drop cached plugin modules for *target* so edits are re-imported."""
     try:
-        from cecli.helpers import plugin_manager
+        from crewsaidarr.helpers import plugin_manager
     except Exception:
         return
 
@@ -498,7 +498,7 @@ def reload_app_recipes(coder, config=None) -> list:
     """Re-read bundled and external app recipes so new files are visible."""
 
     try:
-        from cecli.helpers.app_harness.recipes import reload_recipes
+        from crewsaidarr.helpers.app_harness.recipes import reload_recipes
 
         count = reload_recipes()
     except Exception as exc:

@@ -4,14 +4,14 @@ from os.path import expanduser
 from pathlib import Path
 from typing import List
 
-from cecli.commands.utils.base_command import BaseCommand
-from cecli.commands.utils.helpers import (
+from crewsaidarr.commands.utils.base_command import BaseCommand
+from crewsaidarr.commands.utils.helpers import (
     format_command_result,
     get_file_completions,
     parse_quoted_filenames,
     quote_filename,
 )
-from cecli.utils import is_image_file, run_fzf
+from crewsaidarr.utils import is_image_file, run_fzf
 
 
 class ReadOnlyStubCommand(BaseCommand):

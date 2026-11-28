@@ -3,7 +3,7 @@
 Everything shipped is real here: YAML discovery (:func:`load_workflows` under a
 fake ``Path.home``), the ``SchedulerService`` tick/dispatch contract, the SQLite
 lease arbiter (:class:`SchedulerDB` under ``tmp_path``) and cron arithmetic
-(:mod:`cecli.helpers.scheduler.cron`). Only the two collaborators that would
+(:mod:`crewsaidarr.helpers.scheduler.cron`). Only the two collaborators that would
 need a live session are replaced: ``register_workflow_subagents`` (the agent
 registry) and ``execute_workflow`` (coder / sub-agent spawn), the latter with a
 counting AsyncMock - which is exactly what makes duplicate dispatch observable.
@@ -22,10 +22,10 @@ from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
 
-from cecli.helpers.scheduler.db import SchedulerDB
-from cecli.helpers.scheduler.service import SchedulerService
-from cecli.helpers.workflows import load_workflows
-from cecli.helpers.workflows.models import (
+from crewsaidarr.helpers.scheduler.db import SchedulerDB
+from crewsaidarr.helpers.scheduler.service import SchedulerService
+from crewsaidarr.helpers.workflows import load_workflows
+from crewsaidarr.helpers.workflows.models import (
     RunResult,
     TaskConfig,
     TaskResult,
@@ -41,7 +41,7 @@ NO_LOOP = 10_000.0
 DEMO_YML = """\
 name: demo
 description: >
-  End-to-end demo workflow discovered from ~/.cecli/workflows/demo.yml.
+  End-to-end demo workflow discovered from ~/.crewsaidarr/workflows/demo.yml.
 schedule: "*/1 * * * *"
 timezone: UTC
 lease_timeout: 5
@@ -54,7 +54,7 @@ tasks:
   - name: attach-demo
     prompt: /mcp load demo
   - name: write-report
-    prompt: summarize the demo run into .cecli/reports/demo.md
+    prompt: summarize the demo run into .crewsaidarr/reports/demo.md
 """
 
 
@@ -66,9 +66,9 @@ def stubs():
     register = MagicMock(return_value=["wf:demo"])
 
     with (
-        patch("cecli.helpers.workflows.runner.execute_workflow", execute),
-        patch("cecli.helpers.workflows.subagents.register_workflow_subagents", register),
-        patch("cecli.helpers.scheduler.lock.start_lease_renewal", _renewal_dummy),
+        patch("crewsaidarr.helpers.workflows.runner.execute_workflow", execute),
+        patch("crewsaidarr.helpers.workflows.subagents.register_workflow_subagents", register),
+        patch("crewsaidarr.helpers.scheduler.lock.start_lease_renewal", _renewal_dummy),
     ):
         yield SimpleNamespace(execute=execute, register=register)
 
@@ -78,13 +78,13 @@ async def test_yaml_config_drives_two_runs_through_real_db(tmp_path, monkeypatch
     """demo.yml -> load_workflows -> SchedulerService -> SchedulerDB, twice."""
 
     home, repo = _isolate_fs(tmp_path, monkeypatch)
-    (home / ".cecli" / "workflows" / "demo.yml").write_text(DEMO_YML)
+    (home / ".crewsaidarr" / "workflows" / "demo.yml").write_text(DEMO_YML)
 
     configs = load_workflows()
     wf = _only_demo(configs)
     assert [t.prompt for t in wf.tasks] == [
         "/mcp load demo",
-        "summarize the demo run into .cecli/reports/demo.md",
+        "summarize the demo run into .crewsaidarr/reports/demo.md",
     ], "task order must survive YAML loading"
 
     db = SchedulerDB(db_path=tmp_path / "scheduler.db")
@@ -281,10 +281,10 @@ def _only_demo(configs):
 
 
 def _isolate_fs(tmp_path, monkeypatch):
-    """Fake HOME (for ~/.cecli/workflows) plus an empty cwd (no local file)."""
+    """Fake HOME (for ~/.crewsaidarr/workflows) plus an empty cwd (no local file)."""
 
     home = tmp_path / "home"
-    (home / ".cecli" / "workflows").mkdir(parents=True)
+    (home / ".crewsaidarr" / "workflows").mkdir(parents=True)
     repo = tmp_path / "repo"
     repo.mkdir()
     monkeypatch.setattr(Path, "home", lambda: home)

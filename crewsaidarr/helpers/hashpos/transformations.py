@@ -10,7 +10,7 @@ from __future__ import annotations
 
 import re
 
-from cecli.helpers.hashpos.hashpos import UNIQUE_HASH_DELIMITER, HashPos
+from crewsaidarr.helpers.hashpos.hashpos import UNIQUE_HASH_DELIMITER, HashPos
 
 # ────────────────────────────────────────────────────────────
 # Pattern Matching
@@ -117,7 +117,7 @@ def find_multiline_match(
 def is_content_id(value: str) -> bool:
     """Return True if *value* appears to be a content ID rather than text."""
 
-    from cecli.helpers.hashline import ContentHashError, normalize_hashline
+    from crewsaidarr.helpers.hashline import ContentHashError, normalize_hashline
 
     if value in ("@000", "000@"):
         return True

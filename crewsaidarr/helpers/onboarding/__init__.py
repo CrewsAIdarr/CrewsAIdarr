@@ -1,4 +1,4 @@
-"""Inline onboarding wizard for cecli.
+"""Inline onboarding wizard for crewsaidarr.
 
 When a user has no default model configured and no API keys are detected,
 :func:`run_onboarding` launches a full-screen Textual picker that lets them:
@@ -7,8 +7,8 @@ When a user has no default model configured and no API keys are detected,
     #. enter the provider's ``_API_KEY`` environment variable(s)
     #. pick a default model
 
-The entered keys are persisted to ``~/.cecli/.env`` and the chosen default
-model is persisted to ``~/.cecli/conf.yml`` so future sessions load them
+The entered keys are persisted to ``~/.crewsaidarr/.env`` and the chosen default
+model is persisted to ``~/.crewsaidarr/conf.yml`` so future sessions load them
 automatically.
 """
 
@@ -16,17 +16,17 @@ import sys
 from pathlib import Path
 from typing import Dict, List, Optional
 
-from cecli.helpers.secure_files import ensure_private_dir, tighten_file_mode
+from crewsaidarr.helpers.secure_files import ensure_private_dir, tighten_file_mode
 
 from .providers import iter_providers
 
 
 def _env_file() -> Path:
-    return Path.home() / ".cecli" / ".env"
+    return Path.home() / ".crewsaidarr" / ".env"
 
 
 def _conf_file() -> Path:
-    return Path.home() / ".cecli" / "conf.yml"
+    return Path.home() / ".crewsaidarr" / "conf.yml"
 
 
 def _persist_api_keys(api_keys: Optional[Dict[str, str]]) -> None:
