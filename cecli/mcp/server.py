@@ -9,6 +9,13 @@ from datetime import timedelta
 from enum import Enum, auto
 from urllib.parse import urlparse
 
+# Imported at module level (not lazily): the MCP SDK is a hard dependency
+# (mcp>=1.24.0), and tests patch cecli.mcp.server.ClientSession and
+# cecli.mcp.server.streamable_http_client — mock.patch requires the
+# attributes to exist. Lazy-only imports broke 30 tests.
+from mcp import ClientSession
+from mcp.client.streamable_http import streamable_http_client
+
 from cecli.decoding import safe_open
 from cecli.http import httpx
 
@@ -498,8 +505,6 @@ class McpServer:
         timeout so the stdio and HTTP transports share identical timeout
         behavior, then stores the initialized session on ``self.session``.
         """
-        from mcp import ClientSession
-
         session = await self.exit_stack.enter_async_context(
             ClientSession(
                 read,
@@ -819,8 +824,6 @@ class HttpStreamingServer(HttpBasedMcpServer):
 
     def _create_transport(self, url, http_client):
         """Create the HTTP streaming transport."""
-        from mcp.client.streamable_http import streamable_http_client
-
         return streamable_http_client(url, http_client=http_client)
 
 
