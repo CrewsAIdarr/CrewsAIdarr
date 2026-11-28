@@ -453,9 +453,7 @@ class Tool(BaseTool):
                 filename = parts[1]
                 rel_path = coder.local_agent_folder(f"{command_key}/{filename}")
                 return enforce_path_within_root(coder, coder.abs_root_path(rel_path))
-        return enforce_path_within_root(
-            coder, coder.abs_root_path(os.path.expanduser(file_path))
-        )
+        return enforce_path_within_root(coder, coder.abs_root_path(os.path.expanduser(file_path)))
 
     @classmethod
     def _load_skill(cls, coder, skill_name):

@@ -82,8 +82,8 @@ class TestWebSocketSignalBridgeSubprotocolNegotiation:
 
         uri = f"ws://{bridge.host}:{bridge.port}"
         async with websockets.connect(
-                uri, subprotocols=["acp.v1"], additional_headers=AUTH_HEADERS
-            ) as ws:
+            uri, subprotocols=["acp.v1"], additional_headers=AUTH_HEADERS
+        ) as ws:
             assert ws.subprotocol == "acp.v1"
 
         await bridge.stop()
@@ -96,8 +96,8 @@ class TestWebSocketSignalBridgeSubprotocolNegotiation:
 
         uri = f"ws://{bridge.host}:{bridge.port}"
         async with websockets.connect(
-                uri, subprotocols=["acp.v2"], additional_headers=AUTH_HEADERS
-            ) as ws:
+            uri, subprotocols=["acp.v2"], additional_headers=AUTH_HEADERS
+        ) as ws:
             assert ws.subprotocol == "acp.v2"
 
         await bridge.stop()

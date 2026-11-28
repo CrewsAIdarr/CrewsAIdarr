@@ -37,13 +37,14 @@ from typing import Any, AsyncIterator
 from cecli.helpers.server.acp.agent.transport import EOF
 
 try:
+    from cecli.helpers.secure_files import open_private as _open_private
+
     from .browser_bridge import BrowserBridge, BrowserError
     from .cli_registry import CliRegistry, error_code
     from .conf_store import ConfStore
     from .onboarding_api import OnboardingError, OnboardingService
     from .parent_death import arm_parent_death, child_parent_death_hook
     from .terminal import TerminalError, TerminalManager, replay_offsets
-    from cecli.helpers.secure_files import open_private as _open_private
 except ImportError:  # pragma: no cover - the server also runs as a script
     from browser_bridge import BrowserBridge, BrowserError
     from cli_registry import CliRegistry, error_code
@@ -1663,9 +1664,7 @@ class DesktopServer:
                             writer, 403, {"ok": False, "error": "origin not allowed"}
                         )
                         return
-                elif origin is not None and not self._origin_allowed(
-                    origin, headers.get("host")
-                ):
+                elif origin is not None and not self._origin_allowed(origin, headers.get("host")):
                     await self._write_json(
                         writer, 403, {"ok": False, "error": "origin not allowed"}
                     )
@@ -4860,6 +4859,7 @@ def _kill_process_tree(process: asyncio.subprocess.Process) -> None:
     )
     if result.returncode != 0:
         process.terminate()
+
 
 def _signal_process(process: asyncio.subprocess.Process, hard: bool = False) -> None:
     """Signal the child's process group on POSIX, or the child elsewhere."""

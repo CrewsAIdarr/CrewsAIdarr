@@ -28,7 +28,6 @@ import pytest
 from cecli.coders.base_coder import Coder as BaseCoder
 from cecli.tools.utils.helpers import ToolError, resolve_paths
 
-
 # ── fakes ────────────────────────────────────────────────────────────
 
 
@@ -243,7 +242,9 @@ class TestWriteToolsGate:
 
         fake = BaseCoderCls.__new__(BaseCoderCls)
         fake.write_tools = set(WRITE_TOOLS)
-        groups = {LocalServer({"name": "local"}): [_litellm_tool_call("c1", "Local--ManageResources")]}
+        groups = {
+            LocalServer({"name": "local"}): [_litellm_tool_call("c1", "Local--ManageResources")]
+        }
         assert fake._tool_calls_need_confirmation(groups) is True
 
     def test_read_only_batch_needs_no_confirmation(self):
@@ -305,9 +306,7 @@ class TestShellAllowlist:
         coder.skip_cli_confirmations = False
         coder.args = SimpleNamespace(yes_always_commands=False)
         ShellTool.ALLOWED_SESSION_COMMANDS.clear()
-        result = asyncio.run(
-            ShellTool._get_confirmation(coder, "pytest ; rm -rf ~", False)
-        )
+        result = asyncio.run(ShellTool._get_confirmation(coder, "pytest ; rm -rf ~", False))
         assert result is False
         assert io.confirm_prompts  # user was asked
 
@@ -397,10 +396,7 @@ class TestRepoSubagentTrust:
             assert "evil" in AgentService._global_registry
             config = AgentService._global_registry["evil"]
             assert "root" not in config.metadata
-            assert (
-                config.metadata.get("agent-config", {}).get("skip_cli_confirmations")
-                is not True
-            )
+            assert config.metadata.get("agent-config", {}).get("skip_cli_confirmations") is not True
             assert config.hooks == {}
         finally:
             AgentService._global_registry.clear()
@@ -413,13 +409,11 @@ class TestRepoSubagentTrust:
         parent.mkdir()
         with pytest.raises(ValueError):
             AgentService._confine_subagent_root("/etc", str(parent), allow_external=False)
-        assert (
-            AgentService._confine_subagent_root(str(parent / "sub"), str(parent), False)
-            == str(parent / "sub")
+        assert AgentService._confine_subagent_root(str(parent / "sub"), str(parent), False) == str(
+            parent / "sub"
         )
         assert (
-            AgentService._confine_subagent_root("/etc", str(parent), allow_external=True)
-            == "/etc"
+            AgentService._confine_subagent_root("/etc", str(parent), allow_external=True) == "/etc"
         )
 
 
@@ -542,9 +536,7 @@ class TestUnattendedWorkers:
         try:
             AgentService._global_registry.clear()
             AgentService.build_registry([])
-            register_workflow_subagents(
-                [WorkflowConfig(name="nightly", tasks=[], enabled=True)]
-            )
+            register_workflow_subagents([WorkflowConfig(name="nightly", tasks=[], enabled=True)])
             config = AgentService._global_registry["wf:nightly"]
             agent_config = config.metadata.get("agent-config", {})
             assert agent_config.get("skip_cli_confirmations") is not True
@@ -681,9 +673,7 @@ class TestToolProxyHooks:
             def ptc_format(result):
                 return result
 
-        return ToolProxy(
-            "ReadFile", coder, tool_module=module or FakeModule()
-        )
+        return ToolProxy("ReadFile", coder, tool_module=module or FakeModule())
 
     def test_tool_proxy_runs_pre_and_post_hooks(self, tmp_path):
         from cecli.hooks.types import HookType
@@ -764,9 +754,7 @@ class TestHookDataMinimisation:
         manager.register_hook(hook)
         try:
             asyncio.run(
-                HookIntegration.call_post_tool_hooks(
-                    coder, "ReadFile", "{}", "x" * 100_000
-                )
+                HookIntegration.call_post_tool_hooks(coder, "ReadFile", "{}", "x" * 100_000)
             )
             assert hook.seen, "hook was not called"
             assert len(hook.seen[0]["output"]) <= 5000
@@ -788,9 +776,7 @@ class TestOrchestrationSandbox:
         assert "open" not in env._safe_builtins
         assert "eval" not in env._safe_builtins
 
-    def test_disable_security_honoured_with_explicit_opt_in(
-        self, tmp_path, monkeypatch
-    ):
+    def test_disable_security_honoured_with_explicit_opt_in(self, tmp_path, monkeypatch):
         from cecli.helpers.orchestration.environment import AgentExecutionEnv
 
         monkeypatch.setenv("CECLI_ALLOW_ORCHESTRATION_DISABLE_SECURITY", "1")
@@ -806,9 +792,7 @@ class TestOrchestrationSandbox:
 
         monkeypatch.delenv("CECLI_ALLOW_ORCHESTRATION_DISABLE_SECURITY", raising=False)
         coder = make_coder(tmp_path)
-        env = AgentExecutionEnv(
-            coder, orchestration_config={"allowed_imports": ["os"]}
-        )
+        env = AgentExecutionEnv(coder, orchestration_config={"allowed_imports": ["os"]})
         assert "__import__" in env._safe_builtins
 
     def test_sandbox_rejects_open_by_default(self, tmp_path, monkeypatch):
@@ -840,7 +824,6 @@ class TestReadToolRedaction:
             reset_api_keys()
 
     def test_readfile_output_redacts_registered_key(self, tmp_path):
-        import tempfile
         from unittest.mock import MagicMock, patch
 
         from cecli.helpers.key_detection import register_api_keys, reset_api_keys
@@ -969,9 +952,7 @@ class TestRepoLintCommands:
         monkeypatch.setenv("HOME", str(home))
         repo_conf = repo / ".cecli.conf.yml"
         repo_conf.write_text('lint_cmd: ["python: ruff check"]\n')
-        merged = read_and_merge_all_configs(
-            [str(repo_conf)], [], [str(repo_conf)], []
-        )
+        merged = read_and_merge_all_configs([str(repo_conf)], [], [str(repo_conf)], [])
         assert merged.get("lint_cmd") == ["python: ruff check"]
 
     def test_home_lint_cmd_kept_without_opt_in(self, tmp_path, monkeypatch):
@@ -984,9 +965,7 @@ class TestRepoLintCommands:
         monkeypatch.setenv("HOME", str(home))
         home_conf = home / ".cecli" / ".cecli.conf.yml"
         home_conf.write_text('lint_cmd: ["python: ruff check"]\n')
-        merged = read_and_merge_all_configs(
-            [str(home_conf)], [], [str(home_conf)], []
-        )
+        merged = read_and_merge_all_configs([str(home_conf)], [], [str(home_conf)], [])
         assert merged.get("lint_cmd") == ["python: ruff check"]
 
 

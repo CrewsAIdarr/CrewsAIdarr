@@ -269,9 +269,7 @@ class AgentExecutionEnv:
         self.globals: dict[str, _Any] = {}
         self.locals: dict[str, _Any] = {}
 
-        _disable_sec = _effective_widening(self._orchestration_config)[
-            "disable_security"
-        ]
+        _disable_sec = _effective_widening(self._orchestration_config)["disable_security"]
         if self._orchestration_config.get("disable_security") and not _sandbox_widening_allowed():
             logger.warning(
                 "Ignoring orchestration disable_security: it needs the explicit "

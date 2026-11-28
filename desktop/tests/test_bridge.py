@@ -188,7 +188,7 @@ class BridgeTest(unittest.TestCase):
         else:
             wrapper = Path(self.temp_dir.name) / "fake-cecli"
             wrapper.write_text(
-                f'#!/bin/sh\nexec {shlex.quote(sys.executable)} '
+                f"#!/bin/sh\nexec {shlex.quote(sys.executable)} "
                 f'{shlex.quote(str(FAKE_AGENT))} "$@"\n',
                 encoding="utf-8",
             )
@@ -963,9 +963,7 @@ class BridgeTest(unittest.TestCase):
         # C-H1/C-L2: no token -> 401 on reads and writes alike.
         status, _ = self.raw_request("GET", "/api/state", {"X-Cecli-Token": ""}, None)
         self.assertEqual(status, 401)
-        status, _ = self.raw_request(
-            "POST", "/api/prompt", {"X-Cecli-Token": "wrong-token"}, b"{}"
-        )
+        status, _ = self.raw_request("POST", "/api/prompt", {"X-Cecli-Token": "wrong-token"}, b"{}")
         self.assertEqual(status, 401)
         status, _ = self.raw_request("GET", "/api/history", {"X-Cecli-Token": ""}, None)
         self.assertEqual(status, 401)

@@ -256,13 +256,9 @@ class Tool(BaseTool):
                 index += 2
                 continue
             expanded = os.path.expandvars(os.path.expanduser(token.strip("'\"")))
-            if expanded and (
-                "/" in expanded or expanded.startswith((".", "~"))
-            ):
+            if expanded and ("/" in expanded or expanded.startswith((".", "~"))):
                 candidate = (
-                    expanded
-                    if os.path.isabs(expanded)
-                    else os.path.join(current_dir, expanded)
+                    expanded if os.path.isabs(expanded) else os.path.join(current_dir, expanded)
                 )
                 if _check(candidate):
                     return True
@@ -273,9 +269,7 @@ class Tool(BaseTool):
                 cleaned = os.path.expandvars(os.path.expanduser(part.strip("'\"")))
                 if ".cecli" not in cleaned:
                     continue
-                candidate = (
-                    cleaned if os.path.isabs(cleaned) else os.path.join(base, cleaned)
-                )
+                candidate = cleaned if os.path.isabs(cleaned) else os.path.join(base, cleaned)
                 if _check(candidate):
                     return True
         return False

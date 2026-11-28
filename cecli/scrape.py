@@ -317,13 +317,9 @@ pathlib.Path({output_literal}).write_text(json.dumps(data), encoding="utf-8")
             current_url = url
             with httpx.Client(headers=headers, verify=self.verify_ssl) as client:
                 for _hop in range(_MAX_SCRAPE_REDIRECTS + 1):
-                    blocked, reason = scrape_url_is_blocked(
-                        current_url, self.allow_private_hosts
-                    )
+                    blocked, reason = scrape_url_is_blocked(current_url, self.allow_private_hosts)
                     if blocked:
-                        self.print_error(
-                            f"Refusing to scrape blocked URL {current_url}: {reason}"
-                        )
+                        self.print_error(f"Refusing to scrape blocked URL {current_url}: {reason}")
                         return None, None
                     response = client.get(current_url)
                     if response.status_code not in (301, 302, 303, 307, 308):

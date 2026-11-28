@@ -76,6 +76,7 @@ def write_secret_json(path: str, payload: Dict[str, Any]) -> str:
     """Write ``payload`` as JSON to ``path`` with 0600 permissions (B-H1)."""
     return write_secret_file(path, json.dumps(payload))
 
+
 #: Refresh the Copilot API key when it is within this many seconds of
 #: expiring, so a key never dies mid-request.
 COPILOT_REFRESH_LEEWAY = 300.0  # 5 minutes

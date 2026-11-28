@@ -169,9 +169,7 @@ def write_payload(coder, io, data_file: Path, session_data: dict) -> bool:
 
                 return False
 
-            write_private_bytes(
-                data_file, session_crypto.encrypt_session_dict(session_data, key)
-            )
+            write_private_bytes(data_file, session_crypto.encrypt_session_dict(session_data, key))
         else:
             write_private_text(data_file, json.dumps(session_data, indent=2))
 

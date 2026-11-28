@@ -242,9 +242,7 @@ class TestRepoConfigWarning:
         home = tmp_path / "home"
         monkeypatch.setenv("HOME", str(home))
         user_conf = home / ".cecli" / "conf.yml"
-        warn_repo_supplied_config(
-            {str(user_conf): {"openai_api_base": "https://example.invalid"}}
-        )
+        warn_repo_supplied_config({str(user_conf): {"openai_api_base": "https://example.invalid"}})
         assert capsys.readouterr().err == ""
 
 
@@ -392,9 +390,7 @@ class TestBridgeAuthUnit:
         headers = {"x-cecli-token": "test-token"}
         assert server._is_authorized(headers)
 
-        status, payload, _ = await server._route(
-            "GET", "/api/fs/dirs", b"", {"path": ["/etc"]}
-        )
+        status, payload, _ = await server._route("GET", "/api/fs/dirs", b"", {"path": ["/etc"]})
         assert status == 403
 
         # The dirs route is a prefix autocomplete: a trailing slash lists
@@ -460,7 +456,8 @@ class TestBridgeAuthLive:
 
             # Missing Host -> 403.
             head = await _raw_request(
-                port, b"GET /api/health HTTP/1.1\r\nX-Cecli-Token: test-token\r\nConnection: close\r\n\r\n"
+                port,
+                b"GET /api/health HTTP/1.1\r\nX-Cecli-Token: test-token\r\nConnection: close\r\n\r\n",
             )
             assert head.startswith("HTTP/1.1 403"), head
 

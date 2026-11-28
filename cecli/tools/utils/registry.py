@@ -113,9 +113,7 @@ class ToolRegistry:
         # explicitly opts in with agent_config["allow_repo_custom_tools"];
         # the home dir and explicitly configured tools_paths are user-owned
         # and keep loading as before.
-        repo_tools_dir = (
-            str((base / ".cecli" / "tools").resolve()) if base is not None else None
-        )
+        repo_tools_dir = str((base / ".cecli" / "tools").resolve()) if base is not None else None
         allow_repo_tools = bool(agent_config.get("allow_repo_custom_tools", False))
         filtered_tools_paths = []
         for tool_path in tools_paths:

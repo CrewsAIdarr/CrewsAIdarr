@@ -464,7 +464,6 @@ def load_dotenv_files(git_root, dotenv_fname, encoding="utf-8"):
     )
 
     loaded = []
-    home_cecli = str((Path.home() / ".cecli").resolve())
     for fname in dotenv_files:
         try:
             if not Path(fname).exists():
@@ -529,9 +528,7 @@ def warn_about_argv_secrets(args, io) -> None:
     from cecli.helpers.config_utils import is_sensitive_env_name
 
     if any(
-        isinstance(entry, str)
-        and "=" in entry
-        and is_sensitive_env_name(entry.split("=", 1)[0])
+        isinstance(entry, str) and "=" in entry and is_sensitive_env_name(entry.split("=", 1)[0])
         for entry in set_env
     ):
         argv_secrets.append("--set-env")
@@ -956,18 +953,13 @@ async def main_async(
             return os.path.abspath(path).startswith(home_prefix + os.sep)
 
         repo_config_files = [
-            p
-            for p in cecli_conf_yml_files + creator_yml_files
-            if not _is_trusted_config(p)
+            p for p in cecli_conf_yml_files + creator_yml_files if not _is_trusted_config(p)
         ]
         trusted_config_files = [p for p in all_config_paths if _is_trusted_config(p)]
         for warning in config_utils.sanitize_repo_config(
             merged_config, repo_config_files, trusted_config_files
         ):
-            print(
-                f"warning: {warning} "
-                "(set CECLI_TRUST_REPO_CONFIG=1 to trust repo config)"
-            )
+            print(f"warning: {warning} " "(set CECLI_TRUST_REPO_CONFIG=1 to trust repo config)")
 
     # Write merged config to a temp YAML file so configargparse can
     # consume it as a single, already-merged config source. CLI args

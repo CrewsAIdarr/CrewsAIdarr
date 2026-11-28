@@ -7,7 +7,6 @@ import time
 
 import requests
 
-
 # Cache of (owner, repo, ref) -> commit SHA, so a language tried against
 # several branch names does not re-resolve the same ref.
 _RESOLVED_REFS = {}
@@ -50,7 +49,9 @@ def try_download_tags(owner, repo, branch, directory, output_path):
     """Try to download tags.scm from a specific branch."""
     sha = resolve_ref_to_sha(owner, repo, branch)
     if not sha:
-        print(f"Could not resolve {owner}/{repo}@{branch} to a commit; refusing to download from a floating ref")
+        print(
+            f"Could not resolve {owner}/{repo}@{branch} to a commit; refusing to download from a floating ref"
+        )
         return False
     print(f"Resolved {owner}/{repo}@{branch} to {sha}")
     base_url = f"https://raw.githubusercontent.com/{owner}/{repo}/{sha}"

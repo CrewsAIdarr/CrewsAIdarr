@@ -47,6 +47,7 @@ _SECRET_ARG_NAMES = frozenset(
     }
 )
 
+
 def _is_secret_name(name) -> bool:
     lowered = str(name).lower()
     return any(marker in lowered for marker in _SECRET_NAME_MARKERS)
@@ -116,9 +117,7 @@ def _mcp_server_secrets(mcp_servers) -> list:
             for key, value in node.items():
                 _walk(
                     value,
-                    credential_context
-                    or key in ("env", "headers")
-                    or _is_secret_name(key),
+                    credential_context or key in ("env", "headers") or _is_secret_name(key),
                 )
         elif isinstance(node, list):
             for item in node:

@@ -95,13 +95,16 @@ def main(argv: list[str] | None = None) -> int:
 def fetch(url: str, destination: Path) -> None:
     """Download ``url`` and verify it against the release's ``.sha256`` sidecar.
 
-    Fails closed: a missing/unparseable sidecar or a hash mismatch aborts the
+    Fails closed: a missing/unparsable sidecar or a hash mismatch aborts the
     build instead of staging an unverified binary.
     """
     request = urllib.request.Request(url, headers={"User-Agent": "ce-underscore-build"})
 
     try:
-        with urllib.request.urlopen(request, timeout=60) as response, destination.open("wb") as handle:
+        with (
+            urllib.request.urlopen(request, timeout=60) as response,
+            destination.open("wb") as handle,
+        ):
             shutil.copyfileobj(response, handle)
     except urllib.error.URLError as exc:
         raise SystemExit(f"could not download {url}: {exc}") from exc
@@ -117,9 +120,7 @@ def fetch(url: str, destination: Path) -> None:
 
     actual = hashlib.sha256(destination.read_bytes()).hexdigest()
     if actual != expected:
-        raise SystemExit(
-            f"sha256 mismatch for {url} (want {expected}, got {actual})"
-        )
+        raise SystemExit(f"sha256 mismatch for {url} (want {expected}, got {actual})")
 
 
 def extract(archive: Path, name: str, temp_dir: str) -> Path:

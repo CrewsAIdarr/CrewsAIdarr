@@ -72,19 +72,6 @@ def warn_repo_supplied_config(config_dicts: Dict[str, Dict[str, Any]]) -> None:
         print(message, file=sys.stderr, flush=True)
 
 
-def _is_user_owned_config(path: str) -> bool:
-    """True for config files under ~/.cecli (or an explicit CECLI_CONFIG_FILE)."""
-    try:
-        resolved = os.path.realpath(os.path.expanduser(path))
-    except OSError:
-        return False
-    home_cecli = os.path.realpath(os.path.join(os.path.expanduser("~"), ".cecli"))
-    if resolved == home_cecli or resolved.startswith(home_cecli + os.sep):
-        return True
-    env_file = os.environ.get("CECLI_CONFIG_FILE")
-    return bool(env_file) and resolved == os.path.realpath(os.path.expanduser(env_file))
-
-
 # Env opt-in for running lint commands that came from a repo-supplied config
 # file (A-H15). Repo config must not be able to auto-run shell commands.
 ALLOW_REPO_LINT_CMDS_ENV_VAR = "CECLI_ALLOW_REPO_LINT_CMDS"
@@ -557,7 +544,9 @@ def sanitize_repo_config(
                         merged["model_providers"][name]["api_base"] = trusted_base
                     else:
                         del merged["model_providers"][name]["api_base"]
-                    removed.append(f"repo config: stripped repo-supplied model_providers.{name}.api_base")
+                    removed.append(
+                        f"repo config: stripped repo-supplied model_providers.{name}.api_base"
+                    )
 
     # ── set_env entries naming sensitive vars ─────────────────────────
     repo_set_env = set()

@@ -695,7 +695,10 @@ class AgentService:
         """
         from pathlib import Path
 
-        from cecli.tools.utils.helpers import _resolve_for_containment, is_path_within_root
+        from cecli.tools.utils.helpers import (
+            _resolve_for_containment,
+            is_path_within_root,
+        )
 
         path = Path(value).expanduser()
         if not path.is_absolute() and parent_root:

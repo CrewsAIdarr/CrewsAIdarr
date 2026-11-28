@@ -128,9 +128,7 @@ def register_workflow_subagents(workflow_configs) -> List[str]:
         # explicitly opts into unattended mode (``unattended: true`` in its
         # agent-config or metadata) — an explicit user choice, not a repo
         # default.
-        unattended = bool(
-            agent_config.get("unattended") or wf_metadata.get("unattended")
-        )
+        unattended = bool(agent_config.get("unattended") or wf_metadata.get("unattended"))
         agent_config["skip_cli_confirmations"] = unattended
         # ...and are detached: their results never surface in the parent's
         # conversation (background operations stay out of its context).

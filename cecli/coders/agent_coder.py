@@ -1125,7 +1125,7 @@ class AgentCoder(Coder):
             getattr(self, "args", None), "yes_always_commands", False
         ):
             return True
-        files = sorted(str(f) for f in (files or []))
+        files = sorted(str(f) for f in files or [])
         return bool(
             await self.io.confirm_ask(
                 "Commit the agent's edits?",
@@ -1255,7 +1255,9 @@ class AgentCoder(Coder):
         if self.files_edited_by_tools:
             if await self._confirm_auto_commit(self.files_edited_by_tools):
                 saved_message = await self.auto_commit(self.files_edited_by_tools)
-                if not saved_message and hasattr(self.gpt_prompts, "files_content_gpt_edits_no_repo"):
+                if not saved_message and hasattr(
+                    self.gpt_prompts, "files_content_gpt_edits_no_repo"
+                ):
                     saved_message = self.gpt_prompts.files_content_gpt_edits_no_repo
 
         self.tool_call_count = 0

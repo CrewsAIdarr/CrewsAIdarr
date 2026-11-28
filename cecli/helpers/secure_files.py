@@ -101,9 +101,7 @@ def write_private_bytes(path: Path | str, data: bytes) -> None:
 
     target = Path(path)
     ensure_private_dir(target.parent)
-    handle = tempfile.NamedTemporaryFile(
-        "wb", dir=str(target.parent), delete=False, suffix=".tmp"
-    )
+    handle = tempfile.NamedTemporaryFile("wb", dir=str(target.parent), delete=False, suffix=".tmp")
     try:
         with handle:
             handle.write(data)

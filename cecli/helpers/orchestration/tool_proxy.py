@@ -238,9 +238,6 @@ class ToolProxy:
         hook manager or a UI to ask (test doubles) have no hooks to run and
         no way to prompt; real coders always have both.
         """
-        from cecli.hooks import HookIntegration
-
-        coder = self._coder
         arg_string = json.dumps(kwargs, default=str)
 
         if not await self._run_pre_tool_hooks(arg_string):
@@ -298,9 +295,7 @@ class ToolProxy:
             return True
         try:
             return bool(
-                await HookIntegration.call_pre_tool_hooks(
-                    self._coder, self._tool_name, arg_string
-                )
+                await HookIntegration.call_pre_tool_hooks(self._coder, self._tool_name, arg_string)
             )
         except Exception as exc:  # hooks must not break tool execution
             logger.warning("Pre-tool hooks failed for %s: %s", self._tool_name, exc)

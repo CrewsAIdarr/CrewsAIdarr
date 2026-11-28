@@ -1440,9 +1440,7 @@ class Tool(BaseTool):
             metadata = {key: value for key, value in op_result.items() if key != "_lines"}
             # A-H13: match lines are file content — redact registered secrets
             # before they enter model context.
-            response.append_result(
-                content=redact_tool_text("\n".join(body)), metadata=metadata
-            )
+            response.append_result(content=redact_tool_text("\n".join(body)), metadata=metadata)
 
         return response
 

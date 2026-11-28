@@ -152,6 +152,7 @@ def mcp_redirect_header_hook(server_url):
 
     return _hook
 
+
 logger = logging.getLogger(__name__)
 
 

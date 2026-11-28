@@ -88,9 +88,7 @@ class TestFormatSettingsRedaction:
                         "srv": {
                             "command": "x",
                             "env": {"API_KEY": "mcp-env-secret-1234567890"},
-                            "headers": {
-                                "Authorization": "Bearer mcp-hdr-secret-1234567890"
-                            },
+                            "headers": {"Authorization": "Bearer mcp-hdr-secret-1234567890"},
                         }
                     }
                 }
@@ -232,14 +230,14 @@ class TestArgvKeyWarning:
         from cecli.main import warn_about_argv_secrets
 
         io = MagicMock()
-        args = SimpleNamespace(openai_api_key="sk-x", anthropic_api_key=None, api_key=[], set_env=[])
+        args = SimpleNamespace(
+            openai_api_key="sk-x", anthropic_api_key=None, api_key=[], set_env=[]
+        )
         warn_about_argv_secrets(args, io)
         assert io.tool_warning.called
         assert "history" in io.tool_warning.call_args[0][0].lower()
         io.reset_mock()
-        args2 = SimpleNamespace(
-            openai_api_key=None, anthropic_api_key=None, api_key=[], set_env=[]
-        )
+        args2 = SimpleNamespace(openai_api_key=None, anthropic_api_key=None, api_key=[], set_env=[])
         warn_about_argv_secrets(args2, io)
         assert not io.tool_warning.called
 
@@ -276,11 +274,14 @@ class TestScrapeSsrfGuard:
         from cecli.scrape import Scraper
 
         errors = []
-        return Scraper(
-            print_error=errors.append,
-            verify_ssl=True,
-            browser_harness_available=False,
-        ), errors
+        return (
+            Scraper(
+                print_error=errors.append,
+                verify_ssl=True,
+                browser_harness_available=False,
+            ),
+            errors,
+        )
 
     @pytest.fixture
     def fake_client(self, monkeypatch):
@@ -536,7 +537,7 @@ class TestMcpOauthCallbackHardening:
         _ensure_mcp_stub()
         from cecli.mcp.oauth import oauth_error_page
 
-        page = oauth_error_page("<script>alert(1)</script>", "a&b\"c")
+        page = oauth_error_page("<script>alert(1)</script>", 'a&b"c')
         assert "<script>" not in page
         assert "&lt;script&gt;" in page
         assert "a&amp;b" in page
@@ -548,11 +549,14 @@ class TestHistoryRedaction:
     def io(self, tmp_path):
         from cecli.io import InputOutput
 
-        return InputOutput(
-            yes=True,
-            chat_history_file=str(tmp_path / "chat.md"),
-            input_history_file=str(tmp_path / "input.history"),
-        ), tmp_path
+        return (
+            InputOutput(
+                yes=True,
+                chat_history_file=str(tmp_path / "chat.md"),
+                input_history_file=str(tmp_path / "input.history"),
+            ),
+            tmp_path,
+        )
 
     def test_chat_history_redacts_pasted_key(self, io):
         from cecli.helpers import key_detection
