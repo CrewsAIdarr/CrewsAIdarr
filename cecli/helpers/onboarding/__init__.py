@@ -78,7 +78,7 @@ async def run_onboarding(io) -> Optional[str]:
         from .app import OnboardingApp
     except ImportError as e:
         io.tool_error("Onboarding requires the 'textual' package.")
-        io.tool_output(f"Install with: pip install cecli-dev[tui] ({e})")
+        io.tool_output(f"Install with: pip install crewsaidarr[tui] ({e})")
         return None
 
     if sys.stdin is None or not sys.stdin.isatty():

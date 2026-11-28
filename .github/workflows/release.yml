@@ -1,4 +1,4 @@
-name: PyPI Release (cecli)
+name: PyPI Release (crewsaidarr)
 
 on:
   workflow_dispatch:
@@ -27,11 +27,11 @@ jobs:
       with:
         python-version: '3.12'
 
-    - name: Verify pyproject.toml is cecli-dev package
+    - name: Verify pyproject.toml is crewsaidarr package
       run: |
-        # Check that pyproject.toml has name = "cecli-dev"
-        if ! grep -q 'name = "cecli-dev"' pyproject.toml; then
-          echo "ERROR: pyproject.toml does not have name = 'cecli-dev'"
+        # Check that pyproject.toml has name = "crewsaidarr"
+        if ! grep -q 'name = "crewsaidarr"' pyproject.toml; then
+          echo "ERROR: pyproject.toml does not have name = 'crewsaidarr'"
           exit 1
         fi
 

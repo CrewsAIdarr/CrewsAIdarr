@@ -1,5 +1,5 @@
 [project]
-name = "cecli-dev"
+name = "crewsaidarr"
 description = "we also can't pronounce cecli"
 readme = "README.md"
 classifiers = [
@@ -17,9 +17,9 @@ requires-python = ">=3.11"
 dynamic = ["dependencies", "optional-dependencies", "version"]
 
 [project.urls]
-Homepage = "https://github.com/dwash96/cecli"
-Documentation = "https://github.com/dwash96/cecli"
-Repository = "https://github.com/dwash96/cecli"
+Homepage = "https://github.com/CrewsAIdarr/CrewsAIdarr"
+Documentation = "https://github.com/CrewsAIdarr/CrewsAIdarr"
+Repository = "https://github.com/CrewsAIdarr/CrewsAIdarr"
 
 [project.scripts]
 "cecli" = "cecli.main:main"

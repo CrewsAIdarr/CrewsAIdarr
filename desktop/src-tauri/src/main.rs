@@ -728,12 +728,14 @@ fn runtime_root() -> io::Result<PathBuf> {
     Ok(base.join("runtime"))
 }
 
-/// Pinned cecli release installed on first launch when no spec is baked in
+/// Pinned crewsaidarr release installed on first launch when no spec is baked in
 /// at build time and no CECLI_DESKTOP_RUNTIME_SPEC override is set (D-H6).
 /// Keep in sync with the non-tag fallback in .github/workflows/desktop-release.yml
 /// and with the installers (cecli/website/install.sh, install.ps1); bump with
-/// each release. Tag builds bake in cecli-dev==<tag> via CECLI_RUNTIME_SPEC.
-const PINNED_RUNTIME_SPEC: &str = "cecli-dev==1.14.3.post9";
+/// each release. Tag builds bake in crewsaidarr==<tag> via CECLI_RUNTIME_SPEC.
+/// TODO(first-release): unpinned until the first crewsaidarr PyPI release exists;
+/// pin this to that release version once it lands.
+const PINNED_RUNTIME_SPEC: &str = "crewsaidarr";
 
 fn runtime_spec() -> String {
     env::var("CECLI_DESKTOP_RUNTIME_SPEC")

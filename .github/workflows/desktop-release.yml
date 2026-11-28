@@ -35,7 +35,7 @@ jobs:
           prerelease: ${{ steps.channel.outputs.prerelease == 'true' }}
           generate_release_notes: true
           body: |
-            **Code signing policy:** Free code signing provided by [SignPath.io](https://signpath.io/), certificate by [SignPath Foundation](https://signpath.org/). See the [code signing policy](https://github.com/cecli-dev/cecli/blob/main/CODE_SIGNING_POLICY.md) for signing scope and team roles.
+            **Code signing policy:** Free code signing provided by [SignPath.io](https://signpath.io/), certificate by [SignPath Foundation](https://signpath.org/). See the [code signing policy](https://github.com/CrewsAIdarr/CrewsAIdarr/blob/main/CODE_SIGNING_POLICY.md) for signing scope and team roles.
 
   linux:
     name: Linux packages (x64)
@@ -80,12 +80,12 @@ jobs:
         run: |
           if [ "$GITHUB_REF_TYPE" = "tag" ]; then
             RELEASE="${GITHUB_REF_NAME#v}"
-            echo "CECLI_RUNTIME_SPEC=cecli-dev==$RELEASE" >> "$GITHUB_ENV"
+            echo "CECLI_RUNTIME_SPEC=crewsaidarr==$RELEASE" >> "$GITHUB_ENV"
           else
             RELEASE=""
             # Non-tag builds bake in the pinned release (D-H6); keep in sync
             # with PINNED_RUNTIME_SPEC in desktop/src-tauri/src/main.rs.
-            echo "CECLI_RUNTIME_SPEC=cecli-dev==1.14.3.post9" >> "$GITHUB_ENV"
+            echo "CECLI_RUNTIME_SPEC=crewsaidarr" >> "$GITHUB_ENV"
           fi
 
           VERSION="${RELEASE:-0.1.0}"
@@ -246,12 +246,12 @@ jobs:
         run: |
           if [ "$GITHUB_REF_TYPE" = "tag" ]; then
             RELEASE="${GITHUB_REF_NAME#v}"
-            echo "CECLI_RUNTIME_SPEC=cecli-dev==$RELEASE" >> "$GITHUB_ENV"
+            echo "CECLI_RUNTIME_SPEC=crewsaidarr==$RELEASE" >> "$GITHUB_ENV"
           else
             RELEASE=""
             # Non-tag builds bake in the pinned release (D-H6); keep in sync
             # with PINNED_RUNTIME_SPEC in desktop/src-tauri/src/main.rs.
-            echo "CECLI_RUNTIME_SPEC=cecli-dev==1.14.3.post9" >> "$GITHUB_ENV"
+            echo "CECLI_RUNTIME_SPEC=crewsaidarr" >> "$GITHUB_ENV"
           fi
 
           VERSION="${RELEASE:-0.1.0}"
@@ -480,12 +480,12 @@ jobs:
         run: |
           if [ "$GITHUB_REF_TYPE" = "tag" ]; then
             RELEASE="${GITHUB_REF_NAME#v}"
-            echo "CECLI_RUNTIME_SPEC=cecli-dev==$RELEASE" >> "$GITHUB_ENV"
+            echo "CECLI_RUNTIME_SPEC=crewsaidarr==$RELEASE" >> "$GITHUB_ENV"
           else
             RELEASE=""
             # Non-tag builds bake in the pinned release (D-H6); keep in sync
             # with PINNED_RUNTIME_SPEC in desktop/src-tauri/src/main.rs.
-            echo "CECLI_RUNTIME_SPEC=cecli-dev==1.14.3.post9" >> "$GITHUB_ENV"
+            echo "CECLI_RUNTIME_SPEC=crewsaidarr" >> "$GITHUB_ENV"
           fi
 
           VERSION="${RELEASE:-0.1.0}"

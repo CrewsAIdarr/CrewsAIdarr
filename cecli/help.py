@@ -52,7 +52,7 @@ async def install_help_extra(io):
     default ONNX embedding needs neither, so it is what ``Help`` uses.
     """
     pip_install_cmd = [
-        "cecli-dev[help]",
+        "crewsaidarr[help]",
         "--extra-index-url",
         "https://download.pytorch.org/whl/cpu",
     ]

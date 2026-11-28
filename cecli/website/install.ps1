@@ -457,11 +457,11 @@ function Invoke-Installer($artifacts, $platforms) {
   }
 
   Write-Information ""
-  Write-Information "Installing cecli-dev..."
+  Write-Information "Installing crewsaidarr..."
   # Pinned cecli release (D-H2); bump with each release. --force is only
   # passed with an explicit opt-in so a re-run never silently overwrites
   # an existing install (set CECLI_INSTALL_FORCE=1 to allow it).
-  $cecli_spec = 'cecli-dev==1.14.3.post9'
+  $cecli_spec = 'crewsaidarr'
   if ($env:CECLI_INSTALL_FORCE -eq '1') {
     & "$dest_dir\uv.exe" tool install --force --python python3.12 --with pip $cecli_spec
   } else {

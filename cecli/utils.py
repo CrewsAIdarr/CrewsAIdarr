@@ -316,12 +316,12 @@ def get_self_upgrade_command():
     """Return the command used to upgrade cecli for the current install method."""
     # pipx sets these environment variables inside each tool's venv
     if os.environ.get("PIPX_VENV_DIR") or os.environ.get("PIPX_PACKAGE_DIR"):
-        return ["pipx", "upgrade", "cecli-dev"]
+        return ["pipx", "upgrade", "crewsaidarr"]
 
     if _is_uv_tool_env():
-        return ["uv", "tool", "upgrade", "--native-tls", "cecli-dev"]
+        return ["uv", "tool", "upgrade", "--native-tls", "crewsaidarr"]
 
-    return get_pip_install(["cecli-dev"])
+    return get_pip_install(["crewsaidarr"])
 
 
 def _is_pip_install_command(cmd):
