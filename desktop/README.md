@@ -137,7 +137,7 @@ duplicate state updates.
 
 ## Requirements
 
-- Python 3.10+ on the machine running the bridge. Only the standard library is
+- Python 3.11+ on the machine running the bridge. Only the standard library is
   used (`asyncio`, `http`, `json`, `subprocess`), so there is nothing to install.
 - Chrome, Chromium, Edge or Brave for the browser preview. A dedicated profile
   is kept under `~/.cecli/desktop/browser-profile`; set `CECLI_BROWSER_BIN` if
