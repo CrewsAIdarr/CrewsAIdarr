@@ -1,5 +1,7 @@
 /** JSON helpers for the desktop background command API. */
 
+import { get_desktop_token } from './token.js';
+
 const BACKGROUND_ENDPOINT = '/api/background';
 
 export async function list_background_commands(bridge_id) {
@@ -18,6 +20,13 @@ export async function fetch_background_output(bridge_id, command_key) {
   };
 }
 
+function background_headers() {
+  const headers = { 'Content-Type': 'application/json' };
+  const token = get_desktop_token();
+  if (token) headers['X-Cecli-Token'] = token;
+  return headers;
+}
+
 function timeout_signal() {
   if (typeof AbortSignal !== 'undefined' && typeof AbortSignal.timeout === 'function') {
     return AbortSignal.timeout(8000);
@@ -32,7 +41,7 @@ async function post_background(bridge_id, payload) {
   try {
     response = await fetch(BACKGROUND_ENDPOINT, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: background_headers(),
       signal: timeout_signal(),
       body: JSON.stringify({ bridgeId: bridge_id, ...payload }),
     });

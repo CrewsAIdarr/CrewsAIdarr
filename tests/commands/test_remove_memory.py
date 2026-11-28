@@ -75,14 +75,20 @@ class TestRemoveMemoryCommandIntegration:
         """Point the memory DB at a temp root and reset cached connection state."""
         import cecli.helpers.memory.db as memory_db
 
-        memory_db._INIT_COMPLETED = False
-        memory_db._local.conn = None
+        # C-M2: state is now per-root — a set of initialised roots and a
+        # per-path connection dict (was a process-global bool + one conn).
+        for conn in getattr(memory_db._local, "conns", {}).values():
+            conn.close()
+        memory_db._local.conns = {}
+        memory_db._INIT_COMPLETED = set()
 
         self.root = tmp_path
 
         yield
 
-        memory_db._local.conn = None
+        for conn in getattr(memory_db._local, "conns", {}).values():
+            conn.close()
+        memory_db._local.conns = {}
 
     @pytest.mark.asyncio
     async def test_execute_removes_facts_from_db(self):

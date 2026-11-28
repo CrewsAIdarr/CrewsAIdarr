@@ -13,6 +13,10 @@ from cecli.helpers import queues
 from cecli.helpers.server import signals
 from cecli.helpers.server.ws_server import WebSocketSignalBridge, run_ws_server
 
+# C-M5: the ACP server requires token auth; tests use a fixed token.
+TEST_TOKEN = "acp-test-token"
+AUTH_HEADERS = {"Authorization": f"Bearer {TEST_TOKEN}"}
+
 
 @pytest.fixture(autouse=True)
 def clear_queues():
@@ -29,7 +33,7 @@ class TestWebSocketSignalBridgeStartStop:
     @pytest.mark.asyncio
     async def test_start_and_stop(self):
         """Starting the bridge creates a server that can be stopped cleanly."""
-        bridge = WebSocketSignalBridge(port=0)  # OS-assigned port
+        bridge = WebSocketSignalBridge(port=0, token=TEST_TOKEN)  # OS-assigned port
         await bridge.start()
         assert bridge.port > 0
         assert bridge._server is not None
@@ -39,7 +43,7 @@ class TestWebSocketSignalBridgeStartStop:
     @pytest.mark.asyncio
     async def test_double_stop_is_safe(self):
         """Stopping an already-stopped bridge does not raise."""
-        bridge = WebSocketSignalBridge(port=0)
+        bridge = WebSocketSignalBridge(port=0, token=TEST_TOKEN)
         await bridge.start()
         await bridge.stop()
         # Second stop should be a no-op
@@ -48,7 +52,7 @@ class TestWebSocketSignalBridgeStartStop:
     @pytest.mark.asyncio
     async def test_custom_host_and_port(self):
         """Bridge can be started on a specific host and port."""
-        bridge = WebSocketSignalBridge(port=0, host="127.0.0.1")
+        bridge = WebSocketSignalBridge(port=0, host="127.0.0.1", token=TEST_TOKEN)
         await bridge.start()
         assert bridge.host == "127.0.0.1"
         assert bridge.port > 0
@@ -61,11 +65,11 @@ class TestWebSocketSignalBridgeSubprotocolNegotiation:
     @pytest.mark.asyncio
     async def test_connect_without_subprotocol(self):
         """Client connecting without a subprotocol is accepted."""
-        bridge = WebSocketSignalBridge(port=0)
+        bridge = WebSocketSignalBridge(port=0, token=TEST_TOKEN)
         await bridge.start()
 
         uri = f"ws://{bridge.host}:{bridge.port}"
-        async with websockets.connect(uri) as ws:
+        async with websockets.connect(uri, additional_headers=AUTH_HEADERS) as ws:
             assert ws.subprotocol is None
 
         await bridge.stop()
@@ -73,11 +77,13 @@ class TestWebSocketSignalBridgeSubprotocolNegotiation:
     @pytest.mark.asyncio
     async def test_connect_with_acp_v1_subprotocol(self):
         """Client connecting with 'acp.v1' subprotocol is accepted."""
-        bridge = WebSocketSignalBridge(port=0)
+        bridge = WebSocketSignalBridge(port=0, token=TEST_TOKEN)
         await bridge.start()
 
         uri = f"ws://{bridge.host}:{bridge.port}"
-        async with websockets.connect(uri, subprotocols=["acp.v1"]) as ws:
+        async with websockets.connect(
+                uri, subprotocols=["acp.v1"], additional_headers=AUTH_HEADERS
+            ) as ws:
             assert ws.subprotocol == "acp.v1"
 
         await bridge.stop()
@@ -85,13 +91,100 @@ class TestWebSocketSignalBridgeSubprotocolNegotiation:
     @pytest.mark.asyncio
     async def test_connect_with_acp_v2_subprotocol(self):
         """Client connecting with 'acp.v2' subprotocol is accepted."""
-        bridge = WebSocketSignalBridge(port=0)
+        bridge = WebSocketSignalBridge(port=0, token=TEST_TOKEN)
         await bridge.start()
 
         uri = f"ws://{bridge.host}:{bridge.port}"
-        async with websockets.connect(uri, subprotocols=["acp.v2"]) as ws:
+        async with websockets.connect(
+                uri, subprotocols=["acp.v2"], additional_headers=AUTH_HEADERS
+            ) as ws:
             assert ws.subprotocol == "acp.v2"
 
+        await bridge.stop()
+
+
+class TestWebSocketSignalBridgeAuth:
+    """Tests for C-M5 token auth, Origin check, and loopback-only bind."""
+
+    @pytest.mark.asyncio
+    async def test_connect_without_token_is_rejected(self):
+        """A handshake with no token is closed with 4401."""
+        bridge = WebSocketSignalBridge(port=0, token=TEST_TOKEN)
+        await bridge.start()
+
+        uri = f"ws://{bridge.host}:{bridge.port}"
+        async with websockets.connect(uri) as ws:
+            with pytest.raises(websockets.exceptions.ConnectionClosed) as exc:
+                await ws.recv()
+            assert exc.value.code == 4401
+
+        await bridge.stop()
+
+    @pytest.mark.asyncio
+    async def test_connect_with_wrong_token_is_rejected(self):
+        """A wrong Bearer token is closed with 4401."""
+        bridge = WebSocketSignalBridge(port=0, token=TEST_TOKEN)
+        await bridge.start()
+
+        uri = f"ws://{bridge.host}:{bridge.port}"
+        async with websockets.connect(
+            uri, additional_headers={"Authorization": "Bearer wrong-token"}
+        ) as ws:
+            with pytest.raises(websockets.exceptions.ConnectionClosed) as exc:
+                await ws.recv()
+            assert exc.value.code == 4401
+
+        await bridge.stop()
+
+    @pytest.mark.asyncio
+    async def test_token_subprotocol_authenticates(self):
+        """A token.<value> subprotocol authenticates without a header."""
+        bridge = WebSocketSignalBridge(port=0, token=TEST_TOKEN)
+        await bridge.start()
+
+        uri = f"ws://{bridge.host}:{bridge.port}"
+        async with websockets.connect(uri, subprotocols=[f"token.{TEST_TOKEN}"]) as ws:
+            assert ws.subprotocol == f"token.{TEST_TOKEN}"
+            await ws.send(json.dumps({"type": "user_input", "text": "hi"}))
+            await asyncio.sleep(0.1)
+
+        await bridge.stop()
+
+    @pytest.mark.asyncio
+    async def test_non_loopback_origin_is_rejected(self):
+        """A cross-origin browser page is rejected even with a valid token."""
+        bridge = WebSocketSignalBridge(port=0, token=TEST_TOKEN)
+        await bridge.start()
+
+        uri = f"ws://{bridge.host}:{bridge.port}"
+        async with websockets.connect(
+            uri, origin="http://evil.example", additional_headers=AUTH_HEADERS
+        ) as ws:
+            with pytest.raises(websockets.exceptions.ConnectionClosed) as exc:
+                await ws.recv()
+            assert exc.value.code == 4401
+
+        await bridge.stop()
+
+    @pytest.mark.asyncio
+    async def test_non_loopback_host_is_narrowed_to_loopback(self):
+        """A non-loopback bind is narrowed to 127.0.0.1 by default."""
+        bridge = WebSocketSignalBridge(port=0, host="0.0.0.0", token=TEST_TOKEN)
+        await bridge.start()
+        assert bridge.host == "127.0.0.1"
+        await bridge.stop()
+
+    @pytest.mark.asyncio
+    async def test_generated_token_is_logged_and_required(self):
+        """With no token configured, a per-run token is generated."""
+        bridge = WebSocketSignalBridge(port=0)
+        await bridge.start()
+        assert bridge.token
+        assert bridge.token_generated
+        uri = f"ws://{bridge.host}:{bridge.port}"
+        async with websockets.connect(uri) as ws:
+            with pytest.raises(websockets.exceptions.ConnectionClosed):
+                await ws.recv()
         await bridge.stop()
 
 
@@ -101,7 +194,7 @@ class TestWebSocketSignalBridgeBroadcasting:
     @pytest.mark.asyncio
     async def test_tool_output_broadcast(self):
         """tool_output signal is broadcast to connected WebSocket clients."""
-        bridge = WebSocketSignalBridge(port=0)
+        bridge = WebSocketSignalBridge(port=0, token=TEST_TOKEN)
         await bridge.start()
 
         received = await connect_and_collect(
@@ -116,7 +209,7 @@ class TestWebSocketSignalBridgeBroadcasting:
     @pytest.mark.asyncio
     async def test_stream_chunk_broadcast(self):
         """stream_chunk signal is broadcast to connected clients."""
-        bridge = WebSocketSignalBridge(port=0)
+        bridge = WebSocketSignalBridge(port=0, token=TEST_TOKEN)
         await bridge.start()
 
         received = await connect_and_collect(
@@ -130,7 +223,7 @@ class TestWebSocketSignalBridgeBroadcasting:
     @pytest.mark.asyncio
     async def test_spinner_broadcast(self):
         """spinner signal is broadcast."""
-        bridge = WebSocketSignalBridge(port=0)
+        bridge = WebSocketSignalBridge(port=0, token=TEST_TOKEN)
         await bridge.start()
 
         received = await connect_and_collect(
@@ -146,7 +239,7 @@ class TestWebSocketSignalBridgeBroadcasting:
     @pytest.mark.asyncio
     async def test_start_task_broadcast(self):
         """start_task signal is broadcast."""
-        bridge = WebSocketSignalBridge(port=0)
+        bridge = WebSocketSignalBridge(port=0, token=TEST_TOKEN)
         await bridge.start()
 
         received = await connect_and_collect(
@@ -164,7 +257,7 @@ class TestWebSocketSignalBridgeBroadcasting:
     @pytest.mark.asyncio
     async def test_multiple_clients_receive_broadcast(self):
         """Multiple connected clients all receive the broadcast."""
-        bridge = WebSocketSignalBridge(port=0)
+        bridge = WebSocketSignalBridge(port=0, token=TEST_TOKEN)
         await bridge.start()
 
         uri = f"ws://{bridge.host}:{bridge.port}"
@@ -172,7 +265,7 @@ class TestWebSocketSignalBridgeBroadcasting:
         async def connect_and_get():
             # Use an explicit, generous open timeout: slow CI runners can
             # occasionally exceed websockets' 10s default handshake timeout.
-            ws = await websockets.connect(uri, open_timeout=15.0)
+            ws = await websockets.connect(uri, open_timeout=15.0, additional_headers=AUTH_HEADERS)
             return ws
 
         ws1 = await connect_and_get()
@@ -202,7 +295,7 @@ class TestWebSocketSignalBridgeInboundMessages:
     @pytest.mark.asyncio
     async def test_user_input_with_coder_uuid(self):
         """Inbound user_input with coder_uuid is pushed to the per-coder queue."""
-        bridge = WebSocketSignalBridge(port=0)
+        bridge = WebSocketSignalBridge(port=0, token=TEST_TOKEN)
         await bridge.start()
 
         # Register a coder queue
@@ -210,7 +303,7 @@ class TestWebSocketSignalBridgeInboundMessages:
         queues.register_coder_queue("coder-1", q)
 
         uri = f"ws://{bridge.host}:{bridge.port}"
-        async with websockets.connect(uri) as ws:
+        async with websockets.connect(uri, additional_headers=AUTH_HEADERS) as ws:
             await asyncio.sleep(0.1)
             await ws.send(
                 json.dumps(
@@ -232,7 +325,7 @@ class TestWebSocketSignalBridgeInboundMessages:
     @pytest.mark.asyncio
     async def test_user_input_without_coder_uuid(self):
         """Inbound user_input without coder_uuid fires the user_input signal."""
-        bridge = WebSocketSignalBridge(port=0)
+        bridge = WebSocketSignalBridge(port=0, token=TEST_TOKEN)
         await bridge.start()
 
         received = {}
@@ -243,7 +336,7 @@ class TestWebSocketSignalBridgeInboundMessages:
         signals.user_input.connect(handler)
 
         uri = f"ws://{bridge.host}:{bridge.port}"
-        async with websockets.connect(uri) as ws:
+        async with websockets.connect(uri, additional_headers=AUTH_HEADERS) as ws:
             await asyncio.sleep(0.1)
             await ws.send(
                 json.dumps(
@@ -263,14 +356,14 @@ class TestWebSocketSignalBridgeInboundMessages:
     @pytest.mark.asyncio
     async def test_confirmation_with_coder_uuid(self):
         """Inbound confirmation with coder_uuid is pushed to the per-coder queue."""
-        bridge = WebSocketSignalBridge(port=0)
+        bridge = WebSocketSignalBridge(port=0, token=TEST_TOKEN)
         await bridge.start()
 
         q = queue.Queue()
         queues.register_coder_queue("coder-1", q)
 
         uri = f"ws://{bridge.host}:{bridge.port}"
-        async with websockets.connect(uri) as ws:
+        async with websockets.connect(uri, additional_headers=AUTH_HEADERS) as ws:
             await asyncio.sleep(0.1)
             await ws.send(
                 json.dumps(
@@ -292,7 +385,7 @@ class TestWebSocketSignalBridgeInboundMessages:
     @pytest.mark.asyncio
     async def test_confirmation_without_coder_uuid(self):
         """Inbound confirmation without coder_uuid fires the confirmation signal."""
-        bridge = WebSocketSignalBridge(port=0)
+        bridge = WebSocketSignalBridge(port=0, token=TEST_TOKEN)
         await bridge.start()
 
         received = {}
@@ -303,7 +396,7 @@ class TestWebSocketSignalBridgeInboundMessages:
         signals.confirmation.connect(handler)
 
         uri = f"ws://{bridge.host}:{bridge.port}"
-        async with websockets.connect(uri) as ws:
+        async with websockets.connect(uri, additional_headers=AUTH_HEADERS) as ws:
             await asyncio.sleep(0.1)
             await ws.send(
                 json.dumps(
@@ -323,11 +416,11 @@ class TestWebSocketSignalBridgeInboundMessages:
     @pytest.mark.asyncio
     async def test_invalid_json(self):
         """Invalid JSON from a client is silently ignored."""
-        bridge = WebSocketSignalBridge(port=0)
+        bridge = WebSocketSignalBridge(port=0, token=TEST_TOKEN)
         await bridge.start()
 
         uri = f"ws://{bridge.host}:{bridge.port}"
-        async with websockets.connect(uri) as ws:
+        async with websockets.connect(uri, additional_headers=AUTH_HEADERS) as ws:
             await asyncio.sleep(0.1)
             await ws.send("not valid json")
             await asyncio.sleep(0.1)
@@ -339,11 +432,11 @@ class TestWebSocketSignalBridgeInboundMessages:
     @pytest.mark.asyncio
     async def test_unknown_message_type(self):
         """Unknown message types are silently ignored."""
-        bridge = WebSocketSignalBridge(port=0)
+        bridge = WebSocketSignalBridge(port=0, token=TEST_TOKEN)
         await bridge.start()
 
         uri = f"ws://{bridge.host}:{bridge.port}"
-        async with websockets.connect(uri) as ws:
+        async with websockets.connect(uri, additional_headers=AUTH_HEADERS) as ws:
             await asyncio.sleep(0.1)
             await ws.send(json.dumps({"type": "unknown_type"}))
             await asyncio.sleep(0.1)
@@ -359,7 +452,7 @@ class TestRunWsServer:
     @pytest.mark.asyncio
     async def test_run_ws_server_creates_bridge(self):
         """run_ws_server creates and starts a WebSocketSignalBridge."""
-        bridge = await run_ws_server(port=0, host="127.0.0.1")
+        bridge = await run_ws_server(port=0, host="127.0.0.1", token=TEST_TOKEN)
         assert isinstance(bridge, WebSocketSignalBridge)
         assert bridge.port > 0
         assert bridge._server is not None
@@ -372,7 +465,7 @@ class TestRunWsServer:
 async def connect_and_collect(bridge, broadcast_coro):
     """Connect to the bridge, trigger a broadcast, and collect the message."""
     uri = f"ws://{bridge.host}:{bridge.port}"
-    async with websockets.connect(uri) as ws:
+    async with websockets.connect(uri, additional_headers=AUTH_HEADERS) as ws:
         await asyncio.sleep(0.1)  # Let connection register
         await broadcast_coro
         await asyncio.sleep(0.1)

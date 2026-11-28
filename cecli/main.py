@@ -421,9 +421,22 @@ def load_dotenv_files(git_root, dotenv_fname, encoding="utf-8"):
         dotenv_files.insert(0, str(cecli_env_file.resolve()))
         dotenv_files = list(dict.fromkeys(dotenv_files))
     loaded = []
+    home_cecli = str((Path.home() / ".cecli").resolve())
     for fname in dotenv_files:
         try:
             if Path(fname).exists():
+                # Warn on repo-supplied .env files (C-M3): a cloned repo's
+                # .env is loaded with override=True, so it can replace the
+                # user's real keys/endpoints. (Changing the override itself
+                # is slice B's B-H3 fix; this warning is the visibility half.)
+                if not str(Path(fname).resolve()).startswith(home_cecli + os.sep):
+                    print(
+                        f"warning: loading repo-supplied .env file {fname}; "
+                        "values in it override your environment, including "
+                        "provider API keys and CECLI_* settings",
+                        file=sys.stderr,
+                        flush=True,
+                    )
                 load_dotenv(fname, override=True, encoding=encoding)
                 loaded.append(fname)
         except OSError as e:
@@ -1765,6 +1778,7 @@ async def main_async(
 
         ws_port = _server_cfg.get("port", 23254)
         ws_host = _server_cfg.get("host", "127.0.0.1")
+        ws_token = _server_cfg.get("token") or os.environ.get("CECLI_ACP_TOKEN")
         headless = _server_cfg.get("headless", False)
 
         # Set args.headless for TUI / other consumers
@@ -1774,9 +1788,14 @@ async def main_async(
             try:
                 from cecli.helpers.server.ws_server import run_ws_server
 
-                ws_bridge = await run_ws_server(port=ws_port, host=ws_host)
+                ws_bridge = await run_ws_server(port=ws_port, host=ws_host, token=ws_token)
                 if args.verbose:
                     io.tool_output(f"WebSocket server started on ws://{ws_host}:{ws_bridge.port}")
+                    if ws_bridge.token_generated:
+                        io.tool_output(
+                            "ACP WebSocket token (clients must present it as "
+                            f"Authorization: Bearer <token>): {ws_bridge.token}"
+                        )
             except Exception as e:
                 io.tool_warning(f"Failed to start WebSocket server: {e}")
     else:

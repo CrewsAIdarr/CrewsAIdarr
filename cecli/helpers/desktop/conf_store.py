@@ -53,7 +53,14 @@ def _read_yaml(path: Path) -> dict[str, Any]:
 
 
 def _atomic_dump(path: Path, data: dict[str, Any]) -> None:
-    """Write YAML via a sibling temp file so a crash never truncates conf.yml."""
+    """Write YAML via a sibling temp file so a crash never truncates conf.yml.
+
+    The temp file is created 0600 by ``NamedTemporaryFile`` and the result
+    is tightened to 0600 after the rename, so a pre-existing world-readable
+    config file is repaired on the next write (C-M1).
+    """
+    from cecli.helpers.secure_files import tighten_file_mode
+
     path.parent.mkdir(parents=True, exist_ok=True)
     handle = tempfile.NamedTemporaryFile(
         "w", encoding="utf-8", dir=str(path.parent), delete=False, suffix=".tmp"
@@ -62,6 +69,7 @@ def _atomic_dump(path: Path, data: dict[str, Any]) -> None:
         with handle:
             yaml.safe_dump(data, handle, sort_keys=False, default_flow_style=False)
         os.replace(handle.name, path)
+        tighten_file_mode(path)
     except BaseException:
         try:
             os.unlink(handle.name)

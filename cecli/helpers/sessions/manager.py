@@ -21,6 +21,11 @@ from .storage import (
 logger = logging.getLogger(__name__)
 
 
+def _is_within(path: Path, root: Path) -> bool:
+    """True when resolved ``path`` is ``root`` or lives under it."""
+    return path == root or root in path.parents
+
+
 class SessionManager:
     """Manages chat session saving, listing, and loading."""
 
@@ -49,7 +54,17 @@ class SessionManager:
 
             return False
 
-        session_name = session_name.replace(".json", "")
+        sanitized = layout.sanitize_session_name(session_name)
+        if sanitized is None:
+            if output:
+                self.io.tool_error(
+                    f"Invalid session name: {session_name!r} "
+                    "(use one plain name, no path separators or '..')."
+                )
+
+            return False
+
+        session_name = sanitized
 
         try:
             if to_agent_folder:
@@ -291,20 +306,44 @@ class SessionManager:
         """Find a session locator (single file or folder bundle) by name or path."""
         session_file = Path(session_identifier)
         if session_file.exists():
-            return session_file
+            # An explicit path is only honoured inside the sessions
+            # directory or the coder root (C-H4): a repo-supplied identifier
+            # must not point the loader at an arbitrary JSON file on disk.
+            resolved = session_file.resolve()
+            session_dir = layout.session_directory(self.coder).resolve()
+            try:
+                root = Path(self.coder.abs_root_path("")).resolve()
+            except (OSError, RuntimeError):
+                root = None
+            if _is_within(resolved, session_dir) or (
+                root is not None and _is_within(resolved, root)
+            ):
+                return session_file
+            self.io.tool_error(
+                f"Session path is outside the sessions directory: {session_identifier}"
+            )
+            return None
+
+        # Name lookups are sanitized (C-H4): a "../" identifier must not
+        # escape the sessions directory via entry_for/bundle_dir.
+        name = layout.sanitize_session_name(session_identifier)
+        if name is None:
+            self.io.tool_error(f"Session not found: {session_identifier}")
+            self.io.tool_output("Use /sessions list to see available sessions.")
+            return None
 
         session_dir = layout.session_directory(self.coder)
 
         if not session_identifier.endswith(".json"):
-            session_file = layout.entry_for(session_dir, session_identifier)
+            session_file = layout.entry_for(session_dir, name)
             if session_file.exists():
                 return session_file
 
-            session_file = layout.bundle_dir(session_dir, session_identifier)
+            session_file = layout.bundle_dir(session_dir, name)
             if session_file.exists():
                 return session_file
 
-        session_file = session_dir / session_identifier
+        session_file = session_dir / f"{name}.json"
         if session_file.exists():
             return session_file
 

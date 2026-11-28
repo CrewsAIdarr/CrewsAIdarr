@@ -37,14 +37,16 @@ FAKE_AGENT = Path(__file__).resolve().parent / "fake_acp_agent.py"
 class EventReader:
     """Background reader for one SSE connection over a raw socket."""
 
-    def __init__(self, host: str, port: int) -> None:
+    def __init__(self, host: str, port: int, token: str | None = None) -> None:
         self.events: queue.Queue[dict[str, Any]] = queue.Queue()
         self._stop = threading.Event()
         self._sock = socket.create_connection((host, port), timeout=5.0)
+        token_header = f"X-Cecli-Token: {token}\r\n" if token else ""
         self._sock.sendall(
-            f"GET /api/events HTTP/1.1\r\nHost: {host}:{port}\r\nAccept: text/event-stream\r\n\r\n".encode(
-                "ascii"
-            )
+            (
+                f"GET /api/events HTTP/1.1\r\nHost: {host}:{port}\r\n"
+                f"Accept: text/event-stream\r\n{token_header}\r\n"
+            ).encode("ascii")
         )
         self._sock.settimeout(0.5)
         self._buffer = b""
@@ -156,6 +158,7 @@ class BridgeTest(unittest.TestCase):
         self.workspace.mkdir()
         self.host = "127.0.0.1"
         self.port = free_port()
+        self.token = "bridge-test-token"
         self.events = []
 
         self.conf_path = Path(self.temp_dir.name) / "conf.yml"
@@ -201,6 +204,8 @@ class BridgeTest(unittest.TestCase):
                 str(self.port),
                 "--workspace",
                 str(self.workspace),
+                "--token",
+                self.token,
                 "--cecli",
                 str(wrapper),
             ],
@@ -242,7 +247,7 @@ class BridgeTest(unittest.TestCase):
                 time.sleep(0.2)
 
     def open_events(self) -> EventReader:
-        reader = EventReader(self.host, self.port)
+        reader = EventReader(self.host, self.port, self.token)
         self.events.append(reader)
         return reader
 
@@ -289,7 +294,11 @@ class BridgeTest(unittest.TestCase):
             f"http://{self.host}:{self.port}{path}",
             data=data,
             method=method,
-            headers={"Content-Type": "application/json"},
+            headers={
+                "Content-Type": "application/json",
+                "X-Cecli-Token": self.token,
+                "Origin": f"http://{self.host}:{self.port}",
+            },
         )
         try:
             with urllib.request.urlopen(request, timeout=timeout) as response:
@@ -836,6 +845,8 @@ class BridgeTest(unittest.TestCase):
         try:
             connection.putrequest("POST", "/api/prompt")
             connection.putheader("Content-Type", "application/json")
+            connection.putheader("X-Cecli-Token", self.token)
+            connection.putheader("Origin", f"http://{self.host}:{self.port}")
             connection.putheader("Content-Length", str(2 * 1024 * 1024))
             connection.endheaders()
             response = connection.getresponse()
@@ -851,9 +862,14 @@ class BridgeTest(unittest.TestCase):
         headers: dict[str, str],
         body: bytes | None,
     ) -> tuple[int, bytes]:
+        merged = {
+            "X-Cecli-Token": self.token,
+            "Origin": f"http://{self.host}:{self.port}",
+        }
+        merged.update(headers)
         connection = http.client.HTTPConnection(self.host, self.port, timeout=5)
         try:
-            connection.request(method, path, body=body, headers=headers)
+            connection.request(method, path, body=body, headers=merged)
             response = connection.getresponse()
             return response.status, response.read()
         finally:
@@ -896,11 +912,15 @@ class BridgeTest(unittest.TestCase):
 
     def test_websocket_channel_returns_only_command_results(self) -> None:
         self.wait_ready()
+        # C-H1: the served page must not leak the token to any loopback
+        # fetcher; the test client uses the token it launched the server
+        # with, exactly like the desktop launcher does.
         with urllib.request.urlopen(f"http://{self.host}:{self.port}/", timeout=5) as page:
             html = page.read().decode("utf-8")
-        match = re.search(r'__CECLI_TOKEN__="([^"]+)"', html)
-        self.assertIsNotNone(match)
-        token = match.group(1)
+        self.assertNotIn(self.token, html)
+        self.assertNotIn("__CECLI_TOKEN__", html)
+        self.assertNotIn("cecli-token", html)
+        token = self.token
 
         connection = socket.create_connection((self.host, self.port), timeout=5)
         key = base64.b64encode(os.urandom(16)).decode("ascii")
@@ -938,6 +958,52 @@ class BridgeTest(unittest.TestCase):
             self.assertIn("sessions", reply.get("result", {}))
         finally:
             connection.close()
+
+    def test_unauthenticated_api_requests_are_rejected(self) -> None:
+        # C-H1/C-L2: no token -> 401 on reads and writes alike.
+        status, _ = self.raw_request("GET", "/api/state", {"X-Cecli-Token": ""}, None)
+        self.assertEqual(status, 401)
+        status, _ = self.raw_request(
+            "POST", "/api/prompt", {"X-Cecli-Token": "wrong-token"}, b"{}"
+        )
+        self.assertEqual(status, 401)
+        status, _ = self.raw_request("GET", "/api/history", {"X-Cecli-Token": ""}, None)
+        self.assertEqual(status, 401)
+
+    def test_mutating_request_without_origin_is_rejected(self) -> None:
+        # Fail-closed Origin check: a POST with no Origin at all is 403
+        # even with a valid token.
+        connection = http.client.HTTPConnection(self.host, self.port, timeout=5)
+        try:
+            connection.request(
+                "POST",
+                "/api/cancel",
+                body=b"{}",
+                headers={
+                    "Content-Type": "application/json",
+                    "X-Cecli-Token": self.token,
+                },
+            )
+            response = connection.getresponse()
+            response.read()
+            self.assertEqual(response.status, 403)
+        finally:
+            connection.close()
+
+    def test_sse_stream_requires_the_token(self) -> None:
+        # C-H1: the unauthenticated event stream is closed, not streamed.
+        with self.assertRaises(AssertionError):
+            EventReader(self.host, self.port)
+
+    def test_fs_routes_are_confined_to_allowed_roots(self) -> None:
+        # C-H3/C-L1: directory listing and mkdir outside the allowed roots
+        # (and $HOME for listing) are refused even when authenticated.
+        self.wait_ready()
+        status, _ = self.request("GET", "/api/fs/dirs?path=/etc")
+        self.assertEqual(status, 403)
+        status, _ = self.request("POST", "/api/fs/mkdir", {"path": "/tmp/cecli-outside-root"})
+        self.assertEqual(status, 403)
+        self.assertFalse((Path("/tmp") / "cecli-outside-root").exists())
 
     def test_workspace_config_lists_and_removes(self) -> None:
         self.wait_ready()

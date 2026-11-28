@@ -6,8 +6,8 @@ import json
 from pathlib import Path
 from typing import Dict, Optional
 
-from cecli.decoding import safe_open
 from cecli.helpers import crypto as session_crypto
+from cecli.helpers.secure_files import write_private_bytes, write_private_text
 
 from .layout import PRIMARY_PAYLOAD_NAME, SESSION_REFERENCE_TYPE, sub_agent_payloads
 
@@ -72,13 +72,34 @@ def resolve_payload_file(coder, io, session_file: Path, quiet: bool = False) -> 
     if not target.is_absolute():
         target = Path(coder.abs_root_path(reference))
 
-    if not target.exists():
+    # Confine the reference target to the coder root (C-H4). Auto-save
+    # payloads legitimately live in {root}/.cecli/agents/... and single-file
+    # sessions in {root}/.cecli/sessions/ — both inside the root. An
+    # absolute reference (or a ".." traversal) escaping the root, or a
+    # symlink pointing outside it, is refused instead of being applied as
+    # session state.
+    try:
+        resolved = target.resolve()
+        root = Path(coder.abs_root_path("")).resolve()
+    except (OSError, RuntimeError) as e:
+        if not quiet:
+            io.tool_error(f"Session reference could not be resolved: {e}")
+
+        return None
+
+    if resolved != root and root not in resolved.parents:
+        if not quiet:
+            io.tool_error(f"Session reference escapes the workspace: {reference}")
+
+        return None
+
+    if not resolved.exists():
         if not quiet:
             io.tool_error(f"Referenced session file not found: {reference}")
 
         return None
 
-    return target
+    return resolved
 
 
 def read_payload(coder, io, data_file: Path, quiet: bool = False) -> dict | None:
@@ -131,12 +152,14 @@ def read_payload(coder, io, data_file: Path, quiet: bool = False) -> dict | None
 
 
 def write_payload(coder, io, data_file: Path, session_data: dict) -> bool:
-    """Write a session payload, encrypting it when configured."""
+    """Write a session payload, encrypting it when configured.
+
+    Payloads hold full chat history and file contents: they are written
+    atomically at mode 0600 (C-M1), never at the process umask default.
+    """
     encrypt_enabled, key = encrypt_settings(coder)
 
     try:
-        data_file.parent.mkdir(parents=True, exist_ok=True)
-
         if encrypt_enabled:
             if not key:
                 io.tool_error(
@@ -146,10 +169,11 @@ def write_payload(coder, io, data_file: Path, session_data: dict) -> bool:
 
                 return False
 
-            data_file.write_bytes(session_crypto.encrypt_session_dict(session_data, key))
+            write_private_bytes(
+                data_file, session_crypto.encrypt_session_dict(session_data, key)
+            )
         else:
-            with safe_open(data_file, "w") as f:
-                json.dump(session_data, f, indent=2)
+            write_private_text(data_file, json.dumps(session_data, indent=2))
 
         return True
 
@@ -174,9 +198,7 @@ def write_reference(coder, io, reference_file: Path, session_name: str, data_fil
     }
 
     try:
-        reference_file.parent.mkdir(parents=True, exist_ok=True)
-        with safe_open(reference_file, "w") as f:
-            json.dump(reference, f, indent=2)
+        write_private_text(reference_file, json.dumps(reference, indent=2))
 
         return True
 

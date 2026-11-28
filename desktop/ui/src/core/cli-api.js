@@ -1,10 +1,13 @@
 /** Canonical /api/cli client. Background uses SSE + POST input; shell stays on /api/terminal. */
 
-import { get_desktop_token } from './token.js';
+import { event_source_url, get_desktop_token } from './token.js';
 
 export async function get_cli_state(bridge_id) {
   const query = bridge_id ? `?bridgeId=${encodeURIComponent(bridge_id)}` : '';
-  const response = await fetch(`/api/cli/state${query}`, { headers: { Accept: 'application/json' } });
+  const headers = { Accept: 'application/json' };
+  const token = get_desktop_token();
+  if (token) headers['X-Cecli-Token'] = token;
+  const response = await fetch(`/api/cli/state${query}`, { headers });
   if (!response.ok) throw await response_error(response, 'CLI state failed');
 
   const data = await response.json();
@@ -24,7 +27,7 @@ export function open_cli_stream(bridge_id, cli_id, since = 0) {
     since: String(Math.max(0, Number(since) || 0)),
   });
 
-  return new EventSource(`/api/cli/stream?${params.toString()}`);
+  return new EventSource(event_source_url(`/api/cli/stream?${params.toString()}`));
 }
 
 export function send_cli_input(payload) {

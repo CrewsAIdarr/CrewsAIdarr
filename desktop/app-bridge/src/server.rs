@@ -1460,13 +1460,25 @@ fn read_bridge_file_at(path: &Path) -> Option<BridgeFile> {
 
 fn write_bridge_file_at(path: &Path, file: &BridgeFile) -> io::Result<()> {
     let parent = path.parent().unwrap_or_else(|| Path::new("."));
-    #[cfg(unix)]
-    let existed = parent.exists();
     std::fs::create_dir_all(parent)?;
 
     #[cfg(unix)]
-    if !existed {
-        set_permissions(parent, 0o700)?;
+    {
+        // Tighten the parent to 0700 even when it already existed (C-M6):
+        // a pre-existing ~/.cache/cecli otherwise keeps its ambient mode
+        // and only the 0600 file itself protects the token. Only ever
+        // removes group/other bits, and only for the cecli-owned directory
+        // (a parent literally named "cecli"); a custom CECLI_BRIDGE_FILE
+        // parent is left alone.
+        if parent.file_name().map(|name| name == "cecli").unwrap_or(false) {
+            if let Ok(metadata) = std::fs::metadata(parent) {
+                use std::os::unix::fs::PermissionsExt;
+                let mode = metadata.permissions().mode() & 0o777;
+                if mode & 0o077 != 0 {
+                    let _ = set_permissions(parent, mode & 0o700);
+                }
+            }
+        }
     }
 
     let mut encoded = serde_json::to_vec(file)

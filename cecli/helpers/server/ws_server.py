@@ -10,8 +10,13 @@ and routes them to the appropriate per-coder input queue.
 from __future__ import annotations
 
 import asyncio
+import hmac
+import ipaddress
 import json
 import logging
+import os
+import secrets
+import urllib.parse
 from typing import Any
 
 import websockets
@@ -21,6 +26,18 @@ from cecli.helpers import queues
 from cecli.helpers.server import signals as server_signals
 
 logger = logging.getLogger(__name__)
+
+# Origins the ACP server trusts: loopback only. A non-loopback Origin is a
+# cross-origin browser page trying to drive the agent (C-M5).
+_LOOPBACK_ORIGIN_HOSTS = {"127.0.0.1", "::1", "localhost"}
+
+
+def _is_loopback_host(host: str) -> bool:
+    """True for loopback IPs and localhost."""
+    try:
+        return ipaddress.ip_address(host.strip("[]")).is_loopback
+    except ValueError:
+        return host.strip().lower() in _LOOPBACK_ORIGIN_HOSTS
 
 
 class WebSocketSignalBridge:
@@ -33,14 +50,65 @@ class WebSocketSignalBridge:
     Legacy ``{"type": "user_input"}`` messages also work for backward compatibility.
     """
 
-    def __init__(self, port: int = 0, host: str = "127.0.0.1") -> None:
+    def __init__(self, port: int = 0, host: str = "127.0.0.1", token: str | None = None) -> None:
+        # Loopback only by default (C-M5): a non-loopback bind is silently
+        # narrowed to 127.0.0.1 unless the operator opts in with
+        # CECLI_ACP_ALLOW_REMOTE=1 — and even then a token is required.
+        if not _is_loopback_host(host) and os.environ.get("CECLI_ACP_ALLOW_REMOTE") != "1":
+            logger.warning(
+                "ACP WebSocket host %s is not loopback; binding 127.0.0.1 instead "
+                "(set CECLI_ACP_ALLOW_REMOTE=1 to allow a remote bind)",
+                host,
+            )
+            host = "127.0.0.1"
         self.port = port
         self.host = host
+        # Token auth (C-M5): explicit token, CECLI_ACP_TOKEN, or a fresh
+        # per-run token. The server never runs unauthenticated; a generated
+        # token is logged once at start for the operator to hand to clients.
+        self.token = token or os.environ.get("CECLI_ACP_TOKEN") or secrets.token_urlsafe(24)
+        self.token_generated = token is None and not os.environ.get("CECLI_ACP_TOKEN")
         self._connections: set[ServerConnection] = set()
         self._server: Any = None
         self._subscribers: list[Any] = []
         self._loop = None
         self._acp_bridge: Any = None
+
+    def _select_subprotocol(self, _connection: Any, offered: list[str]) -> str | None:
+        """Prefer a ``token.*`` subprotocol (handshake auth), else ACP."""
+        for protocol in offered:
+            if protocol.startswith("token."):
+                return protocol
+        for protocol in ("acp.v1", "acp.v2"):
+            if protocol in offered:
+                return protocol
+        return offered[0] if offered else None
+
+    def _handshake_authorized(self, ws: ServerConnection) -> bool:
+        """Authenticate one WebSocket handshake (C-M5).
+
+        A present Origin must be loopback (a cross-origin browser page is
+        rejected outright). The token is accepted as an ``Authorization:
+        Bearer`` header or a ``token.<value>`` subprotocol; a missing Origin
+        is tolerated only with a valid token, so non-browser clients keep
+        working while browser CSRF cannot authenticate.
+        """
+        headers = getattr(getattr(ws, "request", None), "headers", None) or {}
+        origin = headers.get("Origin")
+        if origin:
+            parsed = urllib.parse.urlsplit(origin)
+            hostname = (parsed.hostname or "").lower()
+            if parsed.scheme not in ("http", "https") or hostname not in _LOOPBACK_ORIGIN_HOSTS:
+                return False
+        auth = headers.get("Authorization") or ""
+        if auth.lower().startswith("bearer "):
+            if hmac.compare_digest(auth[7:].strip(), self.token):
+                return True
+        subprotocol = ws.subprotocol or ""
+        if subprotocol.startswith("token."):
+            if hmac.compare_digest(subprotocol[len("token.") :], self.token):
+                return True
+        return False
 
     # ── Lifecycle ──────────────────────────────────────────────
 
@@ -51,12 +119,17 @@ class WebSocketSignalBridge:
             self.host,
             self.port,
             subprotocols=["acp.v1", "acp.v2"],
-            # Don't reject clients that don't specify a subprotocol
-            select_subprotocol=lambda _protocol, offered: offered[0] if offered else None,
+            select_subprotocol=self._select_subprotocol,
         )
         # Re-read the actual port if 0 was passed (OS-assigned)
         self.port = self._server.sockets[0].getsockname()[1] if self._server.sockets else self.port
         logger.info("WebSocket server listening on ws://%s:%d", self.host, self.port)
+        if self.token_generated:
+            logger.warning(
+                "ACP WebSocket token (per-run; clients must present it as "
+                "Authorization: Bearer <token> or a token.<value> subprotocol): %s",
+                self.token,
+            )
         self._loop = asyncio.get_running_loop()
 
         from cecli.helpers.server.acp.bridge import AcpSignalBridge
@@ -91,6 +164,13 @@ class WebSocketSignalBridge:
 
     async def _handle_connection(self, ws: ServerConnection) -> None:
         """Handle a new WebSocket connection."""
+        if not self._handshake_authorized(ws):
+            logger.warning("Rejected unauthenticated ACP WebSocket handshake")
+            try:
+                await ws.close(4401, "Unauthorized")
+            except websockets.exceptions.ConnectionClosed:
+                pass
+            return
         self._connections.add(ws)
         logger.info("WebSocket client connected (%d total)", len(self._connections))
         try:
@@ -334,12 +414,14 @@ class WebSocketSignalBridge:
 # ── Convenience runner ─────────────────────────────────────────
 
 
-async def run_ws_server(port: int, host: str = "127.0.0.1") -> WebSocketSignalBridge:
+async def run_ws_server(
+    port: int, host: str = "127.0.0.1", token: str | None = None
+) -> WebSocketSignalBridge:
     """Create and start a WebSocketSignalBridge on the given port.
 
     This is called from ``main_async`` when ``--ws-port`` is set > 0.
     The caller should ``await bridge.stop()`` during shutdown.
     """
-    bridge = WebSocketSignalBridge(port=port, host=host)
+    bridge = WebSocketSignalBridge(port=port, host=host, token=token)
     await bridge.start()
     return bridge

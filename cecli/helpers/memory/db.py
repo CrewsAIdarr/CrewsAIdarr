@@ -19,16 +19,21 @@ import sqlite3
 import threading
 from pathlib import Path
 
+from cecli.helpers.secure_files import ensure_private_dir, tighten_file_mode
+
 logger = logging.getLogger(__name__)
 
 # Increment this when the schema changes in an incompatible way
 SCHEMA_VERSION = 1
 
-# Thread-local storage so each thread gets its own connection
+# Thread-local storage: each thread keeps one connection *per root*, so a
+# process hosting coders for two projects never writes project B's facts
+# into project A's database (C-M2).
 _local = threading.local()
 
-# Set to True after the first init_db() call in a session
-_INIT_COMPLETED = False
+# Roots whose schema has been created in this process (per-root, not global).
+_INIT_COMPLETED: set[str] = set()
+_INIT_LOCK = threading.Lock()
 
 
 def get_schema_version() -> int:
@@ -49,12 +54,22 @@ def get_db_path(root: Path | str | None = None) -> Path:
 
 
 def _get_connection(root: Path | None = None) -> sqlite3.Connection:
-    """Return a thread-local, write-optimised SQLite connection."""
-    conn = getattr(_local, "conn", None)
+    """Return a thread-local, write-optimised SQLite connection for ``root``.
 
+    Connections are keyed by the resolved database path: a cached
+    connection for one root is never reused for another (C-M2). The
+    database directory is created 0700 and the file tightened to 0600
+    (C-M1) — facts may contain conversation/code context.
+    """
+    db_path = get_db_path(root).resolve()
+    conns = getattr(_local, "conns", None)
+    if conns is None:
+        conns = {}
+        _local.conns = conns
+
+    conn = conns.get(str(db_path))
     if conn is None:
-        db_path = get_db_path(root)
-        db_path.parent.mkdir(parents=True, exist_ok=True)
+        ensure_private_dir(db_path.parent)
 
         conn = sqlite3.connect(str(db_path), timeout=10.0)
         conn.execute("PRAGMA journal_mode=WAL;")
@@ -62,7 +77,17 @@ def _get_connection(root: Path | None = None) -> sqlite3.Connection:
         conn.execute("PRAGMA foreign_keys=ON;")
         conn.row_factory = sqlite3.Row
 
-        _local.conn = conn
+        # sqlite creates the file (and -wal/-shm) at the umask default;
+        # tighten them after connect. The -wal/-shm files may not exist
+        # yet on a fresh database; they inherit the directory's privacy
+        # only via the 0700 parent, so re-tighten on every new connection.
+        tighten_file_mode(db_path)
+        for suffix in ("-wal", "-shm"):
+            sibling = Path(str(db_path) + suffix)
+            if sibling.exists():
+                tighten_file_mode(sibling)
+
+        conns[str(db_path)] = conn
 
     return conn
 
@@ -70,12 +95,14 @@ def _get_connection(root: Path | None = None) -> sqlite3.Connection:
 def init_db(root: Path | None = None) -> None:
     """Create the schema (tables, indexes, FTS) if it does not exist.
 
-    Only runs once per session — subsequent calls are no-ops.
+    Runs once per root per process — a second root gets its own schema
+    instead of being silently skipped by a process-global gate (C-M2).
     """
-    global _INIT_COMPLETED
+    db_key = str(get_db_path(root).resolve())
 
-    if _INIT_COMPLETED:
-        return
+    with _INIT_LOCK:
+        if db_key in _INIT_COMPLETED:
+            return
 
     conn = _get_connection(root)
 
@@ -121,7 +148,8 @@ def init_db(root: Path | None = None) -> None:
 
     conn.commit()
 
-    _INIT_COMPLETED = True
+    with _INIT_LOCK:
+        _INIT_COMPLETED.add(db_key)
 
     logger.debug("Memory DB initialised at %s", get_db_path(root))
 

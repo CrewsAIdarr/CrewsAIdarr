@@ -418,6 +418,10 @@ impl Backend for FakeBackend {
             "keys" => {
                 if let Some(target) = request.target.as_ref().filter(|target| !target.is_empty()) {
                     let element = find_element(&elements, Some(target))?;
+                    // Gate keystrokes like get_value/set_value (C-M6): a
+                    // targeted password/sensitive element refuses input
+                    // instead of receiving typed secrets.
+                    ensure_not_sensitive(element)?;
                     ensure_enabled(element)?;
                 }
 
@@ -1222,6 +1226,28 @@ mod tests {
                 .map(String::as_str),
             Some(PASSWORD_SECRET)
         );
+    }
+
+    #[test]
+    fn keys_to_a_sensitive_element_are_refused() {
+        // C-M6: keystrokes are gated like get_value/set_value — typing into
+        // a password field must be refused, not delivered.
+        let backend = FakeBackend::ready();
+
+        let mut request = action_request("keys", Some(PASSWORD_EDIT_ID));
+        request.args.keys = Some("secret".to_string());
+
+        let error = backend.action(&request).unwrap_err();
+        assert_eq!(error.kind, error_kind::INPUT_BLOCKED);
+        assert_eq!(backend.state().last_keys, None);
+
+        // Untargeted keys (focused window) still deliver: there is no
+        // element to gate, same as a physical keyboard.
+        let mut window_request = action_request("keys", None);
+        window_request.args.keys = Some("hello".to_string());
+        let delivered = backend.action(&window_request).unwrap();
+        assert!(delivered.delivered);
+        assert_eq!(backend.state().last_keys.as_deref(), Some("hello"));
     }
 
     #[test]

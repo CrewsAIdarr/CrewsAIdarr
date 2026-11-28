@@ -14,6 +14,7 @@ import base64
 import binascii
 import datetime
 import hashlib
+import hmac
 import ipaddress
 import json
 import mimetypes
@@ -42,6 +43,7 @@ try:
     from .onboarding_api import OnboardingError, OnboardingService
     from .parent_death import arm_parent_death, child_parent_death_hook
     from .terminal import TerminalError, TerminalManager, replay_offsets
+    from cecli.helpers.secure_files import open_private as _open_private
 except ImportError:  # pragma: no cover - the server also runs as a script
     from browser_bridge import BrowserBridge, BrowserError
     from cli_registry import CliRegistry, error_code
@@ -49,6 +51,8 @@ except ImportError:  # pragma: no cover - the server also runs as a script
     from onboarding_api import OnboardingError, OnboardingService
     from parent_death import arm_parent_death, child_parent_death_hook
     from terminal import TerminalError, TerminalManager, replay_offsets
+
+    _open_private = open  # type: ignore[assignment]
 
 MAX_BODY = 1024 * 1024
 MAX_BROWSER_BODY = 96 * 1024 * 1024
@@ -67,6 +71,14 @@ WS_HEARTBEAT_SECONDS = 15.0
 WS_SUBPROTOCOL = "cecli.desktop.v1"
 WS_GUID = "258EAFA5-E914-47DA-95CA-C5AB0DC85B11"
 WS_PROTOCOL = WS_SUBPROTOCOL
+# Paths whose authentication is the WebSocket subprotocol token, checked by
+# the _serve_* handlers (browsers cannot set headers on a WS handshake).
+WS_UPGRADE_PATHS = frozenset({"/ws", "/api/browser/ws", "/api/terminal/ws"})
+# EventSource cannot set headers either, so these GET streams also accept
+# the token as a ?token= query parameter (see _is_authorized).
+SSE_PATHS = frozenset(
+    {"/api/events", "/api/browser/stream", "/api/terminal/stream", "/api/cli/stream"}
+)
 MAX_SESSIONS = max(1, int(os.environ.get("CECLI_DESKTOP_MAX_SESSIONS", "8")))
 INITIALIZE_TIMEOUT = 20.0
 SESSION_TIMEOUT = 300.0
@@ -1552,7 +1564,11 @@ class DesktopServer:
         cli_enabled: bool = True,
     ) -> None:
         self.sessions = sessions
-        self.token = token
+        # Fail closed: the bridge never runs without a token. A caller that
+        # passes "" gets a fresh per-run token instead of an unauthenticated
+        # server; the desktop launcher supplies its own token (via
+        # CECLI_DESKTOP_TOKEN / --token) and injects it into the webview.
+        self.token = token or secrets.token_urlsafe(24)
         self.root = root
         self.host = host
         self.browser = browser
@@ -1635,11 +1651,44 @@ class DesktopServer:
                 path = urllib.parse.unquote(parsed.path)
                 query = urllib.parse.parse_qs(parsed.query)
                 method = method.upper()
-                if not self._origin_allowed(headers.get("origin"), headers.get("host")):
+                # Origin is a CSRF/DNS-rebinding signal, not an authenticator:
+                # state-changing requests and WebSocket upgrades must carry a
+                # loopback Origin (browsers always send one there); plain GETs
+                # are gated by the token instead, since same-origin GET fetches
+                # and EventSource do not reliably send Origin.
+                origin = headers.get("origin")
+                if method in ("POST", "DELETE", "PUT", "PATCH") or path in WS_UPGRADE_PATHS:
+                    if not self._origin_allowed(origin, headers.get("host")):
+                        await self._write_json(
+                            writer, 403, {"ok": False, "error": "origin not allowed"}
+                        )
+                        return
+                elif origin is not None and not self._origin_allowed(
+                    origin, headers.get("host")
+                ):
                     await self._write_json(
                         writer, 403, {"ok": False, "error": "origin not allowed"}
                     )
                     return
+
+                # Authenticate every route except the bootstrap page and the
+                # public UI assets. WebSocket upgrades authenticate via the
+                # token subprotocol in the _serve_* handlers; SSE streams
+                # (EventSource cannot set headers) also accept ?token=.
+                if not (method == "GET" and (path == "/" or path.startswith("/static/"))):
+                    if path in WS_UPGRADE_PATHS:
+                        pass
+                    elif path in SSE_PATHS:
+                        if not self._is_authorized(headers, query, allow_query_token=True):
+                            await self._write_json(
+                                writer, 401, {"ok": False, "error": "authentication required"}
+                            )
+                            return
+                    elif not self._is_authorized(headers, query):
+                        await self._write_json(
+                            writer, 401, {"ok": False, "error": "authentication required"}
+                        )
+                        return
 
                 if method == "GET" and path == "/ws":
                     await self._serve_websocket(reader, writer, headers)
@@ -1976,6 +2025,40 @@ class DesktopServer:
             },
         )
 
+    def _contained_path(self, raw_path: str, *, allow_home: bool = False) -> str | None:
+        """Resolve ``raw_path`` and require it inside an allowed root.
+
+        Symlinks are resolved through the nearest existing ancestor, so a
+        not-yet-created path and a symlinked path are both checked against
+        the real location. Returns the resolved absolute path, or ``None``
+        when it escapes every allowed root (``$HOME`` too when
+        ``allow_home`` is set, for read-only workspace picking).
+        """
+        expanded = os.path.expandvars(os.path.expanduser(raw_path or ""))
+        if not expanded:
+            return None
+        if not os.path.isabs(expanded):
+            base = getattr(self.sessions, "default_workspace", os.getcwd())
+            expanded = os.path.join(base, expanded)
+        roots = list(getattr(self.sessions, "allowed_roots", []) or [])
+        if allow_home:
+            roots.append(os.path.expanduser("~"))
+        target = os.path.abspath(expanded)
+        ancestor = target
+        suffix: list[str] = []
+        while ancestor and not os.path.exists(ancestor):
+            ancestor, tail = os.path.split(ancestor)
+            suffix.append(tail)
+        resolved = os.path.realpath(ancestor) if ancestor else os.path.sep
+        for part in reversed(suffix):
+            resolved = os.path.join(resolved, part)
+        resolved = os.path.normpath(resolved)
+        for root in roots:
+            real_root = os.path.realpath(root)
+            if resolved == real_root or resolved.startswith(real_root + os.sep):
+                return resolved
+        return None
+
     def _list_directories(self, raw_path: str) -> tuple[int, bytes, str]:
         """Return matching child directories for the workspace path autocomplete."""
         expanded = os.path.expandvars(os.path.expanduser(raw_path or ""))
@@ -1990,6 +2073,13 @@ class DesktopServer:
         prefix = "" if trailing else os.path.basename(expanded)
         if not parent:
             parent = os.sep
+
+        # Containment (C-H3): never enumerate outside the allowed roots or
+        # $HOME, and never follow a symlink out of them.
+        contained = self._contained_path(parent, allow_home=True)
+        if contained is None:
+            return self._json(403, {"ok": False, "error": "path is outside the allowed roots"})
+        parent = contained
 
         try:
             with os.scandir(parent) as iterator:
@@ -2058,6 +2148,14 @@ class DesktopServer:
             base = getattr(self.sessions, "default_workspace", os.getcwd())
             target = os.path.join(base, target)
         target = os.path.abspath(target)
+        # Containment (C-H3): only create folders inside an allowed root.
+        # A brand-new workspace outside the current roots is created by the
+        # user (or via CECLI_DESKTOP_ALLOWED_ROOTS) and then added with
+        # /api/workspaces, which extends the roots explicitly.
+        contained = self._contained_path(target)
+        if contained is None:
+            return self._json(403, {"ok": False, "error": "path is outside the allowed roots"})
+        target = contained
         try:
             os.makedirs(target, exist_ok=True)
         except OSError as err:
@@ -3082,7 +3180,7 @@ class DesktopServer:
         if not key or version != "13":
             await self._write_json(writer, 400, {"ok": False, "error": "bad handshake"})
             return
-        if self.token and f"token.{self.token}" not in protocols:
+        if not self._websocket_token_ok(protocols):
             await self._write_json(writer, 403, {"ok": False, "error": "bad token"})
             return
         try:
@@ -3388,7 +3486,7 @@ class DesktopServer:
         if not key or version != "13":
             await self._write_json(writer, 400, {"ok": False, "error": "bad handshake"})
             return
-        if self.token and f"token.{self.token}" not in protocols:
+        if not self._websocket_token_ok(protocols):
             await self._write_json(writer, 403, {"ok": False, "error": "bad token"})
             return
         if not self.terminal.enabled:
@@ -3648,7 +3746,7 @@ class DesktopServer:
                 writer, 426, {"ok": False, "error": "unsupported WebSocket version"}
             )
             return
-        if self.token and f"token.{self.token}" not in protocols:
+        if not self._websocket_token_ok(protocols):
             await self._write_json(writer, 403, {"ok": False, "error": "bad token"})
             return
 
@@ -3939,7 +4037,14 @@ class DesktopServer:
         raise BridgeError(400, f"unknown command: {command}")
 
     def _serve_index(self) -> tuple[int, bytes, str]:
-        """Serve the built index page with the per-run token injected."""
+        """Serve the built index page.
+
+        The per-run token is deliberately NOT injected here: any loopback
+        client could fetch ``GET /`` and read it out of the page. The
+        desktop launcher injects the token into the webview directly (Tauri
+        initialization script), so the UI reads ``window.__CECLI_TOKEN__``
+        without it ever crossing HTTP.
+        """
         path = self.root / "static" / "index.html"
         if not path.is_file():
             return self._json(404, {"ok": False, "error": "not found"})
@@ -3948,11 +4053,6 @@ class DesktopServer:
         except OSError:
             return self._json(404, {"ok": False, "error": "not found"})
         snippets = []
-        if self.token:
-            snippets.append(
-                f'<meta name="cecli-token" content="{self.token}">'
-                f'<script>window.__CECLI_TOKEN__="{self.token}";</script>'
-            )
         theme = self.conf.theme() if self.conf is not None else None
         if theme:
             snippets.append(f'<script>window.__CECLI_THEME__="{theme}";</script>')
@@ -4077,16 +4177,64 @@ class DesktopServer:
                 return None
             headers[name.strip().lower()] = value.strip()
 
-    def _host_allowed(self, host_header: str | None) -> bool:
-        """Reject requests whose Host would enable DNS-rebinding reads."""
-        if not host_header:
+    def _is_authorized(
+        self,
+        headers: dict[str, str],
+        query: dict[str, list[str]] | None = None,
+        *,
+        allow_query_token: bool = False,
+    ) -> bool:
+        """True when the request presents this bridge's per-run token.
+
+        Accepted as ``X-Cecli-Token`` or ``Authorization: Bearer <token>``.
+        EventSource streams cannot set headers, so those routes may also
+        pass ``?token=`` (see SSE_PATHS). Fail-closed: an empty server token
+        never authorizes anything, and comparisons are constant-time.
+        """
+        if not self.token:
+            return False
+        presented = headers.get("x-cecli-token")
+        if presented and hmac.compare_digest(presented, self.token):
             return True
+        auth = headers.get("authorization", "")
+        if auth.lower().startswith("bearer "):
+            if hmac.compare_digest(auth[7:].strip(), self.token):
+                return True
+        if allow_query_token and query is not None:
+            for value in query.get("token", []):
+                if hmac.compare_digest(value, self.token):
+                    return True
+        return False
+
+    def _websocket_token_ok(self, protocols: list[str]) -> bool:
+        """True when a ``token.<value>`` subprotocol matches, constant-time."""
+        if not self.token:
+            return False
+        return any(
+            protocol.startswith("token.")
+            and hmac.compare_digest(protocol[len("token.") :], self.token)
+            for protocol in protocols
+        )
+
+    def _host_allowed(self, host_header: str | None) -> bool:
+        """Reject requests whose Host would enable DNS-rebinding reads.
+
+        A missing Host header is rejected: HTTP/1.1 requires one, and
+        allowing its absence let any non-browser loopback client through.
+        """
+        if not host_header:
+            return False
         return _authority_host(host_header) in self._allowed_hosts()
 
     def _origin_allowed(self, origin: str | None, host_header: str | None) -> bool:
-        """Allow same-origin and localhost-origin requests only."""
+        """Allow same-origin and localhost-origin requests only.
+
+        A missing Origin is rejected (fail-closed); callers that cannot
+        send one (plain GETs, EventSource) are gated by the token instead
+        and never reach this check without one.
+        """
         if not origin:
-            return True
+            return False
         parsed = urllib.parse.urlsplit(origin)
         if parsed.scheme not in ("http", "https") or not parsed.hostname:
             return False
@@ -4161,6 +4309,7 @@ class DesktopServer:
             200: "OK",
             202: "Accepted",
             400: "Bad Request",
+            401: "Unauthorized",
             403: "Forbidden",
             404: "Not Found",
             405: "Method Not Allowed",
@@ -4406,7 +4555,8 @@ async def run_server(
 
     if not is_loopback_host(config.host):
         print(
-            f"warning: {config.host} is not a loopback address; the bridge has no authentication",
+            f"warning: {config.host} is not a loopback address; the bridge API is "
+            "token-authenticated, but it is reachable from the network",
             file=sys.stderr,
             flush=True,
         )
@@ -4651,7 +4801,8 @@ def _append_prompt_history(workspace: str, text: str) -> None:
 
     try:
         path.parent.mkdir(parents=True, exist_ok=True)
-        with path.open("ab") as handle:
+        # Prompt history may contain pasted secrets: create/tighten to 0600.
+        with _open_private(path, "ab") as handle:
             handle.write(f"\n# {datetime.datetime.now()}\n".encode("utf-8"))
             for line in text.split("\n"):
                 handle.write(f"+{line}\n".encode("utf-8"))

@@ -43,17 +43,24 @@ function post_headers() {
   return headers;
 }
 
+function get_headers() {
+  const headers = { Accept: 'application/json' };
+  const token = get_desktop_token();
+  if (token) headers['X-Cecli-Token'] = token;
+  return headers;
+}
+
 /** GET the authoritative /api/state snapshot. */
 export async function get_state(bridge_id) {
   const query = bridge_id ? `?bridgeId=${encodeURIComponent(bridge_id)}` : '';
-  const response = await fetch(`/api/state${query}`, { headers: { Accept: 'application/json' } });
+  const response = await fetch(`/api/state${query}`, { headers: get_headers() });
   if (!response.ok) throw new Error(`state request failed (${response.status})`);
   return response.json();
 }
 
 /** GET the sidebar session summaries without loading a full bridge state. */
 export async function get_sessions() {
-  const response = await fetch('/api/sessions', { headers: { Accept: 'application/json' } });
+  const response = await fetch('/api/sessions', { headers: get_headers() });
   if (!response.ok) throw new Error(`sessions request failed (${response.status})`);
   return response.json();
 }
@@ -62,7 +69,7 @@ export async function get_sessions() {
 export async function get_history(bridge_id) {
   const query = bridge_id ? `?bridgeId=${encodeURIComponent(bridge_id)}` : '';
   const response = await fetch(`/api/history${query}`, {
-    headers: { Accept: 'application/json' },
+    headers: get_headers(),
   });
   if (!response.ok) throw new Error(`history request failed (${response.status})`);
   return response.json();
@@ -72,7 +79,7 @@ export async function get_history(bridge_id) {
 export async function get_session_panels(bridge_id) {
   const query = bridge_id ? `?bridgeId=${encodeURIComponent(bridge_id)}` : '';
   const response = await fetch(`/api/session/panels${query}`, {
-    headers: { Accept: 'application/json' },
+    headers: get_headers(),
   });
   if (!response.ok) throw new Error(`session panels request failed (${response.status})`);
   return response.json();
@@ -82,7 +89,7 @@ export async function get_session_panels(bridge_id) {
 export async function get_prompt_history(bridge_id) {
   const query = bridge_id ? `?bridgeId=${encodeURIComponent(bridge_id)}` : '';
   const response = await fetch(`/api/prompt-history${query}`, {
-    headers: { Accept: 'application/json' },
+    headers: get_headers(),
   });
   if (!response.ok) throw new Error(`prompt history request failed (${response.status})`);
   return response.json();
@@ -93,7 +100,7 @@ export async function get_json(path) {
   let response;
 
   try {
-    response = await fetch(path, { headers: { Accept: 'application/json' } });
+    response = await fetch(path, { headers: get_headers() });
   } catch (error) {
     throw new Error(`Network error: ${error.message}`);
   }
@@ -123,7 +130,7 @@ export async function delete_json(path, body) {
   try {
     response = await fetch(path, {
       method: 'DELETE',
-      headers: { 'Content-Type': 'application/json' },
+      headers: post_headers(),
       body: JSON.stringify(body === undefined ? {} : body),
     });
   } catch (error) {

@@ -2,11 +2,74 @@ import copy
 import json
 import logging
 import os
+import sys
 from typing import Any, Dict, List, Optional
 
 import yaml
 
 from cecli.decoding import safe_open
+
+# Config keys a repo-supplied file must not set silently (C-M3). A cloned
+# repo's .cecli.conf.yml / creator.yml can redirect model traffic
+# (api_base), pre-approve shell commands (allowed_commands), or bind a
+# local server (server_config) — all before the user types anything.
+_SENSITIVE_KEY_SUFFIXES = ("api_base", "api_key")
+_SENSITIVE_KEYS = {"allowed_commands", "server_config", "set_env"}
+
+
+def _find_sensitive_keys(data: Any, prefix: str = "") -> List[str]:
+    """Return dotted paths of security-relevant keys in a config mapping."""
+    found: List[str] = []
+    if isinstance(data, dict):
+        for key, value in data.items():
+            dotted = f"{prefix}.{key}" if prefix else str(key)
+            normalized = str(key).replace("-", "_")
+            if normalized in _SENSITIVE_KEYS or any(
+                normalized == suffix or normalized.endswith(f"_{suffix}")
+                for suffix in _SENSITIVE_KEY_SUFFIXES
+            ):
+                found.append(dotted)
+            elif normalized in ("agent_config", "agent", "server", "llm", "model"):
+                found.extend(_find_sensitive_keys(value, dotted))
+            elif isinstance(value, dict):
+                found.extend(_find_sensitive_keys(value, dotted))
+    return found
+
+
+def _is_user_owned_config(path: str) -> bool:
+    """True for config files under ~/.cecli (or an explicit CECLI_CONFIG_FILE)."""
+    try:
+        resolved = os.path.realpath(os.path.expanduser(path))
+    except OSError:
+        return False
+    home_cecli = os.path.realpath(os.path.join(os.path.expanduser("~"), ".cecli"))
+    if resolved == home_cecli or resolved.startswith(home_cecli + os.sep):
+        return True
+    env_file = os.environ.get("CECLI_CONFIG_FILE")
+    return bool(env_file) and resolved == os.path.realpath(os.path.expanduser(env_file))
+
+
+def warn_repo_supplied_config(config_dicts: Dict[str, Dict[str, Any]]) -> None:
+    """Warn about repo-supplied config files that set sensitive keys (C-M3).
+
+    User-owned files (``~/.cecli/*``) are trusted silently; anything else
+    that exists on disk came from the current repo/checkout and is called
+    out by name, so a cloned repo cannot silently redirect keys, model
+    endpoints, shell allowlists, or server binds.
+    """
+    for path, data in config_dicts.items():
+        if _is_user_owned_config(path):
+            continue
+        sensitive = _find_sensitive_keys(data)
+        message = (
+            f"warning: repo-supplied config {path} sets "
+            + (", ".join(sorted(set(sensitive))) if sensitive else "configuration values")
+            + "; it was loaded because it lives in this repo/checkout, not in ~/.cecli. "
+            "Move security-relevant settings (api_base, api keys, allowed_commands, "
+            "server binds) to ~/.cecli/conf.yml to silence this warning."
+        )
+        logging.warning(message)
+        print(message, file=sys.stderr, flush=True)
 
 
 def load_and_apply_cecli_conf_files(
@@ -212,6 +275,9 @@ def read_and_merge_all_configs(
 
             except yaml.YAMLError as e:
                 logging.warning("Could not parse YAML file %s: %s", path, e)
+
+    # Warn once, up front, about repo-supplied files (C-M3) before merging.
+    warn_repo_supplied_config(config_dicts)
 
     # Step 1: Shallow-merge .cecli/conf.yml files (later files override)
     merged: Dict[str, Any] = {}

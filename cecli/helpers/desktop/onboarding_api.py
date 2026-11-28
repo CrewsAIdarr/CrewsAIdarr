@@ -352,10 +352,18 @@ def _poll_access_token(device_code: str) -> dict[str, Any]:
 
 
 def _store_access_token(token: str) -> None:
-    """Write the GitHub access token where the Copilot provider expects it."""
+    """Write the GitHub access token where the Copilot provider expects it.
+
+    The token directory is created 0700 and the token file written
+    atomically at 0600 (C-M1; same treatment as ``mcp/oauth.py``).
+    """
+    from cecli.helpers.secure_files import write_private_text, ensure_private_dir
+
     auth = _copilot_authenticator()
-    Path(auth.token_dir).mkdir(parents=True, exist_ok=True)
-    Path(auth.access_token_file).write_text(token, encoding="utf-8")
+    token_path = Path(auth.access_token_file)
+    ensure_private_dir(token_path.parent)
+    ensure_private_dir(Path(auth.token_dir))
+    write_private_text(token_path, token)
 
 
 def _refresh_copilot_key() -> str | None:

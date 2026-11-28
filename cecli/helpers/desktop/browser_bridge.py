@@ -39,6 +39,11 @@ try:
 except ImportError:  # pragma: no cover - the module also runs as a script
     from parent_death import child_parent_death_hook
 
+try:
+    from cecli.helpers.secure_files import write_private_text as _write_private_text
+except ImportError:  # pragma: no cover - the module also runs as a script
+    _write_private_text = None  # type: ignore[assignment]
+
 DEFAULT_PORT = 9222
 PORT_CANDIDATES = (9222, 9223, 9224, 9225, 9334)
 PORT_FILE = ".cecli-browser-port"
@@ -1335,9 +1340,17 @@ class BrowserBridge:
         return value if value > 0 else None
 
     def _write_saved_port(self) -> None:
-        """Remember the chosen debugger port for a later desktop run."""
+        """Remember the chosen debugger port for a later desktop run.
+
+        The port file is written at 0600 (C-M4): it used to be
+        world-readable, advertising the unauthenticated CDP port to any
+        local user.
+        """
         try:
-            (self._profile / PORT_FILE).write_text(str(self._port), encoding="utf-8")
+            if _write_private_text is not None:
+                _write_private_text(self._profile / PORT_FILE, str(self._port))
+            else:
+                (self._profile / PORT_FILE).write_text(str(self._port), encoding="utf-8")
         except OSError:
             return
 
@@ -2251,11 +2264,21 @@ def _normalize_theme(theme: str | None) -> str | None:
 def _launch_args(
     executable: str, port: int, profile: str, mode: str, theme: str | None = None
 ) -> list[str]:
-    """Full Chromium command line for one launch."""
+    """Full Chromium command line for one launch.
+
+    The debugging port is pinned to loopback explicitly (C-M4) and only
+    loopback origins may open a DevTools WebSocket; Chromium still allows
+    origin-less clients, which is how this module's own stdlib client
+    connects. No CDP auth token exists in Chromium, so loopback binding
+    plus the origin restriction is the available hardening — and the
+    browser is only reachable through the token-authenticated bridge.
+    """
 
     return [
         executable,
         f"--remote-debugging-port={port}",
+        "--remote-debugging-address=127.0.0.1",
+        "--remote-allow-origins=http://127.0.0.1:*",
         f"--user-data-dir={profile}",
         *LAUNCH_FLAGS,
         *_window_flags(mode),

@@ -16,6 +16,7 @@ import { push_log, push_toast } from './notices.js';
 import { apply_snapshot } from './snapshot.js';
 import { store } from './store.js';
 import { bridge_socket } from './ws.js';
+import { event_source_url } from './token.js';
 import {
   append_user_message,
   begin_assistant_turn,
@@ -59,7 +60,7 @@ export class Session {
     this.reconnect_timer = null;
     if (this.event_source) this.event_source.close();
 
-    const source = new EventSource('/api/events');
+    const source = new EventSource(event_source_url('/api/events'));
     this.event_source = source;
 
     source.onopen = () => {
