@@ -477,7 +477,12 @@ fn spawn_bridge_managed(
     command.spawn()
 }
 
-fn spawn_bridge_script(script: &Path, workspace: &Path, port: u16, token: &str) -> io::Result<Child> {
+fn spawn_bridge_script(
+    script: &Path,
+    workspace: &Path,
+    port: u16,
+    token: &str,
+) -> io::Result<Child> {
     let mut last_error = None;
 
     for python in python_candidates(script) {
@@ -860,7 +865,10 @@ fn wait_for_bridge(child: &mut Child, port: u16, timeout: Duration) -> io::Resul
 fn generate_bridge_token() -> io::Result<String> {
     let mut bytes = [0u8; 32];
     getrandom::fill(&mut bytes).map_err(|err| {
-        io::Error::new(io::ErrorKind::Other, format!("could not generate bridge token: {err}"))
+        io::Error::new(
+            io::ErrorKind::Other,
+            format!("could not generate bridge token: {err}"),
+        )
     })?;
     Ok(bytes.iter().map(|byte| format!("{byte:02x}")).collect())
 }
@@ -880,9 +888,7 @@ fn build_window(
         // (C-H1): the token used to be injected into the served HTML, where
         // any loopback client could read it. The token is hex, so it is safe
         // to interpolate into this script.
-        .initialization_script(&format!(
-            "window.__CECLI_TOKEN__ = '{bridge_token}';"
-        ))
+        .initialization_script(&format!("window.__CECLI_TOKEN__ = '{bridge_token}';"))
         // A blank-looking title avoids WM fallback to the app identifier.
         .title(" ")
         .inner_size(1180.0, 840.0)
@@ -1123,7 +1129,13 @@ mod tests {
     #[test]
     fn configure_bridge_sets_utf8_stdio_encoding() {
         let mut command = Command::new("python");
-        configure_bridge(&mut command, Path::new("/workspace"), 8000, None, "test-token");
+        configure_bridge(
+            &mut command,
+            Path::new("/workspace"),
+            8000,
+            None,
+            "test-token",
+        );
 
         let encoding = command
             .get_envs()
@@ -1137,7 +1149,13 @@ mod tests {
     #[test]
     fn configure_bridge_passes_token_to_child() {
         let mut command = Command::new("python");
-        configure_bridge(&mut command, Path::new("/workspace"), 8000, None, "test-token");
+        configure_bridge(
+            &mut command,
+            Path::new("/workspace"),
+            8000,
+            None,
+            "test-token",
+        );
 
         let token = command
             .get_envs()
