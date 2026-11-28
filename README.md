@@ -17,9 +17,34 @@
 ## Installation Instructions
 All installation methods export a `cecli` command that can start the application. This project can be installed using several methods:
 
-#### Linux & Mac
+#### Verified install (recommended)
 
-Use curl to download the script and execute it with sh:
+Download the installer and its published checksum, verify the checksum, then run it. The checksum file is generated from the exact bytes published on this site when the site is built.
+
+Linux & Mac:
+
+```bash
+curl -LsSf -O https://cecli.dev/install.sh -O https://cecli.dev/install.sh.sha256
+sha256sum -c install.sh.sha256
+sh install.sh
+```
+
+Windows (PowerShell):
+
+```powershell
+Invoke-WebRequest -Uri https://cecli.dev/install.ps1 -OutFile install.ps1
+Invoke-WebRequest -Uri https://cecli.dev/install.ps1.sha256 -OutFile install.ps1.sha256
+if ((Get-FileHash install.ps1 -Algorithm SHA256).Hash -ne (Get-Content install.ps1.sha256).Split()[0]) { throw "checksum mismatch" }
+powershell -ExecutionPolicy ByPass -File .\install.ps1
+```
+
+Note: the checksum file is served from the same origin as the installer, so it proves the download is intact and matches the published release, but it cannot prove anything if cecli.dev itself is compromised. A detached signature is planned as a follow-up; until then, prefer installing a pinned release from PyPI (below) if you need an install you can verify against an independent source.
+
+#### Quick one-liners (unverified)
+
+These download and execute the installer in one step, without checking it first. Prefer the verified install above.
+
+Linux & Mac:
 
 ```bash
 curl -LsSf https://cecli.dev/install.sh | sh
@@ -31,7 +56,7 @@ If your system doesn't have curl, you can use wget:
 wget -qO- https://cecli.dev/install.sh | sh
 ```
 
-#### Windows
+Windows:
 
 ```powershell
 powershell -ExecutionPolicy ByPass -c "irm https://cecli.dev/install.ps1 | iex"
@@ -40,18 +65,18 @@ powershell -ExecutionPolicy ByPass -c "irm https://cecli.dev/install.ps1 | iex"
 ### Package Installation
 
 ```bash
-uv pip install --native-tls cecli-dev
+uv pip install --native-tls cecli-dev==1.14.3.post9
 ```
 
 or
 
 ```bash
-pip install cecli-dev
+pip install cecli-dev==1.14.3.post9
 ```
 
 ### Tool Installation
 ```bash
-uv tool install --native-tls --python python3.12 cecli-dev
+uv tool install --native-tls --python python3.12 cecli-dev==1.14.3.post9
 ```
 
 Use the tool installation so cecli doesn't interfere with your development environment

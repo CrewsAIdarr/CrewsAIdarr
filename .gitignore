@@ -22,6 +22,7 @@
 !/CHANGELOG.md
 !/Cargo.lock
 !/Cargo.toml
+!/rust-toolchain.toml
 !/CODE_SIGNING_POLICY.md
 !/CNAME
 !/CONTRIBUTING.md

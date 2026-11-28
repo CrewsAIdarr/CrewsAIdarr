@@ -11,6 +11,10 @@ import requests
 ICONS_DIR = Path("cecli/website/assets/icons")
 ICONS_DIR.mkdir(parents=True, exist_ok=True)
 
+# D-L2: pinned @mdi/svg release (was @latest) + content validation, so a
+# compromised or changed CDN response cannot silently land in the repo tree.
+MDI_SVG_VERSION = "7.4.47"
+
 # Icons used in the README.md features section
 ICONS = [
     "brain",
@@ -27,7 +31,7 @@ ICONS = [
 
 def download_icon(icon_name):
     """Download an SVG icon from Material Design Icons CDN."""
-    url = f"https://cdn.jsdelivr.net/npm/@mdi/svg@latest/svg/{icon_name}.svg"
+    url = f"https://cdn.jsdelivr.net/npm/@mdi/svg@{MDI_SVG_VERSION}/svg/{icon_name}.svg"
     print(f"Downloading {url}...")
 
     response = requests.get(url)
@@ -35,10 +39,17 @@ def download_icon(icon_name):
         print(f"Failed to download {icon_name}.svg: {response.status_code}")
         return False
 
+    # D-L2: reject anything that is not an SVG document (an error page or a
+    # swapped payload must not be written into the repo tree as an asset).
+    content = response.content
+    if not content.lstrip().startswith(b"<svg") or b"</svg>" not in content:
+        print(f"Refusing to save {icon_name}.svg: response is not an SVG document")
+        return False
+
     # Save the SVG file
     output_path = ICONS_DIR / f"{icon_name}.svg"
     with open(output_path, "wb") as f:
-        f.write(response.content)
+        f.write(content)
 
     print(f"Saved {icon_name}.svg to {output_path}")
     return True
@@ -53,6 +64,9 @@ def main():
             success_count += 1
 
     print(f"Successfully downloaded {success_count}/{len(ICONS)} icons")
+    if success_count != len(ICONS):
+        # Fail loudly: a partial download must not look like success.
+        raise SystemExit(1)
 
 
 if __name__ == "__main__":

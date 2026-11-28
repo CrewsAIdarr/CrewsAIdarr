@@ -9,19 +9,26 @@ runtime directory, which keeps the installer small.
 from __future__ import annotations
 
 import argparse
+import hashlib
 import shutil
 import subprocess
 import sys
 import tarfile
 import tempfile
+import urllib.error
 import urllib.request
 import zipfile
 from pathlib import Path
 
+# Pinned uv release (D-H5/D-M5). Bump together with the installers in
+# cecli/website/install.sh and install.ps1. The archive is verified against
+# the release's <archive>.sha256 sidecar before extraction, so a bumped
+# version is still hash-checked without embedding hashes here.
+UV_VERSION = "0.13.10"
+
 desktop = Path(__file__).resolve().parents[1]
 binaries = desktop / "src-tauri" / "binaries"
 
-latest_url = "https://github.com/astral-sh/uv/releases/latest/download"
 release_url = "https://github.com/astral-sh/uv/releases/download"
 
 uv_targets = {
@@ -40,9 +47,18 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Stage the uv sidecar")
     parser.add_argument("--triple", default=None, help="target triple (defaults to the Rust host)")
     parser.add_argument(
-        "--version", default="latest", help="uv release tag, for example 0.13.7 (default: latest)"
+        "--version",
+        default=UV_VERSION,
+        help=f"uv release tag, for example {UV_VERSION} (default: {UV_VERSION}; "
+        "'latest' is rejected so release builds stay reproducible)",
     )
     args = parser.parse_args(argv)
+
+    if args.version == "latest":
+        parser.error(
+            "'latest' is not accepted: pass an explicit --version so the "
+            f"bundled uv is reproducible (current pin: {UV_VERSION})"
+        )
 
     triple = args.triple or host_triple()
     asset = uv_targets.get(triple)
@@ -53,7 +69,7 @@ def main(argv: list[str] | None = None) -> int:
 
     windows = triple.endswith("windows-msvc")
     archive = f"uv-{asset}.zip" if windows else f"uv-{asset}.tar.gz"
-    base = latest_url if args.version == "latest" else f"{release_url}/{args.version}"
+    base = f"{release_url}/{args.version}"
     url = f"{base}/{archive}"
 
     binaries.mkdir(parents=True, exist_ok=True)
@@ -77,10 +93,33 @@ def main(argv: list[str] | None = None) -> int:
 
 
 def fetch(url: str, destination: Path) -> None:
+    """Download ``url`` and verify it against the release's ``.sha256`` sidecar.
+
+    Fails closed: a missing/unparseable sidecar or a hash mismatch aborts the
+    build instead of staging an unverified binary.
+    """
     request = urllib.request.Request(url, headers={"User-Agent": "ce-underscore-build"})
 
-    with urllib.request.urlopen(request) as response, destination.open("wb") as handle:
-        shutil.copyfileobj(response, handle)
+    try:
+        with urllib.request.urlopen(request, timeout=60) as response, destination.open("wb") as handle:
+            shutil.copyfileobj(response, handle)
+    except urllib.error.URLError as exc:
+        raise SystemExit(f"could not download {url}: {exc}") from exc
+
+    checksum_request = urllib.request.Request(
+        f"{url}.sha256", headers={"User-Agent": "ce-underscore-build"}
+    )
+    try:
+        with urllib.request.urlopen(checksum_request, timeout=60) as response:
+            expected = response.read().decode("ascii").split()[0].strip().lower()
+    except (urllib.error.URLError, ValueError, IndexError) as exc:
+        raise SystemExit(f"could not fetch the sha256 sidecar for {url}: {exc}") from exc
+
+    actual = hashlib.sha256(destination.read_bytes()).hexdigest()
+    if actual != expected:
+        raise SystemExit(
+            f"sha256 mismatch for {url} (want {expected}, got {actual})"
+        )
 
 
 def extract(archive: Path, name: str, temp_dir: str) -> Path:
@@ -93,8 +132,14 @@ def extract(archive: Path, name: str, temp_dir: str) -> Path:
     if archive.suffix == ".zip":
         with zipfile.ZipFile(archive) as bundle:
             member = find_member(bundle.namelist(), name)
-            bundle.extract(member, temp_dir)
-            return Path(temp_dir) / member
+            # ZipFile.extract() would honour a malicious member path (zip-slip),
+            # so write the single matched member ourselves after validating it
+            # stays inside temp_dir.
+            target = (Path(temp_dir) / Path(member).name).resolve()
+            if target.parent != Path(temp_dir).resolve():
+                raise SystemExit(f"refusing to extract unsafe zip member: {member}")
+            target.write_bytes(bundle.read(member))
+            return target
 
     with tarfile.open(archive) as bundle:
         member = find_member(bundle.getnames(), name)

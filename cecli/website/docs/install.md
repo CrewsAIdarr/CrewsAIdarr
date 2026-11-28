@@ -7,9 +7,32 @@ description: How to install and get started pair programming with cecli.
 
 # Installation
 
-## One-liners
+## Verified install (recommended)
 
-These one-liners will install cecli, along with python 3.12 if needed (cecli supports Python 3.10-3.14). They are based on the [uv installers](https://docs.astral.sh/uv/getting-started/installation/).
+Download the installer and its published checksum, verify the checksum, then run it. The checksum file is generated from the exact bytes published on this site when the site is built.
+
+#### Linux & Mac
+
+```bash
+curl -LsSf -O https://cecli.dev/install.sh -O https://cecli.dev/install.sh.sha256
+sha256sum -c install.sh.sha256
+sh install.sh
+```
+
+#### Windows
+
+```powershell
+Invoke-WebRequest -Uri https://cecli.dev/install.ps1 -OutFile install.ps1
+Invoke-WebRequest -Uri https://cecli.dev/install.ps1.sha256 -OutFile install.ps1.sha256
+if ((Get-FileHash install.ps1 -Algorithm SHA256).Hash -ne (Get-Content install.ps1.sha256).Split()[0]) { throw "checksum mismatch" }
+powershell -ExecutionPolicy ByPass -File .\install.ps1
+```
+
+Note: the checksum file is served from the same origin as the installer, so it proves the download is intact and matches the published release, but it cannot prove anything if cecli.dev itself is compromised. A detached signature is planned as a follow-up; until then, prefer installing a pinned release from PyPI (below) if you need an install you can verify against an independent source.
+
+## Quick one-liners (unverified)
+
+These download and execute the installer in one step, without checking it first. Prefer the verified install above.
 
 #### Linux & Mac
 
@@ -48,7 +71,7 @@ See [all releases and binaries](https://github.com/cecli-dev/cecli/releases) for
 You can install cecli with uv:
 
 ```bash
-uv tool install --native-tls --python python3.12 cecli-dev
+uv tool install --native-tls --python python3.12 cecli-dev==1.14.3.post9
 ```
 
 This will install cecli in its own isolated environment. If needed, uv will automatically install a separate python 3.12 to use with cecli (cecli supports Python 3.10-3.14).
@@ -61,7 +84,7 @@ You can install cecli with pipx:
 
 ```bash
 python -m pip install pipx  # If you need to install pipx
-pipx install cecli-dev
+pipx install cecli-dev==1.14.3.post9
 ```
 
 You can use pipx to install cecli with python versions 3.10-3.14.
@@ -79,13 +102,13 @@ If you install with pip, you should consider using a [virtual environment](https
 You can use pip to install cecli with python versions 3.10-3.14.
 
 ```bash
-pip install cecli-dev
+pip install cecli-dev==1.14.3.post9
 ```
 
 or
 
 ```bash
-uv pip install --native-tls cecli-dev
+uv pip install --native-tls cecli-dev==1.14.3.post9
 ```
 
 ## Basic Configuration

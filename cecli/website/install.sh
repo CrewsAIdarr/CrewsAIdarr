@@ -17,7 +17,10 @@ fi
 set -u
 
 APP_NAME="uv"
-APP_VERSION="0.5.9"
+# Pinned uv release (D-M5). When bumping APP_VERSION, re-embed the per-archive
+# sha256 values below from the release's <archive>.sha256 sidecars (and
+# cross-check them against the release's aggregate sha256.sum).
+APP_VERSION="0.13.10"
 # Look for GitHub Enterprise-style base URL first
 if [ -n "${UV_INSTALLER_GHE_BASE_URL:-}" ]; then
     INSTALLER_BASE_URL="$UV_INSTALLER_GHE_BASE_URL"
@@ -27,7 +30,7 @@ fi
 if [ -n "${INSTALLER_DOWNLOAD_URL:-}" ]; then
     ARTIFACT_DOWNLOAD_URL="$INSTALLER_DOWNLOAD_URL"
 else
-    ARTIFACT_DOWNLOAD_URL="${INSTALLER_BASE_URL}/astral-sh/uv/releases/download/0.5.9"
+    ARTIFACT_DOWNLOAD_URL="${INSTALLER_BASE_URL}/astral-sh/uv/releases/download/0.13.10"
 fi
 PRINT_VERBOSE=${INSTALLER_PRINT_VERBOSE:-0}
 PRINT_QUIET=${INSTALLER_PRINT_QUIET:-0}
@@ -48,7 +51,7 @@ if [ -n "${UNMANAGED_INSTALL}" ]; then
 fi
 
 read -r RECEIPT <<EORECEIPT
-{"binaries":["CARGO_DIST_BINS"],"binary_aliases":{},"cdylibs":["CARGO_DIST_DYLIBS"],"cstaticlibs":["CARGO_DIST_STATICLIBS"],"install_layout":"unspecified","install_prefix":"AXO_INSTALL_PREFIX","modify_path":true,"provider":{"source":"cargo-dist","version":"0.25.2-prerelease.3"},"source":{"app_name":"uv","name":"uv","owner":"astral-sh","release_type":"github"},"version":"0.5.9"}
+{"binaries":["CARGO_DIST_BINS"],"binary_aliases":{},"cdylibs":["CARGO_DIST_DYLIBS"],"cstaticlibs":["CARGO_DIST_STATICLIBS"],"install_layout":"unspecified","install_prefix":"AXO_INSTALL_PREFIX","modify_path":true,"provider":{"source":"cargo-dist","version":"0.25.2-prerelease.3"},"source":{"app_name":"uv","name":"uv","owner":"astral-sh","release_type":"github"},"version":"0.13.10"}
 EORECEIPT
 RECEIPT_HOME="${HOME}/.config/uv"
 
@@ -57,10 +60,10 @@ usage() {
     cat <<EOF
 uv-installer.sh
 
-The installer for uv 0.5.9
+The installer for uv 0.13.10
 
 This script detects what platform you're on and fetches an appropriate archive from
-https://github.com/astral-sh/uv/releases/download/0.5.9
+https://github.com/astral-sh/uv/releases/download/0.13.10
 then unpacks the binaries and installs them to the first of the following locations
 
     \$XDG_BIN_HOME
@@ -144,6 +147,8 @@ download_binary_and_run_installer() {
         esac
     done
 
+    validate_download_origin
+
     get_architecture || return 1
     local _true_arch="$RETVAL"
     assert_nz "$_true_arch" "arch"
@@ -172,6 +177,8 @@ download_binary_and_run_installer() {
             _staticlibs_js_array=""
             _updater_name=""
             _updater_bin=""
+            _checksum_style="sha256"
+            _checksum_value="e419bf07533bdbf48795fc793601c834dd79db57a8c49ce8e25cfe3a8639958d"
             ;;
         "uv-aarch64-unknown-linux-gnu.tar.gz")
             _arch="aarch64-unknown-linux-gnu"
@@ -184,6 +191,8 @@ download_binary_and_run_installer() {
             _staticlibs_js_array=""
             _updater_name=""
             _updater_bin=""
+            _checksum_style="sha256"
+            _checksum_value="14590f644805a6234ffe071154340669e38137f38e60aa9629690119704107d2"
             ;;
         "uv-aarch64-unknown-linux-musl.tar.gz")
             _arch="aarch64-unknown-linux-musl-static"
@@ -196,6 +205,8 @@ download_binary_and_run_installer() {
             _staticlibs_js_array=""
             _updater_name=""
             _updater_bin=""
+            _checksum_style="sha256"
+            _checksum_value="68174084fe40b6300361c5b2038066120dc62c92920c22a0f31f6fc74b066b57"
             ;;
         "uv-arm-unknown-linux-musleabihf.tar.gz")
             _arch="arm-unknown-linux-musl-staticeabihf"
@@ -208,6 +219,8 @@ download_binary_and_run_installer() {
             _staticlibs_js_array=""
             _updater_name=""
             _updater_bin=""
+            _checksum_style="sha256"
+            _checksum_value="804708f73ca25cbb63ec63fe645b7eaa84b5abf05c2035191434e4417d2cc38e"
             ;;
         "uv-armv7-unknown-linux-gnueabihf.tar.gz")
             _arch="armv7-unknown-linux-gnueabihf"
@@ -220,6 +233,8 @@ download_binary_and_run_installer() {
             _staticlibs_js_array=""
             _updater_name=""
             _updater_bin=""
+            _checksum_style="sha256"
+            _checksum_value="ab7a68a76962f7403fe66418c4a005e0b17d822518f7fea9d3c1bd036e8f530f"
             ;;
         "uv-armv7-unknown-linux-musleabihf.tar.gz")
             _arch="armv7-unknown-linux-musl-staticeabihf"
@@ -232,6 +247,8 @@ download_binary_and_run_installer() {
             _staticlibs_js_array=""
             _updater_name=""
             _updater_bin=""
+            _checksum_style="sha256"
+            _checksum_value="f6980b09607379c9974241da2ae11bde7960010d2f9b7a21099fae67ffbad30a"
             ;;
         "uv-i686-pc-windows-msvc.zip")
             _arch="i686-pc-windows-msvc"
@@ -244,6 +261,8 @@ download_binary_and_run_installer() {
             _staticlibs_js_array=""
             _updater_name=""
             _updater_bin=""
+            _checksum_style="sha256"
+            _checksum_value="ea400c4d77a201e300b986387d83a65b26080bd5154b90e339de73395b08ce84"
             ;;
         "uv-i686-unknown-linux-gnu.tar.gz")
             _arch="i686-unknown-linux-gnu"
@@ -256,6 +275,8 @@ download_binary_and_run_installer() {
             _staticlibs_js_array=""
             _updater_name=""
             _updater_bin=""
+            _checksum_style="sha256"
+            _checksum_value="621ae75ab65facd2c6eec13b73173f726a0aa1ddc8133b4047d1423a6c33e55c"
             ;;
         "uv-i686-unknown-linux-musl.tar.gz")
             _arch="i686-unknown-linux-musl-static"
@@ -268,18 +289,8 @@ download_binary_and_run_installer() {
             _staticlibs_js_array=""
             _updater_name=""
             _updater_bin=""
-            ;;
-        "uv-powerpc64-unknown-linux-gnu.tar.gz")
-            _arch="powerpc64-unknown-linux-gnu"
-            _zip_ext=".tar.gz"
-            _bins="uv uvx"
-            _bins_js_array='"uv","uvx"'
-            _libs=""
-            _libs_js_array=""
-            _staticlibs=""
-            _staticlibs_js_array=""
-            _updater_name=""
-            _updater_bin=""
+            _checksum_style="sha256"
+            _checksum_value="f33b8e6753bc873e047fe58e48edddd42cca82d528648810031dd4b0b44c3170"
             ;;
         "uv-powerpc64le-unknown-linux-gnu.tar.gz")
             _arch="powerpc64le-unknown-linux-gnu"
@@ -292,6 +303,8 @@ download_binary_and_run_installer() {
             _staticlibs_js_array=""
             _updater_name=""
             _updater_bin=""
+            _checksum_style="sha256"
+            _checksum_value="4173e6edf7630a655497969dad32cf7788f6a7b4f0d8d51b654650ea0b16ddb1"
             ;;
         "uv-s390x-unknown-linux-gnu.tar.gz")
             _arch="s390x-unknown-linux-gnu"
@@ -304,6 +317,8 @@ download_binary_and_run_installer() {
             _staticlibs_js_array=""
             _updater_name=""
             _updater_bin=""
+            _checksum_style="sha256"
+            _checksum_value="175449a8d5dca11f3f964afe712c63f0db966da0ea7ecf500b6cb7913c9f1b23"
             ;;
         "uv-x86_64-apple-darwin.tar.gz")
             _arch="x86_64-apple-darwin"
@@ -316,6 +331,8 @@ download_binary_and_run_installer() {
             _staticlibs_js_array=""
             _updater_name=""
             _updater_bin=""
+            _checksum_style="sha256"
+            _checksum_value="153e03197588204c04fc4c81cc4bafbfa4280222a385e4ee36a87aeec0ae63b4"
             ;;
         "uv-x86_64-pc-windows-msvc.zip")
             _arch="x86_64-pc-windows-msvc"
@@ -328,6 +345,8 @@ download_binary_and_run_installer() {
             _staticlibs_js_array=""
             _updater_name=""
             _updater_bin=""
+            _checksum_style="sha256"
+            _checksum_value="297b3881fe1adfb922becc2c1613202abb41dc83ea5ff43d472aa087ca1f8683"
             ;;
         "uv-x86_64-unknown-linux-gnu.tar.gz")
             _arch="x86_64-unknown-linux-gnu"
@@ -340,6 +359,8 @@ download_binary_and_run_installer() {
             _staticlibs_js_array=""
             _updater_name=""
             _updater_bin=""
+            _checksum_style="sha256"
+            _checksum_value="bf65ac1a0af10f92c522d91ac096c7c0a39657647b155577e7836c2cbbb4526c"
             ;;
         "uv-x86_64-unknown-linux-musl.tar.gz")
             _arch="x86_64-unknown-linux-musl-static"
@@ -352,6 +373,8 @@ download_binary_and_run_installer() {
             _staticlibs_js_array=""
             _updater_name=""
             _updater_bin=""
+            _checksum_style="sha256"
+            _checksum_value="5597970380083a340b7983af05a84824b4db1c62b7059c796935b7fd6dc95fd2"
             ;;
         *)
             err "internal installer error: selected download $_artifact_name doesn't exist!?"
@@ -853,16 +876,6 @@ select_archive_for_arch() {
                 return 0
             fi
             ;;
-        "powerpc64-unknown-linux-gnu")
-            _archive="uv-powerpc64-unknown-linux-gnu.tar.gz"
-            if ! check_glibc "2" "31"; then
-                _archive=""
-            fi
-            if [ -n "$_archive" ]; then
-                echo "$_archive"
-                return 0
-            fi
-            ;;
         "powerpc64le-unknown-linux-gnu")
             _archive="uv-powerpc64le-unknown-linux-gnu.tar.gz"
             if ! check_glibc "2" "31"; then
@@ -1178,7 +1191,14 @@ install() {
     say "Installing cecli-dev..."
     say ""
     # Install cecli-dev using the newly installed uv
-    ensure "${_install_dir}/uv" tool install --force --python python3.12 --with pip cecli-dev@latest
+    # Pinned cecli release (D-H2); bump with each release. --force is only
+    # passed with an explicit opt-in so a re-run never silently overwrites
+    # an existing install (set CECLI_INSTALL_FORCE=1 to allow it).
+    if [ "${CECLI_INSTALL_FORCE:-0}" = "1" ]; then
+        ensure "${_install_dir}/uv" tool install --force --python python3.12 --with pip cecli-dev==1.14.3.post9
+    else
+        ensure "${_install_dir}/uv" tool install --python python3.12 --with pip cecli-dev==1.14.3.post9
+    fi
     
     # Avoid modifying the users PATH if they are managing their PATH manually
     case :$PATH:
@@ -1732,6 +1752,26 @@ ignore() {
     "$@"
 }
 
+# D-H4: the download origin is allowlisted. github.com is the only origin
+# trusted by default; a custom (for example GitHub Enterprise) origin needs
+# an explicit opt-in, and plain http is never accepted. A redirect past this
+# check is still neutralised by the pinned sha256 (D-H3), which fails closed.
+validate_download_origin() {
+    case "$ARTIFACT_DOWNLOAD_URL" in
+        https://github.com/*)
+            ;;
+        https://*)
+            if [ "${UV_INSTALLER_ALLOW_CUSTOM_ORIGIN:-0}" != "1" ]; then
+                err "refusing to download uv from a non-github.com origin: $ARTIFACT_DOWNLOAD_URL
+set UV_INSTALLER_ALLOW_CUSTOM_ORIGIN=1 to allow a custom download origin (for example GitHub Enterprise)"
+            fi
+            ;;
+        *)
+            err "refusing to download uv from a non-https origin: $ARTIFACT_DOWNLOAD_URL"
+            ;;
+    esac
+}
+
 # This wraps curl or wget. Try curl first, if not installed,
 # use wget instead.
 downloader() {
@@ -1763,11 +1803,18 @@ verify_checksum() {
     fi
     case "$_checksum_style" in
         sha256)
-            if ! check_cmd sha256sum; then
-                say "skipping sha256 checksum verification (it requires the 'sha256sum' command)"
-                return 0
+            # sha256sum is absent on macOS by default; fall back to the tools
+            # that ship there. A pinned checksum with no tool to check it
+            # fails closed instead of silently skipping verification.
+            if check_cmd sha256sum; then
+                _calculated_checksum="$(sha256sum -b "$_file" | awk '{printf $1}')"
+            elif check_cmd shasum; then
+                _calculated_checksum="$(shasum -a 256 "$_file" | awk '{printf $1}')"
+            elif check_cmd openssl; then
+                _calculated_checksum="$(openssl dgst -sha256 "$_file" | awk '{printf $NF}')"
+            else
+                err "cannot verify the sha256 checksum of the download (no sha256sum, shasum, or openssl found)"
             fi
-            _calculated_checksum="$(sha256sum -b "$_file" | awk '{printf $1}')"
             ;;
         sha512)
             if ! check_cmd sha512sum; then

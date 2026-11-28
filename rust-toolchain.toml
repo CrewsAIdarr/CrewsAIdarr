@@ -1,0 +1,5 @@
+# D-L4: pin the Rust toolchain so builds are reproducible. Keep in sync with
+# the dtolnay/rust-toolchain `toolchain:` pin in
+# .github/workflows/desktop-release.yml.
+[toolchain]
+channel = "1.100.1"

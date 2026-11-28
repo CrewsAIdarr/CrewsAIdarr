@@ -728,13 +728,20 @@ fn runtime_root() -> io::Result<PathBuf> {
     Ok(base.join("runtime"))
 }
 
+/// Pinned cecli release installed on first launch when no spec is baked in
+/// at build time and no CECLI_DESKTOP_RUNTIME_SPEC override is set (D-H6).
+/// Keep in sync with the non-tag fallback in .github/workflows/desktop-release.yml
+/// and with the installers (cecli/website/install.sh, install.ps1); bump with
+/// each release. Tag builds bake in cecli-dev==<tag> via CECLI_RUNTIME_SPEC.
+const PINNED_RUNTIME_SPEC: &str = "cecli-dev==1.14.3.post9";
+
 fn runtime_spec() -> String {
     env::var("CECLI_DESKTOP_RUNTIME_SPEC")
         .ok()
         .map(|value| value.trim().to_string())
         .filter(|value| !value.is_empty())
         .or_else(|| option_env!("CECLI_RUNTIME_SPEC").map(str::to_string))
-        .unwrap_or_else(|| "cecli-dev".to_string())
+        .unwrap_or_else(|| PINNED_RUNTIME_SPEC.to_string())
 }
 
 /// Expose the runtime's console scripts (`app-harness`, `browser-harness`) to child processes.

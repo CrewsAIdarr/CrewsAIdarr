@@ -21,7 +21,7 @@ pathspec>=0.12.1
 requests>=2.32.0
 mcp>=1.24.0
 socksio>=1.0.0
-truststore
+truststore==0.10.4
 
 # crypt
 cryptography>=42.0.0
@@ -59,7 +59,7 @@ tzdata>=2024.1; platform_system == "Windows"
 
 # search & replace in legacy modes
 diff-match-patch>=20241021
-tqdm>3.0.0
+tqdm==4.67.1
 
 # copying and pasting
 pyperclip>=1.9.0
@@ -77,7 +77,7 @@ moonshine-voice>=0.1.5
 pillow>=11.3.0
 
 # rendering
-prompt_toolkit
+prompt_toolkit==3.0.52
 rich>=14.1.0
 textual>=8.2.8
 
@@ -108,11 +108,11 @@ py-cymbal>=0.2.1
 
 # python internal
 importlib-metadata>=7.2.1
-importlib_resources
+importlib_resources==6.5.2
 packaging>=25.0
 
 # all my homies love tree sitter
 tree-sitter==0.23.2; python_version < "3.10"
-tree-sitter>=0.25.1; python_version >= "3.10"
+tree-sitter==0.25.2; python_version >= "3.10"
 tree-sitter-language-pack<=0.13.0
 tree_sitter_languages==1.10.2; python_version <= "3.12"

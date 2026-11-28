@@ -6,12 +6,12 @@
 <#
 .SYNOPSIS
 
-The installer for uv 0.5.9
+The installer for uv 0.13.10
 
 .DESCRIPTION
 
 This script detects what platform you're on and fetches an appropriate archive from
-https://github.com/astral-sh/uv/releases/download/0.5.9
+https://github.com/astral-sh/uv/releases/download/0.13.10
 then unpacks the binaries and installs them to the first of the following locations
 
     $env:XDG_BIN_HOME
@@ -33,7 +33,7 @@ Print help
 
 param (
     [Parameter(HelpMessage = "The URL of the directory where artifacts can be fetched from")]
-    [string]$ArtifactDownloadUrl = 'https://github.com/astral-sh/uv/releases/download/0.5.9',
+    [string]$ArtifactDownloadUrl = 'https://github.com/astral-sh/uv/releases/download/0.13.10',
     [Parameter(HelpMessage = "Don't add the install directory to PATH")]
     [switch]$NoModifyPath,
     [Parameter(HelpMessage = "Print Help")]
@@ -41,7 +41,10 @@ param (
 )
 
 $app_name = 'uv'
-$app_version = '0.5.9'
+# Pinned uv release (D-M5). When bumping $app_version, re-embed the per-archive
+# sha256 values in $checksums below from the release's <archive>.sha256
+# sidecars (and cross-check them against the release's aggregate sha256.sum).
+$app_version = '0.13.10'
 if ($env:UV_INSTALLER_GHE_BASE_URL) {
   $installer_base_url = $env:UV_INSTALLER_GHE_BASE_URL
 } elseif ($env:UV_INSTALLER_GITHUB_BASE_URL) {
@@ -52,13 +55,35 @@ if ($env:UV_INSTALLER_GHE_BASE_URL) {
 if ($env:INSTALLER_DOWNLOAD_URL) {
   $ArtifactDownloadUrl = $env:INSTALLER_DOWNLOAD_URL
 } else {
-  $ArtifactDownloadUrl = "$installer_base_url/astral-sh/uv/releases/download/0.5.9"
+  $ArtifactDownloadUrl = "$installer_base_url/astral-sh/uv/releases/download/0.13.10"
+}
+
+# D-H4: allowlist the download origin. github.com is the only origin trusted
+# by default; any other https origin needs UV_INSTALLER_ALLOW_CUSTOM_ORIGIN=1
+# (for example GitHub Enterprise); plain http is never accepted. A redirect
+# past this check is still neutralised by the pinned sha256 (D-H3).
+$download_uri = $null
+if (-not [System.Uri]::TryCreate($ArtifactDownloadUrl, [System.UriKind]::Absolute, [ref]$download_uri) -or $download_uri.Scheme -ne 'https') {
+  throw "ERROR: refusing to download uv from a non-https origin: $ArtifactDownloadUrl"
+}
+if ($download_uri.Host -ne 'github.com' -and $env:UV_INSTALLER_ALLOW_CUSTOM_ORIGIN -ne '1') {
+  throw "ERROR: refusing to download uv from a non-github.com origin: $ArtifactDownloadUrl (set UV_INSTALLER_ALLOW_CUSTOM_ORIGIN=1 to allow a custom download origin)"
 }
 
 $receipt = @"
-{"binaries":["CARGO_DIST_BINS"],"binary_aliases":{},"cdylibs":["CARGO_DIST_DYLIBS"],"cstaticlibs":["CARGO_DIST_STATICLIBS"],"install_layout":"unspecified","install_prefix":"AXO_INSTALL_PREFIX","modify_path":true,"provider":{"source":"cargo-dist","version":"0.25.2-prerelease.3"},"source":{"app_name":"uv","name":"uv","owner":"astral-sh","release_type":"github"},"version":"0.5.9"}
+{"binaries":["CARGO_DIST_BINS"],"binary_aliases":{},"cdylibs":["CARGO_DIST_DYLIBS"],"cstaticlibs":["CARGO_DIST_STATICLIBS"],"install_layout":"unspecified","install_prefix":"AXO_INSTALL_PREFIX","modify_path":true,"provider":{"source":"cargo-dist","version":"0.25.2-prerelease.3"},"source":{"app_name":"uv","name":"uv","owner":"astral-sh","release_type":"github"},"version":"0.13.10"}
 "@
 $receipt_home = "${env:LOCALAPPDATA}\uv"
+
+# Pinned sha256 of each Windows archive in uv 0.13.10 (D-H3), from the
+# release's <archive>.sha256 sidecars. Windows ARM64 reuses the x86_64 zip
+# (see $platforms), so its hash is covered by that entry; the standalone
+# aarch64 zip hash is listed for completeness if the mapping ever changes.
+$checksums = @{
+  "uv-x86_64-pc-windows-msvc.zip" = "297b3881fe1adfb922becc2c1613202abb41dc83ea5ff43d472aa087ca1f8683"
+  "uv-i686-pc-windows-msvc.zip" = "ea400c4d77a201e300b986387d83a65b26080bd5154b90e339de73395b08ce84"
+  "uv-aarch64-pc-windows-msvc.zip" = "f223bcd3fa010174ffeeb885cc1d5334bb81388640c65baa5b8b42b47017337e"
+}
 
 if ($env:UV_DISABLE_UPDATE) {
   $install_updater = $false
@@ -190,6 +215,7 @@ function Download($download_url, $platforms) {
 
   # Make a new temp dir to unpack things to
   $tmp = New-Temp-Dir
+  $script:installerTempDir = $tmp
   $dir_path = "$tmp\$app_name$zip_ext"
 
   # Download and unpack!
@@ -199,6 +225,13 @@ function Download($download_url, $platforms) {
   Write-Verbose "  to $dir_path"
   $wc = New-Object Net.Webclient
   $wc.downloadFile($url, $dir_path)
+
+  # D-H3: verify the pinned sha256 before unpacking; fail closed when the
+  # artifact has no pinned checksum.
+  $expected_hash = $checksums[$artifact_name]
+  if (-not $expected_hash) { throw "ERROR: no pinned sha256 for $artifact_name; refusing to install an unverified binary" }
+  $actual_hash = (Get-FileHash -Algorithm SHA256 -Path $dir_path).Hash.ToLower()
+  if ($actual_hash -ne $expected_hash) { throw "ERROR: sha256 mismatch for $artifact_name (want $expected_hash, got $actual_hash)" }
 
   Write-Verbose "Unpacking to $tmp"
 
@@ -425,7 +458,15 @@ function Invoke-Installer($artifacts, $platforms) {
 
   Write-Information ""
   Write-Information "Installing cecli-dev..."
-  & "$dest_dir\uv.exe" tool install --force --python python3.12 --with pip cecli-dev@latest
+  # Pinned cecli release (D-H2); bump with each release. --force is only
+  # passed with an explicit opt-in so a re-run never silently overwrites
+  # an existing install (set CECLI_INSTALL_FORCE=1 to allow it).
+  $cecli_spec = 'cecli-dev==1.14.3.post9'
+  if ($env:CECLI_INSTALL_FORCE -eq '1') {
+    & "$dest_dir\uv.exe" tool install --force --python python3.12 --with pip $cecli_spec
+  } else {
+    & "$dest_dir\uv.exe" tool install --python python3.12 --with pip $cecli_spec
+  }
 
   if (-not $NoModifyPath) {
     Add-Ci-Path $dest_dir
@@ -551,9 +592,17 @@ $Null = $ArtifactDownloadUrl, $NoModifyPath, $Help
 $InformationPreference = "Continue"
 
 # The default interactive handler
+$exitCode = 0
 try {
   Install-Binary "$Args"
 } catch {
   Write-Information $_
-  exit 1
+  $exitCode = 1
+} finally {
+  # D-L5: the GUID temp dir from New-Temp-Dir used to be left behind under
+  # %TEMP% on every run; remove it on every exit path, including failures.
+  if ($script:installerTempDir -and (Test-Path $script:installerTempDir)) {
+    Remove-Item $script:installerTempDir -Recurse -Force -ErrorAction SilentlyContinue
+  }
 }
+exit $exitCode

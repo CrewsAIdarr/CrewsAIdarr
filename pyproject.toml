@@ -56,5 +56,5 @@ write_to = "cecli/_version.py"
 local_scheme = "no-local-version"
 
 [tool.codespell]
-skip = "*.svg,*.scss,Gemfile.lock,tests/fixtures/*,cecli/website/assets/*,desktop/static/*,desktop/package-lock.json,desktop/src-tauri/Cargo.lock,desktop/src-tauri/icons/*,desktop/app-bridge/*,desktop/src-tauri/src/*,desktop/src-tauri/target/*"
+skip = "*.svg,*.scss,Gemfile.lock,tests/fixtures/*,cecli/website/assets/*,desktop/static/*,desktop/package-lock.json,desktop/src-tauri/icons/*,desktop/app-bridge/*,desktop/src-tauri/src/*,desktop/src-tauri/target/*"
 write-changes = true

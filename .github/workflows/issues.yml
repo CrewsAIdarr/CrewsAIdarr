@@ -11,17 +11,18 @@ jobs:
       issues: write  # Required to modify issues
     
     steps:
-      - uses: actions/checkout@v3
+      - uses: actions/checkout@a37ce9120846195fa4ece8f58b268e6043cb2f26 # v3
       
       - name: Set up Python
-        uses: actions/setup-python@v4
+        uses: actions/setup-python@7f4fc3e22c37d6ff65e88745f38bd3157c663f7c # v4
         with:
           python-version: '3.x'
           
       - name: Install dependencies
         run: |
           python -m pip install --upgrade pip
-          pip install requests python-dotenv tqdm
+          # Pinned (same class as D-L2; was unpinned).
+          pip install requests==2.32.5 python-dotenv==1.2.2 tqdm==4.67.1
           
       - name: Run issues script
         env:
