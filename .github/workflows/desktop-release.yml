@@ -85,7 +85,7 @@ jobs:
             RELEASE=""
             # Non-tag builds bake in the pinned release (D-H6); keep in sync
             # with PINNED_RUNTIME_SPEC in desktop/src-tauri/src/main.rs.
-            echo "CECLI_RUNTIME_SPEC=crewsaidarr" >> "$GITHUB_ENV"
+            echo "CECLI_RUNTIME_SPEC=crewsaidarr==0.1.0" >> "$GITHUB_ENV"
           fi
 
           VERSION="${RELEASE:-0.1.0}"
@@ -251,7 +251,7 @@ jobs:
             RELEASE=""
             # Non-tag builds bake in the pinned release (D-H6); keep in sync
             # with PINNED_RUNTIME_SPEC in desktop/src-tauri/src/main.rs.
-            echo "CECLI_RUNTIME_SPEC=crewsaidarr" >> "$GITHUB_ENV"
+            echo "CECLI_RUNTIME_SPEC=crewsaidarr==0.1.0" >> "$GITHUB_ENV"
           fi
 
           VERSION="${RELEASE:-0.1.0}"
@@ -485,7 +485,7 @@ jobs:
             RELEASE=""
             # Non-tag builds bake in the pinned release (D-H6); keep in sync
             # with PINNED_RUNTIME_SPEC in desktop/src-tauri/src/main.rs.
-            echo "CECLI_RUNTIME_SPEC=crewsaidarr" >> "$GITHUB_ENV"
+            echo "CECLI_RUNTIME_SPEC=crewsaidarr==0.1.0" >> "$GITHUB_ENV"
           fi
 
           VERSION="${RELEASE:-0.1.0}"

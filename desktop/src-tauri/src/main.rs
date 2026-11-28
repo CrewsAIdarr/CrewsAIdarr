@@ -733,9 +733,7 @@ fn runtime_root() -> io::Result<PathBuf> {
 /// Keep in sync with the non-tag fallback in .github/workflows/desktop-release.yml
 /// and with the installers (cecli/website/install.sh, install.ps1); bump with
 /// each release. Tag builds bake in crewsaidarr==<tag> via CECLI_RUNTIME_SPEC.
-/// TODO(first-release): unpinned until the first crewsaidarr PyPI release exists;
-/// pin this to that release version once it lands.
-const PINNED_RUNTIME_SPEC: &str = "crewsaidarr";
+const PINNED_RUNTIME_SPEC: &str = "crewsaidarr==0.1.0";
 
 fn runtime_spec() -> String {
     env::var("CECLI_DESKTOP_RUNTIME_SPEC")
