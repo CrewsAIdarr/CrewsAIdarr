@@ -278,6 +278,7 @@ async def invoke_memorizer(
         return
 
     from crewsaidarr.helpers.agents.service import AgentService
+    from crewsaidarr.helpers.conversation.wrapper import mark_untrusted_content
     from crewsaidarr.helpers.observations.service import ObservationService
 
     agent_service = AgentService.get_instance(coder)
@@ -289,12 +290,20 @@ async def invoke_memorizer(
     parts: list[str] = []
 
     # Recent tags (deduplicated, most recently used first) plus the total
-    # tag count — first context part so the memorizer sees active tags
+    # tag count — first context part so the memorizer sees active tags.
+    # Tags are recalled from the fact store, i.e. stored external data, so
+    # they are marked untrusted before entering the memorizer's context
+    # (A-H6) exactly like MCP tool results are.
     recent = recent_tags(coder)
 
     tag_list = ", ".join(recent["tags"]) if recent["tags"] else "(none)"
 
-    parts.append(f"## Recent Tags\n\n{tag_list}\n\n## Total Tags in DB\n\n{recent['total']}")
+    parts.append(
+        mark_untrusted_content(
+            f"## Recent Tags\n\n{tag_list}\n\n## Total Tags in DB\n\n{recent['total']}",
+            source="memory:tags",
+        )
+    )
 
     # Latest user message
     last_user = getattr(coder, "last_user_message", "")
