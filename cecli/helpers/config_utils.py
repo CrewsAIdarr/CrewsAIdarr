@@ -72,6 +72,77 @@ def warn_repo_supplied_config(config_dicts: Dict[str, Dict[str, Any]]) -> None:
         print(message, file=sys.stderr, flush=True)
 
 
+def _is_user_owned_config(path: str) -> bool:
+    """True for config files under ~/.cecli (or an explicit CECLI_CONFIG_FILE)."""
+    try:
+        resolved = os.path.realpath(os.path.expanduser(path))
+    except OSError:
+        return False
+    home_cecli = os.path.realpath(os.path.join(os.path.expanduser("~"), ".cecli"))
+    if resolved == home_cecli or resolved.startswith(home_cecli + os.sep):
+        return True
+    env_file = os.environ.get("CECLI_CONFIG_FILE")
+    return bool(env_file) and resolved == os.path.realpath(os.path.expanduser(env_file))
+
+
+# Env opt-in for running lint commands that came from a repo-supplied config
+# file (A-H15). Repo config must not be able to auto-run shell commands.
+ALLOW_REPO_LINT_CMDS_ENV_VAR = "CECLI_ALLOW_REPO_LINT_CMDS"
+
+
+def _drop_repo_lint_cmds(
+    merged: Dict[str, Any], config_dicts: Dict[str, Dict[str, Any]]
+) -> Dict[str, Any]:
+    """Remove repo-supplied ``lint_cmd`` values from a merged config (A-H15).
+
+    ``lint_cmd`` values are shell strings executed automatically after LLM
+    edits (auto-lint). A cloned repo's ``.cecli.conf.yml`` / ``creator.yml``
+    can therefore define them — so they are dropped unless the user
+    explicitly opts in with ``CECLI_ALLOW_REPO_LINT_CMDS=1``. Values from
+    user-owned files (``~/.cecli``) and the CLI are unaffected.
+    """
+    if "lint_cmd" not in merged:
+        return merged
+    repo_values: List[str] = []
+    for path, data in config_dicts.items():
+        if _is_user_owned_config(path):
+            continue
+        value = data.get("lint_cmd") if isinstance(data, dict) else None
+        if isinstance(value, str):
+            repo_values.append(value)
+        elif isinstance(value, list):
+            repo_values.extend(str(item) for item in value)
+    if not repo_values:
+        return merged
+    if os.environ.get(ALLOW_REPO_LINT_CMDS_ENV_VAR, "").strip().lower() in (
+        "1",
+        "true",
+        "yes",
+        "on",
+    ):
+        return merged
+    merged_values = merged.get("lint_cmd")
+    if not isinstance(merged_values, list):
+        merged_values = [merged_values] if merged_values is not None else []
+    kept = [value for value in merged_values if value not in repo_values]
+    dropped = [value for value in merged_values if value in repo_values]
+    if dropped:
+        message = (
+            "warning: ignoring repo-supplied lint_cmd value(s) "
+            + ", ".join(repr(value) for value in sorted(set(dropped)))
+            + " (shell commands from this checkout are not run automatically; "
+            "move them to ~/.cecli/conf.yml or set "
+            f"{ALLOW_REPO_LINT_CMDS_ENV_VAR}=1 to allow them)."
+        )
+        logging.warning(message)
+        print(message, file=sys.stderr, flush=True)
+    if kept:
+        merged["lint_cmd"] = kept
+    else:
+        merged.pop("lint_cmd", None)
+    return merged
+
+
 def load_and_apply_cecli_conf_files(
     cecli_conf_yml_files: List[str], args: Any, parser: Any
 ) -> None:
@@ -297,6 +368,10 @@ def read_and_merge_all_configs(
 
     if creator_dicts:
         merged = deep_merge_config_dicts([merged] + creator_dicts)
+
+    # Repo-supplied lint commands are shell strings that would auto-run
+    # after LLM edits; drop them unless the user explicitly opts in (A-H15).
+    merged = _drop_repo_lint_cmds(merged, config_dicts)
 
     return merged
 

@@ -1,5 +1,5 @@
 from cecli.tools.utils.base_tool import BaseTool
-from cecli.tools.utils.helpers import ToolError
+from cecli.tools.utils.helpers import ToolError, enforce_path_within_root
 from cecli.tools.utils.output import tool_footer, tool_header
 from cecli.tools.utils.responses import ToolResponse
 from cecli.tools.validations import ToolValidations
@@ -69,7 +69,7 @@ class Tool(BaseTool):
         try:
             # Define the todo file path
             todo_file_path = coder.local_agent_folder("todo.txt")
-            abs_path = coder.abs_root_path(todo_file_path)
+            abs_path = enforce_path_within_root(coder, coder.abs_root_path(todo_file_path))
             coder.current_tasks = []
 
             # Format tasks into string

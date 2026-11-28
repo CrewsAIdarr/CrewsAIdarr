@@ -42,6 +42,7 @@ from cecli.helpers import command_parser, command_queue, coroutines, nested, res
 from cecli.helpers.conversation import (
     ConversationService,
     MessageTag,
+    mark_untrusted_content,
     mark_untrusted_harness_tags,
     wrap_context,
 )
@@ -3387,14 +3388,28 @@ class Coder(metaclass=UsageMeta):
         # 6. Add responses to conversation (re-prefixing if necessary)
         tool_responses = []
         for server, server_responses in tool_responses_by_server.items():
+            # Results from an external MCP server are untrusted content: mark
+            # their provenance before they enter the conversation (A-H6).
+            # Local tool results keep only the harness-tag rewrite.
+            external = not isinstance(server, LocalServer)
             for tool_response in server_responses:
                 content = tool_response.get("content")
                 if isinstance(content, str):
-                    tool_response["content"] = mark_untrusted_harness_tags(content)
+                    content = mark_untrusted_harness_tags(content)
+                    if external and content:
+                        content = mark_untrusted_content(
+                            content, source=f"mcp:{getattr(server, 'name', 'external')}"
+                        )
+                    tool_response["content"] = content
                 elif isinstance(content, list):
                     for part in content:
                         if isinstance(part, dict) and isinstance(part.get("text"), str):
                             part["text"] = mark_untrusted_harness_tags(part["text"])
+                            if external and part["text"]:
+                                part["text"] = mark_untrusted_content(
+                                    part["text"],
+                                    source=f"mcp:{getattr(server, 'name', 'external')}",
+                                )
 
                 tool_responses.append(tool_response)
                 self.io.tool_call_event(

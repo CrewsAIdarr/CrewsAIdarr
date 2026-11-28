@@ -17,6 +17,7 @@ from cecli.tools.utils.base_tool import BaseTool
 from cecli.tools.utils.helpers import (
     ToolError,
     is_provided,
+    redact_tool_text,
     resolve_paths,
 )
 from cecli.tools.utils.output import color_markers, tool_footer, tool_header
@@ -219,6 +220,18 @@ class Tool(BaseTool):
 
                 # 3. Read file content
                 content: str = coder.io.read_text(abs_path)
+
+                # A-H13: registered secrets (e.g. API keys from the user's
+                # environment) must not be exfiltrated into model context
+                # through a file read. Redact before the content is split,
+                # hashed, or added to the conversation.
+                if content is not None:
+                    redacted = redact_tool_text(content)
+                    if redacted != content:
+                        coder.io.tool_warning(
+                            f"Redacted secret(s) from '{file_path}' before adding to context."
+                        )
+                        content = redacted
 
                 if content is None:
                     error_outputs.append(

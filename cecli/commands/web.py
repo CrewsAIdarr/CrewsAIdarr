@@ -4,6 +4,7 @@ from cecli.commands.utils.base_command import BaseCommand
 from cecli.commands.utils.helpers import format_command_result
 from cecli.helpers.browser import is_browser_harness_available
 from cecli.helpers.conversation import ConversationService, MessageTag
+from cecli.helpers.conversation.wrapper import mark_untrusted_content
 from cecli.scrape import Scraper
 
 
@@ -36,6 +37,9 @@ class WebCommand(BaseCommand):
             )
 
         content = await scraper.scrape(url) or ""
+        # Scraped pages are untrusted external content: mark provenance
+        # before it enters the conversation (A-H6).
+        content = mark_untrusted_content(content, source=f"web:{url}")
         content = f"Here is the content of {url}:\n\n" + content
 
         return_content = kwargs.get("return_content", False)

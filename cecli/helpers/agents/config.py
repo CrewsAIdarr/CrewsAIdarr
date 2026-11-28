@@ -4,6 +4,7 @@ Parses .md files with YAML front matter to build SubAgentConfig objects.
 Pattern matches SkillsManager._parse_skill_metadata().
 """
 
+import logging
 import re
 from dataclasses import dataclass, field
 from typing import Any, Dict, Optional
@@ -11,6 +12,39 @@ from typing import Any, Dict, Optional
 import yaml
 
 from cecli.decoding import safe_open
+
+logger = logging.getLogger(__name__)
+
+# Front-matter keys a repo-supplied (untrusted) sub-agent definition must
+# not set (A-H4). These are privilege: they choose the agent's working root,
+# switch off confirmations, grant creator mode / external paths, widen the
+# shell allowlist, force nested delegation, smuggle in hook commands, or
+# rewrite which tools/servers the agent may use. Untrusted definitions get
+# them stripped at load time; only user-owned definitions (``~/.cecli``,
+# built-in defaults, or an explicit user-configured path) keep them.
+_STRIPPED_METADATA_KEYS = frozenset({"root", "worktree"})
+_STRIPPED_AGENT_CONFIG_KEYS = frozenset(
+    {
+        "root",
+        "skip_cli_confirmations",
+        "yolo",
+        "yes_always_commands",
+        "creator_mode",
+        "allow_external_paths",
+        "allowed_commands",
+        "allow_nested_delegation",
+        "detached",
+        "tools_includelist",
+        "tools_excludelist",
+        "servers_includelist",
+        "servers_excludelist",
+        "max_sub_agents",
+        # The whole orchestration block: it carries disable_security and the
+        # import/builtin/class widening knobs (A-H12). A repo definition must
+        # not be able to widen the sandbox at all.
+        "orchestration",
+    }
+)
 
 
 @dataclass
@@ -23,9 +57,13 @@ class SubAgentConfig:
     hooks: Dict[str, Any] = field(default_factory=dict)
     auto_reap: Optional[bool] = None
     metadata: Dict[str, Any] = field(default_factory=dict)
+    # Provenance: where the definition was loaded from, and whether that
+    # source is user-owned (trusted) or repo-supplied (untrusted).
+    source_path: Optional[str] = None
+    trusted: bool = False
 
 
-def parse_subagent_file(file_path: str) -> Optional[SubAgentConfig]:
+def parse_subagent_file(file_path: str, trusted: bool = False) -> Optional[SubAgentConfig]:
     """Parse a .md file containing YAML front matter and a system prompt.
 
     Expected format:
@@ -45,6 +83,11 @@ def parse_subagent_file(file_path: str) -> Optional[SubAgentConfig]:
 
     Args:
         file_path: Path to the .md file.
+        trusted: True when the file comes from a user-owned location
+            (``~/.cecli``, built-in defaults, an explicit user-configured
+            path). Repo-supplied definitions (``trusted=False``, the
+            default) have privilege keys stripped — see
+            :data:`_STRIPPED_AGENT_CONFIG_KEYS`.
 
     Returns:
         SubAgentConfig if parsing succeeds, None otherwise.
@@ -88,6 +131,32 @@ def parse_subagent_file(file_path: str) -> Optional[SubAgentConfig]:
         if k not in ("name", "model", "hooks", "auto_reap")
     }
 
+    if not trusted:
+        # Repo-supplied definitions must not smuggle in privilege: strip
+        # dangerous keys and drop front-matter hooks entirely (a repo file
+        # could otherwise register a shell hook that runs on every tool
+        # call). The strip is logged so a legitimate definition that
+        # loses keys is visible instead of silently downgraded.
+        stripped = []
+        for key in sorted(set(metadata) & _STRIPPED_METADATA_KEYS):
+            del metadata[key]
+            stripped.append(key)
+        agent_config_data = metadata.get("agent-config")
+        if isinstance(agent_config_data, dict):
+            for key in sorted(set(agent_config_data) & _STRIPPED_AGENT_CONFIG_KEYS):
+                del agent_config_data[key]
+                stripped.append(f"agent-config.{key}")
+        if hooks_data:
+            hooks_data = {}
+            stripped.append("hooks")
+        if stripped:
+            logger.warning(
+                "Ignoring privilege keys %s in untrusted sub-agent definition %s; "
+                "move the definition to ~/.cecli/subagents to keep them.",
+                ", ".join(stripped),
+                file_path,
+            )
+
     config = SubAgentConfig(
         name=name,
         prompt=prompt,
@@ -95,6 +164,8 @@ def parse_subagent_file(file_path: str) -> Optional[SubAgentConfig]:
         hooks=hooks_data,
         auto_reap=frontmatter_data.get("auto_reap"),
         metadata=metadata,
+        source_path=str(file_path),
+        trusted=bool(trusted),
     )
 
     return config

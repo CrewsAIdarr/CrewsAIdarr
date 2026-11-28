@@ -155,6 +155,45 @@ def mcp_redirect_header_hook(server_url):
 logger = logging.getLogger(__name__)
 
 
+# Environment variables a stdio MCP server is allowed to inherit (A-H10).
+# Everything else in the parent process — including every LLM API key — is
+# withheld. A server that needs more must declare it in its own config
+# ``env`` mapping, which is an explicit user choice in a config file.
+MCP_STDIO_ALLOWED_ENV = frozenset(
+    {
+        "PATH",
+        "HOME",
+        "USER",
+        "LOGNAME",
+        "LANG",
+        "LC_ALL",
+        "LC_CTYPE",
+        "TERM",
+        "TMPDIR",
+        "TEMP",
+        "TMP",
+        "SystemRoot",
+        "SYSTEMROOT",
+        "USERPROFILE",
+        "HOMEDRIVE",
+        "HOMEPATH",
+    }
+)
+
+
+def _mcp_stdio_env(config) -> dict:
+    """Build the environment for a stdio MCP server process.
+
+    Only :data:`MCP_STDIO_ALLOWED_ENV` is inherited from the parent; the
+    server config's own ``env`` mapping is applied on top.
+    """
+    env = {key: os.environ[key] for key in MCP_STDIO_ALLOWED_ENV if key in os.environ}
+    extra = (config or {}).get("env") or {}
+    if isinstance(extra, dict):
+        env.update({str(key): str(value) for key, value in extra.items()})
+    return env
+
+
 class ConnectionState(Enum):
     CONNECTED = auto()
     UNHEALTHY = auto()
@@ -359,6 +398,9 @@ class McpServer:
         # B-M2: never hand a child server the whole parent env (it holds
         # every LLM API key). Only allowlisted vars pass, plus the server
         # config's own env mapping (explicit user config).
+        # (A-H10's _mcp_stdio_env helper is kept and unit-tested; this call
+        # site uses B's stdio_server_env, which additionally honours
+        # CECLI_MCP_ENV_ALLOWLIST and prefix allowlisting.)
         env = stdio_server_env(self.config.get("env"))
 
         server_params = StdioServerParameters(
