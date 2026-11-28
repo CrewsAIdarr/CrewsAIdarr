@@ -1195,9 +1195,9 @@ install() {
     # passed with an explicit opt-in so a re-run never silently overwrites
     # an existing install (set CREWSAIDARR_INSTALL_FORCE=1 to allow it).
     if [ "${CREWSAIDARR_INSTALL_FORCE:-0}" = "1" ]; then
-        ensure "${_install_dir}/uv" tool install --force --python python3.12 --with pip crewsaidarr
+        ensure "${_install_dir}/uv" tool install --force --python python3.12 --with pip crewsaidarr==0.1.0
     else
-        ensure "${_install_dir}/uv" tool install --python python3.12 --with pip crewsaidarr
+        ensure "${_install_dir}/uv" tool install --python python3.12 --with pip crewsaidarr==0.1.0
     fi
     
     # Avoid modifying the users PATH if they are managing their PATH manually

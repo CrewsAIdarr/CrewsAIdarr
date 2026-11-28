@@ -71,7 +71,7 @@ See [all releases and binaries](https://github.com/CrewsAIdarr/CrewsAIdarr/relea
 You can install crewsaidarr with uv:
 
 ```bash
-uv tool install --native-tls --python python3.12 crewsaidarr==1.14.3.post9
+uv tool install --native-tls --python python3.12 crewsaidarr==0.1.0
 ```
 
 This will install crewsaidarr in its own isolated environment. If needed, uv will automatically install a separate python 3.12 to use with crewsaidarr (crewsaidarr supports Python 3.10-3.14).
@@ -84,7 +84,7 @@ You can install crewsaidarr with pipx:
 
 ```bash
 python -m pip install pipx  # If you need to install pipx
-pipx install crewsaidarr==1.14.3.post9
+pipx install crewsaidarr==0.1.0
 ```
 
 You can use pipx to install crewsaidarr with python versions 3.10-3.14.
@@ -102,14 +102,44 @@ If you install with pip, you should consider using a [virtual environment](https
 You can use pip to install crewsaidarr with python versions 3.10-3.14.
 
 ```bash
-pip install crewsaidarr==1.14.3.post9
+pip install crewsaidarr==0.1.0
 ```
 
 or
 
 ```bash
-uv pip install --native-tls crewsaidarr==1.14.3.post9
+uv pip install --native-tls crewsaidarr==0.1.0
 ```
+
+## Verify the install
+
+After installing, confirm you got the right package — the `crewsaidarr`
+distribution, version `0.1.0`:
+
+```bash
+pip show crewsaidarr
+```
+
+`pip show` should report `Name: crewsaidarr` with `Version: 0.1.0`. If it
+reports a different distribution name, you installed the wrong package —
+uninstall it and reinstall with one of the pinned commands above.
+
+(If you installed with `uv tool install`, `pip show` may not see the isolated
+tool environment; use `uv tool list` instead, which should list
+`crewsaidarr 0.1.0`.)
+
+Then check the binary runs:
+
+```bash
+cecli --version
+```
+
+Note: the `0.1.0` release was built from the pre-rename tree, so it provides
+the `cecli` binary — the `cai` and `crewsaidarr` console scripts arrive with
+the next release — and its self-reported version (`1.10.0.dev+...`) does not
+match the distribution version. That mismatch is a known artifact of the
+first release, not a wrong install: the distribution name and version from
+`pip show` are the check that matters.
 
 ## Basic Configuration
 
