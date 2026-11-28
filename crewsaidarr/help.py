@@ -803,6 +803,9 @@ def _normalize_doc_path(path):
 
     if len(parts) >= 2 and parts[0].lower() == "website" and parts[1].lower() == "docs":
         parts = parts[2:]
+    elif len(parts) >= 2 and parts[0].lower() == "crewsaidarr" and parts[1].lower() == "docs":
+        # GitHub Pages project-site subpath: /CrewsAIdarr/docs/...
+        parts = parts[2:]
     elif parts and parts[0].lower() == "docs":
         parts = parts[1:]
 
