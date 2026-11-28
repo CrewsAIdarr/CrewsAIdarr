@@ -5,7 +5,7 @@
 set -e  # Exit on error
 
 # Default values
-BASE_NAME="cecli-little-guys-d6"
+BASE_NAME="crewsaidarr-little-guys-d6"
 EDIT_FORMAT="diff"
 MAP_TOKENS="512"
 THREADS="1"
@@ -134,7 +134,7 @@ generate_stats() {
     echo "========================================================================"
 
     for dir in "$OUTPUT_DIR"/*; do
-        if [ -d "$dir" ] && [ -f "$dir/.cecli.results.json" ]; then
+        if [ -d "$dir" ] && [ -f "$dir/.crewsaidarr.results.json" ]; then
             echo "Processing: $(basename "$dir")"
             ./benchmark/benchmark.py --stats "$dir" || true
             echo ""

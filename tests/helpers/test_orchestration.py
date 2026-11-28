@@ -12,13 +12,13 @@ import ast
 
 import pytest
 
-from cecli.helpers.orchestration.environment import (
+from crewsaidarr.helpers.orchestration.environment import (
     AgentExecutionEnv,
     AgentProxy,
     build_orchestration_context_block,
 )
-from cecli.helpers.orchestration.safe_methods import _strip_allowed_imports
-from cecli.helpers.orchestration.security import (
+from crewsaidarr.helpers.orchestration.safe_methods import _strip_allowed_imports
+from crewsaidarr.helpers.orchestration.security import (
     LoopYieldInjector,
     SecurityError,
     SecurityFilter,
@@ -866,7 +866,7 @@ def test_agent_proxy_local_prefix_tool():
 
 def test_gather_result_attribute_access():
     """GatherResult supports attribute access for named results."""
-    from cecli.helpers.orchestration.environment import GatherResult
+    from crewsaidarr.helpers.orchestration.environment import GatherResult
 
     gr = GatherResult({"read_a": {"result": ["hello"]}, "grep_b": {"result": ["world"]}})
     assert gr.read_a == {"result": ["hello"]}
@@ -875,7 +875,7 @@ def test_gather_result_attribute_access():
 
 def test_gather_result_key_access():
     """GatherResult supports standard string-key lookup."""
-    from cecli.helpers.orchestration.environment import GatherResult
+    from crewsaidarr.helpers.orchestration.environment import GatherResult
 
     gr = GatherResult({"x": 1, "y": 2})
     assert gr["x"] == 1
@@ -884,7 +884,7 @@ def test_gather_result_key_access():
 
 def test_gather_result_len():
     """GatherResult supports len()."""
-    from cecli.helpers.orchestration.environment import GatherResult
+    from crewsaidarr.helpers.orchestration.environment import GatherResult
 
     gr = GatherResult({"a": 1, "b": 2, "c": 3})
     assert len(gr) == 3
@@ -892,7 +892,7 @@ def test_gather_result_len():
 
 def test_gather_result_contains():
     """GatherResult supports 'in' operator."""
-    from cecli.helpers.orchestration.environment import GatherResult
+    from crewsaidarr.helpers.orchestration.environment import GatherResult
 
     gr = GatherResult({"a": 1})
     assert "a" in gr
@@ -901,7 +901,7 @@ def test_gather_result_contains():
 
 def test_gather_result_iteration():
     """GatherResult iteration follows Mapping semantics and yields keys."""
-    from cecli.helpers.orchestration.environment import GatherResult
+    from crewsaidarr.helpers.orchestration.environment import GatherResult
 
     gr = GatherResult({"a": 10, "b": 20})
     assert list(gr) == ["a", "b"]
@@ -910,7 +910,7 @@ def test_gather_result_iteration():
 
 def test_gather_result_mapping_views():
     """GatherResult exposes standard mapping views and lookup helpers."""
-    from cecli.helpers.orchestration.environment import GatherResult
+    from crewsaidarr.helpers.orchestration.environment import GatherResult
 
     gr = GatherResult({"a": 10, "b": 20})
     assert list(gr.keys()) == ["a", "b"]
@@ -924,7 +924,7 @@ def test_gather_result_read_only():
     """GatherResult prevents mutation via attribute assignment."""
     import pytest
 
-    from cecli.helpers.orchestration.environment import GatherResult
+    from crewsaidarr.helpers.orchestration.environment import GatherResult
 
     gr = GatherResult({"a": 1})
     with pytest.raises(AttributeError, match="read-only"):
@@ -933,7 +933,7 @@ def test_gather_result_read_only():
 
 def test_gather_result_repr():
     """GatherResult repr shows types."""
-    from cecli.helpers.orchestration.environment import GatherResult
+    from crewsaidarr.helpers.orchestration.environment import GatherResult
 
     gr = GatherResult({"a": 42, "b": "hello"})
     r = repr(gr)
@@ -945,7 +945,7 @@ def test_gather_result_missing_key():
     """GatherResult raises AttributeError with helpful message for missing keys."""
     import pytest
 
-    from cecli.helpers.orchestration.environment import GatherResult
+    from crewsaidarr.helpers.orchestration.environment import GatherResult
 
     gr = GatherResult({"foo": 1, "bar": 2})
     with pytest.raises(AttributeError, match="no key"):
@@ -1188,7 +1188,7 @@ class TestDisableSecurity:
         Slice A (A-H12): disable_security also needs the explicit user
         opt-in env var — config alone no longer disables the filter.
         """
-        monkeypatch.setenv("CECLI_ALLOW_ORCHESTRATION_DISABLE_SECURITY", "1")
+        monkeypatch.setenv("CREWSAIDARR_ALLOW_ORCHESTRATION_DISABLE_SECURITY", "1")
         env = AgentExecutionEnv(
             _make_mock_coder(),
             orchestration_config={"disable_security": True},
@@ -1223,7 +1223,7 @@ class TestDisableSecurity:
         Slice A (A-H12): disable_security also needs the explicit user
         opt-in env var — config alone no longer disables the filter.
         """
-        monkeypatch.setenv("CECLI_ALLOW_ORCHESTRATION_DISABLE_SECURITY", "1")
+        monkeypatch.setenv("CREWSAIDARR_ALLOW_ORCHESTRATION_DISABLE_SECURITY", "1")
         env = AgentExecutionEnv(
             _make_mock_coder(),
             orchestration_config={"disable_security": True},
@@ -1324,7 +1324,7 @@ class TestOrchestrationIntegration:
         Slice A (A-H12): the warning is only advertised when the env
         opt-in makes the override effective.
         """
-        monkeypatch.setenv("CECLI_ALLOW_ORCHESTRATION_DISABLE_SECURITY", "1")
+        monkeypatch.setenv("CREWSAIDARR_ALLOW_ORCHESTRATION_DISABLE_SECURITY", "1")
         config = {
             "allow_orchestration": True,
             "orchestration": {"disable_security": True},

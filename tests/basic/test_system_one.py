@@ -11,10 +11,10 @@ import tempfile
 import pytest
 import yaml
 
-from cecli.args import get_parser
-from cecli.helpers import config_utils, system_one
-from cecli.hooks.helpers import HookHelpers
-from cecli.main import convert_yaml_to_json_string
+from crewsaidarr.args import get_parser
+from crewsaidarr.helpers import config_utils, system_one
+from crewsaidarr.hooks.helpers import HookHelpers
+from crewsaidarr.main import convert_yaml_to_json_string
 
 
 @pytest.fixture(autouse=True)
@@ -541,12 +541,12 @@ async def test_error_status_raises_system_one_error(monkeypatch):
 def _fake_httpx_client(monkeypatch, seen, responses):
     """Replace the client's AsyncClient with one that replays *responses* in order.
 
-    SystemOneClient imports its http module through :mod:`cecli.http`, which
+    SystemOneClient imports its http module through :mod:`crewsaidarr.http`, which
     resolves to ``httpx2`` when the installed mcp SDK is >= 2, so patch that
     module rather than plain ``httpx``.
     """
 
-    from cecli.http import httpx as client_httpx
+    from crewsaidarr.http import httpx as client_httpx
 
     class FakeClient:
         def __init__(self, *args, **kwargs):
@@ -671,7 +671,7 @@ async def test_hook_helper_rejects_a_bad_question_value(transport):
 
 
 def test_build_questions_maps_each_form_to_the_wire_format():
-    from cecli.helpers.system_one import integrations
+    from crewsaidarr.helpers.system_one import integrations
 
     assert integrations.build_questions(questions={"a": system_one.noul("q?")}) == {
         "a": {"type": "noul", "instructions": "q?"}
@@ -696,7 +696,7 @@ def test_build_questions_maps_each_form_to_the_wire_format():
 
 
 def test_build_questions_expands_string_shorthands():
-    from cecli.helpers.system_one import integrations
+    from crewsaidarr.helpers.system_one import integrations
 
     built = integrations.build_questions(questions={"is_urgent": "Urgent?"})
 
@@ -704,7 +704,7 @@ def test_build_questions_expands_string_shorthands():
 
 
 def test_build_questions_drops_unrecognized_judge_criteria():
-    from cecli.helpers.system_one import integrations
+    from crewsaidarr.helpers.system_one import integrations
 
     built = integrations.build_questions(
         judge={"instructions": "y?", "criteria": {"true": "a", "maybe": "b"}}
@@ -714,7 +714,7 @@ def test_build_questions_drops_unrecognized_judge_criteria():
 
 
 def test_build_questions_requires_exactly_one_form():
-    from cecli.helpers.system_one import integrations
+    from crewsaidarr.helpers.system_one import integrations
 
     with pytest.raises(ValueError, match="exactly one of"):
         integrations.build_questions()
@@ -724,14 +724,14 @@ def test_build_questions_requires_exactly_one_form():
 
 
 def test_build_questions_rejects_a_bad_question_value():
-    from cecli.helpers.system_one import integrations
+    from crewsaidarr.helpers.system_one import integrations
 
     with pytest.raises(TypeError, match="must be a dict or instructions string"):
         integrations.build_questions(questions={"bad": 17})
 
 
 async def test_evaluate_returns_plain_dicts(transport):
-    from cecli.helpers.system_one import integrations
+    from crewsaidarr.helpers.system_one import integrations
 
     transport.reply(_choice_body())
 
@@ -749,12 +749,12 @@ async def test_evaluate_returns_plain_dicts(transport):
 
 def _resolve_system_one_arg(tmp_path, file_config, cli_json):
     """Replicate the config-file -> parser -> deep-merge path main_async uses."""
-    conf = tmp_path / ".cecli.conf.yml"
+    conf = tmp_path / ".crewsaidarr.conf.yml"
     conf.write_text("system-one: |\n  " + json.dumps(file_config) + "\n")
     paths = [str(conf)]
     merged_config = config_utils.read_and_merge_all_configs(paths, [], paths)
 
-    fd, tmp = tempfile.mkstemp(suffix=".yml", prefix="cecli_merged_")
+    fd, tmp = tempfile.mkstemp(suffix=".yml", prefix="crewsaidarr_merged_")
     os.close(fd)
     with open(tmp, "w") as handle:
         yaml.dump(merged_config, handle)

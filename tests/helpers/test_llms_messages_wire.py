@@ -12,18 +12,18 @@
 No network: only the offline payload builder is exercised.
 """
 
-from cecli.helpers.llms.config import resolve_model_config
-from cecli.helpers.llms.domains.messages import anthropic_payload
+from crewsaidarr.helpers.llms.config import resolve_model_config
+from crewsaidarr.helpers.llms.domains.messages import anthropic_payload
 
-SYS = "You are cecli, an agentic coding assistant. " * 30
+SYS = "You are crewsaidarr, an agentic coding assistant. " * 30
 
 FILE_CONTEXT = (
-    "ID-Prefixed Context For:\ncecli/tools/__init__.py\n\n"
-    '{"file_path": "/home/cecli/cecli/tools/__init__.py", "results": [...]}'
+    "ID-Prefixed Context For:\ncrewsaidarr/tools/__init__.py\n\n"
+    '{"file_path": "/home/crewsaidarr/crewsaidarr/tools/__init__.py", "results": [...]}'
 )
 
 FILE_CONTENT = (
-    "Original File Contents For:\ncecli/tools/utils/base_tool.py\n\n"
+    "Original File Contents For:\ncrewsaidarr/tools/utils/base_tool.py\n\n"
     "from abc import ABC, abstractmethod\n...\n\n"
     "Modifications will be communicated as diff messages.\n\n"
 )
@@ -35,7 +35,7 @@ TRACE_LIKE = [
     {"role": "system", "content": SYS},
     {"role": "user", "content": "<context environment_info>Hello\n</context>"},
     {"role": "assistant", "content": "Hello!"},
-    {"role": "user", "content": "Can you explain cecli/tools to me"},
+    {"role": "user", "content": "Can you explain crewsaidarr/tools to me"},
     {
         "role": "assistant",
         "provider_specific_fields": {

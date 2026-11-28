@@ -1,7 +1,7 @@
 from rich.text import Text
 from textual.app import App, ComposeResult
 
-from cecli.tui.widgets.selectable_log import SelectableRichLog
+from crewsaidarr.tui.widgets.selectable_log import SelectableRichLog
 
 
 class LogApp(App):

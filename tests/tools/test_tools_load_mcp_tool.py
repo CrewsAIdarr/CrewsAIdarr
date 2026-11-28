@@ -4,7 +4,7 @@ from unittest.mock import AsyncMock, Mock
 
 import pytest
 
-from cecli.tools.manage_resources import Tool as ManageResourcesTool
+from crewsaidarr.tools.manage_resources import Tool as ManageResourcesTool
 
 
 class DummyIO:

@@ -2,9 +2,9 @@ import os
 import tempfile
 from pathlib import Path
 
-from cecli.helpers.agents.service import AgentService
-from cecli.helpers.workspaces.subagents import register_workspace_subagents
-from cecli.utils import make_repo
+from crewsaidarr.helpers.agents.service import AgentService
+from crewsaidarr.helpers.workspaces.subagents import register_workspace_subagents
+from crewsaidarr.utils import make_repo
 
 
 def _make_git_repo(base: Path, name: str) -> Path:

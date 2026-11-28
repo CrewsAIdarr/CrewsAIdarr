@@ -268,7 +268,7 @@ export const selectors = {
   },
 
   busy_text(state) {
-    return state.busy_message || 'cecli is working…';
+    return state.busy_message || 'crewsaidarr is working…';
   },
 
   composer_status(state) {

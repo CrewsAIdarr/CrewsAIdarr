@@ -3,7 +3,7 @@ from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
 
-from cecli.commands.workspace import WorkspaceCommand
+from crewsaidarr.commands.workspace import WorkspaceCommand
 
 
 @pytest.fixture
@@ -23,7 +23,7 @@ def mock_io():
 @pytest.fixture
 def mock_agent_service():
     agent_service = MagicMock()
-    with patch("cecli.helpers.agents.service.AgentService") as MockAgentService:
+    with patch("crewsaidarr.helpers.agents.service.AgentService") as MockAgentService:
         MockAgentService.get_instance.return_value = agent_service
         MockAgentService.get_registry.return_value = {
             "ws:app": MagicMock(metadata={"root": "/abs/app"})
@@ -34,7 +34,7 @@ def mock_agent_service():
 class TestWorkspaceCommand:
     @pytest.mark.asyncio
     async def test_execute_lists_agents_when_no_args(self, mock_coder, mock_io):
-        with patch("cecli.helpers.agents.service.AgentService") as MockAgentService:
+        with patch("crewsaidarr.helpers.agents.service.AgentService") as MockAgentService:
             MockAgentService.get_registry.return_value = {
                 "ws:app": MagicMock(metadata={"root": "/abs/app", "layout": "local"}),
                 "worker": MagicMock(metadata={}),
@@ -49,7 +49,7 @@ class TestWorkspaceCommand:
     @pytest.mark.asyncio
     async def test_execute_invalid_path(self, mock_coder, mock_io):
         with patch(
-            "cecli.helpers.workspaces.subagents.register_workspace_subagents", return_value=[]
+            "crewsaidarr.helpers.workspaces.subagents.register_workspace_subagents", return_value=[]
         ):
             await WorkspaceCommand.execute(mock_io, mock_coder, "app /no/such/path")
 
@@ -65,7 +65,7 @@ class TestWorkspaceCommand:
         mock_agent_service.spawn = AsyncMock(return_value=(MagicMock(), info))
 
         with patch(
-            "cecli.helpers.workspaces.subagents.register_workspace_subagents",
+            "crewsaidarr.helpers.workspaces.subagents.register_workspace_subagents",
             return_value=["ws:app"],
         ):
             await WorkspaceCommand.execute(mock_io, mock_coder, "app /abs/app")
@@ -90,7 +90,7 @@ class TestWorkspaceCommand:
         mock_agent_service.spawn = AsyncMock(return_value=(MagicMock(), info))
 
         with patch(
-            "cecli.helpers.workspaces.subagents.register_workspace_subagents",
+            "crewsaidarr.helpers.workspaces.subagents.register_workspace_subagents",
             return_value=["ws:app"],
         ):
             await WorkspaceCommand.execute(mock_io, mock_coder, "app /abs/app")
@@ -107,7 +107,7 @@ class TestWorkspaceCommand:
         mock_agent_service.spawn = AsyncMock(return_value=(MagicMock(), info))
 
         with patch(
-            "cecli.helpers.workspaces.subagents.register_workspace_subagents",
+            "crewsaidarr.helpers.workspaces.subagents.register_workspace_subagents",
             return_value=["ws:app"],
         ):
             await WorkspaceCommand.execute(mock_io, mock_coder, "ws:app /abs/app")
@@ -121,7 +121,7 @@ class TestWorkspaceCommand:
         mock_agent_service.spawn = AsyncMock(side_effect=RuntimeError("boom"))
 
         with patch(
-            "cecli.helpers.workspaces.subagents.register_workspace_subagents",
+            "crewsaidarr.helpers.workspaces.subagents.register_workspace_subagents",
             return_value=["ws:app"],
         ):
             await WorkspaceCommand.execute(mock_io, mock_coder, "app /abs/app")
@@ -148,7 +148,7 @@ class TestWorkspaceCommand:
         assert "/workspace <name> <path>" in WorkspaceCommand.get_help()
 
     def test_get_completions(self):
-        with patch("cecli.helpers.agents.service.AgentService") as MockAgentService:
+        with patch("crewsaidarr.helpers.agents.service.AgentService") as MockAgentService:
             MockAgentService.get_registry.return_value = {
                 "ws:app": MagicMock(),
                 "worker": MagicMock(),

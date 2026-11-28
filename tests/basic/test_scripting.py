@@ -1,13 +1,13 @@
 from pathlib import Path
 from unittest.mock import patch
 
-from cecli.coders import Coder
-from cecli.models import Model
-from cecli.utils import GitTemporaryDirectory
+from crewsaidarr.coders import Coder
+from crewsaidarr.models import Model
+from crewsaidarr.utils import GitTemporaryDirectory
 
 
 class TestScriptingAPI:
-    @patch("cecli.coders.base_coder.Coder.send")
+    @patch("crewsaidarr.coders.base_coder.Coder.send")
     async def test_basic_scripting(self, mock_send):
         with GitTemporaryDirectory():
             # Setup - create an async generator mock

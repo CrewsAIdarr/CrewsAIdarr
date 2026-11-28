@@ -5,9 +5,9 @@ from unittest.mock import MagicMock
 
 import pytest
 
-from cecli.commands.hooks import HooksCommand
-from cecli.commands.sessions import SessionsCommand
-from cecli.commands.utils.registry import CommandRegistry
+from crewsaidarr.commands.hooks import HooksCommand
+from crewsaidarr.commands.sessions import SessionsCommand
+from crewsaidarr.commands.utils.registry import CommandRegistry
 
 
 def _fake_loader(modules):
@@ -112,7 +112,7 @@ class TestHooksCompletions:
         ],
     )
     def test_completions(self, monkeypatch, args, expected):
-        from cecli.commands.hooks_helpers import common
+        from crewsaidarr.commands.hooks_helpers import common
 
         monkeypatch.setattr(common, "hook_names", lambda coder: ["alpha", "beta"])
 
@@ -132,7 +132,7 @@ class TestSessionsCompletions:
         ],
     )
     def test_completions(self, monkeypatch, args, expected):
-        from cecli.commands.sessions_helpers import common
+        from crewsaidarr.commands.sessions_helpers import common
 
         monkeypatch.setattr(common, "session_names", lambda coder, io: ["alpha", "beta"])
 
@@ -159,7 +159,7 @@ class TestRegistration:
 
 class TestFullArgsRegistration:
     def test_dispatchers_register_for_full_args_completion(self):
-        from cecli.commands.core import Commands
+        from crewsaidarr.commands.core import Commands
 
         assert "/sessions" in Commands.FULL_ARGS_COMPLETION_COMMANDS
         assert "/hooks" in Commands.FULL_ARGS_COMPLETION_COMMANDS

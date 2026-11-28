@@ -1,8 +1,8 @@
-"""Tests for all 3 extract_tools_from_content_* methods in cecli.helpers.responses."""
+"""Tests for all 3 extract_tools_from_content_* methods in crewsaidarr.helpers.responses."""
 
 import json
 
-from cecli.helpers.responses import (
+from crewsaidarr.helpers.responses import (
     _parse_bracket_arguments,
     extract_tools_from_content_json,
     extract_tools_from_content_xml,

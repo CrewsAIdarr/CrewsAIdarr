@@ -39,14 +39,14 @@ export async function post_json(path, body) {
 function post_headers() {
   const headers = { 'Content-Type': 'application/json' };
   const token = get_desktop_token();
-  if (token) headers['X-Cecli-Token'] = token;
+  if (token) headers['X-Crewsaidarr-Token'] = token;
   return headers;
 }
 
 function get_headers() {
   const headers = { Accept: 'application/json' };
   const token = get_desktop_token();
-  if (token) headers['X-Cecli-Token'] = token;
+  if (token) headers['X-Crewsaidarr-Token'] = token;
   return headers;
 }
 

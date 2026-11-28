@@ -1,7 +1,7 @@
 import time
 import unittest
 
-from cecli.helpers.nested import deep_merge
+from crewsaidarr.helpers.nested import deep_merge
 
 
 class TestPerformance(unittest.TestCase):

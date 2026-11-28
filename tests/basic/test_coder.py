@@ -8,18 +8,18 @@ from unittest.mock import ANY, AsyncMock, MagicMock, patch
 import git
 import pytest
 
-from cecli.coders import Coder
-from cecli.coders.base_coder import FinishReasonLength, UnknownEditFormat
-from cecli.commands import SwitchCoderSignal
-from cecli.dump import dump  # noqa: F401
-from cecli.helpers.conversation import ConversationService
-from cecli.helpers.conversation.tags import MessageTag
-from cecli.io import InputOutput
-from cecli.mcp import LocalServer, McpServerManager
-from cecli.models import Model
-from cecli.repo import GitRepo, GitRepoProxy
-from cecli.sendchat import sanity_check_messages
-from cecli.utils import GitTemporaryDirectory
+from crewsaidarr.coders import Coder
+from crewsaidarr.coders.base_coder import FinishReasonLength, UnknownEditFormat
+from crewsaidarr.commands import SwitchCoderSignal
+from crewsaidarr.dump import dump  # noqa: F401
+from crewsaidarr.helpers.conversation import ConversationService
+from crewsaidarr.helpers.conversation.tags import MessageTag
+from crewsaidarr.io import InputOutput
+from crewsaidarr.mcp import LocalServer, McpServerManager
+from crewsaidarr.models import Model
+from crewsaidarr.repo import GitRepo, GitRepoProxy
+from crewsaidarr.sendchat import sanity_check_messages
+from crewsaidarr.utils import GitTemporaryDirectory
 
 
 class MockCoder:
@@ -39,7 +39,7 @@ class TestCoder:
         # Reset conversation system before each test
         ConversationService.get_chunks(self).reset()
         # Reset per-root singletons for test isolation
-        from cecli.helpers.file_system import FileSystemService
+        from crewsaidarr.helpers.file_system import FileSystemService
 
         FileSystemService.reset_instance()
         GitRepoProxy.reset_instances()
@@ -206,7 +206,7 @@ class TestCoder:
             mock = MagicMock()
             mock.return_value = set([str(fname), str(other_fname)])
             coder.repo.get_tracked_files = mock
-            from cecli.helpers.file_system import FileSystemService
+            from crewsaidarr.helpers.file_system import FileSystemService
 
             FileSystemService.get_instance().build()
 
@@ -235,7 +235,7 @@ class TestCoder:
             mock = MagicMock()
             mock.return_value = set([str(fname1), str(fname2), str(fname3)])
             coder.repo.get_tracked_files = mock
-            from cecli.helpers.file_system import FileSystemService
+            from crewsaidarr.helpers.file_system import FileSystemService
 
             FileSystemService.get_instance().build()
 
@@ -304,7 +304,7 @@ class TestCoder:
             mock = MagicMock()
             mock.return_value = set([str(fname)])
             coder.repo.get_tracked_files = mock
-            from cecli.helpers.file_system import FileSystemService
+            from crewsaidarr.helpers.file_system import FileSystemService
 
             FileSystemService.get_instance().build()
 
@@ -339,7 +339,7 @@ class TestCoder:
             _gi = git.Repo()
             for _f in test_files:
                 _gi.git.add(_f)
-            from cecli.helpers.file_system import FileSystemService
+            from crewsaidarr.helpers.file_system import FileSystemService
 
             FileSystemService.get_instance().build()
 
@@ -418,7 +418,7 @@ class TestCoder:
             _gi = git.Repo()
             for _f in test_files:
                 _gi.git.add(_f)
-            from cecli.helpers.file_system import FileSystemService
+            from crewsaidarr.helpers.file_system import FileSystemService
 
             FileSystemService.get_instance().build()
 
@@ -842,7 +842,7 @@ two
             diff = saved_diffs[0]
             assert "file.txt" in diff
 
-    async def test_skip_cecli_ignored_files(self):
+    async def test_skip_crewsaidarr_ignored_files(self):
         with GitTemporaryDirectory():
             repo = git.Repo()
 
@@ -858,13 +858,13 @@ two
 
             fnames = [fname1, fname2, fname3]
 
-            aignore = Path("cecli.ignore")
+            aignore = Path("crewsaidarr.ignore")
             aignore.write_text(f"{fname1}\n{fname2}\ndir\n")
             repo = GitRepo(
                 io,
                 fnames,
                 None,
-                cecli_ignore_file=str(aignore),
+                crewsaidarr_ignore_file=str(aignore),
             )
 
             coder = await Coder.create(
@@ -1225,7 +1225,7 @@ This command will print 'Hello, World!' to the console."""
             coder.partial_response_content = (
                 "Here's an optimized version of the factorial function:"
             )
-            from cecli.helpers.io_proxy import IOProxy
+            from crewsaidarr.helpers.io_proxy import IOProxy
 
             unwrapped_io = IOProxy.unwrap(coder.io)
             unwrapped_io.tool_error = MagicMock()
@@ -1335,7 +1335,7 @@ This command will print 'Hello, World!' to the console."""
         assert coder.normalize_language("French") == "French"
 
         # Test common locale codes (fallback map, assuming babel is not installed or fails)
-        with patch("cecli.coders.base_coder.Locale", None):
+        with patch("crewsaidarr.coders.base_coder.Locale", None):
             assert coder.normalize_language("en_US") == "English"
             assert coder.normalize_language("fr_FR") == "French"
             assert coder.normalize_language("es") == "Spanish"
@@ -1351,7 +1351,7 @@ This command will print 'Hello, World!' to the console."""
         mock_locale_instance = MagicMock()
         mock_babel_locale.parse.return_value = mock_locale_instance
 
-        with patch("cecli.coders.base_coder.Locale", mock_babel_locale):
+        with patch("crewsaidarr.coders.base_coder.Locale", mock_babel_locale):
             mock_locale_instance.get_display_name.return_value = "english"  # For en_US
             assert coder.normalize_language("en_US") == "English"
             mock_babel_locale.parse.assert_called_with("en_US")
@@ -1365,7 +1365,7 @@ This command will print 'Hello, World!' to the console."""
         # Test with babel.Locale raising an exception (simulating parse failure)
         mock_babel_locale_error = MagicMock()
         mock_babel_locale_error.parse.side_effect = Exception("Babel parse error")
-        with patch("cecli.coders.base_coder.Locale", mock_babel_locale_error):
+        with patch("crewsaidarr.coders.base_coder.Locale", mock_babel_locale_error):
             assert coder.normalize_language("en_US") == "English"  # Falls back to map
 
     async def test_get_user_language(self):
@@ -1450,7 +1450,7 @@ This command will print 'Hello, World!' to the console."""
             mock_editor.coder_commit_hashes = []
 
             with patch(
-                "cecli.coders.architect_coder.Coder.create",
+                "crewsaidarr.coders.architect_coder.Coder.create",
                 new_callable=AsyncMock,
                 return_value=mock_editor,
             ):
@@ -1479,7 +1479,7 @@ This command will print 'Hello, World!' to the console."""
             mock_editor.coder_commit_hashes = []
 
             with patch(
-                "cecli.coders.architect_coder.Coder.create",
+                "crewsaidarr.coders.architect_coder.Coder.create",
                 new_callable=AsyncMock,
                 return_value=mock_editor,
             ):
@@ -1505,7 +1505,7 @@ This command will print 'Hello, World!' to the console."""
 
             mock_create = AsyncMock()
             with patch(
-                "cecli.coders.architect_coder.Coder.create",
+                "crewsaidarr.coders.architect_coder.Coder.create",
                 mock_create,
             ):
                 result = await coder.reply_completed()
@@ -1729,7 +1729,7 @@ This command will print 'Hello, World!' to the console."""
             assert coder._tool_calls_need_confirmation({local_server: [write_call]})
             assert coder._tool_calls_need_confirmation({external_server: [read_call]})
 
-    @patch("cecli.coders.base_coder.Coder.call_mcp_tool_from_session", new_callable=AsyncMock)
+    @patch("crewsaidarr.coders.base_coder.Coder.call_mcp_tool_from_session", new_callable=AsyncMock)
     async def test_execute_tool_calls(self, mock_call_tool):
         """Test that _execute_tool_calls executes tool calls correctly."""
         with GitTemporaryDirectory():
@@ -1826,7 +1826,7 @@ This command will print 'Hello, World!' to the console."""
             coder.repo.get_commit_message.assert_called_once()
 
     @patch(
-        "cecli.coders.base_coder.Coder.call_mcp_tool_from_session",
+        "crewsaidarr.coders.base_coder.Coder.call_mcp_tool_from_session",
         new_callable=AsyncMock,
     )
     async def test_execute_tool_calls_multiple_content(self, mock_call_openai_tool):
@@ -1878,7 +1878,7 @@ This command will print 'Hello, World!' to the console."""
             assert server_responses[0]["content"] == "First part. Second part."
 
     @patch(
-        "cecli.coders.base_coder.Coder.call_mcp_tool_from_session",
+        "crewsaidarr.coders.base_coder.Coder.call_mcp_tool_from_session",
         new_callable=AsyncMock,
     )
     async def test_execute_tool_calls_blob_content(self, mock_call_openai_tool):

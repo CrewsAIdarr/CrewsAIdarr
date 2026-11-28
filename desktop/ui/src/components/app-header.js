@@ -72,7 +72,7 @@ export class AppHeader extends LitElement {
   }
 
   render() {
-    const logo_url = `${import.meta.env.BASE_URL}cecli-temp-logo-favicon.svg`;
+    const logo_url = `${import.meta.env.BASE_URL}crewsaidarr-temp-logo-favicon.svg`;
     const location = active_agent_location(this._store.state);
 
     return html`

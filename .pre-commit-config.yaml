@@ -18,7 +18,7 @@ repos:
     rev: 2ccb47ff45ad361a21071a7eedda4c37e6ae8c5a # v2.4.2
     hooks:
       - id: codespell
-        args: ["--skip", "cecli/website/docs/languages.md"]
+        args: ["--skip", "crewsaidarr/website/docs/languages.md"]
         additional_dependencies:
           - tomli==2.3.0
   # D-L3: hooks are SHA-pinned (tags are mutable), and a secret scan runs on
@@ -34,7 +34,7 @@ repos:
       - id: filter-model-metadata
         name: Filter model metadata to chat mode only
         entry: node scripts/filter-chat-mode.js
-        args: ["cecli/resources/model-metadata.json"]
+        args: ["crewsaidarr/resources/model-metadata.json"]
         language: system
-        files: ^cecli/resources/model-metadata\.json$
+        files: ^crewsaidarr/resources/model-metadata\.json$
         pass_filenames: false

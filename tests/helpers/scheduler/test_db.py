@@ -1,6 +1,6 @@
 """SchedulerDB tests (tests.md cases 30-39).
 
-Every test points the DB at ``tmp_path`` so the global ``~/.cecli`` store is
+Every test points the DB at ``tmp_path`` so the global ``~/.crewsaidarr`` store is
 never touched.  Expired leases are produced with a *negative* lease timeout
 (``EXPIRED``) rather than by sleeping, which keeps the suite fast and
 deterministic.
@@ -14,9 +14,9 @@ from datetime import datetime, timedelta, timezone
 
 import pytest
 
-from cecli.helpers.scheduler.db import SchedulerDB, get_db_path
-from cecli.helpers.scheduler.lock import JobLease
-from cecli.helpers.workflows.models import TaskConfig, WorkflowConfig
+from crewsaidarr.helpers.scheduler.db import SchedulerDB, get_db_path
+from crewsaidarr.helpers.scheduler.lock import JobLease
+from crewsaidarr.helpers.workflows.models import TaskConfig, WorkflowConfig
 
 # A slot string is just an opaque (name, slot) key; ISO-UTC keeps it comparable.
 SLOT = "2026-01-01T00:00:00.000Z"
@@ -273,7 +273,7 @@ class TestFinishReleaseAdvance:
     """Case 36 + lease bookkeeping."""
 
     async def test_finish_writes_run_and_job_columns(self, tmp_path):
-        from cecli.helpers.workflows.models import RunResult
+        from crewsaidarr.helpers.workflows.models import RunResult
 
         db = await make_db(tmp_path, next_run_value=SLOT)
         lease = await db.try_acquire("job", "A", 30, SLOT)
@@ -287,7 +287,7 @@ class TestFinishReleaseAdvance:
         assert job["last_status"] == "ok" and job["last_run"] == run["finished_at"]
 
     async def test_finish_error_result_keeps_message(self, tmp_path):
-        from cecli.helpers.workflows.models import RunResult
+        from crewsaidarr.helpers.workflows.models import RunResult
 
         db = await make_db(tmp_path, next_run_value=SLOT)
         lease = await db.try_acquire("job", "A", 30, SLOT)

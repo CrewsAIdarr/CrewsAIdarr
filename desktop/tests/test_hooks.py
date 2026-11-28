@@ -2,7 +2,7 @@
 """End-to-end tests for the desktop Hooks registry.
 
 Each case owns a real ``server.py`` process and the scripted ACP agent, so the
-HTTP routes, the ``cecli/hook`` extension round trip and the cached state all
+HTTP routes, the ``crewsaidarr/hook`` extension round trip and the cached state all
 run together. Only the standard library is used.
 """
 
@@ -58,22 +58,22 @@ class HooksTest(unittest.TestCase):
         )
         self.env = dict(
             os.environ,
-            CECLI_DESKTOP_CONF_FILE=str(Path(self.temp_dir.name) / "conf.yml"),
-            CECLI_DESKTOP_GLOBAL_CONF=str(global_conf),
-            CECLI_DESKTOP_FOLDERS_FILE=str(desktop_conf),
+            CREWSAIDARR_DESKTOP_CONF_FILE=str(Path(self.temp_dir.name) / "conf.yml"),
+            CREWSAIDARR_DESKTOP_GLOBAL_CONF=str(global_conf),
+            CREWSAIDARR_DESKTOP_FOLDERS_FILE=str(desktop_conf),
         )
         (Path(self.temp_dir.name) / "conf.yml").write_text("{}\n", encoding="utf-8")
 
         if os.name == "nt":
             # Windows cannot execute a shebang script or an extensionless file,
             # so the fake agent gets a .cmd launcher that forwards to Python.
-            wrapper = Path(self.temp_dir.name) / "fake-cecli.cmd"
+            wrapper = Path(self.temp_dir.name) / "fake-crewsaidarr.cmd"
             wrapper.write_text(
                 f'@echo off\r\n"{sys.executable}" "{FAKE_AGENT}" %*\r\n',
                 encoding="utf-8",
             )
         else:
-            wrapper = Path(self.temp_dir.name) / "fake-cecli"
+            wrapper = Path(self.temp_dir.name) / "fake-crewsaidarr"
             wrapper.write_text(
                 f"#!/bin/sh\nexec {shlex.quote(sys.executable)} "
                 f'{shlex.quote(str(FAKE_AGENT))} "$@"\n',
@@ -91,7 +91,7 @@ class HooksTest(unittest.TestCase):
                 str(self.port),
                 "--workspace",
                 str(self.workspace),
-                "--cecli",
+                "--crewsaidarr",
                 str(wrapper),
             ],
             cwd=str(ROOT.parent),
@@ -245,9 +245,9 @@ class HooksStateTest(unittest.TestCase):
     def test_hooks_are_flattened_and_sorted_by_type_then_priority(self) -> None:
         from types import SimpleNamespace
 
-        from cecli.helpers.server.acp.agent.agent import AcpAgent
-        from cecli.hooks.service import HookService
-        from cecli.hooks.types import HookType
+        from crewsaidarr.helpers.server.acp.agent.agent import AcpAgent
+        from crewsaidarr.hooks.service import HookService
+        from crewsaidarr.hooks.types import HookType
 
         def hook(name: str, hook_type: HookType, priority: int, enabled: bool = True):
             return SimpleNamespace(
@@ -290,8 +290,8 @@ class HooksStateTest(unittest.TestCase):
         self.assertFalse(hooks[1]["enabled"])
 
     def test_missing_manager_yields_an_empty_list(self) -> None:
-        from cecli.helpers.server.acp.agent.agent import AcpAgent
-        from cecli.hooks.service import HookService
+        from crewsaidarr.helpers.server.acp.agent.agent import AcpAgent
+        from crewsaidarr.hooks.service import HookService
 
         original = HookService.get_manager
         HookService.get_manager = staticmethod(

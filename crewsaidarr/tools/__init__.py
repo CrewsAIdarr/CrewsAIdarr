@@ -1,0 +1,53 @@
+# flake8: noqa: F401
+# Import tool modules into the crewsaidarr.tools namespace
+
+from . import (
+    _yield,
+    broadcast,
+    delegate,
+    explore_code,
+    git_branch,
+    git_diff,
+    git_log,
+    git_remote,
+    git_show,
+    git_status,
+    grep,
+    manage_extensions,
+    manage_resources,
+    orchestrate,
+    read_file,
+    replace_facts,
+    search_docs,
+    search_facts,
+    shell,
+    undo_change,
+    update_todo_list,
+    write_file,
+)
+
+# List of all available tool modules for dynamic discovery
+TOOL_MODULES = [
+    shell,
+    delegate,
+    write_file,
+    explore_code,
+    _yield,
+    broadcast,
+    git_branch,
+    git_diff,
+    git_log,
+    git_remote,
+    git_show,
+    git_status,
+    grep,
+    manage_extensions,
+    manage_resources,
+    orchestrate,
+    read_file,
+    replace_facts,
+    search_docs,
+    search_facts,
+    undo_change,
+    update_todo_list,
+]

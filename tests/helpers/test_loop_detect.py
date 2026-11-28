@@ -20,8 +20,8 @@ from unittest.mock import MagicMock
 
 import pytest
 
-from cecli.coders.base_coder import Coder
-from cecli.helpers.loop_detect import (
+from crewsaidarr.coders.base_coder import Coder
+from crewsaidarr.helpers.loop_detect import (
     DEFAULT_CONFIG,
     LOOP_LEVELS,
     LoopDetectedError,
@@ -29,8 +29,8 @@ from cecli.helpers.loop_detect import (
     LoopThresholdTracker,
     is_sentence,
 )
-from cecli.helpers.threading import ThreadSafeEvent
-from cecli.llm import litellm
+from crewsaidarr.helpers.threading import ThreadSafeEvent
+from crewsaidarr.llm import litellm
 
 
 def _detector(**config):
@@ -663,8 +663,8 @@ async def test_configured_limits_apply_to_streamed_output():
 
 
 async def test_penalties_are_configured_from_the_custom_json():
-    from cecli.io import InputOutput
-    from cecli.models import Model
+    from crewsaidarr.io import InputOutput
+    from crewsaidarr.models import Model
 
     # Only ``custom`` is consulted, so a mock covers every other arg.
     args = MagicMock()

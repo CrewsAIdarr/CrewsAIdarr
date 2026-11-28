@@ -488,7 +488,7 @@ export class BrowserPanel extends LitElement {
         title: 'Browser unavailable',
         description: html`
           Chrome or Edge was not found. Install one, or set
-          <code>CECLI_BROWSER_BIN</code> to the executable path and restart the bridge.
+          <code>CREWSAIDARR_BROWSER_BIN</code> to the executable path and restart the bridge.
           ${this._executable
             ? html`<span class="browser-empty-hint">Last checked: <code>${this._executable}</code></span>`
             : nothing}

@@ -13,7 +13,7 @@ permissions:
   id-token: write
 
 jobs:
-  publish_cecli:
+  publish_crewsaidarr:
     runs-on: ubuntu-latest
     steps:
     - name: Checkout code

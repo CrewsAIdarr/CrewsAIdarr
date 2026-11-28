@@ -116,7 +116,7 @@ test('snapshots restore session, workspace, and permissions', () => {
     sessionId: 's9',
     configOptions: [],
     modes: {},
-    agent: { name: 'cecli', version: '1' },
+    agent: { name: 'crewsaidarr', version: '1' },
     permissions: [{ requestId: 3, sessionId: 's9', toolCall: {}, options: [] }],
   });
 

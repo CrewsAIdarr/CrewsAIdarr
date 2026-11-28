@@ -1,5 +1,5 @@
-from cecli.helpers.conversation import mark_untrusted_harness_tags, wrap_context
-from cecli.helpers.conversation.wrapper import wrap_context as direct_wrap_context
+from crewsaidarr.helpers.conversation import mark_untrusted_harness_tags, wrap_context
+from crewsaidarr.helpers.conversation.wrapper import wrap_context as direct_wrap_context
 
 
 def test_wrap_context_export_matches_module():

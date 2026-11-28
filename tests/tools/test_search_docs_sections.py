@@ -4,9 +4,9 @@ from types import SimpleNamespace
 
 import pytest
 
-from cecli.help import get_doc
-from cecli.helpers.conversation import ConversationService
-from cecli.tools import search_docs
+from crewsaidarr.help import get_doc
+from crewsaidarr.helpers.conversation import ConversationService
+from crewsaidarr.tools import search_docs
 
 CONF_PATH = "config/conf.md"
 CONF_SECTION = "YAML Config File > Merge Precedence"
@@ -71,7 +71,7 @@ async def test_section_read_matches_a_nested_heading_by_segment():
 @pytest.mark.asyncio
 async def test_section_read_accepts_url_anchors():
     for path in (
-        "https://cecli.dev/docs/config/conf/#merge-precedence",
+        "https://crewsaidarr.github.io/CrewsAIdarr/docs/config/conf/#merge-precedence",
         f"{CONF_PATH}#merge-precedence",
     ):
         response = await search_docs.Tool.execute(_coder(), path=path)

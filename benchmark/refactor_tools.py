@@ -6,7 +6,7 @@ import shutil
 import sys
 from pathlib import Path
 
-from cecli.dump import dump  # noqa: F401
+from crewsaidarr.dump import dump  # noqa: F401
 
 
 class ParentNodeTransformer(ast.NodeTransformer):

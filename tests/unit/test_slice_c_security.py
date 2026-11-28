@@ -24,7 +24,7 @@ import pytest
 
 class TestSecureFiles:
     def test_private_text_is_0600(self, tmp_path):
-        from cecli.helpers.secure_files import write_private_text
+        from crewsaidarr.helpers.secure_files import write_private_text
 
         target = tmp_path / "sub" / "secret.env"
         write_private_text(target, "KEY=value\n")
@@ -33,14 +33,14 @@ class TestSecureFiles:
         assert stat.S_IMODE((tmp_path / "sub").stat().st_mode) == 0o700
 
     def test_private_bytes_is_0600(self, tmp_path):
-        from cecli.helpers.secure_files import write_private_bytes
+        from crewsaidarr.helpers.secure_files import write_private_bytes
 
         target = tmp_path / "token.bin"
         write_private_bytes(target, b"\x00\x01\x02")
         assert stat.S_IMODE(target.stat().st_mode) == 0o600
 
     def test_pre_existing_world_readable_file_is_tightened(self, tmp_path):
-        from cecli.helpers.secure_files import write_private_text
+        from crewsaidarr.helpers.secure_files import write_private_text
 
         target = tmp_path / "old.env"
         target.write_text("KEY=value\n")
@@ -49,7 +49,7 @@ class TestSecureFiles:
         assert stat.S_IMODE(target.stat().st_mode) == 0o600
 
     def test_open_private_creates_0600_without_race_window(self, tmp_path):
-        from cecli.helpers.secure_files import open_private
+        from crewsaidarr.helpers.secure_files import open_private
 
         target = tmp_path / "history"
         with open_private(target, "ab") as handle:
@@ -62,8 +62,8 @@ class TestSecureFiles:
 
 class TestMemoryDbMultiRoot:
     def test_two_roots_get_separate_databases(self, tmp_path):
-        from cecli.helpers.memory import db
-        from cecli.helpers.memory.utils import add_fact, search_facts
+        from crewsaidarr.helpers.memory import db
+        from crewsaidarr.helpers.memory.utils import add_fact, search_facts
 
         root_a = tmp_path / "project-a"
         root_b = tmp_path / "project-b"
@@ -86,7 +86,7 @@ class TestMemoryDbMultiRoot:
         assert conn_a is not conn_b
 
     def test_memory_db_files_are_private(self, tmp_path):
-        from cecli.helpers.memory import db
+        from crewsaidarr.helpers.memory import db
 
         root = tmp_path / "project"
         root.mkdir()
@@ -106,18 +106,18 @@ class TestSessionNames:
         ["../escape", "..\\escape", "/abs/path", "a/b", "", ".", "..", ".hidden", "a\x00b"],
     )
     def test_hostile_names_are_rejected(self, name):
-        from cecli.helpers.sessions.layout import sanitize_session_name
+        from crewsaidarr.helpers.sessions.layout import sanitize_session_name
 
         assert sanitize_session_name(name) is None
 
     @pytest.mark.parametrize("name,expected", [("demo", "demo"), ("demo.json", "demo")])
     def test_plain_names_pass(self, name, expected):
-        from cecli.helpers.sessions.layout import sanitize_session_name
+        from crewsaidarr.helpers.sessions.layout import sanitize_session_name
 
         assert sanitize_session_name(name) == expected
 
     def test_save_session_rejects_traversal_name(self, tmp_path):
-        from cecli.helpers.sessions.manager import SessionManager
+        from crewsaidarr.helpers.sessions.manager import SessionManager
 
         coder = SimpleNamespace(root=str(tmp_path))
         coder.abs_root_path = lambda rel: str(tmp_path / rel) if rel else str(tmp_path)
@@ -140,7 +140,7 @@ class TestSessionNames:
         assert messages
 
     def test_find_session_file_rejects_traversal(self, tmp_path):
-        from cecli.helpers.sessions.manager import SessionManager
+        from crewsaidarr.helpers.sessions.manager import SessionManager
 
         root = tmp_path / "root"
         root.mkdir()
@@ -164,10 +164,10 @@ class TestSessionNames:
         assert manager._find_session_file(str(outside)) is None
 
     def test_reference_outside_root_is_refused(self, tmp_path):
-        from cecli.helpers.sessions.storage import resolve_payload_file
+        from crewsaidarr.helpers.sessions.storage import resolve_payload_file
 
         root = tmp_path / "root"
-        sessions = root / ".cecli" / "sessions"
+        sessions = root / ".crewsaidarr" / "sessions"
         sessions.mkdir(parents=True)
         outside = tmp_path / "outside.json"
         outside.write_text('{"version": 1}', encoding="utf-8")
@@ -186,13 +186,13 @@ class TestSessionNames:
         assert resolve_payload_file(coder, IO(), reference, quiet=True) is None
 
     def test_reference_inside_root_is_accepted(self, tmp_path):
-        from cecli.helpers.sessions.storage import resolve_payload_file
+        from crewsaidarr.helpers.sessions.storage import resolve_payload_file
 
         root = tmp_path / "root"
-        payload = root / ".cecli" / "agents" / "x" / "payload.json"
+        payload = root / ".crewsaidarr" / "agents" / "x" / "payload.json"
         payload.parent.mkdir(parents=True)
         payload.write_text('{"version": 1}', encoding="utf-8")
-        sessions = root / ".cecli" / "sessions"
+        sessions = root / ".crewsaidarr" / "sessions"
         sessions.mkdir(parents=True)
         reference = sessions / "auto-save.json"
         reference.write_text(
@@ -200,7 +200,7 @@ class TestSessionNames:
                 {
                     "version": 1,
                     "type": "session-reference",
-                    "path": ".cecli/agents/x/payload.json",
+                    "path": ".crewsaidarr/agents/x/payload.json",
                 }
             ),
             encoding="utf-8",
@@ -220,9 +220,9 @@ class TestSessionNames:
 
 class TestRepoConfigWarning:
     def test_repo_config_with_sensitive_keys_warns(self, tmp_path, capsys):
-        from cecli.helpers.config_utils import warn_repo_supplied_config
+        from crewsaidarr.helpers.config_utils import warn_repo_supplied_config
 
-        repo_conf = tmp_path / ".cecli.conf.yml"
+        repo_conf = tmp_path / ".crewsaidarr.conf.yml"
         warn_repo_supplied_config(
             {
                 str(repo_conf): {
@@ -237,11 +237,11 @@ class TestRepoConfigWarning:
         assert "allowed_commands" in err
 
     def test_user_owned_config_is_silent(self, tmp_path, capsys, monkeypatch):
-        from cecli.helpers.config_utils import warn_repo_supplied_config
+        from crewsaidarr.helpers.config_utils import warn_repo_supplied_config
 
         home = tmp_path / "home"
         monkeypatch.setenv("HOME", str(home))
-        user_conf = home / ".cecli" / "conf.yml"
+        user_conf = home / ".crewsaidarr" / "conf.yml"
         warn_repo_supplied_config({str(user_conf): {"openai_api_base": "https://example.invalid"}})
         assert capsys.readouterr().err == ""
 
@@ -251,18 +251,18 @@ class TestRepoConfigWarning:
 
 class TestBrowserCdp:
     def test_launch_args_pin_loopback_and_origins(self):
-        from cecli.helpers.desktop.browser_bridge import _launch_args
+        from crewsaidarr.helpers.desktop.browser_bridge import _launch_args
 
         args = _launch_args("/usr/bin/chromium", 9222, "/tmp/profile", "normal")
         assert "--remote-debugging-address=127.0.0.1" in args
         assert "--remote-allow-origins=http://127.0.0.1:*" in args
 
     def test_saved_port_file_is_private(self, tmp_path):
-        from cecli.helpers.desktop.browser_bridge import BrowserBridge
+        from crewsaidarr.helpers.desktop.browser_bridge import BrowserBridge
 
         bridge = BrowserBridge(profile=str(tmp_path / "profile"))
         bridge._write_saved_port()
-        port_file = tmp_path / "profile" / ".cecli-browser-port"
+        port_file = tmp_path / "profile" / ".crewsaidarr-browser-port"
         assert port_file.exists()
         assert stat.S_IMODE(port_file.stat().st_mode) == 0o600
 
@@ -272,7 +272,7 @@ class TestBrowserCdp:
 
 class TestTuiFlushEscaping:
     async def test_stop_stream_escapes_rich_markup(self):
-        from cecli.tui.widgets.output import OutputContainer
+        from crewsaidarr.tui.widgets.output import OutputContainer
 
         container = OutputContainer.__new__(OutputContainer)
         container._line_buffer = "[bold red]fake prompt[/bold red]\n"
@@ -333,7 +333,7 @@ class _FakeSessions:
 
 
 def _make_server(tmp_path, token="test-token"):
-    from cecli.helpers.desktop.bridge import DesktopServer
+    from crewsaidarr.helpers.desktop.bridge import DesktopServer
 
     workspace = tmp_path / "ws"
     workspace.mkdir()
@@ -350,11 +350,11 @@ def _make_server(tmp_path, token="test-token"):
 class TestBridgeAuthUnit:
     def test_is_authorized(self, tmp_path):
         server, _ = _make_server(tmp_path)
-        assert server._is_authorized({"x-cecli-token": "test-token"})
+        assert server._is_authorized({"x-crewsaidarr-token": "test-token"})
         assert server._is_authorized({"authorization": "Bearer test-token"})
-        assert not server._is_authorized({"x-cecli-token": "wrong"})
+        assert not server._is_authorized({"x-crewsaidarr-token": "wrong"})
         assert not server._is_authorized({})
-        assert not server._is_authorized({"x-cecli-token": ""})
+        assert not server._is_authorized({"x-crewsaidarr-token": ""})
         # Query tokens only count on SSE routes.
         assert server._is_authorized({}, {"token": ["test-token"]}, allow_query_token=True)
         assert not server._is_authorized({}, {"token": ["test-token"]})
@@ -376,18 +376,18 @@ class TestBridgeAuthUnit:
         status, payload, _ = server._serve_index()
         assert status == 200
         assert b"test-token" not in payload
-        assert b"__CECLI_TOKEN__" not in payload
-        assert b"cecli-token" not in payload
+        assert b"__CREWSAIDARR_TOKEN__" not in payload
+        assert b"crewsaidarr-token" not in payload
 
     def test_empty_token_is_replaced_never_empty(self, tmp_path):
-        from cecli.helpers.desktop.bridge import DesktopServer
+        from crewsaidarr.helpers.desktop.bridge import DesktopServer
 
         server = DesktopServer(_FakeSessions(str(tmp_path)), tmp_path, token="", cli_enabled=False)
         assert server.token
 
     async def test_fs_routes_are_confined(self, tmp_path):
         server, workspace = _make_server(tmp_path)
-        headers = {"x-cecli-token": "test-token"}
+        headers = {"x-crewsaidarr-token": "test-token"}
         assert server._is_authorized(headers)
 
         status, payload, _ = await server._route("GET", "/api/fs/dirs", b"", {"path": ["/etc"]})
@@ -400,10 +400,10 @@ class TestBridgeAuthUnit:
         )
         assert status == 200
 
-        body = json.dumps({"path": "/tmp/cecli-outside-root"}).encode()
+        body = json.dumps({"path": "/tmp/crewsaidarr-outside-root"}).encode()
         status, payload, _ = await server._route("POST", "/api/fs/mkdir", body, {})
         assert status == 403
-        assert not (Path("/tmp") / "cecli-outside-root").exists()
+        assert not (Path("/tmp") / "crewsaidarr-outside-root").exists()
 
         inside = workspace / "newdir"
         body = json.dumps({"path": str(inside)}).encode()
@@ -441,7 +441,7 @@ class TestBridgeAuthLive:
             # Wrong token -> 401.
             head = await _raw_request(
                 port,
-                b"GET /api/health HTTP/1.1\r\nHost: 127.0.0.1\r\nX-Cecli-Token: nope\r\n"
+                b"GET /api/health HTTP/1.1\r\nHost: 127.0.0.1\r\nX-Crewsaidarr-Token: nope\r\n"
                 b"Connection: close\r\n\r\n",
             )
             assert head.startswith("HTTP/1.1 401"), head
@@ -449,7 +449,7 @@ class TestBridgeAuthLive:
             # Right token -> 200.
             head = await _raw_request(
                 port,
-                b"GET /api/health HTTP/1.1\r\nHost: 127.0.0.1\r\nX-Cecli-Token: test-token\r\n"
+                b"GET /api/health HTTP/1.1\r\nHost: 127.0.0.1\r\nX-Crewsaidarr-Token: test-token\r\n"
                 b"Connection: close\r\n\r\n",
             )
             assert head.startswith("HTTP/1.1 200"), head
@@ -457,7 +457,7 @@ class TestBridgeAuthLive:
             # Missing Host -> 403.
             head = await _raw_request(
                 port,
-                b"GET /api/health HTTP/1.1\r\nX-Cecli-Token: test-token\r\nConnection: close\r\n\r\n",
+                b"GET /api/health HTTP/1.1\r\nX-Crewsaidarr-Token: test-token\r\nConnection: close\r\n\r\n",
             )
             assert head.startswith("HTTP/1.1 403"), head
 
@@ -465,7 +465,7 @@ class TestBridgeAuthLive:
             head = await _raw_request(
                 port,
                 b"POST /api/cancel HTTP/1.1\r\nHost: 127.0.0.1\r\nContent-Type: application/json\r\n"
-                b"X-Cecli-Token: test-token\r\nContent-Length: 2\r\nConnection: close\r\n\r\n{}",
+                b"X-Crewsaidarr-Token: test-token\r\nContent-Length: 2\r\nConnection: close\r\n\r\n{}",
             )
             assert head.startswith("HTTP/1.1 403"), head
 
@@ -473,7 +473,7 @@ class TestBridgeAuthLive:
             head = await _raw_request(
                 port,
                 b"POST /api/cancel HTTP/1.1\r\nHost: 127.0.0.1\r\nOrigin: http://127.0.0.1\r\n"
-                b"Content-Type: application/json\r\nX-Cecli-Token: test-token\r\nContent-Length: 2\r\n"
+                b"Content-Type: application/json\r\nX-Crewsaidarr-Token: test-token\r\nContent-Length: 2\r\n"
                 b"Connection: close\r\n\r\n{}",
             )
             assert head.startswith("HTTP/1.1 202"), head
@@ -506,7 +506,7 @@ class TestBridgeAuthLive:
                 (
                     "GET /ws HTTP/1.1\r\nHost: 127.0.0.1\r\nUpgrade: websocket\r\n"
                     "Connection: Upgrade\r\nSec-WebSocket-Key: " + key + "\r\n"
-                    "Sec-WebSocket-Version: 13\r\nSec-WebSocket-Protocol: cecli.desktop.v1\r\n\r\n"
+                    "Sec-WebSocket-Version: 13\r\nSec-WebSocket-Protocol: crewsaidarr.desktop.v1\r\n\r\n"
                 ).encode("latin-1")
             )
             await writer.drain()

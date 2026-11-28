@@ -4,7 +4,7 @@ from unittest.mock import MagicMock, patch
 
 import pytest
 
-from cecli.commands.auto_memory import AutoMemoryCommand
+from crewsaidarr.commands.auto_memory import AutoMemoryCommand
 
 
 class _BoomCoder:
@@ -144,7 +144,7 @@ class TestAutoMemoryCommand:
         """Sub-agent infos come from the coder's AgentService."""
         sub_info = MagicMock()
 
-        with patch("cecli.commands.auto_memory.AgentService") as mock_service:
+        with patch("crewsaidarr.commands.auto_memory.AgentService") as mock_service:
             mock_service.get_instance.return_value.sub_agents = {"sub-uuid": sub_info}
 
             infos = AutoMemoryCommand._get_sub_agent_infos(mock_coder)
@@ -154,7 +154,7 @@ class TestAutoMemoryCommand:
     def test_get_sub_agent_infos_returns_empty_on_error(self, mock_coder):
         """A failing AgentService lookup yields no sub-agent infos."""
         with patch(
-            "cecli.commands.auto_memory.AgentService.get_instance",
+            "crewsaidarr.commands.auto_memory.AgentService.get_instance",
             side_effect=RuntimeError("no service"),
         ):
             infos = AutoMemoryCommand._get_sub_agent_infos(mock_coder)

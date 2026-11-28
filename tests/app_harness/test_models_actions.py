@@ -10,9 +10,9 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
-from cecli.helpers.app_harness.client import AppHarnessError  # noqa: E402
-from cecli.helpers.app_harness.locator import Locator  # noqa: E402
-from cecli.helpers.app_harness.models import (  # noqa: E402
+from crewsaidarr.helpers.app_harness.client import AppHarnessError  # noqa: E402
+from crewsaidarr.helpers.app_harness.locator import Locator  # noqa: E402
+from crewsaidarr.helpers.app_harness.models import (  # noqa: E402
     ActionResult,
     Element,
     Point,

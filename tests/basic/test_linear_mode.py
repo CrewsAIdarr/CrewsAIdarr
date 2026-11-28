@@ -7,11 +7,11 @@ from unittest.mock import AsyncMock
 
 import pytest
 
-from cecli.coders import Coder
-from cecli.helpers import command_queue, coroutines, queues
-from cecli.io import InputOutput
-from cecli.llm import litellm
-from cecli.mcp import McpServer
+from crewsaidarr.coders import Coder
+from crewsaidarr.helpers import command_queue, coroutines, queues
+from crewsaidarr.io import InputOutput
+from crewsaidarr.llm import litellm
+from crewsaidarr.mcp import McpServer
 
 LINEAR_OUTPUT_VIOLATION = re.compile(
     r"\r(?!\n)|\x08|\x1b(?:M|[78])|(?:\x1b\[|\x9b)"
@@ -73,7 +73,7 @@ class FakeLLM:
 
 
 async def make_linear_coder(tmp_path, model, replies, monkeypatch, edit_format="diff"):
-    monkeypatch.setattr("cecli.coders.base_coder.trim_memory", lambda: None)
+    monkeypatch.setattr("crewsaidarr.coders.base_coder.trim_memory", lambda: None)
     monkeypatch.setattr(coroutines, "fire_and_forget", lambda coro: coro.close())
     loop = asyncio.get_running_loop()
 
@@ -314,7 +314,7 @@ async def test_delegate_activity_is_serialized_before_parent_continues(
         reap_all_finished_agents=AsyncMock(),
     )
     monkeypatch.setattr(
-        "cecli.helpers.agents.service.AgentService.get_instance",
+        "crewsaidarr.helpers.agents.service.AgentService.get_instance",
         lambda _coder=None: agent_service,
     )
 
@@ -347,8 +347,8 @@ async def test_delegate_activity_is_serialized_before_parent_continues(
 async def test_compaction_commands_and_cleanup_under_linear_mode(
     tmp_path, gpt35_model, monkeypatch, capsys
 ):
-    from cecli.helpers.agents.service import AgentService
-    from cecli.main import graceful_exit
+    from crewsaidarr.helpers.agents.service import AgentService
+    from crewsaidarr.main import graceful_exit
 
     real_fire_and_forget = coroutines.fire_and_forget
     coder, transcript_path = await make_linear_coder(
@@ -376,7 +376,7 @@ async def test_compaction_commands_and_cleanup_under_linear_mode(
             memorizer_cancelled.set()
             raise
 
-    monkeypatch.setattr("cecli.helpers.memory.utils.invoke_memorizer", blocked_memorizer)
+    monkeypatch.setattr("crewsaidarr.helpers.memory.utils.invoke_memorizer", blocked_memorizer)
 
     coder.enable_context_compaction = True
     coder.context_compaction_max_tokens = 1

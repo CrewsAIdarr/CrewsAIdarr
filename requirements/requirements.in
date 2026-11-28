@@ -16,7 +16,7 @@ pathspec>=0.12.1
 
 # communication
 # token counts are estimated (no BPE tokenizer); tiktoken was ~30-95MB RSS
-# NOTE: requests is imported directly by cecli (models/onboarding/versioncheck);
+# NOTE: requests is imported directly by crewsaidarr (models/onboarding/versioncheck);
 # it used to come in transitively via tiktoken, so declare it explicitly now.
 requests>=2.32.0
 mcp>=1.24.0
@@ -27,13 +27,13 @@ truststore==0.10.4
 cryptography>=42.0.0
 xxhash>=3.6.0
 
-# scraping (OPTIONAL: only used by the scrape command; bs4 already imported lazily in cecli/scrape.py)
+# scraping (OPTIONAL: only used by the scrape command; bs4 already imported lazily in crewsaidarr/scrape.py)
 # TODO: split into a `[scrape]` extra (requirements-scrape.in) after making pypandoc lazy
 beautifulsoup4>=4.13.4
 pypandoc>=1.15
 
 # browser automation and JavaScript-rendered scraping
-# Fork widens browser-harness's websockets pin so cecli can stay on websockets>=16.
+# Fork widens browser-harness's websockets pin so crewsaidarr can stay on websockets>=16.
 # Published to PyPI as cecli-browser-harness; PyPI rejects direct git URL dependencies.
 cecli-browser-harness>=0.1.13.post1 ; python_version >= "3.11"
 
@@ -64,7 +64,7 @@ tqdm==4.67.1
 # copying and pasting
 pyperclip>=1.9.0
 
-# audio (OPTIONAL: only used by the voice command; imported lazily in cecli/voice.py)
+# audio (OPTIONAL: only used by the voice command; imported lazily in crewsaidarr/voice.py)
 # TODO: split into a `[voice]` extra (requirements-voice.in) - safe because imports are lazy
 pydub>=0.25.1
 sounddevice>=0.5.2
@@ -88,7 +88,7 @@ websockets>=16.1.1
 # requirements.txt keeps the platform guard instead of forcing it on unsupported targets
 uvloop>=0.22.1 ; platform_python_implementation != "PyPy" and sys_platform != "cygwin" and sys_platform != "win32"
 
-# file system lookup aids (OPTIONAL: only used for fuzzy model-name search; imported lazily in cecli/models.py)
+# file system lookup aids (OPTIONAL: only used for fuzzy model-name search; imported lazily in crewsaidarr/models.py)
 # TODO: split into a `[search]` extra (requirements-search.in) - safe because imports are lazy
 marisa-trie>=1.0
 ngram>=4.0.3

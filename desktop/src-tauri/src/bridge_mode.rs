@@ -227,7 +227,7 @@ fn fallback_log(line: &str) {
 /// Forward arguments to the app-harness CLI.
 ///
 /// Release bundles run the CLI from the uv-managed runtime. Development builds
-/// fall back to a Python on `PATH`, overridable with `CECLI_HARNESS_PYTHON`.
+/// fall back to a Python on `PATH`, overridable with `CREWSAIDARR_HARNESS_PYTHON`.
 fn run_harness_cli(args: &[String]) -> i32 {
     let mut command = match harness_command() {
         Ok(command) => command,
@@ -259,7 +259,8 @@ fn harness_command() -> Result<std::process::Command, String> {
         return Ok(command);
     }
 
-    if let Some(python) = std::env::var_os("CECLI_HARNESS_PYTHON").filter(|value| !value.is_empty())
+    if let Some(python) =
+        std::env::var_os("CREWSAIDARR_HARNESS_PYTHON").filter(|value| !value.is_empty())
     {
         return Ok(python_command(PathBuf::from(python)));
     }
@@ -276,14 +277,14 @@ fn harness_command() -> Result<std::process::Command, String> {
         }
     }
 
-    Err("no bundled runtime and no Python on PATH; set CECLI_HARNESS_PYTHON".to_string())
+    Err("no bundled runtime and no Python on PATH; set CREWSAIDARR_HARNESS_PYTHON".to_string())
 }
 
 fn python_command(python: PathBuf) -> std::process::Command {
     let mut command = std::process::Command::new(python);
     command
         .arg("-m")
-        .arg("cecli.helpers.app_harness.cli")
+        .arg("crewsaidarr.helpers.app_harness.cli")
         .env_remove("PYTHONHOME")
         .env_remove("PYTHONPATH")
         .env("PYTHONIOENCODING", "utf-8");

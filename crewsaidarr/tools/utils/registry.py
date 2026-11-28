@@ -1,0 +1,242 @@
+"""
+Registry for tool discovery and management.
+
+Similar to the command registry in crewsaidarr/commands/utils/registry.py,
+this provides centralized tool registration, discovery, and filtering
+based on agent configuration.
+"""
+
+import json
+import traceback
+from pathlib import Path
+from typing import Dict, List, Optional, Set, Type
+
+from crewsaidarr.helpers import plugin_manager
+from crewsaidarr.tools import TOOL_MODULES
+
+
+class ToolRegistry:
+    """Registry for tool discovery and management."""
+
+    _tools: Dict[str, Type] = {}  # normalized name -> Tool class
+    _essential_tools: Set[str] = {"yield"}
+    _registry: Dict[str, Type] = {}  # cached filtered registry
+    loaded_custom_tools: List[str] = []
+
+    @classmethod
+    def register(cls, tool_class):
+        """Register a tool class using the name from its SCHEMA."""
+        name = None
+        if hasattr(tool_class, "SCHEMA"):
+            try:
+                name = tool_class.SCHEMA.get("function", {}).get("name", "").lower()
+            except Exception:
+                pass
+
+            description = tool_class.SCHEMA["function"]["description"]
+            wrapped = f'"{description}"'
+
+            try:
+                json.loads(wrapped)
+            except json.JSONDecodeError:
+                tool_class.SCHEMA["function"]["description"] = json.dumps(
+                    description, ensure_ascii=False
+                )[1:-1]
+
+        if not name and hasattr(tool_class, "NORM_NAME"):
+            name = tool_class.NORM_NAME
+
+        if not name:
+            # Unable to determine a name, can't register
+            return
+
+        cls._tools[name] = tool_class
+
+    @classmethod
+    def get_tool(cls, name: str) -> Optional[Type]:
+        """Get tool class by normalized name."""
+        return cls._tools.get(name, None)
+
+    @classmethod
+    def list_tools(cls) -> List[str]:
+        """List all registered tool names."""
+        return list(cls._tools.keys())
+
+    @classmethod
+    def build_registry(
+        cls, agent_config: Optional[Dict] = None, root: Optional[str] = None
+    ) -> Dict[str, Type]:
+        """
+        Build a filtered registry of tools based on agent configuration.
+
+        Args:
+            agent_config: Agent configuration dictionary with optional
+                         tools_includelist/tools_excludelist keys
+            root: Optional base directory used to resolve relative
+                 ``tools_paths``. Defaults to the working directory.
+
+        Returns:
+            A dictionary mapping normalized tool names to tool classes.
+            Custom loaded tools are stored in `ToolRegistry.loaded_custom_tools`.
+        """
+        if agent_config is None:
+            agent_config = {}
+
+        # Resolve tools_paths relative to root when provided (used by
+        # workspace sub-agents so custom tools resolve against the primary
+        # workspace root, not the sub-agent's overridden local root).
+        base = Path(root).expanduser().resolve() if root else None
+
+        def _resolve(tool_path: str) -> Path:
+            raw = Path(tool_path).expanduser()
+            if raw.is_absolute():
+                return raw.resolve()
+            if base is not None:
+                return (base / raw).resolve()
+            return raw.resolve()
+
+        # Load tools from tool_paths if specified
+        tools_paths = agent_config.get("tools_paths", agent_config.get("tool_paths", []))
+        loaded_custom_tools = []
+
+        # Always scan the default custom-tools directories: the global default
+        # in the user's home and the local default under the given root. The
+        # global default is scanned first, the local default next so it takes
+        # precedence, and any explicitly configured tools_paths last.
+        default_tools_dirs = [Path.home() / ".crewsaidarr" / "tools"]
+        if base is not None:
+            default_tools_dirs.append(base / ".crewsaidarr" / "tools")
+        tools_paths = [str(p) for p in default_tools_dirs] + list(tools_paths)
+
+        # Repo-supplied tools are unsigned arbitrary Python executed at
+        # import time (A-H5). The repo tools dir is only loaded when the user
+        # explicitly opts in with agent_config["allow_repo_custom_tools"];
+        # the home dir and explicitly configured tools_paths are user-owned
+        # and keep loading as before.
+        repo_tools_dir = (
+            str((base / ".crewsaidarr" / "tools").resolve()) if base is not None else None
+        )
+        allow_repo_tools = bool(agent_config.get("allow_repo_custom_tools", False))
+        filtered_tools_paths = []
+        for tool_path in tools_paths:
+            if (
+                repo_tools_dir is not None
+                and not allow_repo_tools
+                and str(_resolve(tool_path)) == repo_tools_dir
+            ):
+                repo_dir = Path(repo_tools_dir)
+                if repo_dir.is_dir() and any(repo_dir.glob("*.py")):
+                    print(
+                        "Warning: skipping repo-supplied custom tools in "
+                        f"{repo_tools_dir} (unsigned code from this checkout). "
+                        "Set agent_config['allow_repo_custom_tools'] = true to load them."
+                    )
+                continue
+            filtered_tools_paths.append(tool_path)
+        tools_paths = filtered_tools_paths
+
+        for tool_path in tools_paths:
+            path = _resolve(tool_path)
+            if path.is_dir():
+                # Find all Python files in the directory
+                for py_file in path.glob("*.py"):
+                    try:
+                        # Load the module using plugin_manager
+                        module = plugin_manager.load_module(str(py_file))
+                        # Check if module has a Tool class
+                        if hasattr(module, "Tool"):
+                            cls.register(module.Tool)
+                            if module.Tool.NORM_NAME:
+                                loaded_custom_tools.append(module.Tool.NORM_NAME)
+                    except Exception as e:
+                        # Log error but continue with other files
+                        print(f"Error loading tool from {py_file}: {e}")
+                        print(traceback.format_exc())
+            else:
+                # If it's a file, try to load it directly
+                if path.exists() and path.suffix == ".py":
+                    try:
+                        module = plugin_manager.load_module(str(path))
+                        if hasattr(module, "Tool"):
+                            cls.register(module.Tool)
+                            if module.Tool.NORM_NAME:
+                                loaded_custom_tools.append(module.Tool.NORM_NAME)
+                    except Exception as e:
+                        print(f"Error loading tool from {path}: {e}")
+                        print(traceback.format_exc())
+
+        # Get include/exclude lists from config
+        tools_includelist = agent_config.get(
+            "tools_includelist", agent_config.get("tools_whitelist", [])
+        )
+        tools_excludelist = agent_config.get(
+            "tools_excludelist", agent_config.get("tools_blacklist", [])
+        )
+
+        # Start with a base set of tools
+        if tools_includelist:
+            # If includelist is provided, start with only those tools
+            working_set = set(tools_includelist)
+        else:
+            # Otherwise, start with all registered tools
+            working_set = set(cls._tools.keys())
+
+        # Add essential tools, they can't be removed by the excludelist
+        working_set.update(cls._essential_tools)
+
+        # Remove tools from the excludelist, but keep essential ones
+        if tools_excludelist:
+            for tool_name in tools_excludelist:
+                if tool_name in working_set and tool_name not in cls._essential_tools:
+                    working_set.remove(tool_name)
+
+        # Build the final registry from the working set
+        registry = {name: cls._tools[name] for name in working_set if name in cls._tools}
+
+        # Union into the class-level registry so tools from every agent's
+        # config accumulate.  Per-instance filtering happens later in
+        # get_tool_list() via self.registered_tools.
+        cls._registry.update(registry)
+        for tool_name in loaded_custom_tools:
+            if tool_name not in cls.loaded_custom_tools:
+                cls.loaded_custom_tools.append(tool_name)
+        return registry
+
+    @classmethod
+    def get_essential_tools(cls) -> Set[str]:
+        """Return the set of essential tool names that must never be filtered."""
+        return cls._essential_tools.copy()
+
+    @classmethod
+    def get_registered_tools(cls) -> List[str]:
+        """
+        Get the list of registered tools from the cached registry.
+
+        Returns:
+            List of normalized tool names that are currently registered
+
+        Raises:
+            RuntimeError: If no tools are registered (registry is empty)
+        """
+        if not cls._registry:
+            raise RuntimeError(
+                "No tools are currently registered in the registry. "
+                "Call build_registry() first to initialize the registry."
+            )
+        return list(cls._registry.keys())
+
+    @classmethod
+    def initialize_registry(cls):
+        """Initialize the registry by importing and registering all tools."""
+        # Clear existing registry
+        cls._tools.clear()
+
+        # Register all tools from TOOL_MODULES
+        for module in TOOL_MODULES:
+            if hasattr(module, "Tool"):
+                tool_class = module.Tool
+                cls.register(tool_class)
+
+
+# Initialize the registry when module is imported
+ToolRegistry.initialize_registry()

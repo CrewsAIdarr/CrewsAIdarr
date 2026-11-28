@@ -3,9 +3,9 @@ from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
 
-from cecli.commands import Commands
-from cecli.io import InputOutput
-from cecli.scrape import Scraper
+from crewsaidarr.commands import Commands
+from crewsaidarr.io import InputOutput
+from crewsaidarr.scrape import Scraper
 
 
 class TestScrape:
@@ -43,8 +43,8 @@ class TestScrape:
         cmds._test_coder = coder
         return cmds
 
-    @patch("cecli.commands.web.is_browser_harness_available", return_value=True)
-    @patch("cecli.commands.web.Scraper")
+    @patch("crewsaidarr.commands.web.is_browser_harness_available", return_value=True)
+    @patch("crewsaidarr.commands.web.Scraper")
     async def test_cmd_web_uses_browser_harness_scraper(
         self, mock_scraper_class, _mock_harness_available, commands
     ):

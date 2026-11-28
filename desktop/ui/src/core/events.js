@@ -113,7 +113,7 @@ function handle_status_event(store, payload) {
         retry_available: Boolean(state.last_prompt),
       };
     });
-    push_toast(store, 'cecli exited', 'error');
+    push_toast(store, 'crewsaidarr exited', 'error');
   }
 
   apply_status(store, payload.status);
@@ -220,7 +220,7 @@ function handle_state_update(store, update, agent_id = null) {
       activity: 'running',
       busy: true,
       turn_state: 'running',
-      busy_message: 'cecli is working\u2026',
+      busy_message: 'crewsaidarr is working\u2026',
     }));
   } else if (next === 'idle') {
     store.update((state) => {
@@ -617,7 +617,7 @@ export function restore_turn_state(state) {
   if (has_pending_permissions(state)) return state;
 
   const turn_state = state.busy ? 'running' : 'idle';
-  const busy_message = state.busy ? 'cecli is working…' : '';
+  const busy_message = state.busy ? 'crewsaidarr is working…' : '';
 
   if (state.turn_state === turn_state && state.busy_message === busy_message) return state;
   return { ...state, turn_state, busy_message };

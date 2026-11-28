@@ -30,7 +30,7 @@ import subprocess
 import sys
 import time
 
-server, pid_file, ready_file, port, workspace, cecli = sys.argv[1:7]
+server, pid_file, ready_file, port, workspace, crewsaidarr = sys.argv[1:7]
 child = subprocess.Popen(
     [
         sys.executable,
@@ -41,8 +41,8 @@ child = subprocess.Popen(
         port,
         "--workspace",
         workspace,
-        "--cecli",
-        cecli,
+        "--crewsaidarr",
+        crewsaidarr,
     ],
     stdout=subprocess.DEVNULL,
     stderr=subprocess.DEVNULL,
@@ -81,19 +81,19 @@ class ParentDeathTest(unittest.TestCase):
             encoding="utf-8",
         )
 
-        wrapper = root / "fake-cecli"
+        wrapper = root / "fake-crewsaidarr"
         wrapper.write_text(
             f'#!/bin/sh\nexec "{sys.executable}" "{FAKE_AGENT}" "$@"\n',
             encoding="utf-8",
         )
         wrapper.chmod(0o755)
 
-        self.cecli = wrapper
+        self.crewsaidarr = wrapper
         self.env = dict(
             os.environ,
-            CECLI_DESKTOP_CONF_FILE=str(conf),
-            CECLI_DESKTOP_GLOBAL_CONF=str(global_conf),
-            CECLI_DESKTOP_FOLDERS_FILE=str(desktop_conf),
+            CREWSAIDARR_DESKTOP_CONF_FILE=str(conf),
+            CREWSAIDARR_DESKTOP_GLOBAL_CONF=str(global_conf),
+            CREWSAIDARR_DESKTOP_FOLDERS_FILE=str(desktop_conf),
         )
         self.pid_file = root / "server.pid"
         self.ready_file = root / "ready"
@@ -133,7 +133,7 @@ class ParentDeathTest(unittest.TestCase):
         if not sys.platform.startswith("linux"):
             self.skipTest("parent-death signals are Linux-specific")
 
-        env = dict(self.env, CECLI_DESKTOP_KEEP_ON_PARENT_EXIT="1")
+        env = dict(self.env, CREWSAIDARR_DESKTOP_KEEP_ON_PARENT_EXIT="1")
         parent, server_pid, agent_pid = self._start_parent(env)
 
         self.ready_file.write_text("go", encoding="utf-8")
@@ -168,7 +168,7 @@ class ParentDeathTest(unittest.TestCase):
                 str(self.ready_file),
                 str(self.port),
                 str(self.workspace),
-                str(self.cecli),
+                str(self.crewsaidarr),
             ],
             cwd=str(ROOT.parent),
             env=env or self.env,

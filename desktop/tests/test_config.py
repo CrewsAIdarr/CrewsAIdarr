@@ -34,7 +34,7 @@ class ConfStoreTest(unittest.TestCase):
         self.workspace = self.root / "workspace"
         self.workspace.mkdir()
         self.global_path = self.root / "global.yml"
-        self.project_path = self.workspace / ".cecli" / "conf.yml"
+        self.project_path = self.workspace / ".crewsaidarr" / "conf.yml"
         self.desktop_path = self.root / "desktop.yml"
         self.global_path.write_text("model: openai/gpt-5\nunrelated: 7\n", encoding="utf-8")
 
@@ -338,8 +338,8 @@ class OnboardingServiceTest(unittest.TestCase):
             )
 
         self.assertTrue(result["configured"])
-        env_file = home / ".cecli" / ".env"
-        conf_file = home / ".cecli" / "conf.yml"
+        env_file = home / ".crewsaidarr" / ".env"
+        conf_file = home / ".crewsaidarr" / "conf.yml"
         self.assertIn("OPENAI_API_KEY", env_file.read_text(encoding="utf-8"))
         self.assertEqual(
             yaml.safe_load(conf_file.read_text(encoding="utf-8"))["model"],
@@ -365,7 +365,7 @@ class EmptyWorkspaceServerTest(unittest.TestCase):
         self.port = self._free_port()
         conf = self.root / "conf.yml"
         conf.write_text("", encoding="utf-8")
-        wrapper = self.root / "fake-cecli"
+        wrapper = self.root / "fake-crewsaidarr"
         wrapper.write_text(
             f'#!/bin/sh\nexec "{sys.executable}" "{FAKE_AGENT}" "$@"\n', encoding="utf-8"
         )
@@ -376,9 +376,9 @@ class EmptyWorkspaceServerTest(unittest.TestCase):
         desktop_conf.write_text("", encoding="utf-8")
         env = dict(
             os.environ,
-            CECLI_DESKTOP_CONF_FILE=str(conf),
-            CECLI_DESKTOP_GLOBAL_CONF=str(global_conf),
-            CECLI_DESKTOP_FOLDERS_FILE=str(desktop_conf),
+            CREWSAIDARR_DESKTOP_CONF_FILE=str(conf),
+            CREWSAIDARR_DESKTOP_GLOBAL_CONF=str(global_conf),
+            CREWSAIDARR_DESKTOP_FOLDERS_FILE=str(desktop_conf),
         )
         self.process = subprocess.Popen(
             [
@@ -390,7 +390,7 @@ class EmptyWorkspaceServerTest(unittest.TestCase):
                 str(self.port),
                 "--workspace",
                 str(self.root),
-                "--cecli",
+                "--crewsaidarr",
                 str(wrapper),
             ],
             cwd=str(ROOT.parent),

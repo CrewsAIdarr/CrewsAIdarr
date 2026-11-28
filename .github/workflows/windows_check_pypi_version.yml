@@ -34,13 +34,13 @@ jobs:
           # read its version number.
           $published_version = (Invoke-RestMethod -Uri 'https://pypi.org/pypi/aider-ce/json').info.version
           Write-Host "Published aider-ce version: $published_version"
-          $cecli_version_output = $published_version
+          $crewsaidarr_version_output = $published_version
 
           # Extract version number (format X.Y.Z) using PowerShell regex
-          $match = [regex]::Match($cecli_version_output, '\d+\.\d+\.\d+')
+          $match = [regex]::Match($crewsaidarr_version_output, '\d+\.\d+\.\d+')
 
           if (-not $match.Success) {
-            Write-Error "Error: Could not extract version number using regex '\d+\.\d+\.\d+' from output: $cecli_version_output"
+            Write-Error "Error: Could not extract version number using regex '\d+\.\d+\.\d+' from output: $crewsaidarr_version_output"
             exit 1
           }
           $version_num = $match.Value
@@ -80,7 +80,7 @@ jobs:
           Write-Host "Installed version: ${{ steps.installed_version.outputs.version }}"
           Write-Host "Latest tag version: ${{ steps.latest_tag.outputs.tag }}"
           if ("${{ steps.installed_version.outputs.version }}" -ne "${{ steps.latest_tag.outputs.tag }}") {
-            Write-Error "Error: Installed cecli version (${{ steps.installed_version.outputs.version }}) does not match the latest tag (${{ steps.latest_tag.outputs.tag }})."
+            Write-Error "Error: Installed crewsaidarr version (${{ steps.installed_version.outputs.version }}) does not match the latest tag (${{ steps.latest_tag.outputs.tag }})."
             exit 1
           }
           Write-Host "Versions match."

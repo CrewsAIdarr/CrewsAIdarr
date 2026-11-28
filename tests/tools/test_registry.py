@@ -1,13 +1,13 @@
 """
-Tests for cecli/tools/helper/registry.py
+Tests for crewsaidarr/tools/helper/registry.py
 """
 
 import sys
 from pathlib import Path
 
-from cecli.tools.utils.registry import ToolRegistry
+from crewsaidarr.tools.utils.registry import ToolRegistry
 
-# Add the project root to the path so we can import cecli modules
+# Add the project root to the path so we can import crewsaidarr modules
 project_root = Path(__file__).parent.parent.parent
 sys.path.insert(0, str(project_root))
 
@@ -196,7 +196,7 @@ class TestToolRegistry:
 
     def test_build_registry_scans_default_tools_dirs(self, tmp_path):
         """build_registry scans the global and local default tools directories."""
-        local_dir = tmp_path / ".cecli" / "tools"
+        local_dir = tmp_path / ".crewsaidarr" / "tools"
         local_dir.mkdir(parents=True)
         (local_dir / "custom_tool.py").write_text(
             "class Tool:\n"

@@ -4,14 +4,14 @@ from __future__ import annotations
 
 from types import SimpleNamespace
 
-import cecli.helpers.app_harness as app_harness
-from cecli.coders.agent_coder import AgentCoder
+import crewsaidarr.helpers.app_harness as app_harness
+from crewsaidarr.coders.agent_coder import AgentCoder
 
 
 def test_app_automation_context_uses_bash_heredoc_on_posix(monkeypatch):
     coder = SimpleNamespace()
     monkeypatch.setattr(app_harness, "is_app_harness_available", lambda: True)
-    monkeypatch.setattr("cecli.coders.agent_coder.platform.system", lambda: "Linux")
+    monkeypatch.setattr("crewsaidarr.coders.agent_coder.platform.system", lambda: "Linux")
 
     context = AgentCoder.get_app_automation_context(coder)
 
@@ -23,9 +23,9 @@ def test_app_automation_context_uses_bash_heredoc_on_posix(monkeypatch):
 def test_app_automation_context_uses_here_string_under_powershell(monkeypatch):
     coder = SimpleNamespace()
     monkeypatch.setattr(app_harness, "is_app_harness_available", lambda: True)
-    monkeypatch.setattr("cecli.coders.agent_coder.platform.system", lambda: "Windows")
+    monkeypatch.setattr("crewsaidarr.coders.agent_coder.platform.system", lambda: "Windows")
     monkeypatch.setattr(
-        "cecli.coders.agent_coder.get_windows_parent_process_name",
+        "crewsaidarr.coders.agent_coder.get_windows_parent_process_name",
         lambda: "pwsh.exe",
     )
 
@@ -39,9 +39,9 @@ def test_app_automation_context_uses_here_string_under_powershell(monkeypatch):
 def test_app_automation_context_uses_pipeline_under_cmd(monkeypatch):
     coder = SimpleNamespace()
     monkeypatch.setattr(app_harness, "is_app_harness_available", lambda: True)
-    monkeypatch.setattr("cecli.coders.agent_coder.platform.system", lambda: "Windows")
+    monkeypatch.setattr("crewsaidarr.coders.agent_coder.platform.system", lambda: "Windows")
     monkeypatch.setattr(
-        "cecli.coders.agent_coder.get_windows_parent_process_name",
+        "crewsaidarr.coders.agent_coder.get_windows_parent_process_name",
         lambda: "cmd.exe",
     )
 
@@ -60,8 +60,8 @@ def test_app_automation_context_requires_bridge(monkeypatch):
 
 
 def test_static_context_blocks_include_app_automation(monkeypatch):
-    from cecli.helpers.conversation import ConversationService
-    from cecli.helpers.conversation.integration import ConversationChunks
+    from crewsaidarr.helpers.conversation import ConversationService
+    from crewsaidarr.helpers.conversation.integration import ConversationChunks
 
     added = []
 

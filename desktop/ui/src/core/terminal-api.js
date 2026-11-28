@@ -7,7 +7,7 @@ export async function get_terminal_state(bridge_id) {
   const query = bridge_id ? `?bridgeId=${encodeURIComponent(bridge_id)}` : '';
   const headers = { Accept: 'application/json' };
   const token = get_desktop_token();
-  if (token) headers['X-Cecli-Token'] = token;
+  if (token) headers['X-Crewsaidarr-Token'] = token;
   const response = await fetch(`/api/terminal/state${query}`, {
     headers,
   });
@@ -47,7 +47,7 @@ export function post_terminal_resize(bridge_id, cols, rows) {
 
 export function open_terminal_socket(bridge_id, since = 0, terminal_id = '') {
   const token = get_desktop_token();
-  const protocols = ['cecli.desktop.v1', `terminal.${bridge_id}`];
+  const protocols = ['crewsaidarr.desktop.v1', `terminal.${bridge_id}`];
   if (token) protocols.push(`token.${token}`);
   const scheme = window.location.protocol === 'https:' ? 'wss' : 'ws';
   const params = `bridgeId=${encodeURIComponent(bridge_id)}&since=${encodeURIComponent(since)}`;

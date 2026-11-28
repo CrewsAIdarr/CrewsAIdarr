@@ -33,7 +33,7 @@ export function create_initial_state() {
     session_id: null,
     config_options: [],
     modes: {},
-    agent: { name: 'cecli', version: '' },
+    agent: { name: 'crewsaidarr', version: '' },
     turn_state: 'idle',
     usage: {
       used: 0,

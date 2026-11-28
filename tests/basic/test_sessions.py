@@ -5,8 +5,8 @@ from unittest.mock import AsyncMock, MagicMock
 
 import pytest
 
-from cecli.helpers.sessions import SessionManager
-from cecli.io import InputOutput
+from crewsaidarr.helpers.sessions import SessionManager
+from crewsaidarr.io import InputOutput
 
 
 @pytest.fixture
@@ -42,7 +42,7 @@ def mock_coder():
     # Mock other necessary methods and attributes
     coder.get_rel_fname.side_effect = lambda x: os.path.basename(x)
     coder.abs_root_path.side_effect = lambda x: f"/test/root/{x}"
-    coder.local_agent_folder.side_effect = lambda x: f".cecli/{x}"
+    coder.local_agent_folder.side_effect = lambda x: f".crewsaidarr/{x}"
     coder.io = MagicMock(spec=InputOutput)
     coder.agent_config = {}
     coder.mcp_manager = None
@@ -74,7 +74,7 @@ async def test_load_session_quiet_skips_tool_error_on_invalid_json(
     session_manager, mock_coder, tmp_path
 ):
     """BrightVision auto-load uses quiet=True when restore is best-effort."""
-    session_dir = tmp_path / ".cecli" / "sessions"
+    session_dir = tmp_path / ".crewsaidarr" / "sessions"
     os.makedirs(session_dir, exist_ok=True)
     mock_coder.abs_root_path.side_effect = lambda x: str(tmp_path / x)
     bad = session_dir / "bad.json"
@@ -86,7 +86,7 @@ async def test_load_session_quiet_skips_tool_error_on_invalid_json(
 
 def test_save_session(session_manager, mock_coder, tmp_path):
     """Test saving a session."""
-    session_dir = tmp_path / ".cecli" / "sessions"
+    session_dir = tmp_path / ".crewsaidarr" / "sessions"
     os.makedirs(session_dir, exist_ok=True)
     mock_coder.abs_root_path.side_effect = lambda x: str(tmp_path / x)
 
@@ -109,7 +109,7 @@ def test_save_session(session_manager, mock_coder, tmp_path):
 @pytest.mark.asyncio
 async def test_load_session_restores_edit_format(session_manager, mock_coder, tmp_path):
     """Test that loading a session restores the edit_format."""
-    session_dir = tmp_path / ".cecli" / "sessions"
+    session_dir = tmp_path / ".crewsaidarr" / "sessions"
     os.makedirs(session_dir, exist_ok=True)
     mock_coder.abs_root_path.side_effect = lambda x: str(tmp_path / x)
 
@@ -125,7 +125,7 @@ async def test_load_session_restores_edit_format(session_manager, mock_coder, tm
     session_file = session_dir / f"{session_name}.json"
 
     # Mock the SwitchCoderSignal to capture the edit_format it's called with
-    from cecli import commands
+    from crewsaidarr import commands
 
     original_switch_coder_signal = commands.SwitchCoderSignal
 
@@ -151,7 +151,7 @@ async def test_load_session_restores_edit_format(session_manager, mock_coder, tm
 @pytest.mark.asyncio
 async def test_load_session_restores_architect_mode(session_manager, mock_coder, tmp_path):
     """Test that loading a session restores architect mode."""
-    session_dir = tmp_path / ".cecli" / "sessions"
+    session_dir = tmp_path / ".crewsaidarr" / "sessions"
     os.makedirs(session_dir, exist_ok=True)
     mock_coder.abs_root_path.side_effect = lambda x: str(tmp_path / x)
 
@@ -167,7 +167,7 @@ async def test_load_session_restores_architect_mode(session_manager, mock_coder,
     session_file = session_dir / f"{session_name}.json"
 
     # Mock the SwitchCoderSignal to capture the edit_format it's called with
-    from cecli import commands
+    from crewsaidarr import commands
 
     original_switch_coder_signal = commands.SwitchCoderSignal
 
@@ -191,7 +191,7 @@ async def test_load_session_restores_architect_mode(session_manager, mock_coder,
 @pytest.mark.asyncio
 async def test_load_session_restores_ask_mode(session_manager, mock_coder, tmp_path):
     """Test that loading a session restores ask mode."""
-    session_dir = tmp_path / ".cecli" / "sessions"
+    session_dir = tmp_path / ".crewsaidarr" / "sessions"
     os.makedirs(session_dir, exist_ok=True)
     mock_coder.abs_root_path.side_effect = lambda x: str(tmp_path / x)
 
@@ -207,7 +207,7 @@ async def test_load_session_restores_ask_mode(session_manager, mock_coder, tmp_p
     session_file = session_dir / f"{session_name}.json"
 
     # Mock the SwitchCoderSignal to capture the edit_format it's called with
-    from cecli import commands
+    from crewsaidarr import commands
 
     original_switch_coder_signal = commands.SwitchCoderSignal
 
@@ -231,7 +231,7 @@ async def test_load_session_restores_ask_mode(session_manager, mock_coder, tmp_p
 @pytest.mark.asyncio
 async def test_load_session_backwards_compatible(session_manager, mock_coder, tmp_path):
     """Test that loading an old session (without edit_format) uses current mode."""
-    session_dir = tmp_path / ".cecli" / "sessions"
+    session_dir = tmp_path / ".crewsaidarr" / "sessions"
     os.makedirs(session_dir, exist_ok=True)
     mock_coder.abs_root_path.side_effect = lambda x: str(tmp_path / x)
 
@@ -258,7 +258,7 @@ async def test_load_session_backwards_compatible(session_manager, mock_coder, tm
 
     # 3. Load the session
     # Mock the SwitchCoderSignal to capture the edit_format it's called with
-    from cecli import commands
+    from crewsaidarr import commands
 
     original_switch_coder_signal = commands.SwitchCoderSignal
 
@@ -282,7 +282,7 @@ async def test_load_session_backwards_compatible(session_manager, mock_coder, tm
 @pytest.mark.asyncio
 async def test_load_session_with_agent_mode_and_mcp_skills(session_manager, mock_coder, tmp_path):
     """Test that loading a session with agent mode restores MCP servers and skills."""
-    session_dir = tmp_path / ".cecli" / "sessions"
+    session_dir = tmp_path / ".crewsaidarr" / "sessions"
     os.makedirs(session_dir, exist_ok=True)
     mock_coder.abs_root_path.side_effect = lambda x: str(tmp_path / x)
 
@@ -313,7 +313,7 @@ async def test_load_session_with_agent_mode_and_mcp_skills(session_manager, mock
     session_file = session_dir / f"{session_name}.json"
 
     # Mock the SwitchCoderSignal to capture the edit_format it's called with
-    from cecli import commands
+    from crewsaidarr import commands
 
     original_switch_coder_signal = commands.SwitchCoderSignal
 
@@ -338,7 +338,7 @@ async def test_load_session_with_agent_mode_and_mcp_skills(session_manager, mock
 @pytest.mark.parametrize("edit_format", ["diff", "architect", "ask", "agent"])
 def test_save_session_saves_edit_format(session_manager, mock_coder, tmp_path, edit_format):
     """Test that save_session correctly saves the edit_format for all modes."""
-    session_dir = tmp_path / ".cecli" / "sessions"
+    session_dir = tmp_path / ".crewsaidarr" / "sessions"
     os.makedirs(session_dir, exist_ok=True)
     mock_coder.abs_root_path.side_effect = lambda x: str(tmp_path / x)
 

@@ -2,8 +2,8 @@
 
 import pytest
 
-from cecli.helpers.completion import find_at_mention
-from cecli.helpers.server.acp.agent.agent import _complete
+from crewsaidarr.helpers.completion import find_at_mention
+from crewsaidarr.helpers.server.acp.agent.agent import _complete
 
 
 @pytest.mark.parametrize(

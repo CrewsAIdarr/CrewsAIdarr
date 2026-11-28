@@ -2,9 +2,9 @@
 
 import pytest
 
-import cecli.helpers.extensions.skills_importer as skills_importer
-from cecli.commands.mcp import McpCommand
-from cecli.commands.skills import SkillsCommand
+import crewsaidarr.helpers.extensions.skills_importer as skills_importer
+from crewsaidarr.commands.mcp import McpCommand
+from crewsaidarr.commands.skills import SkillsCommand
 
 
 class _Server:
@@ -96,15 +96,15 @@ def test_skills_completions(skills_coder, args, expected):
 
 
 def test_mcp_and_skills_receive_full_args_for_completion():
-    from cecli.commands.core import Commands
+    from crewsaidarr.commands.core import Commands
 
     assert "/mcp" in Commands.FULL_ARGS_COMPLETION_COMMANDS
     assert "/skills" in Commands.FULL_ARGS_COMPLETION_COMMANDS
 
 
 def _io_completer(coder):
-    from cecli.commands.core import Commands
-    from cecli.io import AutoCompleter
+    from crewsaidarr.commands.core import Commands
+    from crewsaidarr.io import AutoCompleter
 
     completer = AutoCompleter.__new__(AutoCompleter)
     completer.commands = Commands(None, coder)
@@ -158,7 +158,7 @@ def test_io_completes_mcp_names(mcp_coder):
 
 
 def test_at_subcommand_boundary_blocks_duplicate_spaces():
-    from cecli.commands.core import Commands
+    from crewsaidarr.commands.core import Commands
 
     commands = Commands(None, None)
 
@@ -178,8 +178,8 @@ def test_at_subcommand_boundary_blocks_duplicate_spaces():
 def _tui_app(coder):
     from unittest.mock import MagicMock
 
-    from cecli.commands.core import Commands
-    from cecli.tui.app import TUI
+    from crewsaidarr.commands.core import Commands
+    from crewsaidarr.tui.app import TUI
 
     app = TUI.__new__(TUI)
     app.worker = MagicMock()
@@ -197,7 +197,7 @@ def test_tui_subcommand_completion_preserves_host(skills_coder):
 def test_tui_completion_request_syncs_prefix():
     from unittest.mock import MagicMock
 
-    from cecli.tui.app import TUI
+    from crewsaidarr.tui.app import TUI
 
     app = TUI.__new__(TUI)
     input_area = MagicMock()
@@ -218,7 +218,7 @@ def test_alias_names_appear_in_command_completion(mcp_coder):
 
 
 def test_alias_arguments_complete_like_their_subcommand(mcp_coder, skills_coder):
-    from cecli.commands.core import Commands
+    from crewsaidarr.commands.core import Commands
 
     mcp_commands = Commands(None, mcp_coder)
     assert mcp_commands.get_completions("/load-mcp", "", coder=mcp_coder) == ["context7"]

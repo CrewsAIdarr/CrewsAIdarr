@@ -4,11 +4,11 @@ import weakref
 
 import pytest
 
-from cecli.coders import Coder
-from cecli.helpers.file_system import FileSystemService
-from cecli.io import InputOutput
-from cecli.repo import GitRepoProxy
-from cecli.utils import ChdirTemporaryDirectory, GitTemporaryDirectory
+from crewsaidarr.coders import Coder
+from crewsaidarr.helpers.file_system import FileSystemService
+from crewsaidarr.io import InputOutput
+from crewsaidarr.repo import GitRepoProxy
+from crewsaidarr.utils import ChdirTemporaryDirectory, GitTemporaryDirectory
 
 
 @pytest.fixture(autouse=True)

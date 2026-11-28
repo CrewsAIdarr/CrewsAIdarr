@@ -10,8 +10,8 @@ from unittest.mock import AsyncMock, MagicMock
 
 import pytest
 
-from cecli.coders import Coder
-from cecli.helpers import responses
+from crewsaidarr.coders import Coder
+from crewsaidarr.helpers import responses
 
 
 def _tool(name):

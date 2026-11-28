@@ -1,4 +1,4 @@
-from cecli.helpers.requests import (
+from crewsaidarr.helpers.requests import (
     _process_thought_signature,
     add_continue_for_no_prefill,
     add_reasoning_content,
@@ -8,7 +8,7 @@ from cecli.helpers.requests import (
     remove_empty_tool_calls,
     thought_signature,
 )
-from cecli.sendchat import ensure_alternating_roles
+from crewsaidarr.sendchat import ensure_alternating_roles
 
 
 class _MockModel:
@@ -661,7 +661,7 @@ class TestModelRequestParser:
 
     def test_preserves_base_message_provider_specific_fields(self):
         """Stored BaseMessage psf survives a send (to_dict shares psf with the store)."""
-        from cecli.helpers.conversation.base_message import BaseMessage
+        from crewsaidarr.helpers.conversation.base_message import BaseMessage
 
         model = _MockModel(name="gpt-4", supports_assistant_prefill=True)
         reasoning_items = [

@@ -1,7 +1,7 @@
 from textual.app import App, ComposeResult
 
-from cecli.tui.widgets.footer import MainFooter
-from cecli.tui.widgets.input_container import InputContainer
+from crewsaidarr.tui.widgets.footer import MainFooter
+from crewsaidarr.tui.widgets.input_container import InputContainer
 
 
 class FooterApp(App):

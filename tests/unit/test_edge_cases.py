@@ -2,7 +2,7 @@ import unittest
 
 import yaml
 
-from cecli.helpers.nested import deep_merge
+from crewsaidarr.helpers.nested import deep_merge
 
 
 class TestEdgeCases(unittest.TestCase):

@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """Create the local Python runtime used by the Tauri shell.
 
-The runtime is a normal venv under ``desktop/.runtime``. Installing cecli into
+The runtime is a normal venv under ``desktop/.runtime``. Installing crewsaidarr into
 it lets the desktop app start both the bridge and the agent from one
-interpreter, without requiring cecli on PATH.
+interpreter, without requiring crewsaidarr on PATH.
 """
 
 from __future__ import annotations
@@ -32,7 +32,7 @@ def main() -> int:
         "--project",
         type=Path,
         default=ROOT,
-        help="cecli project to install (default: repository root)",
+        help="crewsaidarr project to install (default: repository root)",
     )
     args = parser.parse_args()
 

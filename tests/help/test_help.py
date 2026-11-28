@@ -6,12 +6,12 @@ from unittest.mock import AsyncMock
 import pytest
 from requests.exceptions import ConnectionError, ReadTimeout
 
-import cecli
-from cecli.coders import Coder
-from cecli.commands import Commands
-from cecli.help import Help, fname_to_url
-from cecli.io import InputOutput
-from cecli.models import Model
+import crewsaidarr
+from crewsaidarr.coders import Coder
+from crewsaidarr.commands import Commands
+from crewsaidarr.help import Help, fname_to_url
+from crewsaidarr.io import InputOutput
+from crewsaidarr.models import Model
 
 _has_llama_index = importlib.util.find_spec("llama_index") is not None
 
@@ -19,7 +19,7 @@ _has_llama_index = importlib.util.find_spec("llama_index") is not None
 class TestHelp:
     def test_retrieve_does_not_request_ids_in_include(self, monkeypatch):
         """Chroma returns ids implicitly and rejects them in include."""
-        import cecli.help as help_module
+        import crewsaidarr.help as help_module
 
         class FakeCollection:
             kwargs = None
@@ -95,7 +95,7 @@ class TestHelp:
 
         help_mock = AsyncMock()
         help_mock.run.return_value = ""
-        cecli.coders.HelpCoder.run = help_mock.run
+        crewsaidarr.coders.HelpCoder.run = help_mock.run
 
         # Simple retry logic without the complex lambda
         start_time = time.time()
@@ -110,7 +110,7 @@ class TestHelp:
                 # If we get here, help initialization failed and command returned
                 # Don't assert SwitchCoderSignal was raised
                 break
-            except cecli.commands.SwitchCoderSignal:
+            except crewsaidarr.commands.SwitchCoderSignal:
                 # SwitchCoderSignal was raised, help initialized successfully
                 break
             except (ReadTimeout, ConnectionError):
@@ -136,7 +136,7 @@ class TestHelp:
     @pytest.mark.skip
     def test_ask_without_mock(self):
         help_instance = Help()
-        question = "What is cecli?"
+        question = "What is crewsaidarr?"
         result = help_instance.ask(question)
 
         assert f"# Question: {question}" in result
@@ -145,7 +145,7 @@ class TestHelp:
         assert len(result) > 100  # Ensure we got a substantial response
 
         # Check for some expected content (adjust based on your actual help content)
-        assert "cecli" in result.lower()
+        assert "crewsaidarr" in result.lower()
         assert "ai" in result.lower()
         assert "chat" in result.lower()
 
@@ -154,38 +154,59 @@ class TestHelp:
 
     def test_fname_to_url_unix(self):
         # Test relative Unix-style paths
-        assert fname_to_url("website/docs/index.md") == "https://cecli.dev/docs/"
-        assert fname_to_url("website/docs/usage.md") == "https://cecli.dev/docs/usage/"
-        assert fname_to_url("website/docs/config/index.md") == "https://cecli.dev/docs/config/"
+        assert (
+            fname_to_url("website/docs/index.md")
+            == "https://crewsaidarr.github.io/CrewsAIdarr/docs/"
+        )
+        assert (
+            fname_to_url("website/docs/usage.md")
+            == "https://crewsaidarr.github.io/CrewsAIdarr/docs/usage/"
+        )
+        assert (
+            fname_to_url("website/docs/config/index.md")
+            == "https://crewsaidarr.github.io/CrewsAIdarr/docs/config/"
+        )
         assert (
             fname_to_url("website/docs/config/options.md")
-            == "https://cecli.dev/docs/config/options/"
+            == "https://crewsaidarr.github.io/CrewsAIdarr/docs/config/options/"
         )
-        assert fname_to_url("website/index.html") == "https://cecli.dev/index.html"
+        assert (
+            fname_to_url("website/index.html")
+            == "https://crewsaidarr.github.io/CrewsAIdarr/index.html"
+        )
         assert fname_to_url("website/_includes/header.md") == ""
 
         # Test absolute Unix-style paths
-        assert fname_to_url("/home/user/project/website/docs/index.md") == "https://cecli.dev/docs/"
+        assert (
+            fname_to_url("/home/user/project/website/docs/index.md")
+            == "https://crewsaidarr.github.io/CrewsAIdarr/docs/"
+        )
         assert (
             fname_to_url("/home/user/project/website/docs/usage.md")
-            == "https://cecli.dev/docs/usage/"
+            == "https://crewsaidarr.github.io/CrewsAIdarr/docs/usage/"
         )
         assert fname_to_url("/home/user/project/website/_includes/header.md") == ""
 
     def test_fname_to_url_windows(self):
         # Test relative Windows-style paths
-        assert fname_to_url(r"website\docs\index.md") == "https://cecli.dev/docs/"
-        assert fname_to_url(r"website\docs\usage.md") == "https://cecli.dev/docs/usage/"
+        assert (
+            fname_to_url(r"website\docs\index.md")
+            == "https://crewsaidarr.github.io/CrewsAIdarr/docs/"
+        )
+        assert (
+            fname_to_url(r"website\docs\usage.md")
+            == "https://crewsaidarr.github.io/CrewsAIdarr/docs/usage/"
+        )
         assert fname_to_url(r"website\_includes\header.md") == ""
 
         # Test absolute Windows-style paths
         assert (
             fname_to_url(r"C:\Users\user\project\website\docs\index.md")
-            == "https://cecli.dev/docs/"
+            == "https://crewsaidarr.github.io/CrewsAIdarr/docs/"
         )
         assert (
             fname_to_url(r"C:\Users\user\project\website\docs\usage.md")
-            == "https://cecli.dev/docs/usage/"
+            == "https://crewsaidarr.github.io/CrewsAIdarr/docs/usage/"
         )
         assert fname_to_url(r"C:\Users\user\project\website\_includes\header.md") == ""
 
@@ -212,9 +233,12 @@ class TestHelp:
         # Real docs map under /docs/.
         assert (
             fname_to_url(f"{base}/docs/config/subagents.md")
-            == "https://cecli.dev/docs/config/subagents/"
+            == "https://crewsaidarr.github.io/CrewsAIdarr/docs/config/subagents/"
         )
-        assert fname_to_url(f"{base}/docs/config/index.md") == "https://cecli.dev/docs/config/"
+        assert (
+            fname_to_url(f"{base}/docs/config/index.md")
+            == "https://crewsaidarr.github.io/CrewsAIdarr/docs/config/"
+        )
 
     def test_help_falls_back_when_extras_check_fails(self):
         # A broken/circular-import dependency (e.g. ``datasets``) used to leak out
@@ -223,14 +247,14 @@ class TestHelp:
         from types import SimpleNamespace
         from unittest.mock import AsyncMock, patch
 
-        from cecli.commands.help import HelpCommand
+        from crewsaidarr.commands.help import HelpCommand
 
         io = InputOutput(pretty=False, yes=True)
         coder = SimpleNamespace(args=None)
 
         with patch.object(HelpCommand, "_basic_help", new=AsyncMock()) as basic_help:
             with patch(
-                "cecli.help.install_help_extra",
+                "crewsaidarr.help.install_help_extra",
                 side_effect=AttributeError("partially initialized module 'datasets'"),
             ):
                 result = asyncio.run(HelpCommand.execute(io, coder, "how do I configure subagents"))
@@ -247,7 +271,7 @@ class TestHelp:
         import types
         from unittest.mock import patch
 
-        from cecli.utils import check_pip_install_extra
+        from crewsaidarr.utils import check_pip_install_extra
 
         class FakeIO:
             def tool_warning(self, *a, **k):
@@ -287,14 +311,14 @@ class TestHelp:
         from types import SimpleNamespace
         from unittest.mock import AsyncMock, patch
 
-        from cecli.commands.help import HelpCommand
+        from crewsaidarr.commands.help import HelpCommand
 
         io = InputOutput(pretty=False, yes=True)
         coder = SimpleNamespace(args=None)
 
         with patch.object(HelpCommand, "_basic_help", new=AsyncMock()) as basic_help:
             with patch(
-                "cecli.help.Help",
+                "crewsaidarr.help.Help",
                 side_effect=OSError("unknown error (0x0) (_ssl.c:3187)"),
             ):
                 result = asyncio.run(HelpCommand.execute(io, coder, "how do I configure subagents"))

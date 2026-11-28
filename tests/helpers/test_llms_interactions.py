@@ -6,16 +6,16 @@ All HTTP is mocked with ``httpx.MockTransport``; no live network is used.
 import asyncio
 import json
 
-from cecli.helpers.llms.config import resolve_model_config
-from cecli.helpers.llms.domains import interactions as interactions_mod
-from cecli.helpers.llms.domains.interactions import (
+from crewsaidarr.helpers.llms.config import resolve_model_config
+from crewsaidarr.helpers.llms.domains import interactions as interactions_mod
+from crewsaidarr.helpers.llms.domains.interactions import (
     interactions_complete,
     interactions_input,
     interactions_payload,
     interactions_stream,
     normalize_interactions_response,
 )
-from cecli.http import httpx
+from crewsaidarr.http import httpx
 
 TOOLS = [
     {
@@ -548,7 +548,7 @@ def test_input_builder_does_not_emit_state_fields():
 
 
 def test_is_gemini_4_identifier():
-    from cecli.helpers.llms.identifiers import is_gemini_4
+    from crewsaidarr.helpers.llms.identifiers import is_gemini_4
 
     assert is_gemini_4("gemini", "gemini-4-hydrogen", {})
     assert is_gemini_4(None, "gemini-4-carbon", {})

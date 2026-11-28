@@ -1,5 +1,5 @@
 """
-Tests for cecli/helpers/plugin_manager.py
+Tests for crewsaidarr/helpers/plugin_manager.py
 """
 
 import shutil
@@ -7,14 +7,14 @@ import sys
 import tempfile
 from pathlib import Path
 
-from cecli.helpers.plugin_manager import (
+from crewsaidarr.helpers.plugin_manager import (
     gensym,
     load_module,
     module_cache,
     normalize_filename,
 )
 
-# Add the project root to the path so we can import cecli modules
+# Add the project root to the path so we can import crewsaidarr modules
 project_root = Path(__file__).parent.parent.parent
 sys.path.insert(0, str(project_root))
 

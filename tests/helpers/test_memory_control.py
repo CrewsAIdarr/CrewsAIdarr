@@ -1,5 +1,5 @@
 """
-Tests for the throttled memory-trimming helper (cecli/helpers/memory_control.py).
+Tests for the throttled memory-trimming helper (crewsaidarr/helpers/memory_control.py).
 
 Covers:
 - Throttle boundary (first call runs, calls within the window are skipped, expiry re-runs)
@@ -16,7 +16,7 @@ from types import SimpleNamespace
 
 import pytest
 
-from cecli.helpers import memory_control
+from crewsaidarr.helpers import memory_control
 
 
 @pytest.fixture(autouse=True)

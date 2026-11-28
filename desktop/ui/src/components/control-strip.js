@@ -32,17 +32,17 @@ export class ControlStrip extends LitElement {
 
   connectedCallback() {
     super.connectedCallback();
-    document.addEventListener('cecli:open-registry', this._on_open_registry);
-    document.addEventListener('cecli:cycle-session-panels', this._on_cycle_panels);
-    document.addEventListener('cecli:open-session-panels', this._on_open_panels);
-    document.addEventListener('cecli:cycle-registry', this._on_cycle_registry);
+    document.addEventListener('crewsaidarr:open-registry', this._on_open_registry);
+    document.addEventListener('crewsaidarr:cycle-session-panels', this._on_cycle_panels);
+    document.addEventListener('crewsaidarr:open-session-panels', this._on_open_panels);
+    document.addEventListener('crewsaidarr:cycle-registry', this._on_cycle_registry);
   }
 
   disconnectedCallback() {
-    document.removeEventListener('cecli:open-registry', this._on_open_registry);
-    document.removeEventListener('cecli:cycle-session-panels', this._on_cycle_panels);
-    document.removeEventListener('cecli:open-session-panels', this._on_open_panels);
-    document.removeEventListener('cecli:cycle-registry', this._on_cycle_registry);
+    document.removeEventListener('crewsaidarr:open-registry', this._on_open_registry);
+    document.removeEventListener('crewsaidarr:cycle-session-panels', this._on_cycle_panels);
+    document.removeEventListener('crewsaidarr:open-session-panels', this._on_open_panels);
+    document.removeEventListener('crewsaidarr:cycle-registry', this._on_cycle_registry);
     super.disconnectedCallback();
   }
 

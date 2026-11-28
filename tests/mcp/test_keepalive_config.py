@@ -5,8 +5,8 @@ from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
 
-from cecli.mcp.manager import McpServerManager
-from cecli.mcp.server import HttpStreamingServer
+from crewsaidarr.mcp.manager import McpServerManager
+from crewsaidarr.mcp.server import HttpStreamingServer
 from tests.mcp.conftest import ServerStateInspector, _mock_transport_streams
 
 
@@ -103,9 +103,9 @@ class TestKeepaliveConfigurationValidation:
         server._create_oauth_provider = AsyncMock()
 
         with (
-            patch("cecli.mcp.server.ClientSession") as MockSession,
-            patch("cecli.mcp.server.streamable_http_client") as mock_transport,
-            patch("cecli.mcp.server._get_http_client_module") as mock_get_http_module,
+            patch("crewsaidarr.mcp.server.ClientSession") as MockSession,
+            patch("crewsaidarr.mcp.server.streamable_http_client") as mock_transport,
+            patch("crewsaidarr.mcp.server._get_http_client_module") as mock_get_http_module,
         ):
             # Setup mock HTTP client module to capture constructor args
             mock_http_client = AsyncMock()

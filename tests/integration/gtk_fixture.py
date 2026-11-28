@@ -22,7 +22,7 @@ def main() -> int:
         print(f"PyGObject with GTK3 is required: {exc}", file=sys.stderr)
         return 2
 
-    window = Gtk.Window(title="cecli GTK Fixture")
+    window = Gtk.Window(title="crewsaidarr GTK Fixture")
     window.set_default_size(420, 220)
     window.set_border_width(12)
 
@@ -30,17 +30,17 @@ def main() -> int:
     window.add(box)
 
     entry = Gtk.Entry()
-    entry.set_name("cecli-entry")
+    entry.set_name("crewsaidarr-entry")
     _set_accessible_name(entry, "Text Editor")
     box.pack_start(entry, False, False, 0)
 
     save = Gtk.Button(label="Save")
-    save.set_name("cecli-save")
+    save.set_name("crewsaidarr-save")
     _set_accessible_name(save, "Save")
     box.pack_start(save, False, False, 0)
 
     status = Gtk.Label(label="Ready")
-    status.set_name("cecli-status")
+    status.set_name("crewsaidarr-status")
     _set_accessible_name(status, "Status Label")
     box.pack_start(status, False, False, 0)
 
@@ -51,7 +51,7 @@ def main() -> int:
     window.connect("destroy", Gtk.main_quit)
 
     window.show_all()
-    print("cecli-gtk-fixture:ready", flush=True)
+    print("crewsaidarr-gtk-fixture:ready", flush=True)
     Gtk.main()
     return 0
 

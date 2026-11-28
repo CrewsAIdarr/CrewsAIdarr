@@ -1,6 +1,6 @@
 import requests
 
-from cecli import urls
+from crewsaidarr import urls
 
 
 def test_urls():

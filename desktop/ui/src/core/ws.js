@@ -18,7 +18,7 @@ export class BridgeSocket {
 
     this.open_promise = new Promise((resolve) => {
       const token = get_desktop_token();
-      const protocols = ['cecli.desktop.v1'];
+      const protocols = ['crewsaidarr.desktop.v1'];
       if (token) protocols.push(`token.${token}`);
       const scheme = window.location.protocol === 'https:' ? 'wss' : 'ws';
       let socket;

@@ -11,7 +11,7 @@
     <parameter name="version" required="true" />
   </parameters>
   <zip-file>
-    <pe-file path="*.exe" product-name="cecli" product-version="${version}">
+    <pe-file path="*.exe" product-name="crewsaidarr" product-version="${version}">
       <authenticode-sign />
     </pe-file>
   </zip-file>

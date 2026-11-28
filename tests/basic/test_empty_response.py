@@ -10,10 +10,10 @@ from types import SimpleNamespace
 
 import pytest
 
-from cecli.coders.base_coder import Coder, _is_meaningful_reasoning
-from cecli.helpers.loop_detect import LoopThresholdTracker
-from cecli.helpers.threading import ThreadSafeEvent
-from cecli.llm import litellm
+from crewsaidarr.coders.base_coder import Coder, _is_meaningful_reasoning
+from crewsaidarr.helpers.loop_detect import LoopThresholdTracker
+from crewsaidarr.helpers.threading import ThreadSafeEvent
+from crewsaidarr.llm import litellm
 
 
 # --------------------------------------------------------------------------- #

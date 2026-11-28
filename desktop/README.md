@@ -1,13 +1,13 @@
 # ce-underscore
 
-A local, clean chat interface for [cecli](../README.md). The browser
+A local, clean chat interface for [crewsaidarr](../README.md). The browser
 talks to a tiny Python bridge on localhost, and the bridge talks to a real
-`cecli --acp` process over newline-delimited JSON-RPC on stdio. No model SDKs,
+`crewsaidarr --acp` process over newline-delimited JSON-RPC on stdio. No model SDKs,
 and no external assets at runtime. The UI is a Lit single-page app built from
 `ui/` with Vite, Tailwind CSS and daisyUI.
 
 ```
- browser  <-- HTTP + SSE -->  desktop/server.py  <-- ACP / stdio -->  cecli --acp
+ browser  <-- HTTP + SSE -->  desktop/server.py  <-- ACP / stdio -->  crewsaidarr --acp
 ```
 
 ## Run it
@@ -29,17 +29,17 @@ Useful flags:
 python3 desktop/server.py \
   --workspace ~/code/my-app \
   --port 8765 \
-  --cecli /home/dwash/cecli/venv/bin/cecli \
+  --crewsaidarr /home/dwash/crewsaidarr/venv/bin/crewsaidarr \
   --open
 ```
 
-`--cecli` falls back to `$CECLI_BIN`, then `cecli` on `PATH`. Anything after
+`--crewsaidarr` falls back to `$CREWSAIDARR_BIN`, then `crewsaidarr` on `PATH`. Anything after
 
 On Linux the bridge exits when the process that launched it exits, so closing
-the shell or desktop app does not leave orphaned `cecli --acp` children behind.
-Set `CECLI_DESKTOP_KEEP_ON_PARENT_EXIT=1` to keep a deliberately detached
+the shell or desktop app does not leave orphaned `crewsaidarr --acp` children behind.
+Set `CREWSAIDARR_DESKTOP_KEEP_ON_PARENT_EXIT=1` to keep a deliberately detached
 bridge alive.
-`--` is forwarded to cecli, for example `-- --model gpt-5 --yes`.
+`--` is forwarded to crewsaidarr, for example `-- --model gpt-5 --yes`.
 
 > The server binds loopback only unless you pass `--host`. Treat it as a local
 > tool: it can run shell commands through the agent in the chosen workspace.
@@ -60,20 +60,20 @@ overrides, and packaging notes are in [TAURI.md](TAURI.md).
 cd desktop
 npm install
 npm run gen:icons
-npm run runtime:install  # optional: create desktop/.runtime/venv with cecli
+npm run runtime:install  # optional: create desktop/.runtime/venv with crewsaidarr
 npm run dev        # or: npm run build (both rebuild the UI first)
 ```
 
 The workspace defaults to the app's working directory (Tauri dev uses the repo
 root); set
-`CECLI_DESKTOP_WORKSPACE` to choose a project, and `CECLI_DESKTOP_CECLI` to
-pick a specific cecli executable.
+`CREWSAIDARR_DESKTOP_WORKSPACE` to choose a project, and `CREWSAIDARR_DESKTOP_CREWSAIDARR` to
+pick a specific crewsaidarr executable.
 
 `npm run dev` and `npm run build` run `server.py` from the checkout, preferring
 the `desktop/.runtime/venv` created by `npm run runtime:install` and falling
-back to the system Python. That runtime installs cecli editable, so local source
+back to the system Python. That runtime installs crewsaidarr editable, so local source
 changes are picked up immediately. Release builds instead ship the static `uv`
-binary and let it provision CPython and `cecli-dev` on first launch, so the
+binary and let it provision CPython and `crewsaidarr` on first launch, so the
 installed app needs no system Python (but does need network access once):
 
 ```bash
@@ -98,13 +98,13 @@ workarounds described in [TAURI.md](TAURI.md).
 - Plan checklists from the agent's todo updates.
 - Inline permission prompts for commands and edits, with the same options the
   terminal UI offers (yes / yes to all / skip / no).
-- The cecli ASCII wordmark, centred before the first turn.
+- The crewsaidarr ASCII wordmark, centred before the first turn.
 - A control strip under the composer: mode/model/thinking-effort chips from the
   ACP config options, a compact context-usage badge, and icon actions for logs,
   new chat, and restart.
 - Stop / cancel; send becomes a stop button while a turn runs.
 
-- A left sidebar with one tree per parent cecli session and its sub-agents.
+- A left sidebar with one tree per parent crewsaidarr session and its sub-agents.
 - Per-session activity badges, permission counts, context files, and loaded
   skills/MCP servers/workflows.
 - Add/close parent sessions; switch sessions without losing the in-memory
@@ -140,35 +140,35 @@ duplicate state updates.
 - Python 3.11+ on the machine running the bridge. Only the standard library is
   used (`asyncio`, `http`, `json`, `subprocess`), so there is nothing to install.
 - Chrome, Chromium, Edge or Brave for the browser preview. A dedicated profile
-  is kept under `~/.cecli/desktop/browser-profile`; set `CECLI_BROWSER_BIN` if
+  is kept under `~/.crewsaidarr/desktop/browser-profile`; set `CREWSAIDARR_BROWSER_BIN` if
   the browser is installed in a nonstandard location.
   The preview window opens off-screen on macOS and Windows, minimized on other
   Linux desktops, and hidden under WSL when X11 is available (WSLg cannot
   position or minimize windows, so the browser window is unmapped instead);
   without an X11 display it falls back to headless. Override this with
-  `CECLI_BROWSER_WINDOW_MODE=offscreen|minimized|headless|hidden|visible`.
+  `CREWSAIDARR_BROWSER_WINDOW_MODE=offscreen|minimized|headless|hidden|visible`.
   On WSL, use a Chrome/Chromium installation inside the Linux distribution. A
   Windows `chrome.exe` found under `/mnt/c` only works with mirrored WSL
   networking; default NAT cannot reach its loopback debug port.
-- A working `cecli` installation and whatever API keys your normal `cecli`
+- A working `crewsaidarr` installation and whatever API keys your normal `crewsaidarr`
   session uses.
 - Node 20.19+ or 22.12+ and npm only when rebuilding the UI or the Tauri app.
   The Python bridge and the generated `static/` output need no Node at runtime.
 - The optional terminal panel runs a shell in the workspace. POSIX hosts use a
   PTY (`$SHELL -i`), so sudo prompts and interactive commands work; Windows and
   no resize or TUI support. It is enabled by default on loopback; disable it
-  with `--no-terminal` or `CECLI_DESKTOP_TERMINAL=0`, and set `--terminal-shell`
+  with `--no-terminal` or `CREWSAIDARR_DESKTOP_TERMINAL=0`, and set `--terminal-shell`
   to override the shell. It is forced off for non-loopback binds, and the Logs
   tab works regardless.
 ## Troubleshooting
 
 - **Connection dot stays amber.** The agent is still starting or configuring the
-  project. Watch the logs drawer in the header; cecli's stderr is mirrored there.
-- **`cecli exited` status.** Restart from the header or rerun the server. Run
-  `cecli --acp` in the workspace by hand to see its startup errors.
+  project. Watch the logs drawer in the header; crewsaidarr's stderr is mirrored there.
+- **`crewsaidarr exited` status.** Restart from the header or rerun the server. Run
+  `crewsaidarr --acp` in the workspace by hand to see its startup errors.
 - **Nothing renders.** Check the browser console and <http://127.0.0.1:8765/api/state>.
 - **Permissions never appear.** The agent only asks when it needs approval; if
-  you launched cecli with `--yes`, it will not prompt at all.
+  you launched crewsaidarr with `--yes`, it will not prompt at all.
 
 ## Development
 

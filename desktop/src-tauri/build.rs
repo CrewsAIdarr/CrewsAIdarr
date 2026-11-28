@@ -1,10 +1,11 @@
 use std::env;
 
 fn main() {
-    println!("cargo:rerun-if-env-changed=CECLI_RUNTIME_SPEC");
+    println!("cargo:rerun-if-env-changed=CREWSAIDARR_RUNTIME_SPEC");
 
-    let spec = env::var("CECLI_RUNTIME_SPEC").unwrap_or_else(|_| "crewsaidarr==0.1.0".to_string());
-    println!("cargo:rustc-env=CECLI_RUNTIME_SPEC={spec}");
+    let spec =
+        env::var("CREWSAIDARR_RUNTIME_SPEC").unwrap_or_else(|_| "crewsaidarr==0.1.0".to_string());
+    println!("cargo:rustc-env=CREWSAIDARR_RUNTIME_SPEC={spec}");
 
     tauri_build::build()
 }

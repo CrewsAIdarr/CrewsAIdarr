@@ -17,7 +17,7 @@ from pathlib import Path
 import pytest
 import yaml
 
-from cecli.prompts.utils.registry import PromptRegistry
+from crewsaidarr.prompts.utils.registry import PromptRegistry
 
 
 class TestPromptRegistry:
@@ -134,7 +134,7 @@ class TestPromptRegistry:
 
             # Create a mock files function that returns our temp directory
             def mock_files(package):
-                if package == "cecli.prompts":
+                if package == "crewsaidarr.prompts":
 
                     class MockPath:
                         def joinpath(self, filename):
@@ -184,7 +184,7 @@ class TestPromptRegistry:
 
             # Create a mock files function that returns our temp directory
             def mock_files(package):
-                if package == "cecli.prompts":
+                if package == "crewsaidarr.prompts":
 
                     class MockPath:
                         def joinpath(self, filename):
@@ -229,7 +229,7 @@ class TestPromptRegistry:
 
             # Create a mock files function that returns our temp directory
             def mock_files(package):
-                if package == "cecli.prompts":
+                if package == "crewsaidarr.prompts":
 
                     class MockPath:
                         def joinpath(self, filename):

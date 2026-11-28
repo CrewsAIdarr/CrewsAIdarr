@@ -8,11 +8,11 @@ from unittest.mock import AsyncMock, MagicMock, patch
 import git
 import pytest
 
-from cecli.dump import dump  # noqa: F401
-from cecli.io import InputOutput
-from cecli.models import Model
-from cecli.repo import GitRepo
-from cecli.utils import GitTemporaryDirectory
+from crewsaidarr.dump import dump  # noqa: F401
+from crewsaidarr.io import InputOutput
+from crewsaidarr.models import Model
+from crewsaidarr.repo import GitRepo
+from crewsaidarr.utils import GitTemporaryDirectory
 
 
 class TestRepo:
@@ -129,7 +129,7 @@ class TestRepo:
             diffs = git_repo.diff_commits(False, "HEAD~1", "HEAD")
             assert "two" in diffs
 
-    @patch("cecli.models.Model.simple_send_with_retries", new_callable=AsyncMock)
+    @patch("crewsaidarr.models.Model.simple_send_with_retries", new_callable=AsyncMock)
     async def test_get_commit_message(self, mock_send):
         mock_send.side_effect = [("", None), ("a good commit message", None)]
 
@@ -157,7 +157,7 @@ class TestRepo:
             ]  # Get messages from second call
             assert first_call_messages == second_call_messages
 
-    @patch("cecli.models.Model.simple_send_with_retries", new_callable=AsyncMock)
+    @patch("crewsaidarr.models.Model.simple_send_with_retries", new_callable=AsyncMock)
     async def test_get_commit_message_strip_quotes(self, mock_send):
         mock_send.return_value = ('"a good commit message"', None)
 
@@ -169,7 +169,7 @@ class TestRepo:
             # Assert that the returned message is the expected one
             assert result == "a good commit message"
 
-    @patch("cecli.models.Model.simple_send_with_retries", new_callable=AsyncMock)
+    @patch("crewsaidarr.models.Model.simple_send_with_retries", new_callable=AsyncMock)
     async def test_get_commit_message_no_strip_unmatched_quotes(self, mock_send):
         mock_send.return_value = ('a good "commit message"', None)
 
@@ -181,7 +181,7 @@ class TestRepo:
             # Assert that the returned message is the expected one
             assert result == 'a good "commit message"'
 
-    @patch("cecli.models.Model.simple_send_with_retries", new_callable=AsyncMock)
+    @patch("crewsaidarr.models.Model.simple_send_with_retries", new_callable=AsyncMock)
     async def test_get_commit_message_with_custom_prompt(self, mock_send):
         mock_send.return_value = ("Custom commit message", None)
         custom_prompt = "Generate a commit message in the style of Shakespeare"
@@ -203,7 +203,7 @@ class TestRepo:
     @pytest.mark.skipif(
         platform.system() == "Windows", reason="Git env var behavior differs on Windows"
     )
-    @patch("cecli.repo.GitRepo.get_commit_message")
+    @patch("crewsaidarr.repo.GitRepo.get_commit_message")
     async def test_commit_with_custom_committer_name(self, mock_send):
         mock_send.return_value = '"a good commit message"'
 
@@ -229,8 +229,8 @@ class TestRepo:
 
             # check the committer name (defaults interpreted as True)
             commit = raw_repo.head.commit
-            assert commit.author.name == "Test User (cecli)"
-            assert commit.committer.name == "Test User (cecli)"
+            assert commit.author.name == "Test User (crewsaidarr)"
+            assert commit.committer.name == "Test User (crewsaidarr)"
 
             # commit a change without coder_edits (using default attributes)
             fname.write_text("new content again!")
@@ -240,7 +240,7 @@ class TestRepo:
             # check the committer name (author not modified, committer still modified by default)
             commit = raw_repo.head.commit
             assert commit.author.name == "Test User"
-            assert commit.committer.name == "Test User (cecli)"
+            assert commit.committer.name == "Test User (crewsaidarr)"
 
             # Now test with explicit False
             git_repo_explicit_false = GitRepo(
@@ -309,14 +309,14 @@ class TestRepo:
             # commit a change with coder_edits=True and co-authored-by flag
             fname.write_text("new content")
             commit_result = await git_repo.commit(
-                fnames=[str(fname)], coder_edits=True, coder=mock_coder, message="cecli edit"
+                fnames=[str(fname)], coder_edits=True, coder=mock_coder, message="crewsaidarr edit"
             )
             assert commit_result is not None
 
             # check the commit message and author/committer
             commit = raw_repo.head.commit
-            assert "Co-authored-by: cecli (gpt-test)" in commit.message
-            assert commit.message.splitlines()[0] == "cecli edit"
+            assert "Co-authored-by: crewsaidarr (gpt-test)" in commit.message
+            assert commit.message.splitlines()[0] == "crewsaidarr edit"
             # With default (None), co-authored-by takes precedence
             assert (
                 commit.author.name == "Test User"
@@ -361,21 +361,24 @@ class TestRepo:
             # commit a change with coder_edits=True and combo flags
             fname.write_text("new content combo")
             commit_result = await git_repo.commit(
-                fnames=[str(fname)], coder_edits=True, coder=mock_coder, message="cecli combo edit"
+                fnames=[str(fname)],
+                coder_edits=True,
+                coder=mock_coder,
+                message="crewsaidarr combo edit",
             )
             assert commit_result is not None
 
             # check the commit message and author/committer
             commit = raw_repo.head.commit
-            assert "Co-authored-by: cecli (gpt-test-combo)" in commit.message
-            assert commit.message.splitlines()[0] == "cecli combo edit"
+            assert "Co-authored-by: crewsaidarr (gpt-test-combo)" in commit.message
+            assert commit.message.splitlines()[0] == "crewsaidarr combo edit"
             # When co-authored-by is true BUT author/committer are explicit True,
             # modification SHOULD happen
             assert (
-                commit.author.name == "Test User (cecli)"
+                commit.author.name == "Test User (crewsaidarr)"
             ), "Author name should be modified when explicitly True, even with co-author"
             assert (
-                commit.committer.name == "Test User (cecli)"
+                commit.committer.name == "Test User (crewsaidarr)"
             ), "Committer name should be modified when explicitly True, even with co-author"
 
     @pytest.mark.skipif(
@@ -412,13 +415,13 @@ class TestRepo:
                 fnames=[str(fname)],
                 coder_edits=True,
                 coder=mock_coder_no_author,
-                message="cecli no author",
+                message="crewsaidarr no author",
             )
             assert commit_result is not None
             commit = raw_repo.head.commit
             assert "Co-authored-by:" not in commit.message
             assert commit.author.name == "Test User"  # Explicit False
-            assert commit.committer.name == "Test User (cecli)"  # Default True
+            assert commit.committer.name == "Test User (crewsaidarr)"  # Default True
 
             # Case 2: attribute_author = None (default True), attribute_committer = False
             mock_coder_no_committer = MagicMock()
@@ -436,13 +439,13 @@ class TestRepo:
                 fnames=[str(fname)],
                 coder_edits=True,
                 coder=mock_coder_no_committer,
-                message="cecli no committer",
+                message="crewsaidarr no committer",
             )
             assert commit_result is not None
             commit = raw_repo.head.commit
             assert "Co-authored-by:" not in commit.message
             assert (
-                commit.author.name == "Test User (cecli)"
+                commit.author.name == "Test User (crewsaidarr)"
             ), "Author name should be modified (default True) when co-author=False"
             assert (
                 commit.committer.name == "Test User"
@@ -515,7 +518,7 @@ class TestRepo:
             assert str(fname) in fnames
             assert str(fname2) in fnames
 
-    def test_get_tracked_files_with_cecli_ignore(self):
+    def test_get_tracked_files_with_crewsaidarr_ignore(self):
         with GitTemporaryDirectory():
             # new repo
             raw_repo = git.Repo()
@@ -525,8 +528,8 @@ class TestRepo:
             fname.touch()
             raw_repo.git.add(str(fname))
 
-            cecli_ignore = Path("cecli.ignore")
-            git_repo = GitRepo(InputOutput(), None, None, str(cecli_ignore))
+            crewsaidarr_ignore = Path("crewsaidarr.ignore")
+            git_repo = GitRepo(InputOutput(), None, None, str(crewsaidarr_ignore))
 
             # better be there
             fnames = git_repo.get_tracked_files()
@@ -547,7 +550,7 @@ class TestRepo:
             assert str(fname) in fnames
             assert str(fname2) in fnames
 
-            cecli_ignore.write_text("new.txt\n")
+            crewsaidarr_ignore.write_text("new.txt\n")
             time.sleep(2)
 
             # new.txt should be gone!
@@ -559,7 +562,7 @@ class TestRepo:
             # The mtime doesn't change, even if I time.sleep(1)
             # Before doing this write_text()!?
             #
-            # cecli.ignore.write_text("new2.txt\n")
+            # crewsaidarr.ignore.write_text("new2.txt\n")
             # new2.txt should be gone!
             # fnames = git_repo.get_tracked_files()
             # assert str(fname) in fnames
@@ -625,7 +628,7 @@ class TestRepo:
             assert str(root_file) not in tracked_files
             assert str(another_subdir_file) not in tracked_files
 
-    @patch("cecli.models.Model.simple_send_with_retries")
+    @patch("crewsaidarr.models.Model.simple_send_with_retries")
     async def test_noop_commit(self, mock_send):
         mock_send.return_value = ('"a good commit message"', None)
 
@@ -693,7 +696,7 @@ class TestRepo:
             latest_commit_msg = raw_repo.head.commit.message
             assert latest_commit_msg.strip() == "Should succeed"
 
-    @patch("cecli.models.Model.simple_send_with_retries", new_callable=AsyncMock)
+    @patch("crewsaidarr.models.Model.simple_send_with_retries", new_callable=AsyncMock)
     async def test_get_commit_message_uses_system_prompt_prefix(self, mock_send):
         """
         Verify that GitRepo.get_commit_message() prepends the model.system_prompt_prefix

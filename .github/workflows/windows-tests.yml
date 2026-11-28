@@ -3,7 +3,7 @@ name: Windows Python Tests
 on:
   push:
     paths-ignore:
-      - 'cecli/website/**'
+      - 'crewsaidarr/website/**'
       - 'README.md'
       - 'HISTORY.md'
       - '.github/workflows/*'
@@ -12,7 +12,7 @@ on:
       - main
   pull_request:
     paths-ignore:
-      - 'cecli/website/**'
+      - 'crewsaidarr/website/**'
       - 'README.md'
       - 'HISTORY.md'
       - '.github/workflows/*'
@@ -62,5 +62,5 @@ jobs:
       run: |
         pytest
       env:
-        CECLI_TUI: "false"
+        CREWSAIDARR_TUI: "false"
         PYO3_USE_ABI3_FORWARD_COMPATIBILITY: "1"

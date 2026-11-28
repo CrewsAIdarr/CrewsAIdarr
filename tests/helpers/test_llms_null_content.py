@@ -7,8 +7,8 @@ mutating the caller's stored messages.
 
 import asyncio
 
-import cecli.helpers.llms.pipeline as pipeline
-from cecli.helpers.llms.types import (
+import crewsaidarr.helpers.llms.pipeline as pipeline
+from crewsaidarr.helpers.llms.types import (
     Choice,
     CompletionChunk,
     CompletionResponse,

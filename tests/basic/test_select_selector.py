@@ -1,8 +1,8 @@
 """Tests for SelectSelector fallback used when stdin is not a TTY.
 
 Covers:
-- cecli/interruptible_input.py: SelectSelector vs DefaultSelector choice
-- cecli/main.py: _SelectSelectorPolicy on macOS when stdin is not a TTY
+- crewsaidarr/interruptible_input.py: SelectSelector vs DefaultSelector choice
+- crewsaidarr/main.py: _SelectSelectorPolicy on macOS when stdin is not a TTY
 """
 
 import asyncio
@@ -13,7 +13,7 @@ from unittest import mock
 
 import pytest
 
-from cecli.interruptible_input import InterruptibleInput
+from crewsaidarr.interruptible_input import InterruptibleInput
 
 # ---------------------------------------------------------------------------
 # InterruptibleInput selector tests
@@ -104,7 +104,7 @@ class TestSelectSelectorPolicyMacOS:
     def test_policy_uses_select_selector_on_macos_non_tty(self):
         """When stdin is not a TTY on macOS, the patched policy should
         produce a SelectorEventLoop backed by SelectSelector."""
-        from cecli.main import _SelectSelectorPolicy
+        from crewsaidarr.main import _SelectSelectorPolicy
 
         policy = _SelectSelectorPolicy()
         loop = policy.new_event_loop()

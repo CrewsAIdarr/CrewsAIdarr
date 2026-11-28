@@ -1,5 +1,5 @@
 """
-Tests for cecli/helpers/agents/service.py — AgentService.
+Tests for crewsaidarr/helpers/agents/service.py — AgentService.
 """
 
 import asyncio
@@ -10,7 +10,7 @@ from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
 
-from cecli.helpers.agents.service import (
+from crewsaidarr.helpers.agents.service import (
     DEFAULT_SUMMARY_INTERRUPTED,
     AgentService,
     SubAgentInfo,
@@ -152,7 +152,7 @@ class TestRegistry:
     def test_build_registry_skips_missing_dir(self):
         """Non-existent directories are skipped silently (default dirs still scanned)."""
         AgentService._global_registry = {}
-        # build_registry also scans ~/.cecli/subagents and built-in defaults,
+        # build_registry also scans ~/.crewsaidarr/subagents and built-in defaults,
         # so the registry may contain entries from those directories even when
         # the user-supplied path does not exist.  The key assertion is that
         # no exception is raised for the missing directory.
@@ -164,10 +164,10 @@ class TestRegistry:
         assert AgentService._global_registry is not None
 
     def test_build_registry_includes_local_default_dir(self, temp_dir):
-        """build_registry scans {root}/.cecli/subagents as a local default."""
+        """build_registry scans {root}/.crewsaidarr/subagents as a local default."""
         AgentService._global_registry = {}
 
-        local_dir = temp_dir / ".cecli" / "subagents"
+        local_dir = temp_dir / ".crewsaidarr" / "subagents"
         local_dir.mkdir(parents=True)
         md_file = local_dir / "localagent.md"
         md_file.write_text("---\nname: localagent\n---\nLocal agent.")
@@ -323,7 +323,7 @@ class TestCleanupSubAgent:
         service.sub_agents["agent"] = info
         service._sub_agent_order.append("agent")
 
-        with patch("cecli.helpers.conversation.service.ConversationService") as MockConv:
+        with patch("crewsaidarr.helpers.conversation.service.ConversationService") as MockConv:
             service._cleanup_sub_agent("agent")
             MockConv.destroy_instances.assert_called_once_with("sub-uuid")
 
@@ -352,9 +352,9 @@ class TestInvoke:
         mock_new_coder = MagicMock()
         mock_new_coder.tui = None
 
-        with patch("cecli.coders.Coder") as MockCoder:
+        with patch("crewsaidarr.coders.Coder") as MockCoder:
             MockCoder.create = AsyncMock(return_value=mock_new_coder)
-            with patch("cecli.helpers.conversation.service.ConversationService") as MockConv:
+            with patch("crewsaidarr.helpers.conversation.service.ConversationService") as MockConv:
                 mock_chunks = MagicMock()
                 MockConv.get_chunks.return_value = mock_chunks
 
@@ -378,9 +378,9 @@ class TestInvoke:
         mock_new_coder = MagicMock()
         mock_new_coder.tui = None
 
-        with patch("cecli.coders.Coder") as MockCoder:
+        with patch("crewsaidarr.coders.Coder") as MockCoder:
             MockCoder.create = AsyncMock(return_value=mock_new_coder)
-            with patch("cecli.helpers.conversation.service.ConversationService") as MockConv:
+            with patch("crewsaidarr.helpers.conversation.service.ConversationService") as MockConv:
                 mock_chunks = MagicMock()
                 MockConv.get_chunks.return_value = mock_chunks
 
@@ -402,9 +402,9 @@ class TestInvoke:
         mock_new_coder = MagicMock()
         mock_new_coder.tui = None
 
-        with patch("cecli.coders.Coder") as MockCoder:
+        with patch("crewsaidarr.coders.Coder") as MockCoder:
             MockCoder.create = AsyncMock(return_value=mock_new_coder)
-            with patch("cecli.helpers.conversation.service.ConversationService") as MockConv:
+            with patch("crewsaidarr.helpers.conversation.service.ConversationService") as MockConv:
                 mock_chunks = MagicMock()
                 MockConv.get_chunks.return_value = mock_chunks
                 mock_new_coder.generate = AsyncMock(side_effect=RuntimeError("fail"))
@@ -428,9 +428,9 @@ class TestInvoke:
         mock_new_coder = MagicMock()
         mock_new_coder.tui = None
 
-        with patch("cecli.coders.Coder") as MockCoder:
+        with patch("crewsaidarr.coders.Coder") as MockCoder:
             MockCoder.create = AsyncMock(return_value=mock_new_coder)
-            with patch("cecli.helpers.conversation.service.ConversationService") as MockConv:
+            with patch("crewsaidarr.helpers.conversation.service.ConversationService") as MockConv:
                 mock_chunks = MagicMock()
                 MockConv.get_chunks.return_value = mock_chunks
                 mock_new_coder.generate = AsyncMock(return_value=None)
@@ -452,9 +452,9 @@ class TestInvoke:
         mock_new_coder = MagicMock()
         mock_new_coder.tui = None
 
-        with patch("cecli.coders.Coder") as MockCoder:
+        with patch("crewsaidarr.coders.Coder") as MockCoder:
             MockCoder.create = AsyncMock(return_value=mock_new_coder)
-            with patch("cecli.helpers.conversation.service.ConversationService") as MockConv:
+            with patch("crewsaidarr.helpers.conversation.service.ConversationService") as MockConv:
                 mock_chunks = MagicMock()
                 MockConv.get_chunks.return_value = mock_chunks
                 mock_new_coder.generate = AsyncMock(return_value=None)
@@ -484,8 +484,8 @@ class TestSubAgentEvents:
     @pytest.fixture(autouse=True)
     def patched_coders(self, service, registry):
         # After ``service``, which empties the registry
-        with patch("cecli.coders.Coder") as MockCoder:
-            with patch("cecli.helpers.conversation.service.ConversationService"):
+        with patch("crewsaidarr.coders.Coder") as MockCoder:
+            with patch("crewsaidarr.helpers.conversation.service.ConversationService"):
                 self.MockCoder = MockCoder
                 yield
 
@@ -598,9 +598,9 @@ class TestSpawn:
         mock_new_coder = MagicMock()
         mock_new_coder.tui = None
 
-        with patch("cecli.coders.Coder") as MockCoder:
+        with patch("crewsaidarr.coders.Coder") as MockCoder:
             MockCoder.create = AsyncMock(return_value=mock_new_coder)
-            with patch("cecli.helpers.conversation.service.ConversationService") as MockConv:
+            with patch("crewsaidarr.helpers.conversation.service.ConversationService") as MockConv:
                 MockConv.get_chunks.return_value = MagicMock()
 
                 await service.spawn("creator")
@@ -613,9 +613,9 @@ class TestSpawn:
         mock_new_coder = MagicMock()
         mock_new_coder.tui = None
 
-        with patch("cecli.coders.Coder") as MockCoder:
+        with patch("crewsaidarr.coders.Coder") as MockCoder:
             MockCoder.create = AsyncMock(return_value=mock_new_coder)
-            with patch("cecli.helpers.conversation.service.ConversationService") as MockConv:
+            with patch("crewsaidarr.helpers.conversation.service.ConversationService") as MockConv:
                 mock_chunks = MagicMock()
                 MockConv.get_chunks.return_value = mock_chunks
 
@@ -744,7 +744,7 @@ class TestDetachedAgents:
         )
 
         with patch(
-            "cecli.helpers.conversation.service.ConversationService.get_manager"
+            "crewsaidarr.helpers.conversation.service.ConversationService.get_manager"
         ) as get_manager:
             await service._inject_sub_agent_result(info)
 
@@ -766,7 +766,7 @@ class TestDetachedAgents:
         )
 
         with patch(
-            "cecli.helpers.conversation.service.ConversationService.get_manager"
+            "crewsaidarr.helpers.conversation.service.ConversationService.get_manager"
         ) as get_manager:
             await service._inject_sub_agent_result(info)
 
@@ -818,7 +818,7 @@ class TestTuiNotify:
     """Container notifications must work from the app thread or a worker one."""
 
     def test_same_thread_falls_back_to_direct_call(self):
-        from cecli.helpers.agents.service import _tui_notify
+        from crewsaidarr.helpers.agents.service import _tui_notify
 
         hits = []
 
@@ -837,7 +837,7 @@ class TestTuiNotify:
         assert hits == [("u1", "wf:demo")]
 
     def test_cross_thread_uses_call_from_thread(self):
-        from cecli.helpers.agents.service import _tui_notify
+        from crewsaidarr.helpers.agents.service import _tui_notify
 
         class WorkerThreadTui:
             def __init__(self):
@@ -853,7 +853,7 @@ class TestTuiNotify:
 
     def test_stopped_app_drops_notification(self):
         """Notifications must not touch the DOM of an already stopped app."""
-        from cecli.helpers.agents.service import _tui_notify
+        from crewsaidarr.helpers.agents.service import _tui_notify
 
         hits = []
 
@@ -873,7 +873,7 @@ class TestTuiNotify:
 
     def test_app_stopping_mid_call_drops_notification(self):
         """A RuntimeError from an app that stops mid-call is not retried inline."""
-        from cecli.helpers.agents.service import _tui_notify
+        from crewsaidarr.helpers.agents.service import _tui_notify
 
         hits = []
 
@@ -1049,9 +1049,9 @@ class TestKeepFiles:
         mock_new_coder = MagicMock()
         mock_new_coder.tui = None
 
-        with patch("cecli.coders.Coder") as MockCoder:
+        with patch("crewsaidarr.coders.Coder") as MockCoder:
             MockCoder.create = AsyncMock(return_value=mock_new_coder)
-            with patch("cecli.helpers.conversation.service.ConversationService") as MockConv:
+            with patch("crewsaidarr.helpers.conversation.service.ConversationService") as MockConv:
                 MockConv.get_chunks.return_value = MagicMock()
 
                 await service.spawn("reviewer")
@@ -1069,9 +1069,9 @@ class TestKeepFiles:
         mock_new_coder = MagicMock()
         mock_new_coder.tui = None
 
-        with patch("cecli.coders.Coder") as MockCoder:
+        with patch("crewsaidarr.coders.Coder") as MockCoder:
             MockCoder.create = AsyncMock(return_value=mock_new_coder)
-            with patch("cecli.helpers.conversation.service.ConversationService") as MockConv:
+            with patch("crewsaidarr.helpers.conversation.service.ConversationService") as MockConv:
                 MockConv.get_chunks.return_value = MagicMock()
 
                 await service.spawn("reviewer")
@@ -1091,7 +1091,7 @@ class TestAgentInheritPrefixes:
     """The AGENT_INHERIT_PREFIXES branch of _create_sub_agent_coder()."""
 
     def _register(self, name, agent_config):
-        from cecli.helpers.agents.config import SubAgentConfig
+        from crewsaidarr.helpers.agents.config import SubAgentConfig
 
         AgentService.register_subagent(
             name,
@@ -1102,9 +1102,9 @@ class TestAgentInheritPrefixes:
         mock_new_coder = MagicMock()
         mock_new_coder.tui = None
 
-        with patch("cecli.coders.Coder") as MockCoder:
+        with patch("crewsaidarr.coders.Coder") as MockCoder:
             MockCoder.create = AsyncMock(return_value=mock_new_coder)
-            with patch("cecli.helpers.conversation.service.ConversationService") as MockConv:
+            with patch("crewsaidarr.helpers.conversation.service.ConversationService") as MockConv:
                 MockConv.get_chunks.return_value = MagicMock()
                 await service.spawn(name, parent=service.coder)
 
@@ -1310,7 +1310,7 @@ class TestStartGenerateTaskSwitch:
 
     @pytest.mark.asyncio
     async def test_switch_signal_switches_sub_agent_instead_of_escaping(self, service):
-        from cecli.signals import SwitchCoderSignal
+        from crewsaidarr.signals import SwitchCoderSignal
 
         coder = MagicMock()
         coder.uuid = "sub-uuid"
@@ -1335,7 +1335,7 @@ class TestWorktreeRoots:
     """Working-directory and worktree resolution in _create_sub_agent_coder()."""
 
     def _register(self, name, metadata):
-        from cecli.helpers.agents.config import SubAgentConfig
+        from crewsaidarr.helpers.agents.config import SubAgentConfig
 
         AgentService.register_subagent(
             name, SubAgentConfig(name=name, prompt="", metadata=metadata)
@@ -1345,9 +1345,9 @@ class TestWorktreeRoots:
         mock_new_coder = MagicMock()
         mock_new_coder.tui = None
 
-        with patch("cecli.coders.Coder") as MockCoder:
+        with patch("crewsaidarr.coders.Coder") as MockCoder:
             MockCoder.create = AsyncMock(return_value=mock_new_coder)
-            with patch("cecli.helpers.conversation.service.ConversationService") as MockConv:
+            with patch("crewsaidarr.helpers.conversation.service.ConversationService") as MockConv:
                 MockConv.get_chunks.return_value = MagicMock()
                 coder, info = await service.spawn(name, parent=service.coder, **kwargs)
 
@@ -1373,7 +1373,7 @@ class TestWorktreeRoots:
         explicit = tmp_path / "explicit"
         explicit.mkdir()
 
-        with patch("cecli.helpers.worktrees.WorktreeManager.create") as create:
+        with patch("crewsaidarr.helpers.worktrees.WorktreeManager.create") as create:
             MockCoder, _, _, info = await self._spawn(service, "reviewer", root=str(explicit))
 
         create.assert_not_called()
@@ -1390,7 +1390,7 @@ class TestWorktreeRoots:
             {"worktree": {}, "worktree_source": str(source), "root": str(source)},
         )
 
-        with patch("cecli.helpers.worktrees.WorktreeManager.create") as create:
+        with patch("crewsaidarr.helpers.worktrees.WorktreeManager.create") as create:
             _, _, _, info = await self._spawn(service, "reviewer")
 
         create.assert_not_called()
@@ -1406,8 +1406,8 @@ class TestWorktreeRoots:
         self._register("reviewer", {"worktree": {}})
 
         with (
-            patch("cecli.helpers.worktrees.WorktreeManager.create") as create,
-            patch("cecli.helpers.worktrees.WorktreeManager.recreate") as recreate,
+            patch("crewsaidarr.helpers.worktrees.WorktreeManager.create") as create,
+            patch("crewsaidarr.helpers.worktrees.WorktreeManager.recreate") as recreate,
         ):
             MockCoder, _, _, info = await self._spawn(
                 service,
@@ -1429,9 +1429,9 @@ class TestWorktreeRoots:
 
         with (
             patch(
-                "cecli.helpers.worktrees.WorktreeManager.recreate", return_value=record
+                "crewsaidarr.helpers.worktrees.WorktreeManager.recreate", return_value=record
             ) as recreate,
-            patch("cecli.helpers.worktrees.WorktreeManager.create") as create,
+            patch("crewsaidarr.helpers.worktrees.WorktreeManager.create") as create,
         ):
             MockCoder, new_coder, _, info = await self._spawn(
                 service, "wf:demo", resume_worktree=saved
@@ -1454,7 +1454,9 @@ class TestWorktreeRoots:
         self._register("wf:demo", {"worktree": {}, "worktree_source": str(source)})
         record = self._record(tmp_path / "created")
 
-        with patch("cecli.helpers.worktrees.WorktreeManager.create", return_value=record) as create:
+        with patch(
+            "crewsaidarr.helpers.worktrees.WorktreeManager.create", return_value=record
+        ) as create:
             MockCoder, _, _, info = await self._spawn(service, "wf:demo")
 
         create.assert_called_once()
@@ -1470,7 +1472,9 @@ class TestWorktreeRoots:
         self._register("wf:branch", {"worktree": {"branch": "feature"}})
         record = self._record(tmp_path / "branch-worktree")
 
-        with patch("cecli.helpers.worktrees.WorktreeManager.create", return_value=record) as create:
+        with patch(
+            "crewsaidarr.helpers.worktrees.WorktreeManager.create", return_value=record
+        ) as create:
             await self._spawn(service, "wf:branch")
 
         assert create.call_args.kwargs["base_ref"] == "feature"
@@ -1482,7 +1486,7 @@ class TestWorktreeRoots:
         self._register("wf:fail", {"worktree": {}})
 
         with patch(
-            "cecli.helpers.worktrees.WorktreeManager.create", side_effect=RuntimeError("boom")
+            "crewsaidarr.helpers.worktrees.WorktreeManager.create", side_effect=RuntimeError("boom")
         ):
             with pytest.raises(RuntimeError, match="Failed to create worktree"):
                 await self._spawn(service, "wf:fail")
@@ -1494,10 +1498,10 @@ class TestWorktreeRoots:
         record = self._record(tmp_path / "created")
 
         with (
-            patch("cecli.helpers.worktrees.WorktreeManager.create", return_value=record),
-            patch("cecli.helpers.worktrees.WorktreeManager.release") as release,
-            patch("cecli.coders.Coder") as MockCoder,
-            patch("cecli.helpers.conversation.service.ConversationService"),
+            patch("crewsaidarr.helpers.worktrees.WorktreeManager.create", return_value=record),
+            patch("crewsaidarr.helpers.worktrees.WorktreeManager.release") as release,
+            patch("crewsaidarr.coders.Coder") as MockCoder,
+            patch("crewsaidarr.helpers.conversation.service.ConversationService"),
         ):
             MockCoder.create = AsyncMock(side_effect=RuntimeError("coder failed"))
             with pytest.raises(RuntimeError, match="coder failed"):
@@ -1513,13 +1517,13 @@ class TestWorktreeRoots:
         info.worktree = record
         service.sub_agents["agent"] = info
         service._sub_agent_order.append("agent")
-        result = SimpleNamespace(to_dict=lambda: {"path": str(path), "branch": "cecli/x"})
+        result = SimpleNamespace(to_dict=lambda: {"path": str(path), "branch": "crewsaidarr/x"})
 
         with (
             patch(
-                "cecli.helpers.worktrees.WorktreeManager.release", return_value=result
+                "crewsaidarr.helpers.worktrees.WorktreeManager.release", return_value=result
             ) as release,
-            patch("cecli.repo.GitRepoProxy.evict") as evict,
+            patch("crewsaidarr.repo.GitRepoProxy.evict") as evict,
         ):
             service._cleanup_sub_agent("agent")
 
@@ -1542,7 +1546,7 @@ class TestWorktreeRoots:
         service.sub_agents["agent"] = info
         service._sub_agent_order.append("agent")
 
-        with patch("cecli.helpers.worktrees.WorktreeManager.release") as release:
+        with patch("crewsaidarr.helpers.worktrees.WorktreeManager.release") as release:
             service._cleanup_sub_agent("agent")
 
         release.assert_not_called()
@@ -1557,10 +1561,10 @@ class TestWorktreeRoots:
 
         with (
             patch(
-                "cecli.helpers.worktrees.WorktreeManager.release",
+                "crewsaidarr.helpers.worktrees.WorktreeManager.release",
                 side_effect=RuntimeError("release failed"),
             ),
-            patch("cecli.repo.GitRepoProxy.evict"),
+            patch("crewsaidarr.repo.GitRepoProxy.evict"),
         ):
             service._cleanup_sub_agent("agent")
 

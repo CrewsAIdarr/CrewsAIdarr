@@ -4,7 +4,7 @@
 # Then allow only specific directories; their contents are tracked
 !/.github
 !/.signpath
-!/cecli
+!/crewsaidarr
 !/benchmark
 !/desktop
 !/docker
@@ -42,19 +42,19 @@
 .aider*
 aider/__version__.py
 aider/_version.py
-.cecli*
-cecli/__version__.py
-cecli/_version.py
-cecli/website/Gemfile.lock
+.crewsaidarr*
+crewsaidarr/__version__.py
+crewsaidarr/_version.py
+crewsaidarr/website/Gemfile.lock
 *.pyc
 env/
 __pycache__/
 
 # Ignore Folders
-cecli/website/_site/*
-cecli/website/.sass-cache/*
-cecli/website/.docmd-*/*
-cecli/website/node_modules/*
+crewsaidarr/website/_site/*
+crewsaidarr/website/.sass-cache/*
+crewsaidarr/website/.docmd-*/*
+crewsaidarr/website/node_modules/*
 
 # Desktop local Python runtime (build-host only)
 desktop/.runtime/

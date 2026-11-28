@@ -4,9 +4,9 @@ from types import SimpleNamespace
 from textual.app import App, ComposeResult
 from textual.widgets import RichLog
 
-from cecli.commands.btw import BtwCommand
-from cecli.helpers.asides import Asides, add_aside, get_aside, get_asides
-from cecli.tui.widgets.btw_panel import BtwPanel
+from crewsaidarr.commands.btw import BtwCommand
+from crewsaidarr.helpers.asides import Asides, add_aside, get_aside, get_asides
+from crewsaidarr.tui.widgets.btw_panel import BtwPanel
 
 
 def _log_text(panel: BtwPanel) -> str:
@@ -146,7 +146,7 @@ def test_btw_panel_shows_latest_and_navigates():
 
 
 def test_tui_handle_btw_command_schedules_immediately():
-    from cecli.tui.app import TUI
+    from crewsaidarr.tui.app import TUI
 
     calls = {}
     opened = []
@@ -210,7 +210,7 @@ def test_tui_handle_btw_command_schedules_immediately():
 def test_overlay_shortcuts_and_subtitles():
     from textual.widgets import Static
 
-    from cecli.tui.widgets.overlay import refresh_overlay_subtitles
+    from crewsaidarr.tui.widgets.overlay import refresh_overlay_subtitles
 
     class ShortcutApp(App):
         CSS = "#btw-panel { width: 80%; height: 70%; }"

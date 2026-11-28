@@ -5,8 +5,8 @@ from unittest.mock import patch
 
 import pytest  # noqa: F401
 
-from cecli.helpers.threading import ThreadSafeEvent
-from cecli.run_cmd import (
+from crewsaidarr.helpers.threading import ThreadSafeEvent
+from crewsaidarr.run_cmd import (
     get_windows_parent_process_name,
     run_cmd,
     run_cmd_async,
@@ -42,7 +42,7 @@ def test_get_windows_parent_process_name_detects_pwsh():
     parent = SimpleNamespace(name=lambda: "uv.exe", parent=lambda: grandparent)
     current = SimpleNamespace(parent=lambda: parent)
 
-    with patch("cecli.run_cmd.psutil.Process", return_value=current):
+    with patch("crewsaidarr.run_cmd.psutil.Process", return_value=current):
         assert get_windows_parent_process_name() == "pwsh.exe"
 
 
@@ -88,10 +88,12 @@ def test_run_cmd_async_windows_fallback_does_not_double_wrap():
         return await run_cmd_async("echo hi", interrupt_event=None)
 
     with (
-        patch("cecli.run_cmd.platform.system", return_value="Windows"),
-        patch("cecli.run_cmd.get_windows_parent_process_name", return_value="pwsh.exe"),
-        patch("cecli.run_cmd.run_cmd_subprocess", side_effect=fake_run_cmd_subprocess),
-        patch("cecli.run_cmd.asyncio.create_subprocess_shell", side_effect=NotImplementedError),
+        patch("crewsaidarr.run_cmd.platform.system", return_value="Windows"),
+        patch("crewsaidarr.run_cmd.get_windows_parent_process_name", return_value="pwsh.exe"),
+        patch("crewsaidarr.run_cmd.run_cmd_subprocess", side_effect=fake_run_cmd_subprocess),
+        patch(
+            "crewsaidarr.run_cmd.asyncio.create_subprocess_shell", side_effect=NotImplementedError
+        ),
     ):
         code, out = asyncio.run(_run())
 

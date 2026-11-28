@@ -6,13 +6,13 @@ import re
 
 import pytest
 
-from cecli.helpers.worktrees import paths
+from crewsaidarr.helpers.worktrees import paths
 
 
 @pytest.fixture(autouse=True)
 def isolated_base(tmp_path, monkeypatch):
     base = tmp_path / "worktrees"
-    monkeypatch.setenv("CECLI_WORKTREES_DIR", str(base))
+    monkeypatch.setenv("CREWSAIDARR_WORKTREES_DIR", str(base))
     return base
 
 
@@ -40,14 +40,16 @@ def test_agent_slug_truncates():
 
 
 def test_branch_and_dir_names():
-    assert paths.branch_name("wf:nightly-tidy", "456abcde") == "cecli/wf-nightly-tidy-456abcde"
+    assert (
+        paths.branch_name("wf:nightly-tidy", "456abcde") == "crewsaidarr/wf-nightly-tidy-456abcde"
+    )
     assert paths.worktree_dir_name("wf:nightly-tidy", "456abcde") == "wf-nightly-tidy-456abcde"
 
 
 def test_branch_name_has_no_slash_after_prefix():
     branch = paths.branch_name("wf:a/b", "u/u")
-    assert branch.startswith("cecli/")
-    assert "/" not in branch[len("cecli/") :]
+    assert branch.startswith("crewsaidarr/")
+    assert "/" not in branch[len("crewsaidarr/") :]
 
 
 def test_worktree_path_layout(tmp_path):

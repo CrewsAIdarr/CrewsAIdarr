@@ -1,6 +1,6 @@
 """Windows UIA acceptance checks against the PowerShell fixture app.
 
-These tests need a logged-in interactive desktop, ``CECLI_INTEGRATION=1``, and
+These tests need a logged-in interactive desktop, ``CREWSAIDARR_INTEGRATION=1``, and
 a reachable ``bridge.json`` written by ``ce-underscore --app-harness``. They are
 skipped everywhere else so the hermetic suite stays runnable on any host.
 """
@@ -22,7 +22,7 @@ from .conftest import PNG_SIGNATURE, BridgeHandle, CliRunner
 
 pytestmark = [pytest.mark.windows, pytest.mark.integration]
 
-FIXTURE_TITLE = "cecli Harness Fixture"
+FIXTURE_TITLE = "crewsaidarr Harness Fixture"
 FIXTURE_SCRIPT = Path(__file__).with_name("fixtures") / "fixture_app.ps1"
 EXIT_OK = 0
 EXIT_REFUSED = 2
@@ -36,8 +36,8 @@ def windows_platform() -> None:
     if sys.platform != "win32":
         pytest.skip(f"Windows acceptance tests need win32, found {sys.platform}")
 
-    if os.environ.get("CECLI_INTEGRATION") != "1":
-        pytest.skip("set CECLI_INTEGRATION=1 to run the Windows acceptance suite")
+    if os.environ.get("CREWSAIDARR_INTEGRATION") != "1":
+        pytest.skip("set CREWSAIDARR_INTEGRATION=1 to run the Windows acceptance suite")
 
     if _powershell() is None:
         pytest.skip("powershell.exe is not on PATH")
@@ -277,7 +277,7 @@ def start_fixture_app(log_path: Path) -> subprocess.Popen[Any]:
     assert FIXTURE_SCRIPT.exists(), f"missing fixture script at {FIXTURE_SCRIPT}"
 
     environment = os.environ.copy()
-    environment["CECLI_FIXTURE_LOG"] = str(log_path)
+    environment["CREWSAIDARR_FIXTURE_LOG"] = str(log_path)
 
     return subprocess.Popen(
         [

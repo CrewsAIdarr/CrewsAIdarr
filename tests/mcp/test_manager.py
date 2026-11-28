@@ -5,8 +5,8 @@ from unittest.mock import AsyncMock, MagicMock, patch
 import pytest
 from mcp.types import Tool as McpTool
 
-from cecli.mcp.manager import McpServerManager
-from cecli.mcp.server import LocalServer, McpServer, _get_mcp_major_version
+from crewsaidarr.mcp.manager import McpServerManager
+from crewsaidarr.mcp.server import LocalServer, McpServer, _get_mcp_major_version
 
 
 @pytest.fixture
@@ -159,7 +159,7 @@ class TestMcpServerManager:
     async def test_connect_server_local_server(self, mock_local_server):
         manager = McpServerManager(servers=[mock_local_server])
 
-        with patch("cecli.mcp.manager.get_local_tool_schemas") as mock_get_schemas:
+        with patch("crewsaidarr.mcp.manager.get_local_tool_schemas") as mock_get_schemas:
             mock_get_schemas.return_value = [{"name": "local_tool"}]
             result = await manager.connect_server("Local")
 

@@ -30,7 +30,7 @@ main() {
 }
 
 configure_apt() {
-    local conf=/etc/apt/apt.conf.d/99cecli-retries
+    local conf=/etc/apt/apt.conf.d/99crewsaidarr-retries
     local tmp
 
     tmp=$(mktemp)

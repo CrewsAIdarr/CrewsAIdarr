@@ -6,12 +6,12 @@ from unittest.mock import AsyncMock, Mock
 import pytest
 import yaml
 
-from cecli.helpers.agents import overrides as agent_overrides
-from cecli.helpers.agents.config import SubAgentConfig
-from cecli.helpers.agents.service import AgentService
-from cecli.helpers.creator import utils as creator_utils
-from cecli.tools.manage_extensions import Tool
-from cecli.tools.utils.helpers import ToolError
+from crewsaidarr.helpers.agents import overrides as agent_overrides
+from crewsaidarr.helpers.agents.config import SubAgentConfig
+from crewsaidarr.helpers.agents.service import AgentService
+from crewsaidarr.helpers.creator import utils as creator_utils
+from crewsaidarr.tools.manage_extensions import Tool
+from crewsaidarr.tools.utils.helpers import ToolError
 
 
 @pytest.fixture
@@ -28,8 +28,8 @@ def coder(tmp_path):
 @pytest.fixture
 def creator_paths(tmp_path, monkeypatch):
     """Redirect creator.yml resolution into a temporary global/local pair."""
-    global_yml = tmp_path / "home" / ".cecli" / "creator.yml"
-    local_yml = tmp_path / "repo" / ".cecli" / "creator.yml"
+    global_yml = tmp_path / "home" / ".crewsaidarr" / "creator.yml"
+    local_yml = tmp_path / "repo" / ".crewsaidarr" / "creator.yml"
 
     def fake_paths(root=None):
         return global_yml, local_yml

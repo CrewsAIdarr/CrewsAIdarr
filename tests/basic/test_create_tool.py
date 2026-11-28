@@ -6,10 +6,10 @@ from unittest.mock import AsyncMock, Mock
 import pytest
 import yaml
 
-from cecli.helpers.creator import utils as creator_utils
-from cecli.tools import manage_extensions
-from cecli.tools.manage_extensions import Tool
-from cecli.tools.utils.helpers import ToolError
+from crewsaidarr.helpers.creator import utils as creator_utils
+from crewsaidarr.tools import manage_extensions
+from crewsaidarr.tools.manage_extensions import Tool
+from crewsaidarr.tools.utils.helpers import ToolError
 
 
 @pytest.fixture
@@ -25,8 +25,8 @@ def coder(tmp_path):
 @pytest.fixture
 def creator_paths(tmp_path, monkeypatch):
     """Redirect creator.yml resolution into a temporary global/local pair."""
-    global_yml = tmp_path / "home" / ".cecli" / "creator.yml"
-    local_yml = tmp_path / "repo" / ".cecli" / "creator.yml"
+    global_yml = tmp_path / "home" / ".crewsaidarr" / "creator.yml"
+    local_yml = tmp_path / "repo" / ".crewsaidarr" / "creator.yml"
 
     def fake_paths(root=None):
         return global_yml, local_yml
@@ -316,7 +316,7 @@ async def test_add_mcp_server_ignores_runtime_included_set(
 @pytest.mark.asyncio
 async def test_add_workflow_from_config_includes_name_and_loads(coder, creator_paths, reloads):
     """Config-derived workflows are written with the entry name and are discoverable."""
-    from cecli.helpers.workflows.config import load_workflows
+    from crewsaidarr.helpers.workflows.config import load_workflows
 
     _, local_yml = creator_paths
 
@@ -387,7 +387,7 @@ async def test_remove_skill_delete_files_removes_default_dir(coder, creator_path
 @pytest.fixture
 def registry(monkeypatch):
     """Install a fixed agent registry (unfiltered unless configured below)."""
-    from cecli.helpers.agents.service import AgentService
+    from crewsaidarr.helpers.agents.service import AgentService
 
     mapping = {
         "reviewer": SimpleNamespace(
@@ -405,7 +405,7 @@ def registry(monkeypatch):
 @pytest.fixture(autouse=True)
 def stub_override_refresh(monkeypatch):
     """Keep ManageExtensions' post-write override refresh out of the real config files."""
-    from cecli.helpers.agents import overrides
+    from crewsaidarr.helpers.agents import overrides
 
     monkeypatch.setattr(overrides, "refresh_agent_overrides", Mock(return_value={}))
 
@@ -765,7 +765,7 @@ async def test_add_custom_command_writes_file_and_records_command_path(
 ):
     _, local_yml = creator_paths
     live_coders([coder])
-    source = "from cecli.commands.utils.base_command import BaseCommand\n"
+    source = "from crewsaidarr.commands.utils.base_command import BaseCommand\n"
 
     await Tool.execute(
         coder,

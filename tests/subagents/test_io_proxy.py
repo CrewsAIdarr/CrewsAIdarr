@@ -1,5 +1,5 @@
 """
-Tests for cecli/helpers/io_proxy.py — IOProxy.
+Tests for crewsaidarr/helpers/io_proxy.py — IOProxy.
 """
 
 import asyncio
@@ -14,7 +14,7 @@ class TestIOProxy:
 
     def test_tool_output_injects_coder_uuid(self):
         """tool_output forwards with coder_uuid in kwargs."""
-        from cecli.helpers.io_proxy import IOProxy
+        from crewsaidarr.helpers.io_proxy import IOProxy
 
         target = MagicMock()
         coder = MagicMock()
@@ -27,7 +27,7 @@ class TestIOProxy:
 
     def test_tool_output_preserves_existing_coder_uuid(self):
         """If coder_uuid already in kwargs, it's preserved."""
-        from cecli.helpers.io_proxy import IOProxy
+        from crewsaidarr.helpers.io_proxy import IOProxy
 
         target = MagicMock()
         coder = MagicMock()
@@ -40,7 +40,7 @@ class TestIOProxy:
 
     def test_tool_error_injects_coder_uuid(self):
         """tool_error forwards with coder_uuid."""
-        from cecli.helpers.io_proxy import IOProxy
+        from crewsaidarr.helpers.io_proxy import IOProxy
 
         target = MagicMock()
         coder = MagicMock()
@@ -55,7 +55,7 @@ class TestIOProxy:
 
     def test_tool_warning_injects_coder_uuid(self):
         """tool_warning forwards with coder_uuid."""
-        from cecli.helpers.io_proxy import IOProxy
+        from crewsaidarr.helpers.io_proxy import IOProxy
 
         target = MagicMock()
         coder = MagicMock()
@@ -70,7 +70,7 @@ class TestIOProxy:
 
     def test_tool_success_injects_coder_uuid(self):
         """tool_success forwards with coder_uuid."""
-        from cecli.helpers.io_proxy import IOProxy
+        from crewsaidarr.helpers.io_proxy import IOProxy
 
         target = MagicMock()
         coder = MagicMock()
@@ -85,7 +85,7 @@ class TestIOProxy:
 
     def test_stream_output_injects_coder_uuid(self):
         """stream_output forwards with coder_uuid."""
-        from cecli.helpers.io_proxy import IOProxy
+        from crewsaidarr.helpers.io_proxy import IOProxy
 
         target = MagicMock()
         coder = MagicMock()
@@ -100,7 +100,7 @@ class TestIOProxy:
 
     def test_assistant_output_injects_coder_uuid(self):
         """assistant_output forwards with coder_uuid."""
-        from cecli.helpers.io_proxy import IOProxy
+        from crewsaidarr.helpers.io_proxy import IOProxy
 
         target = MagicMock()
         coder = MagicMock()
@@ -115,7 +115,7 @@ class TestIOProxy:
 
     def test_nonexistent_method_forwarded(self):
         """Non-intercepted attributes forward to target."""
-        from cecli.helpers.io_proxy import IOProxy
+        from crewsaidarr.helpers.io_proxy import IOProxy
 
         target = MagicMock()
         coder = MagicMock()
@@ -128,7 +128,7 @@ class TestIOProxy:
 
     def test_coder_without_uuid(self):
         """Coder without uuid attr yields None for _coder_uuid."""
-        from cecli.helpers.io_proxy import IOProxy
+        from crewsaidarr.helpers.io_proxy import IOProxy
 
         target = MagicMock()
 
@@ -145,7 +145,7 @@ class TestIOProxy:
     @pytest.mark.asyncio
     async def test_get_input_non_tui_returns_tuple(self):
         """Non-TUI mode (plain string) returns (str, None)."""
-        from cecli.helpers.io_proxy import IOProxy
+        from crewsaidarr.helpers.io_proxy import IOProxy
 
         target = MagicMock()
         target.get_input = AsyncMock(return_value="user text")
@@ -161,7 +161,7 @@ class TestIOProxy:
     @pytest.mark.asyncio
     async def test_get_input_matching_uuid_returns_tuple(self):
         """When target_uuid matches proxy's coder, returns tuple."""
-        from cecli.helpers.io_proxy import IOProxy
+        from crewsaidarr.helpers.io_proxy import IOProxy
 
         target = MagicMock()
         target.get_input = AsyncMock(return_value=("input", "test-uuid"))
@@ -177,7 +177,7 @@ class TestIOProxy:
     @pytest.mark.asyncio
     async def test_setattr_forwards_to_target(self):
         """Setting attributes forwards to target."""
-        from cecli.helpers.io_proxy import IOProxy
+        from crewsaidarr.helpers.io_proxy import IOProxy
 
         target = MagicMock()
         coder = MagicMock()
@@ -196,7 +196,7 @@ class TestIOProxy:
         confirmation to the shared Textual IO and block on the input wake from a
         foreign event loop, freezing the interactive coder.
         """
-        from cecli.helpers.io_proxy import IOProxy
+        from crewsaidarr.helpers.io_proxy import IOProxy
 
         target = MagicMock()
         target.confirm_ask = AsyncMock(return_value=False)
@@ -214,7 +214,7 @@ class TestIOProxy:
     @pytest.mark.asyncio
     async def test_confirm_ask_forwards_for_interactive_coder(self):
         """An interactive coder forwards ``confirm_ask`` with coder_uuid injected."""
-        from cecli.helpers.io_proxy import IOProxy
+        from crewsaidarr.helpers.io_proxy import IOProxy
 
         target = MagicMock()
         target.confirm_ask = AsyncMock(return_value=True)
@@ -262,7 +262,7 @@ class _NonTuiIO:
 
 
 def _non_tui_proxy(coder_uuid, prompt_session=None):
-    from cecli.helpers.io_proxy import IOProxy
+    from crewsaidarr.helpers.io_proxy import IOProxy
 
     target = _NonTuiIO(prompt_session)
     coder = MagicMock()
@@ -276,7 +276,7 @@ class TestIOProxyNonTuiQueue:
 
     @pytest.mark.asyncio
     async def test_get_input_returns_queued_text(self):
-        from cecli.helpers import queues
+        from crewsaidarr.helpers import queues
 
         coder_uuid = "non-tui-text"
         proxy, target = _non_tui_proxy(coder_uuid)
@@ -292,8 +292,8 @@ class TestIOProxyNonTuiQueue:
 
     @pytest.mark.asyncio
     async def test_get_input_falls_back_to_terminal(self):
-        from cecli.helpers import queues
-        from cecli.helpers.io_proxy import IOProxy
+        from crewsaidarr.helpers import queues
+        from crewsaidarr.helpers.io_proxy import IOProxy
 
         coder_uuid = "non-tui-terminal"
         target = _NonTuiIO()
@@ -308,7 +308,7 @@ class TestIOProxyNonTuiQueue:
 
     @pytest.mark.asyncio
     async def test_push_delivered_while_prompt_open(self):
-        from cecli.helpers import queues
+        from crewsaidarr.helpers import queues
 
         coder_uuid = "non-tui-race"
         proxy, target = _non_tui_proxy(coder_uuid, prompt_session=object())
@@ -326,7 +326,7 @@ class TestIOProxyNonTuiQueue:
 
     @pytest.mark.asyncio
     async def test_text_is_delivered_behind_a_queued_confirmation(self):
-        from cecli.helpers import queues
+        from crewsaidarr.helpers import queues
 
         coder_uuid = "non-tui-order-confirm-first"
         proxy, _ = _non_tui_proxy(coder_uuid, prompt_session=object())
@@ -343,7 +343,7 @@ class TestIOProxyNonTuiQueue:
 
     @pytest.mark.asyncio
     async def test_confirmation_is_delivered_behind_queued_text(self):
-        from cecli.helpers import queues
+        from crewsaidarr.helpers import queues
 
         coder_uuid = "non-tui-order-text-first"
         proxy, _ = _non_tui_proxy(coder_uuid, prompt_session=object())
@@ -358,7 +358,7 @@ class TestIOProxyNonTuiQueue:
 
     @pytest.mark.asyncio
     async def test_get_input_leaves_confirmations_for_confirm_ask(self):
-        from cecli.helpers import queues
+        from crewsaidarr.helpers import queues
 
         coder_uuid = "non-tui-leave-confirmation"
         proxy, target = _non_tui_proxy(coder_uuid, prompt_session=object())
@@ -380,7 +380,7 @@ class TestIOProxyNonTuiQueue:
 
     @pytest.mark.asyncio
     async def test_confirm_ask_returns_queued_booleans(self):
-        from cecli.helpers import queues
+        from crewsaidarr.helpers import queues
 
         coder_uuid = "non-tui-confirm-bools"
         proxy, target = _non_tui_proxy(coder_uuid)
@@ -401,7 +401,7 @@ class TestIOProxyNonTuiQueue:
 
     @pytest.mark.asyncio
     async def test_confirm_ask_maps_special_responses(self):
-        from cecli.helpers import queues
+        from crewsaidarr.helpers import queues
 
         coder_uuid = "non-tui-confirm-special"
         proxy, target = _non_tui_proxy(coder_uuid)
@@ -430,8 +430,8 @@ class TestIOProxyNonTuiQueue:
 
     @pytest.mark.asyncio
     async def test_unattended_coder_does_not_consume_queued_confirmation(self):
-        from cecli.helpers import queues
-        from cecli.helpers.io_proxy import IOProxy
+        from crewsaidarr.helpers import queues
+        from crewsaidarr.helpers.io_proxy import IOProxy
 
         coder_uuid = "non-tui-unattended"
         target = _NonTuiIO()
@@ -450,7 +450,7 @@ class TestIOProxyNonTuiQueue:
 
     @pytest.mark.asyncio
     async def test_prompt_draft_is_stashed_when_queue_preempts(self):
-        from cecli.helpers import queues
+        from crewsaidarr.helpers import queues
 
         coder_uuid = "non-tui-draft"
         session = SimpleNamespace(

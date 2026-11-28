@@ -9,17 +9,17 @@ from __future__ import annotations
 
 import asyncio
 
-import cecli.helpers.llms.domains.chat as chat_domain
-from cecli.helpers.llms.config import resolve_model_config
-from cecli.helpers.llms.domains.bedrock import (
+import crewsaidarr.helpers.llms.domains.chat as chat_domain
+from crewsaidarr.helpers.llms.config import resolve_model_config
+from crewsaidarr.helpers.llms.domains.bedrock import (
     bedrock_endpoint,
     bedrock_payload,
     normalize_bedrock_response,
 )
-from cecli.helpers.llms.providers import get_provider_adapter
-from cecli.helpers.llms.providers.azure import AzureProvider
-from cecli.helpers.llms.providers.bedrock import BedrockProvider
-from cecli.helpers.llms.providers.bedrock_mantle import BedrockMantleProvider
+from crewsaidarr.helpers.llms.providers import get_provider_adapter
+from crewsaidarr.helpers.llms.providers.azure import AzureProvider
+from crewsaidarr.helpers.llms.providers.bedrock import BedrockProvider
+from crewsaidarr.helpers.llms.providers.bedrock_mantle import BedrockMantleProvider
 
 # ---------------------------------------------------------------------------
 # Adapter registration + auth helpers
@@ -252,7 +252,7 @@ def test_chat_domain_invokes_signer(monkeypatch):
 
 
 def test_pipeline_azure_wires_api_key_and_version(monkeypatch):
-    import cecli.helpers.llms.pipeline as pipeline
+    import crewsaidarr.helpers.llms.pipeline as pipeline
 
     client = _FakeClient()
     monkeypatch.setattr(chat_domain, "make_client", lambda *a, **k: client)
@@ -275,7 +275,7 @@ def test_pipeline_azure_wires_api_key_and_version(monkeypatch):
 
 
 def test_pipeline_bedrock_mantle_sigv4(monkeypatch):
-    import cecli.helpers.llms.pipeline as pipeline
+    import crewsaidarr.helpers.llms.pipeline as pipeline
 
     client = _FakeClient()
     monkeypatch.setattr(chat_domain, "make_client", lambda *a, **k: client)
@@ -297,7 +297,7 @@ def test_pipeline_bedrock_mantle_sigv4(monkeypatch):
 
 
 def test_pipeline_bedrock_mantle_bearer_when_token_set(monkeypatch):
-    import cecli.helpers.llms.pipeline as pipeline
+    import crewsaidarr.helpers.llms.pipeline as pipeline
 
     client = _FakeClient()
     monkeypatch.setattr(chat_domain, "make_client", lambda *a, **k: client)

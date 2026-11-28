@@ -1,7 +1,7 @@
 #!/bin/bash
-# Build the cecli website with docmd.
+# Build the crewsaidarr website with docmd.
 #
-# Produces a deployable site in cecli/website/_site:
+# Produces a deployable site in crewsaidarr/website/_site:
 #   _site/index.html       marketing homepage
 #   _site/docs/            docmd-generated documentation
 #   _site/assets/          styles.css + static assets
@@ -11,7 +11,7 @@
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-WEBSITE="$ROOT/cecli/website"
+WEBSITE="$ROOT/crewsaidarr/website"
 SITE="$WEBSITE/_site"
 
 cd "$WEBSITE"
@@ -40,8 +40,8 @@ awk 'BEGIN{n=0} /^---$/{n++; next} n>=2{print}' index.html > "$SITE/index.html"
 # 3. Compile styles.scss -> _site/assets/styles.css
 echo "==> Compiling styles.scss"
 mkdir -p "$SITE/assets"
-awk 'BEGIN{n=0} /^---$/{n++; next} n>=2{print}' assets/styles.scss > /tmp/cecli_styles.scss
-npx -y sass@1.108.2 --load-path _sass --style=compressed /tmp/cecli_styles.scss "$SITE/assets/styles.css"
+awk 'BEGIN{n=0} /^---$/{n++; next} n>=2{print}' assets/styles.scss > /tmp/crewsaidarr_styles.scss
+npx -y sass@1.108.2 --load-path _sass --style=compressed /tmp/crewsaidarr_styles.scss "$SITE/assets/styles.css"
 
 # 4. Copy static assets (excluding scss sources and _sass partials)
 echo "==> Copying static assets"

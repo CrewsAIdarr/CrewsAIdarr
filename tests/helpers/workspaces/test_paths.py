@@ -3,12 +3,12 @@ import subprocess
 import tempfile
 from pathlib import Path
 
-from cecli.helpers.workspaces.paths import (
+from crewsaidarr.helpers.workspaces.paths import (
     project_path,
     resolve_workspace_file_path,
     union_tracked_files,
 )
-from cecli.utils import make_repo
+from crewsaidarr.utils import make_repo
 
 
 def _make_git_repo(base: Path, name: str, files=None) -> Path:

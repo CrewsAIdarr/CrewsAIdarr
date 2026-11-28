@@ -2,7 +2,7 @@
 
 import pytest
 
-from cecli.hooks import BaseHook, HookManager, HookService, HookType
+from crewsaidarr.hooks import BaseHook, HookManager, HookService, HookType
 
 
 class MockCoder:

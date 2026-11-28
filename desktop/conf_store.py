@@ -1,7 +1,7 @@
-"""Compatibility shim: the implementation lives in cecli.helpers.desktop."""
+"""Compatibility shim: the implementation lives in crewsaidarr.helpers.desktop."""
 
 import sys as _sys
 
-from cecli.helpers.desktop import conf_store as _impl
+from crewsaidarr.helpers.desktop import conf_store as _impl
 
 _sys.modules[__name__] = _impl

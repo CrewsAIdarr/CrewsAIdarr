@@ -1,6 +1,6 @@
 # Aider benchmark harness
 
-Before `cecli` was born, the old `aider` used benchmarks to quantitatively
+Before `crewsaidarr` was born, the old `aider` used benchmarks to quantitatively
 measure how well it works with various LLMs.
 
 This directory holds the harness and tools needed to run the benchmarking suite.
@@ -48,8 +48,8 @@ There are 3 main tasks involved in benchmarking:
 These steps only need to be done once.
 
 ```
-ORG=cecli-dev
-REPO=cecli
+ORG=CrewsAIdarr
+REPO=crewsaidarr
 # Clone the main repo
 git clone https://github.com/$ORG/$REPO.git
 
@@ -77,10 +77,10 @@ Launch the docker container and run the benchmark inside it:
 ./benchmark/docker.sh
 
 # Run the benchmark:
-./benchmark/benchmark.py a-helpful-name-for-this-run --model gpt-3.5-turbo --edit-format whole --threads 10 --exercises-dir cecli-cats
+./benchmark/benchmark.py a-helpful-name-for-this-run --model gpt-3.5-turbo --edit-format whole --threads 10 --exercises-dir crewsaidarr-cats
 
 # Or with OpenRouter models (requires OPENROUTER_API_KEY environment variable):
-./benchmark/benchmark.py openrouter-run --model openrouter/deepseek/deepseek-r1:free --edit-format whole --threads 10 --exercises-dir cecli-cats
+./benchmark/benchmark.py openrouter-run --model openrouter/deepseek/deepseek-r1:free --edit-format whole --threads 10 --exercises-dir crewsaidarr-cats
 ```
 
 The above will create a folder
@@ -165,14 +165,14 @@ Note the roadmap priorities:
 ## Limitations
 
 - `benchmark_classic.py` is deprecated (it predates the async Coder API).
-- These scripts are not intended for use by typical `cecli` end users.
+- These scripts are not intended for use by typical `crewsaidarr` end users.
 - Some of the old (?deprecated) tools are written as `bash` scripts, so it will be hard to use
   them on Windows.
 - Currently the JS and cpp tests appear broken.
 
-## What's new with Cecli Cats?
+## What's new with Crewsaidarr Cats?
 
-The benchmark has evolved into a collection of **Cecli Atomic Tests (Cats)**.
+The benchmark has evolved into a collection of **Crewsaidarr Atomic Tests (Cats)**.
 
 - **YAML Metadata**: Every Cat has its own `cat.yaml` file containing metadata,
   including a unique UUID that may or may not be useful later.

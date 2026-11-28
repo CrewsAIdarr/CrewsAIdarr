@@ -15,14 +15,14 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from cecli.helpers.conversation.service import ConversationService  # noqa: E402
-from cecli.helpers.conversation.tags import MessageTag  # noqa: E402
-from cecli.helpers.server.acp.agent.agent import (  # noqa: E402
+from crewsaidarr.helpers.conversation.service import ConversationService  # noqa: E402
+from crewsaidarr.helpers.conversation.tags import MessageTag  # noqa: E402
+from crewsaidarr.helpers.server.acp.agent.agent import (  # noqa: E402
     MAX_DIFF_CHARS,
     _conversation_diffs,
     _parse_diff_message,
 )
-from cecli.helpers.server.acp.agent.updates import UpdateEmitter  # noqa: E402
+from crewsaidarr.helpers.server.acp.agent.updates import UpdateEmitter  # noqa: E402
 
 PLAIN = (
     "src/a.py has been updated. Review this diff of the changes to ensure all "
@@ -142,7 +142,7 @@ class BridgeHistoryTest(unittest.TestCase):
 
         async def call_extension(method, params, apply_details=True):
             self.assertFalse(apply_details)
-            self.assertEqual(method, "cecli/history")
+            self.assertEqual(method, "crewsaidarr/history")
             return {
                 "messages": [],
                 "diffs": [{"file": "src/a.py", "diff": "@@ -1 +1 @@\n-a\n+b"}],

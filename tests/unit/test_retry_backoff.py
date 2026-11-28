@@ -4,8 +4,8 @@ from unittest.mock import MagicMock, patch
 
 import pytest
 
-from cecli.llm import litellm
-from cecli.models import Model
+from crewsaidarr.llm import litellm
+from crewsaidarr.models import Model
 
 
 def test_extract_retry_delay_valid():
@@ -204,7 +204,7 @@ def test_retry_fallback_to_unilateral_backoff_when_no_retry_delay():
             slept_delays.append(delay)
 
         with (
-            patch("cecli.llm.litellm.acompletion", side_effect=mock_acompletion),
+            patch("crewsaidarr.llm.litellm.acompletion", side_effect=mock_acompletion),
             patch("asyncio.sleep", side_effect=mock_sleep),
         ):
             await model.send_completion(
@@ -249,7 +249,7 @@ def test_send_completion_retry_after_header_integration():
             slept_delays.append(delay)
 
         with (
-            patch("cecli.llm.litellm.acompletion", side_effect=mock_acompletion),
+            patch("crewsaidarr.llm.litellm.acompletion", side_effect=mock_acompletion),
             patch("asyncio.sleep", side_effect=mock_sleep),
         ):
             _hash, resp = await model.send_completion(
@@ -294,7 +294,7 @@ def test_send_completion_retry_after_ms_header_integration():
             slept_delays.append(delay)
 
         with (
-            patch("cecli.llm.litellm.acompletion", side_effect=mock_acompletion),
+            patch("crewsaidarr.llm.litellm.acompletion", side_effect=mock_acompletion),
             patch("asyncio.sleep", side_effect=mock_sleep),
         ):
             _hash, resp = await model.send_completion(
@@ -344,7 +344,7 @@ def test_send_completion_gemini_payload_retry_delay_integration():
             slept_delays.append(delay)
 
         with (
-            patch("cecli.llm.litellm.acompletion", side_effect=mock_acompletion),
+            patch("crewsaidarr.llm.litellm.acompletion", side_effect=mock_acompletion),
             patch("asyncio.sleep", side_effect=mock_sleep),
         ):
             _hash, resp = await model.send_completion(
@@ -385,7 +385,7 @@ def test_send_completion_exceeds_retry_timeout():
             slept_delays.append(delay)
 
         with (
-            patch("cecli.llm.litellm.acompletion", side_effect=mock_acompletion),
+            patch("crewsaidarr.llm.litellm.acompletion", side_effect=mock_acompletion),
             patch("asyncio.sleep", side_effect=mock_sleep),
         ):
             _hash, resp = await model.send_completion(
@@ -557,7 +557,7 @@ def test_retry_on_unauthorized_disabled_by_default():
             slept_delays.append(delay)
 
         with (
-            patch("cecli.llm.litellm.acompletion", side_effect=mock_acompletion),
+            patch("crewsaidarr.llm.litellm.acompletion", side_effect=mock_acompletion),
             patch("asyncio.sleep", side_effect=mock_sleep),
         ):
             _hash, resp = await model.send_completion(
@@ -598,7 +598,7 @@ def test_retry_on_unauthorized_enabled_retries_401():
             slept_delays.append(delay)
 
         with (
-            patch("cecli.llm.litellm.acompletion", side_effect=mock_acompletion),
+            patch("crewsaidarr.llm.litellm.acompletion", side_effect=mock_acompletion),
             patch("asyncio.sleep", side_effect=mock_sleep),
         ):
             _hash, resp = await model.send_completion(
@@ -641,7 +641,7 @@ def test_retry_on_unauthorized_enabled_retries_403():
             slept_delays.append(delay)
 
         with (
-            patch("cecli.llm.litellm.acompletion", side_effect=mock_acompletion),
+            patch("crewsaidarr.llm.litellm.acompletion", side_effect=mock_acompletion),
             patch("asyncio.sleep", side_effect=mock_sleep),
         ):
             _hash, resp = await model.send_completion(
@@ -663,7 +663,7 @@ def test_retry_on_unauthorized_config_parsing():
         # JSON string form
         model = Model("openai/gpt-4o", retries='{"retry-on-unauthorized": true}')
         model.caches_by_default = False
-        with patch("cecli.llm.litellm.acompletion", side_effect=mock_acompletion):
+        with patch("crewsaidarr.llm.litellm.acompletion", side_effect=mock_acompletion):
             await model.send_completion(
                 messages=[{"role": "user", "content": "hi"}], functions=None, stream=False
             )
@@ -672,7 +672,7 @@ def test_retry_on_unauthorized_config_parsing():
         # Already-parsed dict form
         model = Model("openai/gpt-4o", retries={"retry-on-unauthorized": True})
         model.caches_by_default = False
-        with patch("cecli.llm.litellm.acompletion", side_effect=mock_acompletion):
+        with patch("crewsaidarr.llm.litellm.acompletion", side_effect=mock_acompletion):
             await model.send_completion(
                 messages=[{"role": "user", "content": "hi"}], functions=None, stream=False
             )
@@ -681,7 +681,7 @@ def test_retry_on_unauthorized_config_parsing():
         # Default when unset
         model = Model("openai/gpt-4o")
         model.caches_by_default = False
-        with patch("cecli.llm.litellm.acompletion", side_effect=mock_acompletion):
+        with patch("crewsaidarr.llm.litellm.acompletion", side_effect=mock_acompletion):
             await model.send_completion(
                 messages=[{"role": "user", "content": "hi"}], functions=None, stream=False
             )

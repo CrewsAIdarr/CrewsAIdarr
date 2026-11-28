@@ -17,7 +17,7 @@ SVG_PATH = os.path.join(
     os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
     "ui",
     "public",
-    "cecli-temp-logo-favicon.svg",
+    "crewsaidarr-temp-logo-favicon.svg",
 )
 SUPERSAMPLE = 4
 TARGETS = (

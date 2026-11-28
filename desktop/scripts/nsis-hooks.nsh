@@ -5,7 +5,7 @@
 ; overwritten; a missing bridge is success. The post-install hook then checks
 ; that a leftover bridge.json matches the newly installed binary and shows a
 ; clear message on version skew. The PATH entry is opt-in: set
-; CECLI_ADD_TO_PATH=1 before running the installer.
+; CREWSAIDARR_ADD_TO_PATH=1 before running the installer.
 
 !include "LogicLib.nsh"
 !include "FileFunc.nsh"

@@ -1,6 +1,6 @@
 """Tests for @-mention completion in the TUI."""
 
-from cecli.tui.app import TUI
+from crewsaidarr.tui.app import TUI
 
 
 def test_mention_completion_replaces_at_sign():

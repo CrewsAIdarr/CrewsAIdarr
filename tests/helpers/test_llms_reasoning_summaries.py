@@ -11,11 +11,11 @@ prefix stable across turns instead of churning it with per-turn reasoning text.
 
 from __future__ import annotations
 
-from cecli.helpers.llms.domains.messages import (
+from crewsaidarr.helpers.llms.domains.messages import (
     anthropic_message,
     normalize_anthropic_response,
 )
-from cecli.helpers.llms.domains.responses import (
+from crewsaidarr.helpers.llms.domains.responses import (
     normalize_responses_response,
     to_responses_input,
 )

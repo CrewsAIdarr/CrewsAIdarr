@@ -3,12 +3,12 @@ import unittest
 from types import SimpleNamespace
 from unittest.mock import MagicMock, patch
 
-from cecli.coders import Coder
+from crewsaidarr.coders import Coder
 
 
 class TestCoderSwitching(unittest.TestCase):
-    @patch("cecli.coders.agent_coder.ToolRegistry")
-    @patch("cecli.mcp.manager.ToolRegistry")
+    @patch("crewsaidarr.coders.agent_coder.ToolRegistry")
+    @patch("crewsaidarr.mcp.manager.ToolRegistry")
     def test_switch_from_agent_to_non_agent(self, mock_mcp_tool_registry, mock_tool_registry):
         async def run_test():
             # Mock dependencies
@@ -43,7 +43,7 @@ class TestCoderSwitching(unittest.TestCase):
                 io=io,
                 args=args,
             )
-            from cecli.coders import AgentCoder
+            from crewsaidarr.coders import AgentCoder
 
             self.assertIsInstance(agent_coder, AgentCoder)
             self.assertTrue(agent_coder.mcp_manager.get_server("Local").is_connected)
@@ -70,8 +70,8 @@ class TestCoderSwitching(unittest.TestCase):
 
         asyncio.run(run_test())
 
-    @patch("cecli.coders.agent_coder.ToolRegistry")
-    @patch("cecli.mcp.manager.ToolRegistry")
+    @patch("crewsaidarr.coders.agent_coder.ToolRegistry")
+    @patch("crewsaidarr.mcp.manager.ToolRegistry")
     def test_scheduler_hands_off_across_coder_switch(
         self, mock_mcp_tool_registry, mock_tool_registry
     ):

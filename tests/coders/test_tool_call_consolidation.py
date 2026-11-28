@@ -9,8 +9,8 @@ constructed conversation history:
 3. Tool-call deltas that start at a non-zero index were mishandled.
 """
 
-from cecli.coders.base_coder import Coder
-from cecli.llm import litellm
+from crewsaidarr.coders.base_coder import Coder
+from crewsaidarr.llm import litellm
 
 
 def mk_chunk(delta_kwargs, finish_reason=None, usage=None, cid="cmpl-1", created=1000):
@@ -272,7 +272,7 @@ def test_stream_chunk_builder_keeps_same_index_distinct_ids():
 
 def _domain_pipeline(parse_fn, events, reset_fn=None):
     """Run domain SSE events through parse -> shim -> both accumulators."""
-    from cecli.helpers.llms.litellm_compat import _chunk_shim
+    from crewsaidarr.helpers.llms.litellm_compat import _chunk_shim
 
     if reset_fn:
         reset_fn()
@@ -295,11 +295,11 @@ def test_parallel_tool_calls_across_domains():
     per-block indices, complete parts with per-call indices, reused index0 with
     distinct ids); every path must survive both accumulators.
     """
-    from cecli.helpers.llms.domains.chat import parse_chat_chunk
-    from cecli.helpers.llms.domains.gemini import _stream_state as gem_state
-    from cecli.helpers.llms.domains.gemini import parse_gemini_chunk
-    from cecli.helpers.llms.domains.messages import parse_anthropic_chunk
-    from cecli.helpers.llms.domains.responses import (
+    from crewsaidarr.helpers.llms.domains.chat import parse_chat_chunk
+    from crewsaidarr.helpers.llms.domains.gemini import _stream_state as gem_state
+    from crewsaidarr.helpers.llms.domains.gemini import parse_gemini_chunk
+    from crewsaidarr.helpers.llms.domains.messages import parse_anthropic_chunk
+    from crewsaidarr.helpers.llms.domains.responses import (
         _reset_stream_state,
         parse_responses_chunk,
     )

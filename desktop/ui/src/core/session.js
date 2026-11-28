@@ -459,7 +459,7 @@ export class Session {
           retry_available: false,
           busy: true,
           stopping: false,
-          busy_message: 'cecli is working\u2026',
+          busy_message: 'crewsaidarr is working\u2026',
           turn_state: 'running',
         };
       });
@@ -494,7 +494,7 @@ export class Session {
     if (!text) return false;
 
     if (this.store.state.status !== 'ready') {
-      push_toast(this.store, 'cecli is not ready yet', 'error');
+      push_toast(this.store, 'crewsaidarr is not ready yet', 'error');
       return false;
     }
 
@@ -544,7 +544,7 @@ export class Session {
           retry_available: false,
           busy: true,
           stopping: false,
-          busy_message: 'cecli is working\u2026',
+          busy_message: 'crewsaidarr is working\u2026',
           turn_state: 'running',
         };
       });
@@ -660,7 +660,7 @@ export class Session {
         status: 'starting',
         turn_state: 'idle',
       }));
-      push_toast(this.store, 'Restarting cecli…', 'info');
+      push_toast(this.store, 'Restarting crewsaidarr…', 'info');
     } catch (error) {
       push_toast(this.store, error.message, 'error');
     } finally {
@@ -811,7 +811,7 @@ export class Session {
 
   _open_asides_panel() {
     document.dispatchEvent(
-      new CustomEvent('cecli:open-session-panels', { detail: { tab: 'asides' } }),
+      new CustomEvent('crewsaidarr:open-session-panels', { detail: { tab: 'asides' } }),
     );
   }
 }

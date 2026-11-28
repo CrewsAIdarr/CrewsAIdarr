@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Condense cecli/resources/model-settings.yml into a defaults/templates/mapping form.
+"""Condense crewsaidarr/resources/model-settings.yml into a defaults/templates/mapping form.
 
 The source file is a long, ever growing YAML list of per-model setting entries
 that mostly share the same configuration. This script reorganizes it into:
@@ -41,9 +41,14 @@ from pathlib import Path
 
 import yaml
 
-DEFAULT_SOURCE = Path(__file__).resolve().parents[1] / "cecli" / "resources" / "model-settings.yml"
+DEFAULT_SOURCE = (
+    Path(__file__).resolve().parents[1] / "crewsaidarr" / "resources" / "model-settings.yml"
+)
 DEFAULT_OUTPUT = (
-    Path(__file__).resolve().parents[1] / "cecli" / "resources" / "model-settings-condensed.yml"
+    Path(__file__).resolve().parents[1]
+    / "crewsaidarr"
+    / "resources"
+    / "model-settings-condensed.yml"
 )
 
 IGNORED_FIELDS = (

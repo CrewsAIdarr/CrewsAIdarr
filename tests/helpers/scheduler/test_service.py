@@ -2,7 +2,7 @@
 
 Uses a stub DB and patched execute_workflow / lease helpers so no sqlite,
 croniter or coder runs happen. The service contract exercised here matches
-cecli/helpers/scheduler/service.py.
+crewsaidarr/helpers/scheduler/service.py.
 """
 
 import asyncio
@@ -13,8 +13,8 @@ from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
 
-from cecli.helpers.scheduler.service import SchedulerService
-from cecli.helpers.workflows.models import RunResult, TaskConfig, WorkflowConfig
+from crewsaidarr.helpers.scheduler.service import SchedulerService
+from crewsaidarr.helpers.workflows.models import RunResult, TaskConfig, WorkflowConfig
 
 STEP = timedelta(minutes=15)
 BASE = datetime(2026, 10, 10, 12, 0, tzinfo=timezone.utc)
@@ -130,13 +130,13 @@ def patched_dispatch():
 
     with (
         patch(
-            "cecli.helpers.workflows.runner.execute_workflow",
+            "crewsaidarr.helpers.workflows.runner.execute_workflow",
             new=AsyncMock(
                 return_value=RunResult(name="job", status="ok", source="scheduler", summary="done")
             ),
         ) as mock_exec,
-        patch("cecli.helpers.scheduler.cron.next_run", new=fake_next),
-        patch("cecli.helpers.scheduler.lock.start_lease_renewal", new=RecordingRenewal),
+        patch("crewsaidarr.helpers.scheduler.cron.next_run", new=fake_next),
+        patch("crewsaidarr.helpers.scheduler.lock.start_lease_renewal", new=RecordingRenewal),
     ):
         yield mock_exec
 
@@ -305,9 +305,9 @@ class TestStop:
             return after + STEP
 
         with (
-            patch("cecli.helpers.workflows.runner.execute_workflow", new=hang),
-            patch("cecli.helpers.scheduler.cron.next_run", new=fake_next),
-            patch("cecli.helpers.scheduler.lock.start_lease_renewal", new=RecordingRenewal),
+            patch("crewsaidarr.helpers.workflows.runner.execute_workflow", new=hang),
+            patch("crewsaidarr.helpers.scheduler.cron.next_run", new=fake_next),
+            patch("crewsaidarr.helpers.scheduler.lock.start_lease_renewal", new=RecordingRenewal),
         ):
             db.due = [{"name": "job", "next_run": BASE}]
             await service._tick(now=BASE)
@@ -336,9 +336,9 @@ class TestStop:
             return after + STEP
 
         with (
-            patch("cecli.helpers.workflows.runner.execute_workflow", new=hang),
-            patch("cecli.helpers.scheduler.cron.next_run", new=fake_next),
-            patch("cecli.helpers.scheduler.lock.start_lease_renewal", new=RecordingRenewal),
+            patch("crewsaidarr.helpers.workflows.runner.execute_workflow", new=hang),
+            patch("crewsaidarr.helpers.scheduler.cron.next_run", new=fake_next),
+            patch("crewsaidarr.helpers.scheduler.lock.start_lease_renewal", new=RecordingRenewal),
         ):
             db.due = [{"name": "job", "next_run": BASE}]
             await service._tick(now=BASE)
@@ -358,7 +358,7 @@ class TestStop:
         import contextlib
         import functools
 
-        import cecli.helpers.coroutines as coroutines
+        import crewsaidarr.helpers.coroutines as coroutines
 
         db = StubDB()
         service = _service([make_wf()], db=db)
@@ -376,7 +376,7 @@ class TestStop:
         await asyncio.sleep(0)
 
         with patch(
-            "cecli.helpers.coroutines.cancel_and_abandon",
+            "crewsaidarr.helpers.coroutines.cancel_and_abandon",
             new=functools.partial(coroutines.cancel_and_abandon, grace=0.05),
         ):
             await asyncio.wait_for(service.stop(), timeout=2)

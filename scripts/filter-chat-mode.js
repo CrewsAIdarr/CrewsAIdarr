@@ -13,7 +13,7 @@
  * 
  * It will filter to keep only entries where "mode" === "chat"
  * 
- * After filtering, any models from cecli/resources/model-metadata.ext.json that
+ * After filtering, any models from crewsaidarr/resources/model-metadata.ext.json that
  * are not already present in the source data are merged into the output.
  */
 
@@ -140,14 +140,14 @@ if (require.main === module) {
 
 /**
  * Merge extension models into the filtered output.
- * Adds every model from cecli/resources/model-metadata.ext.json whose key is not
+ * Adds every model from crewsaidarr/resources/model-metadata.ext.json whose key is not
  * already present in the source data (the original input).
  * @param {object} data - Filtered result object to merge into
  * @param {object} sourceData - Original input data used as the reference for existing models
  * @returns {object} - Merged result
  */
 function mergeExtModels(data, sourceData) {
-    const extPath = path.resolve(__dirname, '..', 'cecli', 'resources', 'model-metadata.ext.json');
+    const extPath = path.resolve(__dirname, '..', 'crewsaidarr', 'resources', 'model-metadata.ext.json');
     let extData;
 
     try {

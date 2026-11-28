@@ -1,6 +1,6 @@
 """Compatibility tests for mcp SDK 1.x / 2.x dual support.
 
-These tests exercise the version-sensitive code paths in cecli.mcp.server
+These tests exercise the version-sensitive code paths in crewsaidarr.mcp.server
 that changed to support mcp SDK 2.x (httpx2 migration, AuthorizationCodeResult
 callback contract, 2-tuple HTTP transports, and OAuth provider skipping when
 static headers are configured).
@@ -11,7 +11,7 @@ from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
 
-from cecli.mcp.server import (
+from crewsaidarr.mcp.server import (
     HttpStreamingServer,
     _client_session_read_timeout,
     _get_http_client_module,
@@ -46,7 +46,7 @@ def test_http_client_module_matches_installed_sdk():
 
 def test_http_client_module_httpx_for_mcp1(monkeypatch):
     """Forcing mcp major version 1 selects httpx."""
-    monkeypatch.setattr("cecli.mcp.server._get_mcp_major_version", lambda: 1)
+    monkeypatch.setattr("crewsaidarr.mcp.server._get_mcp_major_version", lambda: 1)
     import httpx
 
     assert _get_http_client_module() is httpx
@@ -54,7 +54,7 @@ def test_http_client_module_httpx_for_mcp1(monkeypatch):
 
 def test_http_client_module_httpx2_for_mcp2(monkeypatch):
     """Forcing mcp major version 2 selects httpx2."""
-    monkeypatch.setattr("cecli.mcp.server._get_mcp_major_version", lambda: 2)
+    monkeypatch.setattr("crewsaidarr.mcp.server._get_mcp_major_version", lambda: 2)
     pytest.importorskip("httpx2")
     import httpx2
 
@@ -63,7 +63,7 @@ def test_http_client_module_httpx2_for_mcp2(monkeypatch):
 
 def test_unpack_transport_mcp1_three_tuple(monkeypatch):
     """mcp 1.x HTTP transports yield (read, write, session_id_getter)."""
-    monkeypatch.setattr("cecli.mcp.server._get_mcp_major_version", lambda: 1)
+    monkeypatch.setattr("crewsaidarr.mcp.server._get_mcp_major_version", lambda: 1)
 
     read, write = _unpack_transport(("r", "w", "session-getter"))
 
@@ -72,7 +72,7 @@ def test_unpack_transport_mcp1_three_tuple(monkeypatch):
 
 def test_unpack_transport_mcp2_two_tuple(monkeypatch):
     """mcp 2.x HTTP transports yield (read, write)."""
-    monkeypatch.setattr("cecli.mcp.server._get_mcp_major_version", lambda: 2)
+    monkeypatch.setattr("crewsaidarr.mcp.server._get_mcp_major_version", lambda: 2)
 
     read, write = _unpack_transport(("r", "w"))
 
@@ -81,14 +81,14 @@ def test_unpack_transport_mcp2_two_tuple(monkeypatch):
 
 def test_client_session_read_timeout_timedelta_for_mcp1(monkeypatch):
     """mcp 1.x types the session read timeout as a timedelta."""
-    monkeypatch.setattr("cecli.mcp.server._get_mcp_major_version", lambda: 1)
+    monkeypatch.setattr("crewsaidarr.mcp.server._get_mcp_major_version", lambda: 1)
 
     assert _client_session_read_timeout(120.0) == timedelta(seconds=120)
 
 
 def test_client_session_read_timeout_float_for_mcp2(monkeypatch):
     """mcp 2.x types the session read timeout as a float number of seconds."""
-    monkeypatch.setattr("cecli.mcp.server._get_mcp_major_version", lambda: 2)
+    monkeypatch.setattr("crewsaidarr.mcp.server._get_mcp_major_version", lambda: 2)
 
     timeout = _client_session_read_timeout(120.0)
 
@@ -99,7 +99,7 @@ def test_client_session_read_timeout_float_for_mcp2(monkeypatch):
 @pytest.mark.asyncio
 async def test_oauth_callback_handler_mcp1_passthrough(monkeypatch):
     """mcp 1.x uses the raw callback returning an (auth_code, state) tuple."""
-    monkeypatch.setattr("cecli.mcp.server._get_mcp_major_version", lambda: 1)
+    monkeypatch.setattr("crewsaidarr.mcp.server._get_mcp_major_version", lambda: 1)
 
     async def get_auth_code():
         return ("code123", "state456")
@@ -118,7 +118,7 @@ async def test_oauth_callback_handler_mcp2_wraps_result(monkeypatch):
     except ImportError:
         pytest.skip("AuthorizationCodeResult requires mcp SDK 2.x")
 
-    monkeypatch.setattr("cecli.mcp.server._get_mcp_major_version", lambda: 2)
+    monkeypatch.setattr("crewsaidarr.mcp.server._get_mcp_major_version", lambda: 2)
 
     async def get_auth_code():
         return ("code123", "state456")
@@ -153,7 +153,7 @@ async def test_async_client_accepts_oauth_provider_auth():
     provider = OAuthClientProvider(
         server_url="http://localhost:8000",
         client_metadata=OAuthClientMetadata(
-            client_name="Cecli",
+            client_name="Crewsaidarr",
             redirect_uris=["http://localhost:9999/callback"],
             grant_types=["authorization_code", "refresh_token"],
         ),
@@ -183,9 +183,9 @@ async def test_connect_skips_oauth_provider_when_headers_set():
     server._create_oauth_provider = AsyncMock()
 
     with (
-        patch("cecli.mcp.server.ClientSession") as MockSession,
-        patch("cecli.mcp.server.streamable_http_client") as mock_transport,
-        patch("cecli.mcp.server._get_http_client_module") as mock_get_module,
+        patch("crewsaidarr.mcp.server.ClientSession") as MockSession,
+        patch("crewsaidarr.mcp.server.streamable_http_client") as mock_transport,
+        patch("crewsaidarr.mcp.server._get_http_client_module") as mock_get_module,
     ):
         mock_http_client = AsyncMock()
         mock_module = MagicMock()
@@ -225,9 +225,9 @@ async def test_connect_creates_oauth_provider_when_no_headers():
     server._create_oauth_provider = AsyncMock(return_value=None)
 
     with (
-        patch("cecli.mcp.server.ClientSession") as MockSession,
-        patch("cecli.mcp.server.streamable_http_client") as mock_transport,
-        patch("cecli.mcp.server._get_http_client_module") as mock_get_module,
+        patch("crewsaidarr.mcp.server.ClientSession") as MockSession,
+        patch("crewsaidarr.mcp.server.streamable_http_client") as mock_transport,
+        patch("crewsaidarr.mcp.server._get_http_client_module") as mock_get_module,
     ):
         mock_http_client = AsyncMock()
         mock_module = MagicMock()

@@ -1,8 +1,8 @@
-"""Tests for cecli/helpers/agents/tree.py — agent visibility domains."""
+"""Tests for crewsaidarr/helpers/agents/tree.py — agent visibility domains."""
 
 import pytest
 
-from cecli.helpers.agents.tree import AgentTree
+from crewsaidarr.helpers.agents.tree import AgentTree
 
 
 @pytest.fixture(autouse=True)

@@ -362,7 +362,7 @@ def handle_complete(request_id: Any, params: dict[str, Any]) -> None:
 
 
 def state_details() -> dict[str, Any]:
-    """Registry payload returned by ``cecli/state`` in tests."""
+    """Registry payload returned by ``crewsaidarr/state`` in tests."""
     return {
         "ready": True,
         "cwd": os.getcwd(),
@@ -379,7 +379,7 @@ def state_details() -> dict[str, Any]:
 
 
 def session_panels() -> dict[str, Any]:
-    """Agent todo lists and asides returned by ``cecli/panels`` in tests."""
+    """Agent todo lists and asides returned by ``crewsaidarr/panels`` in tests."""
     return {
         "agents": [
             {
@@ -623,25 +623,25 @@ def dispatch(message: dict[str, Any]) -> None:
         handle_config(request_id, params)
     elif method == "session/cancel":
         handle_cancel(params)
-    elif method == "cecli/complete":
+    elif method == "crewsaidarr/complete":
         handle_complete(request_id, params)
-    elif method == "cecli/state":
+    elif method == "crewsaidarr/state":
         result(request_id, state_details())
-    elif method == "cecli/panels":
+    elif method == "crewsaidarr/panels":
         result(request_id, session_panels())
-    elif method == "cecli/hook":
+    elif method == "crewsaidarr/hook":
         handle_hook(request_id, params)
-    elif method == "cecli/history":
+    elif method == "crewsaidarr/history":
         handle_history(request_id)
-    elif method == "cecli/background":
+    elif method == "crewsaidarr/background":
         handle_background(request_id, params)
-    elif method == "cecli/steer":
+    elif method == "crewsaidarr/steer":
         handle_steer(request_id, params)
-    elif method == "cecli/subagent/message":
+    elif method == "crewsaidarr/subagent/message":
         handle_subagent_message(request_id, params)
-    elif method in ("cecli/skill", "cecli/mcp"):
+    elif method in ("crewsaidarr/skill", "crewsaidarr/mcp"):
         result(request_id, {"ok": True})
-    elif method == "cecli/context":
+    elif method == "crewsaidarr/context":
         handle_context(request_id, params)
     elif request_id is not None:
         error(request_id, -32601, f"Method not found: {method}")

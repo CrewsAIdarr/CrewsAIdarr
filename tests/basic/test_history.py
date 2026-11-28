@@ -1,7 +1,7 @@
 from unittest import TestCase, mock
 
-from cecli.history import ChatSummary
-from cecli.models import Model
+from crewsaidarr.history import ChatSummary
+from crewsaidarr.models import Model
 
 
 def count(msg):

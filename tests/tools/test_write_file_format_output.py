@@ -16,8 +16,8 @@ from unittest.mock import Mock, patch
 
 import pytest
 
-from cecli.helpers.conversation import ConversationService, MessageTag
-from cecli.tools import write_file
+from crewsaidarr.helpers.conversation import ConversationService, MessageTag
+from crewsaidarr.tools import write_file
 
 
 class DummyIO:
@@ -561,7 +561,7 @@ def test_execute_invalidates_cached_read_ranges(coder_with_file):
     """A successful edit must clear ReadFile's cached ranges for the file."""
     import uuid
 
-    from cecli.helpers.conversation import ConversationService
+    from crewsaidarr.helpers.conversation import ConversationService
 
     coder, file_path = coder_with_file
     coder.uuid = str(uuid.uuid4())

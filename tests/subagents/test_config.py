@@ -1,10 +1,10 @@
 """
-Tests for cecli/helpers/agents/config.py — parse_subagent_file() and SubAgentConfig.
+Tests for crewsaidarr/helpers/agents/config.py — parse_subagent_file() and SubAgentConfig.
 """
 
 import pytest
 
-from cecli.helpers.agents.config import SubAgentConfig, parse_subagent_file
+from crewsaidarr.helpers.agents.config import SubAgentConfig, parse_subagent_file
 
 
 class TestParseSubagentFile:

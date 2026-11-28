@@ -10,8 +10,8 @@ from unittest.mock import MagicMock, patch
 
 import pytest
 
-from cecli.llm import litellm
-from cecli.models import Model, parse_retry_config
+from crewsaidarr.llm import litellm
+from crewsaidarr.models import Model, parse_retry_config
 
 
 def _rate_limit(model_name):
@@ -82,7 +82,7 @@ class TestModelFallback:
             return _ok_response()
 
         with (
-            patch("cecli.llm.litellm.acompletion", side_effect=fake_acompletion),
+            patch("crewsaidarr.llm.litellm.acompletion", side_effect=fake_acompletion),
             patch("asyncio.sleep"),
             patch("builtins.print"),
         ):
@@ -102,7 +102,7 @@ class TestModelFallback:
 
         monkeypatch.setattr(model, "retry_timeout", 0.2)
         with (
-            patch("cecli.llm.litellm.acompletion", side_effect=fake_acompletion),
+            patch("crewsaidarr.llm.litellm.acompletion", side_effect=fake_acompletion),
             patch("asyncio.sleep"),
             patch("builtins.print"),
         ):
@@ -143,7 +143,7 @@ class TestModelFallback:
             slept.append(delay)
 
         with (
-            patch("cecli.llm.litellm.acompletion", side_effect=fake_acompletion),
+            patch("crewsaidarr.llm.litellm.acompletion", side_effect=fake_acompletion),
             patch("asyncio.sleep", side_effect=mock_sleep),
             patch("builtins.print"),
         ):
@@ -167,7 +167,7 @@ class TestModelFallback:
             raise _rate_limit(kwargs["model"])
 
         with (
-            patch("cecli.llm.litellm.acompletion", side_effect=fake_acompletion),
+            patch("crewsaidarr.llm.litellm.acompletion", side_effect=fake_acompletion),
             patch("asyncio.sleep"),
             patch("builtins.print"),
         ):
@@ -191,7 +191,7 @@ class TestModelFallback:
             raise _rate_limit(kwargs["model"])
 
         with (
-            patch("cecli.llm.litellm.acompletion", side_effect=fake_acompletion),
+            patch("crewsaidarr.llm.litellm.acompletion", side_effect=fake_acompletion),
             patch("asyncio.sleep"),
             patch("builtins.print"),
         ):
@@ -219,7 +219,7 @@ class TestModelFallback:
             raise _rate_limit(kwargs["model"])
 
         with (
-            patch("cecli.llm.litellm.acompletion", side_effect=fake_acompletion),
+            patch("crewsaidarr.llm.litellm.acompletion", side_effect=fake_acompletion),
             patch("asyncio.sleep"),
             patch("builtins.print"),
         ):
@@ -271,7 +271,7 @@ class TestKeyPoolRotation:
             return _ok_response()
 
         with (
-            patch("cecli.llm.litellm.acompletion", side_effect=fake_acompletion),
+            patch("crewsaidarr.llm.litellm.acompletion", side_effect=fake_acompletion),
             patch("asyncio.sleep"),
             patch("builtins.print"),
         ):

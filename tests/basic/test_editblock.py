@@ -6,12 +6,12 @@ from unittest.mock import MagicMock, patch
 
 import pytest
 
-from cecli.coders import Coder
-from cecli.coders import editblock_coder as eb
-from cecli.dump import dump  # noqa: F401
-from cecli.io import InputOutput
-from cecli.models import Model
-from cecli.utils import ChdirTemporaryDirectory
+from crewsaidarr.coders import Coder
+from crewsaidarr.coders import editblock_coder as eb
+from crewsaidarr.dump import dump  # noqa: F401
+from crewsaidarr.io import InputOutput
+from crewsaidarr.models import Model
+from crewsaidarr.utils import ChdirTemporaryDirectory
 
 
 class TestUtils:
@@ -149,14 +149,14 @@ oops!
 
     def test_find_original_update_blocks_no_final_newline(self):
         edit = """
-cecli/coder.py
+crewsaidarr/coder.py
 <<<<<<< SEARCH
             self.console.print("[red]^C again to quit")
 =======
             self.io.tool_error("^C again to quit")
 >>>>>>> REPLACE
 
-cecli/coder.py
+crewsaidarr/coder.py
 <<<<<<< SEARCH
             self.io.tool_error("Malformed ORIGINAL/UPDATE blocks, retrying...")
             self.io.tool_error(err)
@@ -165,14 +165,14 @@ cecli/coder.py
             self.io.tool_error(str(err))
 >>>>>>> REPLACE
 
-cecli/coder.py
+crewsaidarr/coder.py
 <<<<<<< SEARCH
             self.console.print("[red]Unable to get commit message from gpt-3.5-turbo. Use /commit to try again.\n")
 =======
             self.io.tool_error("Unable to get commit message from gpt-3.5-turbo. Use /commit to try again.")
 >>>>>>> REPLACE
 
-cecli/coder.py
+crewsaidarr/coder.py
 <<<<<<< SEARCH
             self.console.print("[red]Skipped commit.")
 =======
@@ -204,7 +204,7 @@ tests/test_repomap.py
             mock_run.return_value = CompletedProcess(args=["ctags", "--version"], returncode=0, stdout='''{
   "_type": "tag",
   "name": "status",
-  "path": "cecli/main.py",
+  "path": "crewsaidarr/main.py",
   "pattern": "/^    status = main()$/",
   "kind": "variable"
 }''')
@@ -214,7 +214,7 @@ tests/test_repomap.py
             mock_check_output.return_value = '''{
   "_type": "tag",
   "name": "status",
-  "path": "cecli/main.py",
+  "path": "crewsaidarr/main.py",
   "pattern": "/^    status = main()$/",
   "kind": "variable"
 }'''

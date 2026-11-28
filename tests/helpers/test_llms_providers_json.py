@@ -1,6 +1,6 @@
 """providers.json coverage: every OpenAI-compatible provider resolves.
 
-``cecli/resources/providers.json`` lists the OpenAI-compatible providers cecli
+``crewsaidarr/resources/providers.json`` lists the OpenAI-compatible providers crewsaidarr
 ships with (base URL + API-key env var). This locks in that each one:
 
 - is loaded by ``ModelProviderManager`` (supports_provider == True)
@@ -17,9 +17,9 @@ No network: resolution and adapter dispatch are offline.
 import importlib.resources as importlib_resources
 import json
 
-from cecli.helpers.llms.config import resolve_model_config
-from cecli.helpers.llms.providers import ProviderAdapter, get_provider_adapter
-from cecli.helpers.model_providers import ModelProviderManager
+from crewsaidarr.helpers.llms.config import resolve_model_config
+from crewsaidarr.helpers.llms.providers import ProviderAdapter, get_provider_adapter
+from crewsaidarr.helpers.model_providers import ModelProviderManager
 
 RESOURCE_FILE = "providers.json"
 
@@ -31,7 +31,7 @@ EXPECTED_FAMILIES = {
 
 
 def _providers_json() -> dict:
-    resource = importlib_resources.files("cecli.resources").joinpath(RESOURCE_FILE)
+    resource = importlib_resources.files("crewsaidarr.resources").joinpath(RESOURCE_FILE)
     return json.loads(resource.read_text())
 
 

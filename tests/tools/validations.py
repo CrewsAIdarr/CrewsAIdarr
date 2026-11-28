@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from cecli.tools.validations import ToolValidations
+from crewsaidarr.tools.validations import ToolValidations
 
 # =========================================================================
 # _basic_validations tests

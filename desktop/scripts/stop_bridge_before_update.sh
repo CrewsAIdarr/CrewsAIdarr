@@ -9,7 +9,7 @@
 #
 # `ce-underscore --stop-bridge` exits 0 both when it stopped a bridge and when
 # no bridge was running, so a missing binary is also treated as success: a
-# pip-only cecli install has no desktop app and nothing to stop.
+# pip-only crewsaidarr install has no desktop app and nothing to stop.
 #
 # Platform hooks:
 # - Windows: referenced from tauri.release.conf.json through nsis-hooks.nsh.
@@ -22,8 +22,8 @@
 #   ce-underscore.app.
 
 bridge_file_path() {
-  if [[ -n "${CECLI_BRIDGE_FILE:-}" ]]; then
-    printf '%s\n' "$CECLI_BRIDGE_FILE"
+  if [[ -n "${CREWSAIDARR_BRIDGE_FILE:-}" ]]; then
+    printf '%s\n' "$CREWSAIDARR_BRIDGE_FILE"
     return
   fi
 
@@ -32,26 +32,26 @@ bridge_file_path() {
 
   case "$(uname -s)" in
     Darwin)
-      printf '%s\n' "$home_dir/Library/Application Support/cecli/bridge.json"
+      printf '%s\n' "$home_dir/Library/Application Support/crewsaidarr/bridge.json"
       ;;
     Linux)
       local runtime
       runtime="$(runtime_dir)"
       if [[ -n "$runtime" && -d "$runtime" ]]; then
-        printf '%s\n' "$runtime/cecli/bridge.json"
+        printf '%s\n' "$runtime/crewsaidarr/bridge.json"
       else
-        printf '%s\n' "$home_dir/.cache/cecli/bridge.json"
+        printf '%s\n' "$home_dir/.cache/crewsaidarr/bridge.json"
       fi
       ;;
     *)
-      printf '%s\n' "${LOCALAPPDATA:-$home_dir}/cecli/bridge.json"
+      printf '%s\n' "${LOCALAPPDATA:-$home_dir}/crewsaidarr/bridge.json"
       ;;
   esac
 }
 
 underscore_binary() {
-  if [[ -n "${CECLI_DESKTOP_BIN:-}" ]]; then
-    printf '%s\n' "$CECLI_DESKTOP_BIN"
+  if [[ -n "${CREWSAIDARR_DESKTOP_BIN:-}" ]]; then
+    printf '%s\n' "$CREWSAIDARR_DESKTOP_BIN"
     return
   fi
 
@@ -59,9 +59,9 @@ underscore_binary() {
   case "$(uname -s)" in
     Darwin)
       # The bundle name follows the Tauri product name, which may be either
-      # ``cecli`` or ``ce-underscore``; the executable inside is always
+      # ``crewsaidarr`` or ``ce-underscore``; the executable inside is always
       # ``ce-underscore`` (mainBinaryName).
-      candidates+=("/Applications/cecli.app/Contents/MacOS/ce-underscore")
+      candidates+=("/Applications/crewsaidarr.app/Contents/MacOS/ce-underscore")
       candidates+=("/Applications/ce-underscore.app/Contents/MacOS/ce-underscore")
       ;;
     Linux)

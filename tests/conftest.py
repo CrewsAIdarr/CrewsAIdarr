@@ -1,7 +1,7 @@
 import pytest
 
-from cecli.helpers.model_config.registry import clear_default_registry
-from cecli.models import Model
+from crewsaidarr.helpers.model_config.registry import clear_default_registry
+from crewsaidarr.models import Model
 
 
 # Model Fixtures

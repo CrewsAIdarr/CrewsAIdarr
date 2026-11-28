@@ -4,9 +4,9 @@ from unittest.mock import MagicMock, patch
 
 import pytest
 
-from cecli.helpers.onboarding import run_onboarding
-from cecli.helpers.onboarding.app import OnboardingApp
-from cecli.helpers.onboarding.providers import (
+from crewsaidarr.helpers.onboarding import run_onboarding
+from crewsaidarr.helpers.onboarding.app import OnboardingApp
+from crewsaidarr.helpers.onboarding.providers import (
     get_models_for_provider,
     iter_providers,
     provider_needs_key,
@@ -78,10 +78,10 @@ def test_get_models_for_provider_anthropic_prefixed():
 
 
 def test_persist_api_keys_and_default_model(monkeypatch, tmp_path):
-    from cecli.helpers import onboarding
+    from crewsaidarr.helpers import onboarding
 
     monkeypatch.setattr(Path, "home", classmethod(lambda cls: tmp_path))
-    config_dir = tmp_path / ".cecli"
+    config_dir = tmp_path / ".crewsaidarr"
     config_dir.mkdir()
     (config_dir / ".env").write_text("EXISTING=1\n", encoding="utf-8")
     (config_dir / "conf.yml").write_text("dark-mode: true\n", encoding="utf-8")
@@ -146,7 +146,7 @@ async def test_onboarding_app_skips_key_for_no_key_provider():
     _clear_api_keys()
     app = OnboardingApp(iter_providers())
 
-    with patch("cecli.helpers.onboarding.app.get_models_for_provider", return_value=[]):
+    with patch("crewsaidarr.helpers.onboarding.app.get_models_for_provider", return_value=[]):
         async with app.run_test() as pilot:
             await pilot.pause(0.2)
 

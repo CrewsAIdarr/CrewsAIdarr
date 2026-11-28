@@ -13,8 +13,8 @@ class TestSubAgentCoderOriginalKwargs:
     @pytest.mark.asyncio
     async def test_sub_agent_coder_has_original_kwargs(self):
         """Test that SubAgentCoder instances have original_kwargs attribute initialized."""
-        from cecli.coders.agent_coder import AgentCoder
-        from cecli.coders.sub_agent_coder import SubAgentCoder
+        from crewsaidarr.coders.agent_coder import AgentCoder
+        from crewsaidarr.coders.sub_agent_coder import SubAgentCoder
 
         # Create a mock AgentCoder to act as from_coder
         mock_coder = MagicMock(spec=AgentCoder)
@@ -52,7 +52,7 @@ class TestSubAgentCoderOriginalKwargs:
         mock_coder.prompt_queue = []
         mock_coder._queue_counter = 0
 
-        with patch("cecli.helpers.agents.service.AgentService") as MockService:
+        with patch("crewsaidarr.helpers.agents.service.AgentService") as MockService:
             mock_instance = MagicMock()
             mock_info = MagicMock()
             mock_info.coder.uuid = "child-uuid-123"
@@ -70,13 +70,13 @@ class TestSubAgentCoderOriginalKwargs:
     @pytest.mark.asyncio
     async def test_delegate_tool_no_attribute_error(self):
         """Test that delegating to SubAgentCoder doesn't raise AttributeError for original_kwargs."""
-        from cecli.tools.delegate import Tool as DelegateTool
+        from crewsaidarr.tools.delegate import Tool as DelegateTool
 
         mock_coder = MagicMock()
         mock_coder.uuid = "parent-uuid"
         mock_coder.original_kwargs = {}
 
-        with patch("cecli.helpers.agents.service.AgentService") as MockService:
+        with patch("crewsaidarr.helpers.agents.service.AgentService") as MockService:
             mock_instance = MagicMock()
             mock_info = MagicMock()
             mock_info.coder.uuid = "child-uuid-123"
@@ -94,15 +94,15 @@ class TestSubAgentCoderOriginalKwargs:
 
     def test_sub_agent_coder_direct_instantiation(self):
         """Test that direct SubAgentCoder construction initializes original_kwargs via __init__."""
-        from cecli.coders.sub_agent_coder import SubAgentCoder
-        from cecli.helpers.agents.service import AgentService
+        from crewsaidarr.coders.sub_agent_coder import SubAgentCoder
+        from crewsaidarr.helpers.agents.service import AgentService
 
         # Reset AgentService class-level state to prevent test isolation issues
         AgentService._instances.clear()
         AgentService._uuid_coder_map.clear()
         AgentService._primary_agent_uuid = None
 
-        with patch("cecli.coders.agent_coder.McpServerManager"):
+        with patch("crewsaidarr.coders.agent_coder.McpServerManager"):
             coder = SubAgentCoder(main_model=MagicMock(), io=MagicMock())
 
         # __init__ must initialize the attribute itself; no manual assignment here

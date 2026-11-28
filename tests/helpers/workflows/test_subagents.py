@@ -2,10 +2,10 @@
 
 import pytest
 
-from cecli.helpers.agents.service import AgentService
-from cecli.helpers.workflows import subagents as wf_subagents
-from cecli.helpers.workflows.models import TaskConfig, WorkflowConfig
-from cecli.helpers.workflows.subagents import (
+from crewsaidarr.helpers.agents.service import AgentService
+from crewsaidarr.helpers.workflows import subagents as wf_subagents
+from crewsaidarr.helpers.workflows.models import TaskConfig, WorkflowConfig
+from crewsaidarr.helpers.workflows.subagents import (
     ensure_wf_agent_registered,
     register_workflow_subagents,
     unregister_workflow_subagents,

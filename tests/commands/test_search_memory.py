@@ -4,7 +4,7 @@ from unittest.mock import MagicMock, patch
 
 import pytest
 
-from cecli.commands.search_memory import SearchMemoryCommand
+from crewsaidarr.commands.search_memory import SearchMemoryCommand
 
 
 @pytest.fixture
@@ -48,7 +48,7 @@ class TestSearchMemoryCommand:
     async def test_execute_returns_matching_facts(self, mock_coder, mock_io, sample_results):
         """Matching facts are printed with id, category and text."""
         with patch(
-            "cecli.helpers.memory.utils.search_facts", return_value=sample_results
+            "crewsaidarr.helpers.memory.utils.search_facts", return_value=sample_results
         ) as mock_search:
             result = await SearchMemoryCommand.execute(mock_io, mock_coder, "alpha beta")
 
@@ -61,7 +61,7 @@ class TestSearchMemoryCommand:
     @pytest.mark.asyncio
     async def test_execute_no_matches(self, mock_coder, mock_io):
         """No matches prints a 'no facts found' message."""
-        with patch("cecli.helpers.memory.utils.search_facts", return_value=[]):
+        with patch("crewsaidarr.helpers.memory.utils.search_facts", return_value=[]):
             result = await SearchMemoryCommand.execute(mock_io, mock_coder, "zzz")
 
         mock_io.tool_output.assert_any_call("No facts found matching: zzz")
@@ -70,7 +70,7 @@ class TestSearchMemoryCommand:
     @pytest.mark.asyncio
     async def test_execute_search_failure(self, mock_coder, mock_io):
         """A failing search reports the error."""
-        with patch("cecli.helpers.memory.utils.search_facts", side_effect=Exception("boom")):
+        with patch("crewsaidarr.helpers.memory.utils.search_facts", side_effect=Exception("boom")):
             result = await SearchMemoryCommand.execute(mock_io, mock_coder, "alpha")
 
         mock_io.tool_error.assert_any_call("Error in search-memory: boom")

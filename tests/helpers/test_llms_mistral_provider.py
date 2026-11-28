@@ -6,9 +6,9 @@ rather than the plain string the OpenAI-compatible wire uses. The provider's
 streaming consumers that concatenate ``delta.content``) stay provider-agnostic.
 """
 
-from cecli.helpers.llms.domains.chat import chat_payload, parse_chat_chunk
-from cecli.helpers.llms.providers.mistral import MistralProvider
-from cecli.helpers.llms.types import (
+from crewsaidarr.helpers.llms.domains.chat import chat_payload, parse_chat_chunk
+from crewsaidarr.helpers.llms.providers.mistral import MistralProvider
+from crewsaidarr.helpers.llms.types import (
     Choice,
     CompletionChunk,
     CompletionResponse,

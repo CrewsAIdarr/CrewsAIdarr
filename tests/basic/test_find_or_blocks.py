@@ -8,9 +8,9 @@ from pathlib import Path
 
 import pytest
 
-from cecli.coders.base_coder import all_fences
-from cecli.coders.editblock_coder import find_original_update_blocks
-from cecli.dump import dump  # noqa: F401
+from crewsaidarr.coders.base_coder import all_fences
+from crewsaidarr.coders.editblock_coder import find_original_update_blocks
+from crewsaidarr.dump import dump  # noqa: F401
 
 
 def process_markdown(filename, fh):

@@ -11,9 +11,12 @@ No network: the family adapter's ``make_client`` is monkeypatched.
 import asyncio
 import json
 
-from cecli.helpers.llms.config import resolve_model_config
-from cecli.helpers.llms.domains import messages as messages_domain
-from cecli.helpers.llms.domains.messages import anthropic_payload, anthropic_stream
+from crewsaidarr.helpers.llms.config import resolve_model_config
+from crewsaidarr.helpers.llms.domains import messages as messages_domain
+from crewsaidarr.helpers.llms.domains.messages import (
+    anthropic_payload,
+    anthropic_stream,
+)
 
 
 def _sse(obj):

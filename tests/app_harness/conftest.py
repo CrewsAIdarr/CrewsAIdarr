@@ -262,12 +262,12 @@ class _Handler(BaseHTTPRequestHandler):
             {
                 "method": self.command,
                 "path": self.path,
-                "token": self.headers.get("X-Cecli-Token"),
+                "token": self.headers.get("X-Crewsaidarr-Token"),
                 "body": body,
             }
         )
 
-        if self.headers.get("X-Cecli-Token") != fake.token:
+        if self.headers.get("X-Crewsaidarr-Token") != fake.token:
             self._send_json(
                 401,
                 envelope(
@@ -571,10 +571,10 @@ def fake_bridge(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> FakeBridge:
 
     bridge = FakeBridge(tmp_path)
     bridge.start()
-    monkeypatch.setenv("CECLI_BRIDGE_FILE", str(bridge.bridge_path))
-    monkeypatch.delenv("CECLI_BRIDGE_VERSION_SKIP", raising=False)
-    monkeypatch.delenv("CECLI_APP_TIMEOUT_MS", raising=False)
-    monkeypatch.delenv("CECLI_CE_UNDERSCORE", raising=False)
+    monkeypatch.setenv("CREWSAIDARR_BRIDGE_FILE", str(bridge.bridge_path))
+    monkeypatch.delenv("CREWSAIDARR_BRIDGE_VERSION_SKIP", raising=False)
+    monkeypatch.delenv("CREWSAIDARR_APP_TIMEOUT_MS", raising=False)
+    monkeypatch.delenv("CREWSAIDARR_CE_UNDERSCORE", raising=False)
 
     try:
         yield bridge

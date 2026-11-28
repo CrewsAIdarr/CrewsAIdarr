@@ -12,10 +12,10 @@ cask "ce-underscore" do
   version "0.1.0"
   sha256 :no_check
 
-  url "https://github.com/dwash96/cecli/releases/download/v#{version}/ce-underscore-macos-arm64.dmg"
+  url "https://github.com/CrewsAIdarr/CrewsAIdarr/releases/download/v#{version}/ce-underscore-macos-arm64.dmg"
   name "ce-underscore"
-  desc "Desktop shell and app-harness bridge for cecli"
-  homepage "https://github.com/dwash96/cecli"
+  desc "Desktop shell and app-harness bridge for crewsaidarr"
+  homepage "https://github.com/CrewsAIdarr/CrewsAIdarr"
 
   app "ce-underscore.app"
   binary "#{appdir}/ce-underscore.app/Contents/MacOS/ce-underscore"

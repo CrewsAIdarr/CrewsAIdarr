@@ -1,6 +1,6 @@
 """extract_reasoning unit tests: shape handling + no double-counting.
 
-``cecli.helpers.llms.utils.extract_reasoning`` reads reasoning from the three
+``crewsaidarr.helpers.llms.utils.extract_reasoning`` reads reasoning from the three
 wild shapes (``reasoning_content`` string, ``reasoning`` string,
 ``reasoning_details`` list). OpenRouter (and minimax via OpenRouter) sends BOTH
 the flat ``reasoning`` string AND a ``reasoning_details`` list holding the same
@@ -8,7 +8,7 @@ incremental text on every delta; the extractor must use the structured list
 authoritatively and NOT combine both (that doubled every reasoning fragment).
 """
 
-from cecli.helpers.llms.utils import extract_reasoning
+from crewsaidarr.helpers.llms.utils import extract_reasoning
 
 
 def test_reasoning_string_only():

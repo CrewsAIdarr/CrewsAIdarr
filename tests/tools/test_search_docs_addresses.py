@@ -4,15 +4,15 @@ from types import SimpleNamespace
 
 import pytest
 
-from cecli.help import (
+from crewsaidarr.help import (
     get_doc,
     keyword_retrieve,
     locate_doc_chunk,
     navigate_docs,
     rank_doc_addresses,
 )
-from cecli.helpers.conversation import ConversationService
-from cecli.tools import search_docs
+from crewsaidarr.helpers.conversation import ConversationService
+from crewsaidarr.tools import search_docs
 
 
 def _result(response):

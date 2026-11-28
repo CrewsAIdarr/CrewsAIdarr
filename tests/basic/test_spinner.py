@@ -37,7 +37,7 @@ class TestSpinnerArgParsing:
 
     def test_spinner_default_is_true(self):
         """The default value for --spinner should be True."""
-        from cecli.args import get_parser
+        from crewsaidarr.args import get_parser
 
         parser = get_parser(default_config_files=[], git_root=None)
         args = parser.parse_args([])
@@ -45,7 +45,7 @@ class TestSpinnerArgParsing:
 
     def test_spinner_flag_sets_true(self):
         """Passing --spinner explicitly sets spinner to True."""
-        from cecli.args import get_parser
+        from crewsaidarr.args import get_parser
 
         parser = get_parser(default_config_files=[], git_root=None)
         args = parser.parse_args(["--spinner"])
@@ -53,7 +53,7 @@ class TestSpinnerArgParsing:
 
     def test_no_spinner_flag_sets_false(self):
         """Passing --no-spinner sets spinner to False."""
-        from cecli.args import get_parser
+        from crewsaidarr.args import get_parser
 
         parser = get_parser(default_config_files=[], git_root=None)
         args = parser.parse_args(["--no-spinner"])
@@ -65,21 +65,21 @@ class TestIOSpinnerGating:
 
     def test_io_show_spinner_false_disables_fallback_spinner(self):
         """When show_spinner=False, fallback_spinner_enabled is False."""
-        from cecli.io import InputOutput
+        from crewsaidarr.io import InputOutput
 
         io = InputOutput(pretty=False, show_spinner=False)
         assert io.fallback_spinner_enabled is False
 
     def test_io_show_spinner_true_by_default(self):
         """By default, fallback_spinner_enabled is True."""
-        from cecli.io import InputOutput
+        from crewsaidarr.io import InputOutput
 
         io = InputOutput(pretty=False)
         assert io.fallback_spinner_enabled is True
 
     def test_io_start_spinner_noop_when_disabled(self):
         """start_spinner should not create a fallback spinner when show_spinner=False."""
-        from cecli.io import InputOutput
+        from crewsaidarr.io import InputOutput
 
         io = InputOutput(pretty=False, show_spinner=False)
         io.start_spinner("Awaiting Confirmation...")
@@ -88,8 +88,8 @@ class TestIOSpinnerGating:
 
     def test_no_spinner_suppresses_tui_spinner_messages(self):
         """The existing spinner option also gates the Textual adapter."""
-        from cecli.args import get_parser
-        from cecli.tui import create_tui_io
+        from crewsaidarr.args import get_parser
+        from crewsaidarr.tui import create_tui_io
 
         args = get_parser(default_config_files=[], git_root=None).parse_args(["--no-spinner"])
         io, output_queue, _ = create_tui_io(args, EditingMode.EMACS)

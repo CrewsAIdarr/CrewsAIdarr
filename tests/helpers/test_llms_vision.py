@@ -15,17 +15,17 @@ Unknown / malformed parts are JSON-serialized into a text part (never dropped).
 No network: only the offline payload builders are exercised.
 """
 
-from cecli.helpers.llms.config import resolve_model_config
-from cecli.helpers.llms.domains.chat import chat_payload
-from cecli.helpers.llms.domains.gemini import gemini_payload
-from cecli.helpers.llms.domains.messages import anthropic_payload
-from cecli.helpers.llms.domains.responses import responses_payload
-from cecli.helpers.llms.utils import split_data_url
+from crewsaidarr.helpers.llms.config import resolve_model_config
+from crewsaidarr.helpers.llms.domains.chat import chat_payload
+from crewsaidarr.helpers.llms.domains.gemini import gemini_payload
+from crewsaidarr.helpers.llms.domains.messages import anthropic_payload
+from crewsaidarr.helpers.llms.domains.responses import responses_payload
+from crewsaidarr.helpers.llms.utils import split_data_url
 
 DATA_URL = "data:image/png;base64,iVBORw0KGgo="
 HTTP_URL = "https://example.com/pic.png"
 
-#: OpenAI-style multimodal user message (the shape cecli stores in history).
+#: OpenAI-style multimodal user message (the shape crewsaidarr stores in history).
 MULTIMODAL = [
     {
         "role": "user",

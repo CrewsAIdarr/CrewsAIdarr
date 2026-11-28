@@ -1,6 +1,6 @@
 import asyncio
 
-from cecli.helpers import coroutines
+from crewsaidarr.helpers import coroutines
 
 
 def test_cancel_and_abandon_skips_tasks_from_closed_loop():

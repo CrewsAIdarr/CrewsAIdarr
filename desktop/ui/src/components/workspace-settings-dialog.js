@@ -71,7 +71,7 @@ export class WorkspaceSettingsDialog extends LitElement {
               @change=${this._on_enabled}
             />
             <span>
-              <span class="workspace-toggle-title">Start when cecli desktop opens</span>
+              <span class="workspace-toggle-title">Start when crewsaidarr desktop opens</span>
               <span class="workspace-toggle-hint">
                 Load this workspace's session automatically at launch.
               </span>
@@ -145,7 +145,7 @@ export class WorkspaceSettingsDialog extends LitElement {
   async _remove() {
     if (this._busy) return;
     const label = this._name.trim() || this._path();
-    if (!window.confirm(`Remove workspace "${label}" from cecli desktop?`)) return;
+    if (!window.confirm(`Remove workspace "${label}" from crewsaidarr desktop?`)) return;
 
     this._busy = true;
     this._error = '';

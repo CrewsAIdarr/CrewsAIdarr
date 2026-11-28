@@ -5,7 +5,7 @@ import { event_source_url, get_desktop_token } from './token.js';
 function json_headers() {
   const headers = { 'Content-Type': 'application/json' };
   const token = get_desktop_token();
-  if (token) headers['X-Cecli-Token'] = token;
+  if (token) headers['X-Crewsaidarr-Token'] = token;
   return headers;
 }
 
@@ -22,7 +22,7 @@ function post_json(path, body, timeout_ms = 10000) {
 export function get_browser_state() {
   const headers = { Accept: 'application/json' };
   const token = get_desktop_token();
-  if (token) headers['X-Cecli-Token'] = token;
+  if (token) headers['X-Crewsaidarr-Token'] = token;
   return request_json('/api/browser/state', { headers });
 }
 
@@ -78,7 +78,7 @@ export function send_browser_input(event) {
 /** Open the binary WebSocket frame/state stream. */
 export function open_browser_stream() {
   const token = get_desktop_token();
-  const protocols = ['cecli.browser.v1'];
+  const protocols = ['crewsaidarr.browser.v1'];
   if (token) protocols.push(`token.${token}`);
   const scheme = window.location.protocol === 'https:' ? 'wss' : 'ws';
   const socket = new WebSocket(

@@ -2,7 +2,7 @@ from unittest.mock import MagicMock, patch
 
 import pytest
 
-from cecli.commands.switch_agent import SwitchAgentCommand
+from crewsaidarr.commands.switch_agent import SwitchAgentCommand
 
 
 @pytest.fixture
@@ -21,7 +21,7 @@ def mock_io():
 
 @pytest.fixture
 def mock_agent_service(mock_coder):
-    with patch("cecli.commands.switch_agent.AgentService") as MockAgentService:
+    with patch("crewsaidarr.commands.switch_agent.AgentService") as MockAgentService:
         agent_service_instance = MockAgentService.get_instance.return_value
 
         reviewer = MagicMock()
@@ -40,7 +40,7 @@ class TestSwitchAgentCommand:
         """Test switching to a sub-agent in TUI mode."""
         mock_io.output_queue.put = MagicMock()
 
-        with patch("cecli.commands.switch_agent.hasattr", return_value=True):
+        with patch("crewsaidarr.commands.switch_agent.hasattr", return_value=True):
             await SwitchAgentCommand.execute(mock_io, mock_coder, "reviewer")
 
         mock_io.output_queue.put.assert_called_once_with(
@@ -53,7 +53,7 @@ class TestSwitchAgentCommand:
         mock_agent_service.foreground_uuid = "sub-uuid-1"
         mock_io.output_queue.put = MagicMock()
 
-        with patch("cecli.commands.switch_agent.hasattr", return_value=True):
+        with patch("crewsaidarr.commands.switch_agent.hasattr", return_value=True):
             await SwitchAgentCommand.execute(mock_io, mock_coder, "primary")
 
         mock_io.output_queue.put.assert_called_once_with(
@@ -71,7 +71,7 @@ class TestSwitchAgentCommand:
         """Test switching to a sub-agent by first 3 UUID chars in TUI mode."""
         mock_io.output_queue.put = MagicMock()
 
-        with patch("cecli.commands.switch_agent.hasattr", return_value=True):
+        with patch("crewsaidarr.commands.switch_agent.hasattr", return_value=True):
             await SwitchAgentCommand.execute(mock_io, mock_coder, "sub")
 
         mock_io.output_queue.put.assert_called_once_with(

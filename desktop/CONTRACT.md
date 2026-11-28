@@ -1,6 +1,6 @@
 # desktop bridge contract
 
-A localhost-only browser UI for cecli that talks to `cecli --acp` over stdio.
+A localhost-only browser UI for crewsaidarr that talks to `crewsaidarr --acp` over stdio.
 The Python bridge and the HTTP/SSE payloads below are the contract; the UI is a
 Lit client built from `ui/` with Vite.
 
@@ -32,8 +32,8 @@ external fonts, scripts, or styles.
 
 ## ACP facts the bridge relies on
 
-cecli speaks newline-delimited JSON-RPC 2.0 on stdin/stdout when launched as
-`cecli --acp`. stdout carries protocol only; stderr carries logs.
+crewsaidarr speaks newline-delimited JSON-RPC 2.0 on stdin/stdout when launched as
+`crewsaidarr --acp`. stdout carries protocol only; stderr carries logs.
 
 Handshake order:
 
@@ -47,7 +47,7 @@ the session/new response is deferred until the coder is ready and contains
 5. `session/set_config_option` request `{"sessionId": "...", "configId": "mode", "value": "..."}`
    Config options look like `{"id", "name", "category", "type": "select",
    "currentValue", "options": [{"value", "name", "description"} | {"group", "name", "options": [...]}]}`.
-   While a turn runs, a `cecli/steer` request with the same `sessionId` and `prompt`
+   While a turn runs, a `crewsaidarr/steer` request with the same `sessionId` and `prompt`
    injects the text into that turn instead of starting another. It returns
    `{"ok": true, "steered": true}` and emits a `session_message` update with
    `userMessage: true`.
@@ -82,12 +82,12 @@ Treat tool content as untrusted text.
 
 ```
 python3 desktop/server.py [--host 127.0.0.1] [--port 8765] [--workspace DIR]
-                          [--cecli PATH] [--open] [-- extra cecli args...]
+                          [--crewsaidarr PATH] [--open] [-- extra crewsaidarr args...]
 ```
 
 - `--workspace` defaults to the current directory and is resolved to an absolute path.
-- `--cecli` defaults to `$CECLI_BIN`, then `shutil.which("cecli")`, then `"cecli"`.
-- The child command is `[cecli, "--acp"] + extra_args`, launched with `cwd=workspace`.
+- `--crewsaidarr` defaults to `$CREWSAIDARR_BIN`, then `shutil.which("crewsaidarr")`, then `"crewsaidarr"`.
+- The child command is `[crewsaidarr, "--acp"] + extra_args`, launched with `cwd=workspace`.
 - Bind loopback only by default; warn if `--host` is not a loopback address.
 - Print the listening URL on startup.
 - Handle SIGINT/SIGTERM by terminating the child and exiting cleanly.
@@ -123,7 +123,7 @@ State snapshot:
   "sessionId": "...",
   "configOptions": [],
   "modes": {},
-  "agent": {"name": "cecli", "version": "..."},
+  "agent": {"name": "crewsaidarr", "version": "..."},
   "permissions": [{"requestId": 7, "toolCall": {}, "options": []}],
   "clients": 1
 }
@@ -159,7 +159,7 @@ A heartbeat comment `: ping` goes out every 15 seconds. Remove dead clients.
 
 ## Behaviour requirements
 
-- One cecli child and one session per server process. Start the child on
+- One crewsaidarr child and one session per server process. Start the child on
 demand (first API use) or at boot; either is fine, but `/api/state` must
 report the truth.
 - Queue nothing: a prompt while busy is rejected with 409. The UI disables send.
@@ -184,8 +184,8 @@ report the truth.
 - Clean, light chat layout: soft lavender wash, white surfaces, subtle borders,
   a centred transcript, and a left sidebar for sessions, sub-agents, and registries.
 - Header: brand, workspace path, connection status. Before the first turn the
-  transcript shows a large empty state with the cecli ASCII wordmark (the same
-  art as the cecli.dev hero, without its tagline), a short greeting, and example
+  transcript shows a large empty state with the crewsaidarr ASCII wordmark (the same
+  art as the crewsaidarr.github.io/CrewsAIdarr hero, without its tagline), a short greeting, and example
   prompt chips.
 - Control strip under the composer: config select chips for the ACP config
   options (mode, model, effort, ...), a compact context-usage badge, and icon
@@ -237,23 +237,23 @@ Chrome DevTools Protocol so the UI can show real pages that refuse framing or
 need a real cookie jar. It is standard-library only and never exposes CDP past
 loopback.
 
-- Discovery: `CECLI_BROWSER_BIN` first, then `shutil.which` for Chrome, Edge,
+- Discovery: `CREWSAIDARR_BROWSER_BIN` first, then `shutil.which` for Chrome, Edge,
   Chromium and Brave, then the usual Windows, macOS, Linux and WSL install
   paths (including `/mnt/c/Program Files/Google/Chrome/Application/chrome.exe`).
   Chrome is preferred.
-- Profile: `~/.cecli/desktop/browser-profile`, override `CECLI_BROWSER_PROFILE`.
+- Profile: `~/.crewsaidarr/desktop/browser-profile`, override `CREWSAIDARR_BROWSER_PROFILE`.
   The profile is dedicated, so the user's daily browser is untouched and logins
   persist across restarts.
 - Debugger: prefers the standard CDP ports `127.0.0.1:9222`, `9223`, `9224` and
   `9225`, then `9334`; the chosen port is saved in the profile. Override with
-  `CECLI_BROWSER_CDP_PORT`. Under WSL, a Windows `chrome.exe` is reached through
+  `CREWSAIDARR_BROWSER_CDP_PORT`. Under WSL, a Windows `chrome.exe` is reached through
   the Windows host address.
-- Window mode: `CECLI_BROWSER_WINDOW_MODE=auto|offscreen|minimized|headless|hidden|visible`.
+- Window mode: `CREWSAIDARR_BROWSER_WINDOW_MODE=auto|offscreen|minimized|headless|hidden|visible`.
   `auto` hides the window on WSL when X11 is available: WSLg ignores window
   positions and does not honor `--start-minimized`, so the bridge launches a
   windowed browser and unmaps its top-level windows instead. Without X11 it
   falls back to headless. Other Linux desktops minimize, and macOS and Windows
-  stay off-screen. A user-supplied `CECLI_BROWSER_BIN` keeps the off-screen
+  stay off-screen. A user-supplied `CREWSAIDARR_BROWSER_BIN` keeps the off-screen
   default. Headless uses `--headless=new`; CDP screencast and input behave the
   same. Minimized adds `--start-minimized` and retries xdotool iconify when
   available. Hidden is windowed plus a per-second X11 unmap watchdog, so it
@@ -353,7 +353,7 @@ clipboard. Dropped files and text are written under `<profile>/drops` and
 dispatched with `Input.dispatchDragEvent`.
 
 `GET /api/browser/ws` is the primary transport. It speaks WebSocket subprotocol
-`cecli.browser.v1` (plus `token.<token>` when a token is configured), sends
+`crewsaidarr.browser.v1` (plus `token.<token>` when a token is configured), sends
 JSON state/event messages as text frames, and sends each JPEG frame as a binary
 frame with a 4-byte big-endian metadata length, the JSON metadata, then the JPEG
 bytes. Input events can be sent over the same socket, avoiding one HTTP request
@@ -378,7 +378,7 @@ browser-harness endpoint so later turns do not reconnect to a dead port.
 The light/dark choice is stored as the top-level `theme` key (`dark` or
 `light`) in `desktop.yml`. `GET /api/theme` returns the stored value or `null`,
 and `POST /api/theme` with `{theme}` persists it. The server injects the stored
-theme into the index page as `window.__CECLI_THEME__` so it applies before the
+theme into the index page as `window.__CREWSAIDARR_THEME__` so it applies before the
 first paint; the UI falls back to its cached theme or the system preference
 when the key is unset.
 The browser bridge receives the same value at startup and applies it to the
@@ -387,7 +387,7 @@ preview page with `Emulation.setEmulatedMedia`, so the page's
 
 `POST /api/background` with `{bridgeId?, action: "list"}` returns
 `{ok, commands}`; with `{bridgeId?, action: "output", key}` it returns
-`{ok, output, command}`. Both call the agent's `cecli/background` extension.
+`{ok, output, command}`. Both call the agent's `crewsaidarr/background` extension.
 The WebSocket channel exposes the same operations as `background.list` and
 `background.output`.
 
@@ -401,7 +401,7 @@ The right workbench has a collapsed-by-default `Terminal` panel with two modes.
 Logs mode renders the existing SSE `log` events (child stderr and non-JSON
 stdout warnings) through xterm.js and a 2,000-line UI ring. Shell mode is a
 per-workspace shell; it is available by default on a loopback bind and
-can be disabled with `--no-terminal` or `CECLI_DESKTOP_TERMINAL=0`.
+can be disabled with `--no-terminal` or `CREWSAIDARR_DESKTOP_TERMINAL=0`.
 
 - ACP stdin/stdout stay on their pipes. The terminal is a separate process with
   `cwd` set to the workspace. POSIX hosts use a `$SHELL -i` PTY with its own
@@ -409,8 +409,8 @@ can be disabled with `--no-terminal` or `CECLI_DESKTOP_TERMINAL=0`.
   a line-oriented pipe shell (`pwsh.exe`, then `powershell.exe`, then
   `%COMSPEC%`/cmd.exe on Windows) where stdin can answer ordinary prompts
   but there is no resize, job control, or TUI support.
-- `--terminal-shell` / `CECLI_DESKTOP_TERMINAL_SHELL` overrides the shell;
-  `--no-terminal` / `CECLI_DESKTOP_TERMINAL=0` disables it.
+- `--terminal-shell` / `CREWSAIDARR_DESKTOP_TERMINAL_SHELL` overrides the shell;
+  `--no-terminal` / `CREWSAIDARR_DESKTOP_TERMINAL=0` disables it.
 the existing WS helpers. Binary frames are `[uint64 big-endian seq][raw PTY
 bytes]`; text frames are JSON `ready`, `reset`, `exit`, `error`; client text
 `{type:"input",data}` and `{type:"resize",cols,rows}` (binary input is also
@@ -428,7 +428,7 @@ ACP stdin; users type into the PTY shell instead.
 
 ## Workspaces and onboarding
 
-The desktop shell loads one session per folder listed in `~/.cecli/desktop.yml`:
+The desktop shell loads one session per folder listed in `~/.crewsaidarr/desktop.yml`:
 
 ```yaml
 folders:
@@ -437,10 +437,10 @@ folders:
     enable_on_startup: true
 ```
 
-Workspace entries live in `~/.cecli/desktop.yml` as a top-level `folders` list,
+Workspace entries live in `~/.crewsaidarr/desktop.yml` as a top-level `folders` list,
 kept separate from the CLI config; writes go there atomically and preserve every
-unrelated key. Legacy `desktop.folders` lists in `~/.cecli/conf.yml` or the
-project-local `<workspace>/.cecli/conf.yml` are read only when desktop.yml has no
+unrelated key. Legacy `desktop.folders` lists in `~/.crewsaidarr/conf.yml` or the
+project-local `<workspace>/.crewsaidarr/conf.yml` are read only when desktop.yml has no
 folders. Other settings still merge global then project (project wins).
 
 The same file can carry desktop-only browser preferences:
@@ -457,8 +457,8 @@ When `desktop.yml` has no top-level `key-bindings` mapping, the first
 `GET /api/workspaces` copies the whole `tui-config.key_bindings` mapping from
 the merged CLI config into it. An existing desktop mapping is never overwritten,
 so the desktop can adopt more TUI bindings over time without another source.
-`CECLI_DESKTOP_CONF_FILE`, `CECLI_DESKTOP_GLOBAL_CONF`, and
-`CECLI_DESKTOP_FOLDERS_FILE` override those paths (used by tests). When no
+`CREWSAIDARR_DESKTOP_CONF_FILE`, `CREWSAIDARR_DESKTOP_GLOBAL_CONF`, and
+`CREWSAIDARR_DESKTOP_FOLDERS_FILE` override those paths (used by tests). When no
 folders are configured the server starts with zero sessions; `--workspace` only
 establishes the allowed root and default cwd, it does not auto-open a session.
 
@@ -473,8 +473,8 @@ Each workspace entry carries `valid`, `error?` and the live `bridgeId` when its
 session exists. Removing the primary workspace keeps its session until restart;
 non-primary workspaces are closed.
 
-GUI onboarding mirrors the TUI wizard: keys are written to `~/.cecli/.env`,
-the model to `~/.cecli/conf.yml`, and running children restart so they pick up
+GUI onboarding mirrors the TUI wizard: keys are written to `~/.crewsaidarr/.env`,
+the model to `~/.crewsaidarr/conf.yml`, and running children restart so they pick up
 the new environment.
 
 | Method | Path | Body | Response |
@@ -512,7 +512,7 @@ is `tokens_cached / tokens_sent` clamped to 0..1 (null when no tokens were sent)
 ## Multi-session extensions
 
 The server owns `SessionManager`; each parent is an `AcpBridge` with its own
-`cecli --acp` child. `bridgeId` identifies a parent, while `sessionId` is the
+`crewsaidarr --acp` child. `bridgeId` identifies a parent, while `sessionId` is the
 ACP coder id inside one bridge. Children may reuse JSON-RPC ids, so client-side
 permission keys are `bridgeId:requestId`.
 
@@ -552,7 +552,7 @@ Workflow runs execute as `/workflows run <name>` in the primary session rather
 than as a separate child session.
 
 `GET /ws` is an RFC6455 command channel. The handshake requires the
-`cecli.desktop.v1` subprotocol and, when a token is configured, a
+`crewsaidarr.desktop.v1` subprotocol and, when a token is configured, a
 `token.<token>` subprotocol. Client frames are `{id, command, params}`; server
 frames are only `{id, ok, result}` or `{id, ok: false, error, status?}`. No state
 events are pushed over WebSocket: SSE is the sole server-to-client event stream.
@@ -562,8 +562,8 @@ Commands: `state.get`, `sessions.list|create|close`, `session.prompt|cancel|new|
 `context.add|remove`.
 
 When the bridge starts, navigates, or reattaches to its browser, it calls the
-`cecli/browser` ACP extension on every ready session with `{"cdpUrl", "port",
-"url"}`. That updates `cecli/helpers/browser.py` so browser-harness reuses the
+`crewsaidarr/browser` ACP extension on every ready session with `{"cdpUrl", "port",
+"url"}`. That updates `crewsaidarr/helpers/browser.py` so browser-harness reuses the
 workbench browser instead of launching another one. The extension is re-sent only
 when the CDP endpoint changes, and new sessions receive the current endpoint once
 ready.

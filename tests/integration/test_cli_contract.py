@@ -105,7 +105,7 @@ def test_exit_four_without_a_bridge(cli: CliRunner, tmp_path: Any) -> None:
     """A missing discovery file reports bridge-unavailable with exit 4."""
 
     missing = tmp_path / "nowhere" / "bridge.json"
-    result = cli.run("state", "--json", env={"CECLI_BRIDGE_FILE": str(missing)})
+    result = cli.run("state", "--json", env={"CREWSAIDARR_BRIDGE_FILE": str(missing)})
 
     assert result.returncode == EXIT_UNAVAILABLE
     assert result.json().get("ok") is False

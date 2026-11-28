@@ -141,7 +141,7 @@ test('composer status labels a running main agent as running', () => {
     ...state,
     busy: true,
     turn_state: 'running',
-    busy_message: 'cecli is working…',
+    busy_message: 'crewsaidarr is working…',
   }));
 
   assert.deepEqual(selectors.composer_status(store.state), {

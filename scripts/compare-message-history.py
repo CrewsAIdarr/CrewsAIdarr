@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Compare agent trajectory JSON files from .cecli/logs/messages/
+Compare agent trajectory JSON files from .crewsaidarr/logs/messages/
 
 Sorts them by timestamp and finds where one trajectory diverges
 from the next by comparing parsed JSON messages message-by-message.
@@ -17,7 +17,7 @@ import os
 import re
 import sys
 
-DEFAULT_DIR = os.path.join(".cecli", "logs", "messages")
+DEFAULT_DIR = os.path.join(".crewsaidarr", "logs", "messages")
 CONTEXT_SIZE = 40  # chars on each side of divergence (80 total window)
 
 

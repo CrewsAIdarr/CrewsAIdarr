@@ -157,19 +157,19 @@ def test_token_rejection_returns_401(fake_bridge: BridgeHandle) -> None:
 def test_bridge_file_override_is_honoured(
     cli: CliRunner, fake_bridge: BridgeHandle, tmp_path: Path
 ) -> None:
-    """``CECLI_BRIDGE_FILE`` selects the discovery file, not a hardcoded path."""
+    """``CREWSAIDARR_BRIDGE_FILE`` selects the discovery file, not a hardcoded path."""
 
     alternate = tmp_path / "alternate" / "bridge.json"
     alternate.parent.mkdir()
     alternate.write_text(fake_bridge.bridge_path.read_text(encoding="utf-8"), encoding="utf-8")
 
-    found = cli.run("state", "--json", env={"CECLI_BRIDGE_FILE": str(alternate)})
+    found = cli.run("state", "--json", env={"CREWSAIDARR_BRIDGE_FILE": str(alternate)})
 
     assert found.returncode == 0, found.stderr
     assert found.json().get("health") in {"ready", "degraded"}
 
     missing = tmp_path / "missing" / "bridge.json"
-    absent = cli.run("state", "--json", env={"CECLI_BRIDGE_FILE": str(missing)})
+    absent = cli.run("state", "--json", env={"CREWSAIDARR_BRIDGE_FILE": str(missing)})
 
     assert absent.returncode == 4
     assert "bridge" in (absent.stderr + absent.stdout).lower()
@@ -223,13 +223,13 @@ def test_transport_timeout_maps_to_uncertain(
 ) -> None:
     """A bridge that answers too slowly raises ``uncertain`` and is not retried."""
 
-    from cecli.helpers.app_harness.client import AppClient, AppHarnessError
+    from crewsaidarr.helpers.app_harness.client import AppClient, AppHarnessError
 
     server = SlowBridge(tmp_path, delay=1.5)
     server.start()
-    monkeypatch.setenv("CECLI_BRIDGE_FILE", str(server.bridge_path))
-    monkeypatch.delenv("CECLI_BRIDGE_VERSION_SKIP", raising=False)
-    monkeypatch.delenv("CECLI_APP_TIMEOUT_MS", raising=False)
+    monkeypatch.setenv("CREWSAIDARR_BRIDGE_FILE", str(server.bridge_path))
+    monkeypatch.delenv("CREWSAIDARR_BRIDGE_VERSION_SKIP", raising=False)
+    monkeypatch.delenv("CREWSAIDARR_APP_TIMEOUT_MS", raising=False)
 
     try:
         client = AppClient(timeout_ms=200)
@@ -317,9 +317,9 @@ def request_state(
     headers = {"Accept": "application/json"}
 
     if token == "__default__":
-        headers["X-Cecli-Token"] = bridge.token
+        headers["X-Crewsaidarr-Token"] = bridge.token
     elif token is not None:
-        headers["X-Cecli-Token"] = token
+        headers["X-Crewsaidarr-Token"] = token
 
     request = urllib.request.Request(
         f"http://127.0.0.1:{bridge.port}/api/app/state", headers=headers, method="GET"

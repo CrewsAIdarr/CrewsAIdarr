@@ -9,9 +9,9 @@ from unittest.mock import Mock
 import pytest
 import pytest_asyncio
 
-from cecli.helpers import background_commands
-from cecli.tools.manage_resources import Tool as ManageResourcesTool
-from cecli.tools.shell import Tool as ShellTool
+from crewsaidarr.helpers import background_commands
+from crewsaidarr.tools.manage_resources import Tool as ManageResourcesTool
+from crewsaidarr.tools.shell import Tool as ShellTool
 
 
 @pytest_asyncio.fixture
@@ -28,7 +28,7 @@ async def elapsed_command(monkeypatch, tmp_path):
         abs_fnames={str(tmp_path / "existing.py")},
         abs_read_only_fnames={str(tmp_path / "reference.txt")},
         abs_root_path=Mock(side_effect=lambda path: str(tmp_path / path)),
-        local_agent_folder=Mock(side_effect=lambda path: f".cecli/agents/test-agent/{path}"),
+        local_agent_folder=Mock(side_effect=lambda path: f".crewsaidarr/agents/test-agent/{path}"),
         _add_file_to_context=Mock(),
         context_blocks_cache={},
         edit_allowed=False,

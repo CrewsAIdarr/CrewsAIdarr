@@ -14,7 +14,7 @@ from types import SimpleNamespace
 
 import pytest
 
-from cecli.tools import shell
+from crewsaidarr.tools import shell
 
 
 class DummyIO:

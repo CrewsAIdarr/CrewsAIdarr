@@ -3,10 +3,10 @@ from types import SimpleNamespace
 
 import git
 
-from cecli.io import InputOutput
-from cecli.repo import GitRepo
-from cecli.tools import git_diff
-from cecli.utils import GitTemporaryDirectory
+from crewsaidarr.io import InputOutput
+from crewsaidarr.repo import GitRepo
+from crewsaidarr.tools import git_diff
+from crewsaidarr.utils import GitTemporaryDirectory
 
 
 def test_gitdiff_head_argument_includes_working_tree_changes():

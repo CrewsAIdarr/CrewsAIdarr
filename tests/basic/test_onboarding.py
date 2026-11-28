@@ -7,7 +7,7 @@ from unittest.mock import AsyncMock, MagicMock, patch
 import requests
 
 # Import the functions to be tested
-from cecli.onboarding import (
+from crewsaidarr.onboarding import (
     check_openrouter_tier,
     exchange_code_for_key,
     find_available_port,
@@ -74,63 +74,63 @@ class TestOnboarding:
         mock_get.return_value = mock_response
         assert check_openrouter_tier("fake_key")
 
-    @patch("cecli.onboarding.check_openrouter_tier")
+    @patch("crewsaidarr.onboarding.check_openrouter_tier")
     @patch.dict(os.environ, {}, clear=True)
     def test_try_select_default_model_no_keys(self, mock_check_tier):
         """Test no model is selected when no keys are present."""
         assert try_to_select_default_model() is None
         mock_check_tier.assert_not_called()
 
-    @patch("cecli.onboarding.check_openrouter_tier", return_value=True)  # Assume free tier
+    @patch("crewsaidarr.onboarding.check_openrouter_tier", return_value=True)  # Assume free tier
     @patch.dict(os.environ, {"OPENROUTER_API_KEY": "or_key"}, clear=True)
     def test_try_select_default_model_openrouter_free(self, mock_check_tier):
         """Test OpenRouter free model selection."""
         assert try_to_select_default_model() == "openrouter/nvidia/nemotron-3-ultra-550b-a55b:free"
         mock_check_tier.assert_called_once_with("or_key")
 
-    @patch("cecli.onboarding.check_openrouter_tier", return_value=False)  # Assume paid tier
+    @patch("crewsaidarr.onboarding.check_openrouter_tier", return_value=False)  # Assume paid tier
     @patch.dict(os.environ, {"OPENROUTER_API_KEY": "or_key"}, clear=True)
     def test_try_select_default_model_openrouter_paid(self, mock_check_tier):
         """Test OpenRouter paid model selection."""
         assert try_to_select_default_model() == "openrouter/anthropic/claude-sonnet-5"
         mock_check_tier.assert_called_once_with("or_key")
 
-    @patch("cecli.onboarding.check_openrouter_tier")
+    @patch("crewsaidarr.onboarding.check_openrouter_tier")
     @patch.dict(os.environ, {"ANTHROPIC_API_KEY": "an_key"}, clear=True)
     def test_try_select_default_model_anthropic(self, mock_check_tier):
         """Test Anthropic model selection."""
         assert try_to_select_default_model() == "anthropic/claude-sonnet-5"
         mock_check_tier.assert_not_called()
 
-    @patch("cecli.onboarding.check_openrouter_tier")
+    @patch("crewsaidarr.onboarding.check_openrouter_tier")
     @patch.dict(os.environ, {"DEEPSEEK_API_KEY": "ds_key"}, clear=True)
     def test_try_select_default_model_deepseek(self, mock_check_tier):
         """Test Deepseek model selection."""
         assert try_to_select_default_model() == "deepseek-v4-flash"
         mock_check_tier.assert_not_called()
 
-    @patch("cecli.onboarding.check_openrouter_tier")
+    @patch("crewsaidarr.onboarding.check_openrouter_tier")
     @patch.dict(os.environ, {"OPENAI_API_KEY": "oa_key"}, clear=True)
     def test_try_select_default_model_openai(self, mock_check_tier):
         """Test OpenAI model selection."""
         assert try_to_select_default_model() == "gpt-5.6-luna"
         mock_check_tier.assert_not_called()
 
-    @patch("cecli.onboarding.check_openrouter_tier")
+    @patch("crewsaidarr.onboarding.check_openrouter_tier")
     @patch.dict(os.environ, {"GEMINI_API_KEY": "gm_key"}, clear=True)
     def test_try_select_default_model_gemini(self, mock_check_tier):
         """Test Gemini model selection."""
         assert try_to_select_default_model() == "gemini/gemini-3.8-flash"
         mock_check_tier.assert_not_called()
 
-    @patch("cecli.onboarding.check_openrouter_tier")
+    @patch("crewsaidarr.onboarding.check_openrouter_tier")
     @patch.dict(os.environ, {"VERTEXAI_PROJECT": "vx_proj"}, clear=True)
     def test_try_select_default_model_vertex(self, mock_check_tier):
         """Test Vertex AI model selection."""
         assert try_to_select_default_model() == "gemini/gemini-3.8-flash"
         mock_check_tier.assert_not_called()
 
-    @patch("cecli.onboarding.check_openrouter_tier", return_value=False)  # Paid
+    @patch("crewsaidarr.onboarding.check_openrouter_tier", return_value=False)  # Paid
     @patch.dict(
         os.environ, {"OPENROUTER_API_KEY": "or_key", "OPENAI_API_KEY": "oa_key"}, clear=True
     )
@@ -139,7 +139,7 @@ class TestOnboarding:
         assert try_to_select_default_model() == "openrouter/anthropic/claude-sonnet-5"
         mock_check_tier.assert_called_once_with("or_key")
 
-    @patch("cecli.onboarding.check_openrouter_tier")
+    @patch("crewsaidarr.onboarding.check_openrouter_tier")
     @patch.dict(os.environ, {"ANTHROPIC_API_KEY": "an_key", "OPENAI_API_KEY": "oa_key"}, clear=True)
     def test_try_select_default_model_priority_anthropic(self, mock_check_tier):
         """Test Anthropic key takes priority over OpenAI."""
@@ -278,8 +278,8 @@ class TestOnboarding:
 
     # --- Tests for select_default_model ---
 
-    @patch("cecli.onboarding.try_to_select_default_model", return_value="gpt-4o")
-    @patch("cecli.onboarding.offer_openrouter_oauth")
+    @patch("crewsaidarr.onboarding.try_to_select_default_model", return_value="gpt-4o")
+    @patch("crewsaidarr.onboarding.offer_openrouter_oauth")
     async def test_select_default_model_already_specified(self, mock_offer_oauth, mock_try_select):
         """Test select_default_model returns args.model if provided."""
         args = argparse.Namespace(model="specific-model")
@@ -289,8 +289,8 @@ class TestOnboarding:
         mock_try_select.assert_not_called()
         mock_offer_oauth.assert_not_called()
 
-    @patch("cecli.onboarding.try_to_select_default_model", return_value="gpt-4o")
-    @patch("cecli.onboarding.offer_openrouter_oauth")
+    @patch("crewsaidarr.onboarding.try_to_select_default_model", return_value="gpt-4o")
+    @patch("crewsaidarr.onboarding.offer_openrouter_oauth")
     async def test_select_default_model_found_via_env(self, mock_offer_oauth, mock_try_select):
         """Test select_default_model returns model found by try_to_select."""
         args = argparse.Namespace(model=None)  # No model specified
@@ -309,10 +309,10 @@ class TestOnboarding:
     async def test_select_default_model_no_keys_onboarding_fail(self, mocker):
         """Test select_default_model falls back to onboarding, which returns no model."""
         mock_onboarding = mocker.patch(
-            "cecli.helpers.onboarding.run_onboarding", new=AsyncMock(return_value=None)
+            "crewsaidarr.helpers.onboarding.run_onboarding", new=AsyncMock(return_value=None)
         )
         mock_try_select = mocker.patch(
-            "cecli.onboarding.try_to_select_default_model", side_effect=[None]
+            "crewsaidarr.onboarding.try_to_select_default_model", side_effect=[None]
         )
         args = argparse.Namespace(model=None)
         io_mock = DummyIO()
@@ -332,11 +332,11 @@ class TestOnboarding:
     async def test_select_default_model_no_keys_onboarding_success(self, mocker):
         """Test select_default_model returns the model chosen by onboarding."""
         mock_onboarding = mocker.patch(
-            "cecli.helpers.onboarding.run_onboarding",
+            "crewsaidarr.helpers.onboarding.run_onboarding",
             new=AsyncMock(return_value="openrouter/deepseek/deepseek-r1:free"),
         )
         mock_try_select = mocker.patch(
-            "cecli.onboarding.try_to_select_default_model", side_effect=[None]
+            "crewsaidarr.onboarding.try_to_select_default_model", side_effect=[None]
         )
         args = argparse.Namespace(model=None)
         io_mock = DummyIO()
@@ -356,11 +356,11 @@ class TestOnboarding:
     async def test_select_default_model_configure_provider_forces_onboarding(self, mocker):
         """--configure-provider forces onboarding even when args.model is set."""
         mock_onboarding = mocker.patch(
-            "cecli.helpers.onboarding.run_onboarding",
+            "crewsaidarr.helpers.onboarding.run_onboarding",
             new=AsyncMock(return_value="openrouter/anthropic/claude-sonnet-5"),
         )
         mock_try_select = mocker.patch(
-            "cecli.onboarding.try_to_select_default_model", side_effect=[None]
+            "crewsaidarr.onboarding.try_to_select_default_model", side_effect=[None]
         )
         args = argparse.Namespace(model="already-set", configure_provider=True)
         io_mock = DummyIO()
@@ -375,10 +375,10 @@ class TestOnboarding:
     async def test_select_default_model_configure_provider_cancel_falls_back(self, mocker):
         """Cancelling the forced onboarding falls back to the configured model."""
         mock_onboarding = mocker.patch(
-            "cecli.helpers.onboarding.run_onboarding", new=AsyncMock(return_value=None)
+            "crewsaidarr.helpers.onboarding.run_onboarding", new=AsyncMock(return_value=None)
         )
         mock_try_select = mocker.patch(
-            "cecli.onboarding.try_to_select_default_model", side_effect=[None]
+            "crewsaidarr.onboarding.try_to_select_default_model", side_effect=[None]
         )
         args = argparse.Namespace(model="already-set", configure_provider=True)
         io_mock = DummyIO()
@@ -395,11 +395,11 @@ class TestOnboarding:
     async def test_select_default_model_configure_provider_missing_attr(self, mocker):
         """Namespaces without the configure_provider attribute keep legacy behavior."""
         mock_onboarding = mocker.patch(
-            "cecli.helpers.onboarding.run_onboarding",
+            "crewsaidarr.helpers.onboarding.run_onboarding",
             new=AsyncMock(return_value="from-onboarding"),
         )
         mock_try_select = mocker.patch(
-            "cecli.onboarding.try_to_select_default_model", side_effect=[None]
+            "crewsaidarr.onboarding.try_to_select_default_model", side_effect=[None]
         )
         args = argparse.Namespace(model=None)
         io_mock = DummyIO()
@@ -412,7 +412,7 @@ class TestOnboarding:
         mock_onboarding.assert_called_once_with(io_mock)
 
     # --- Tests for offer_openrouter_oauth ---
-    @patch("cecli.onboarding.start_openrouter_oauth_flow", return_value="new_or_key")
+    @patch("crewsaidarr.onboarding.start_openrouter_oauth_flow", return_value="new_or_key")
     @patch.dict(os.environ, {}, clear=True)  # Ensure no key exists initially
     async def test_offer_openrouter_oauth_confirm_yes_success(self, mock_start_oauth):
         """Test offer_openrouter_oauth when user confirms and OAuth succeeds."""
@@ -428,7 +428,7 @@ class TestOnboarding:
         # Clean up env var
         del os.environ["OPENROUTER_API_KEY"]
 
-    @patch("cecli.onboarding.start_openrouter_oauth_flow", return_value=None)  # OAuth fails
+    @patch("crewsaidarr.onboarding.start_openrouter_oauth_flow", return_value=None)  # OAuth fails
     @patch.dict(os.environ, {}, clear=True)
     async def test_offer_openrouter_oauth_confirm_yes_fail(self, mock_start_oauth):
         """Test offer_openrouter_oauth when user confirms but OAuth fails."""
@@ -446,7 +446,7 @@ class TestOnboarding:
             "OpenRouter authentication did not complete successfully."
         )
 
-    @patch("cecli.onboarding.start_openrouter_oauth_flow")
+    @patch("crewsaidarr.onboarding.start_openrouter_oauth_flow")
     async def test_offer_openrouter_oauth_confirm_no(self, mock_start_oauth):
         """Test offer_openrouter_oauth when user declines."""
         io_mock = DummyIO()

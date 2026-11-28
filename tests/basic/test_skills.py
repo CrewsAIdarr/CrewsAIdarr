@@ -1,5 +1,5 @@
 """
-Tests for cecli/helpers/skills.py
+Tests for crewsaidarr/helpers/skills.py
 """
 
 import os
@@ -9,7 +9,7 @@ from unittest.mock import MagicMock
 
 import pytest
 
-from cecli.helpers.skills import SkillsManager, _normalize_allowed_tools
+from crewsaidarr.helpers.skills import SkillsManager, _normalize_allowed_tools
 
 
 class TestSkills:
@@ -33,7 +33,7 @@ class TestSkills:
         manager = SkillsManager([])
 
         assert manager.directory_paths == [
-            Path.home() / ".cecli" / "skills",
+            Path.home() / ".crewsaidarr" / "skills",
             Path.home() / ".agents" / "skills",
         ]
         assert manager.include_list is None
@@ -59,7 +59,7 @@ class TestSkills:
         # "/tmp/test" + two local defaults + two home defaults = 5 paths
         assert len(manager.directory_paths) == 5
         assert Path("/tmp/test").resolve() in manager.directory_paths
-        assert (Path("/tmp") / ".cecli" / "skills").resolve() in manager.directory_paths
+        assert (Path("/tmp") / ".crewsaidarr" / "skills").resolve() in manager.directory_paths
         assert (Path("/tmp") / ".agents" / "skills").resolve() in manager.directory_paths
         assert manager.include_list == {"skill1", "skill2"}
         assert manager.exclude_list == {"skill3"}
@@ -67,54 +67,56 @@ class TestSkills:
         assert manager._loaded_skills == set()
 
     def test_local_default_skills_dir(self):
-        """Local default {root}/.cecli/skills and {root}/.agents/skills are included."""
+        """Local default {root}/.crewsaidarr/skills and {root}/.agents/skills are included."""
         manager = SkillsManager([], root="/tmp/local-root")
 
         paths = [str(p) for p in manager.directory_paths]
-        assert (Path("/tmp/local-root") / ".cecli" / "skills").resolve() in manager.directory_paths
+        assert (
+            Path("/tmp/local-root") / ".crewsaidarr" / "skills"
+        ).resolve() in manager.directory_paths
         assert (Path("/tmp/local-root") / ".agents" / "skills").resolve() in manager.directory_paths
-        assert str(Path.home() / ".cecli" / "skills") in paths
+        assert str(Path.home() / ".crewsaidarr" / "skills") in paths
         assert str(Path.home() / ".agents" / "skills") in paths
 
-    def test_cecli_dirs_precede_agents_dirs(self):
-        """cecli's own dirs are scanned before .agents dirs within a locality."""
+    def test_crewsaidarr_dirs_precede_agents_dirs(self):
+        """crewsaidarr's own dirs are scanned before .agents dirs within a locality."""
         manager = SkillsManager([], root="/tmp/local-root")
         paths = manager.directory_paths
 
-        local_cecli = (Path("/tmp/local-root") / ".cecli" / "skills").resolve()
+        local_crewsaidarr = (Path("/tmp/local-root") / ".crewsaidarr" / "skills").resolve()
         local_agents = (Path("/tmp/local-root") / ".agents" / "skills").resolve()
-        global_cecli = Path.home() / ".cecli" / "skills"
+        global_crewsaidarr = Path.home() / ".crewsaidarr" / "skills"
         global_agents = Path.home() / ".agents" / "skills"
 
-        assert paths.index(local_cecli) < paths.index(local_agents)
-        assert paths.index(global_cecli) < paths.index(global_agents)
+        assert paths.index(local_crewsaidarr) < paths.index(local_agents)
+        assert paths.index(global_crewsaidarr) < paths.index(global_agents)
 
     def test_local_dirs_precede_global_regardless_of_standard(self):
-        """Locality dominates: local .agents beats global .cecli."""
+        """Locality dominates: local .agents beats global .crewsaidarr."""
         manager = SkillsManager([], root="/tmp/local-root")
         paths = manager.directory_paths
 
         local_agents = (Path("/tmp/local-root") / ".agents" / "skills").resolve()
-        global_cecli = Path.home() / ".cecli" / "skills"
+        global_crewsaidarr = Path.home() / ".crewsaidarr" / "skills"
         global_agents = Path.home() / ".agents" / "skills"
 
-        assert paths.index(local_agents) < paths.index(global_cecli)
+        assert paths.index(local_agents) < paths.index(global_crewsaidarr)
         assert paths.index(local_agents) < paths.index(global_agents)
 
-    def test_configured_agents_dir_does_not_outrank_cecli(self):
-        """A configured .agents dir is still iterated after .cecli dirs."""
+    def test_configured_agents_dir_does_not_outrank_crewsaidarr(self):
+        """A configured .agents dir is still iterated after .crewsaidarr dirs."""
         config_agents = str(Path("/tmp/local-root") / ".agents" / "skills")
         manager = SkillsManager([config_agents], root="/tmp/local-root")
 
-        local_cecli = (Path("/tmp/local-root") / ".cecli" / "skills").resolve()
+        local_crewsaidarr = (Path("/tmp/local-root") / ".crewsaidarr" / "skills").resolve()
         configured_agents = Path(config_agents).resolve()
 
-        assert manager.directory_paths.index(local_cecli) < manager.directory_paths.index(
+        assert manager.directory_paths.index(local_crewsaidarr) < manager.directory_paths.index(
             configured_agents
         )
 
-    def test_cecli_skill_definition_wins_over_agents_same_name(self, monkeypatch):
-        """A cecli same-name skill definition wins over the .agents one."""
+    def test_crewsaidarr_skill_definition_wins_over_agents_same_name(self, monkeypatch):
+        """A crewsaidarr same-name skill definition wins over the .agents one."""
         import shutil
 
         def write_skill(base_dir, name, description):
@@ -125,27 +127,27 @@ class TestSkills:
                 encoding="utf-8",
             )
 
-        # Local: {root}/.cecli/skills wins over {root}/.agents/skills
+        # Local: {root}/.crewsaidarr/skills wins over {root}/.agents/skills
         root = Path(self.temp_dir)
-        write_skill(root / ".cecli" / "skills", "dup-skill", "cecli-local")
+        write_skill(root / ".crewsaidarr" / "skills", "dup-skill", "crewsaidarr-local")
         write_skill(root / ".agents" / "skills", "dup-skill", "agents-local")
 
         manager = SkillsManager([], root=str(root))
         found = {skill.name: skill for skill in manager.find_skills()}["dup-skill"]
-        assert found.description == "cecli-local"
-        assert found.path == (root / ".cecli" / "skills" / "dup-skill").resolve()
+        assert found.description == "crewsaidarr-local"
+        assert found.path == (root / ".crewsaidarr" / "skills" / "dup-skill").resolve()
 
-        # Global: ~/.cecli/skills wins over ~/.agents/skills
+        # Global: ~/.crewsaidarr/skills wins over ~/.agents/skills
         fake_home = Path(tempfile.mkdtemp())
         try:
             monkeypatch.setattr(Path, "home", lambda: fake_home)
-            write_skill(fake_home / ".cecli" / "skills", "dup-skill", "cecli-global")
+            write_skill(fake_home / ".crewsaidarr" / "skills", "dup-skill", "crewsaidarr-global")
             write_skill(fake_home / ".agents" / "skills", "dup-skill", "agents-global")
 
             manager = SkillsManager([])
             found = {skill.name: skill for skill in manager.find_skills()}["dup-skill"]
-            assert found.description == "cecli-global"
-            assert found.path == (fake_home / ".cecli" / "skills" / "dup-skill").resolve()
+            assert found.description == "crewsaidarr-global"
+            assert found.path == (fake_home / ".crewsaidarr" / "skills" / "dup-skill").resolve()
         finally:
             shutil.rmtree(fake_home)
 
@@ -292,7 +294,7 @@ allowed-tools: 42
 
     def test_skill_summary_loader(self, monkeypatch):
         """Test the skill_summary_loader function."""
-        # Isolate from the real ~/.cecli/skills directory so the test is
+        # Isolate from the real ~/.crewsaidarr/skills directory so the test is
         # deterministic regardless of what's configured on the device.
         monkeypatch.setattr(Path, "home", lambda: Path(self.temp_dir))
         # Create a skill directory structure

@@ -12,7 +12,7 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from cecli.helpers.server.acp.agent.agent import _git_branch_for  # noqa: E402
+from crewsaidarr.helpers.server.acp.agent.agent import _git_branch_for  # noqa: E402
 
 
 def load_server_module():
@@ -83,7 +83,7 @@ class BridgeLocationStateTest(unittest.TestCase):
         self.server = load_server_module()
         self.temp_dir = tempfile.TemporaryDirectory()
         self.bridge = self.server.AcpBridge(
-            cecli="cecli",
+            crewsaidarr="crewsaidarr",
             extra_args=[],
             workspace=self.temp_dir.name,
             primary=True,

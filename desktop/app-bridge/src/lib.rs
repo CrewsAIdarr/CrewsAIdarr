@@ -88,7 +88,7 @@ pub trait Backend: Send + Sync {
 
 /// Backend used when the bridge runs in this process.
 pub fn default_backend() -> Arc<dyn Backend> {
-    if std::env::var("CECLI_BRIDGE_BACKEND")
+    if std::env::var("CREWSAIDARR_BRIDGE_BACKEND")
         .map(|value| value.eq_ignore_ascii_case("fake"))
         .unwrap_or(false)
     {

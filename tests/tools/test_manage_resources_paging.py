@@ -7,9 +7,9 @@ from unittest.mock import AsyncMock, Mock
 
 import pytest
 
-from cecli.tools.manage_resources import Tool as ManageResourcesTool
-from cecli.tools.utils.helpers import ToolError
-from cecli.tools.utils.responses import ToolResponse
+from crewsaidarr.tools.manage_resources import Tool as ManageResourcesTool
+from crewsaidarr.tools.utils.helpers import ToolError
+from crewsaidarr.tools.utils.responses import ToolResponse
 
 
 @pytest.fixture
@@ -24,7 +24,7 @@ def coder(tmp_path):
         abs_fnames={str(tmp_path / "existing.py")},
         abs_read_only_fnames={str(tmp_path / "reference.txt")},
         abs_root_path=Mock(side_effect=lambda path: str(tmp_path / path)),
-        local_agent_folder=Mock(side_effect=lambda path: f".cecli/agents/test-agent/{path}"),
+        local_agent_folder=Mock(side_effect=lambda path: f".crewsaidarr/agents/test-agent/{path}"),
         _add_file_to_context=Mock(),
         context_blocks_cache={},
         edit_allowed=False,
@@ -73,7 +73,7 @@ async def test_paging_returns_page_contents_without_adding_context(coder, target
     assert len(result["result"]) == 1
     assert result["result"][0]["content"].endswith(content)
     coder.local_agent_folder.assert_called_with(f"{target}/{page}.txt")
-    coder.abs_root_path.assert_any_call(f".cecli/agents/test-agent/{target}/{page}.txt")
+    coder.abs_root_path.assert_any_call(f".crewsaidarr/agents/test-agent/{target}/{page}.txt")
     assert coder.abs_fnames == editable_before
     assert coder.abs_read_only_fnames == read_only_before
     coder._add_file_to_context.assert_not_called()
@@ -273,8 +273,8 @@ async def test_command_large_output_guidance_uses_paging_array(
 ):
     import asyncio
 
-    from cecli.helpers import background_commands
-    from cecli.tools import shell
+    from crewsaidarr.helpers import background_commands
+    from crewsaidarr.tools import shell
 
     coder.root = str(tmp_path)
     coder.large_file_token_threshold = 10

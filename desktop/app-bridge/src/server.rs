@@ -3,7 +3,7 @@
 //! The server speaks a deliberately small subset of HTTP/1.1 over
 //! `std::net::TcpListener`: one thread per connection, `Connection: close`
 //! responses, and a 1 MiB request body cap. Every request must carry
-//! `X-Cecli-Token` and every JSON response is a [`Envelope`].
+//! `X-Crewsaidarr-Token` and every JSON response is a [`Envelope`].
 //!
 //! Backend calls are serialized behind one mutex and bounded by a per-call
 //! timeout. A timed-out action is reported as uncertain and never retried.
@@ -60,7 +60,7 @@ const ENSURE_TIMEOUT: Duration = Duration::from_secs(10);
 /// How long a captured frame is reused for identical screenshot requests.
 const SCREENSHOT_CACHE_TTL: Duration = Duration::from_secs(1);
 /// Response header carrying non-fatal notes for a binary payload.
-const NOTES_HEADER: &str = "X-Cecli-Notes";
+const NOTES_HEADER: &str = "X-Crewsaidarr-Notes";
 /// How long `stop` waits for the bridge process to exit.
 const STOP_TIMEOUT: Duration = Duration::from_secs(5);
 
@@ -267,9 +267,9 @@ pub fn stop() -> i32 {
     }
 }
 
-/// Path of `bridge.json`, honouring the `CECLI_BRIDGE_FILE` override.
+/// Path of `bridge.json`, honouring the `CREWSAIDARR_BRIDGE_FILE` override.
 pub fn bridge_file_path() -> PathBuf {
-    if let Some(path) = std::env::var_os("CECLI_BRIDGE_FILE") {
+    if let Some(path) = std::env::var_os("CREWSAIDARR_BRIDGE_FILE") {
         if !path.is_empty() {
             return PathBuf::from(path);
         }
@@ -1087,11 +1087,11 @@ fn handle_connection(mut stream: TcpStream, state: Arc<ServerState>) {
     };
 
     let action = action_for_path(&request.path);
-    let provided = request.header("x-cecli-token").unwrap_or("");
+    let provided = request.header("x-crewsaidarr-token").unwrap_or("");
     if !constant_time_eq(&state.token, provided) {
         let envelope = Envelope::fail(
             action,
-            ErrorInfo::new(error_kind::UNAUTHORIZED, "missing or invalid X-Cecli-Token"),
+            ErrorInfo::new(error_kind::UNAUTHORIZED, "missing or invalid X-Crewsaidarr-Token"),
             Health::Degraded,
         );
         let _ = write_json(&mut stream, 401, &envelope, &[]);
@@ -1357,7 +1357,7 @@ fn panic_message(payload: &(dyn std::any::Any + Send)) -> String {
 }
 
 fn backend_timeout() -> Duration {
-    let millis = std::env::var("CECLI_APP_TIMEOUT_MS")
+    let millis = std::env::var("CREWSAIDARR_APP_TIMEOUT_MS")
         .ok()
         .and_then(|value| value.trim().parse::<u64>().ok())
         .filter(|value| *value > 0)
@@ -1415,7 +1415,7 @@ fn default_bridge_file_path() -> PathBuf {
     {
         if let Some(local) = std::env::var_os("LOCALAPPDATA") {
             if !local.is_empty() {
-                return PathBuf::from(local).join("cecli").join("bridge.json");
+                return PathBuf::from(local).join("crewsaidarr").join("bridge.json");
             }
         }
     }
@@ -1427,7 +1427,7 @@ fn default_bridge_file_path() -> PathBuf {
                 return PathBuf::from(home)
                     .join("Library")
                     .join("Application Support")
-                    .join("cecli")
+                    .join("crewsaidarr")
                     .join("bridge.json");
             }
         }
@@ -1437,20 +1437,20 @@ fn default_bridge_file_path() -> PathBuf {
     {
         if let Some(runtime) = std::env::var_os("XDG_RUNTIME_DIR") {
             if !runtime.is_empty() {
-                return PathBuf::from(runtime).join("cecli").join("bridge.json");
+                return PathBuf::from(runtime).join("crewsaidarr").join("bridge.json");
             }
         }
         if let Some(home) = std::env::var_os("HOME") {
             if !home.is_empty() {
                 return PathBuf::from(home)
                     .join(".cache")
-                    .join("cecli")
+                    .join("crewsaidarr")
                     .join("bridge.json");
             }
         }
     }
 
-    std::env::temp_dir().join("cecli").join("bridge.json")
+    std::env::temp_dir().join("crewsaidarr").join("bridge.json")
 }
 
 fn read_bridge_file_at(path: &Path) -> Option<BridgeFile> {
@@ -1465,12 +1465,12 @@ fn write_bridge_file_at(path: &Path, file: &BridgeFile) -> io::Result<()> {
     #[cfg(unix)]
     {
         // Tighten the parent to 0700 even when it already existed (C-M6):
-        // a pre-existing ~/.cache/cecli otherwise keeps its ambient mode
+        // a pre-existing ~/.cache/crewsaidarr otherwise keeps its ambient mode
         // and only the 0600 file itself protects the token. Only ever
-        // removes group/other bits, and only for the cecli-owned directory
-        // (a parent literally named "cecli"); a custom CECLI_BRIDGE_FILE
+        // removes group/other bits, and only for the crewsaidarr-owned directory
+        // (a parent literally named "crewsaidarr"); a custom CREWSAIDARR_BRIDGE_FILE
         // parent is left alone.
-        if parent.file_name().map(|name| name == "cecli").unwrap_or(false) {
+        if parent.file_name().map(|name| name == "crewsaidarr").unwrap_or(false) {
             if let Ok(metadata) = std::fs::metadata(parent) {
                 use std::os::unix::fs::PermissionsExt;
                 let mode = metadata.permissions().mode() & 0o777;
@@ -1620,7 +1620,7 @@ fn http_request(
     stream.set_write_timeout(Some(timeout))?;
 
     let mut request = format!(
-        "{method} {path} HTTP/1.1\r\nHost: {}\r\nX-Cecli-Token: {}\r\nConnection: close\r\n",
+        "{method} {path} HTTP/1.1\r\nHost: {}\r\nX-Crewsaidarr-Token: {}\r\nConnection: close\r\n",
         file.host, file.token
     );
     if let Some(body) = body {
@@ -2017,8 +2017,8 @@ mod tests {
         fn new(tag: &str) -> Self {
             let lock = ENV_LOCK.lock().unwrap_or_else(|error| error.into_inner());
             let path = temp_path(tag);
-            let previous = std::env::var_os("CECLI_BRIDGE_FILE");
-            std::env::set_var("CECLI_BRIDGE_FILE", &path);
+            let previous = std::env::var_os("CREWSAIDARR_BRIDGE_FILE");
+            std::env::set_var("CREWSAIDARR_BRIDGE_FILE", &path);
 
             Self {
                 path,
@@ -2032,8 +2032,8 @@ mod tests {
         fn drop(&mut self) {
             let _ = std::fs::remove_file(&self.path);
             match self.previous.take() {
-                Some(value) => std::env::set_var("CECLI_BRIDGE_FILE", value),
-                None => std::env::remove_var("CECLI_BRIDGE_FILE"),
+                Some(value) => std::env::set_var("CREWSAIDARR_BRIDGE_FILE", value),
+                None => std::env::remove_var("CREWSAIDARR_BRIDGE_FILE"),
             }
         }
     }
@@ -2113,7 +2113,7 @@ mod tests {
             .unwrap_or(0);
 
         std::env::temp_dir().join(format!(
-            "cecli-bridge-test-{}-{}-{}.json",
+            "crewsaidarr-bridge-test-{}-{}-{}.json",
             std::process::id(),
             tag,
             nanos
@@ -2135,7 +2135,7 @@ mod tests {
         let mut request =
             format!("{method} {path} HTTP/1.1\r\nHost: 127.0.0.1\r\nConnection: close\r\n");
         if let Some(token) = token {
-            request.push_str(&format!("X-Cecli-Token: {token}\r\n"));
+            request.push_str(&format!("X-Crewsaidarr-Token: {token}\r\n"));
         }
 
         let payload = body.map(|value| value.as_bytes()).unwrap_or(&[]);
@@ -2283,7 +2283,7 @@ mod tests {
             .expect("read timeout");
 
         let head = format!(
-            "POST {SNAPSHOT_PATH} HTTP/1.1\r\nHost: 127.0.0.1\r\nConnection: close\r\nX-Cecli-Token: {token}\r\nContent-Type: application/json\r\nContent-Length: {}\r\n\r\n",
+            "POST {SNAPSHOT_PATH} HTTP/1.1\r\nHost: 127.0.0.1\r\nConnection: close\r\nX-Crewsaidarr-Token: {token}\r\nContent-Type: application/json\r\nContent-Length: {}\r\n\r\n",
             body.len()
         );
         stream.write_all(head.as_bytes()).expect("write head");
@@ -2396,7 +2396,7 @@ mod tests {
     #[test]
     fn action_timeout_returns_uncertain_not_an_error() {
         let _env = BridgeEnv::new("action-timeout");
-        let _timeout = EnvVar::set("CECLI_APP_TIMEOUT_MS", "100");
+        let _timeout = EnvVar::set("CREWSAIDARR_APP_TIMEOUT_MS", "100");
         let server = TestServer::start(Arc::new(SlowBackend::new(Duration::from_millis(400))));
         let token = server.token().to_string();
 
@@ -2418,7 +2418,7 @@ mod tests {
     #[test]
     fn snapshot_timeout_returns_a_timeout_error() {
         let _env = BridgeEnv::new("snapshot-timeout");
-        let _timeout = EnvVar::set("CECLI_APP_TIMEOUT_MS", "100");
+        let _timeout = EnvVar::set("CREWSAIDARR_APP_TIMEOUT_MS", "100");
         let server = TestServer::start(Arc::new(SlowBackend::new(Duration::from_millis(400))));
         let token = server.token().to_string();
 
@@ -2438,7 +2438,7 @@ mod tests {
     #[test]
     fn a_timed_out_call_reopens_the_gate_for_later_requests() {
         let _env = BridgeEnv::new("gate-reopen");
-        let _timeout = EnvVar::set("CECLI_APP_TIMEOUT_MS", "100");
+        let _timeout = EnvVar::set("CREWSAIDARR_APP_TIMEOUT_MS", "100");
         let server = TestServer::start(Arc::new(SlowBackend::new(Duration::from_millis(400))));
         let token = server.token().to_string();
 

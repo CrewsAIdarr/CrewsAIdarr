@@ -6,9 +6,9 @@ from unittest.mock import AsyncMock, MagicMock, patch
 import pytest
 import yaml
 
-from cecli.helpers.agents import overrides as agent_overrides
-from cecli.helpers.agents.config import SubAgentConfig
-from cecli.helpers.agents.overrides import (
+from crewsaidarr.helpers.agents import overrides as agent_overrides
+from crewsaidarr.helpers.agents.config import SubAgentConfig
+from crewsaidarr.helpers.agents.overrides import (
     apply_agent_override,
     apply_hooks_override,
     load_agent_overrides,
@@ -16,7 +16,7 @@ from cecli.helpers.agents.overrides import (
     register_creator_agents,
     resolve_agent_overrides,
 )
-from cecli.helpers.agents.service import AgentService
+from crewsaidarr.helpers.agents.service import AgentService
 
 
 @pytest.fixture
@@ -49,9 +49,9 @@ async def _spawn(service, name):
     mock_new_coder = MagicMock()
     mock_new_coder.tui = None
 
-    with patch("cecli.coders.Coder") as MockCoder:
+    with patch("crewsaidarr.coders.Coder") as MockCoder:
         MockCoder.create = AsyncMock(return_value=mock_new_coder)
-        with patch("cecli.helpers.conversation.service.ConversationService") as MockConv:
+        with patch("crewsaidarr.helpers.conversation.service.ConversationService") as MockConv:
             MockConv.get_chunks.return_value = MagicMock()
             _, info = await service.spawn(name, parent=service.coder)
 
@@ -131,7 +131,7 @@ def test_global_is_merged_under_local(tmp_path, monkeypatch):
     monkeypatch.setenv("USERPROFILE", str(home))
 
     _write_yml(
-        home / ".cecli" / "creator.yml",
+        home / ".crewsaidarr" / "creator.yml",
         {
             "agents": {
                 "reviewer": {
@@ -142,7 +142,7 @@ def test_global_is_merged_under_local(tmp_path, monkeypatch):
         },
     )
     _write_yml(
-        project / ".cecli" / "creator.yml",
+        project / ".crewsaidarr" / "creator.yml",
         {
             "agents": {
                 "reviewer": {
@@ -173,11 +173,11 @@ def test_prompt_file_is_resolved_against_declaring_file(tmp_path, monkeypatch):
     # Windows ignores HOME for ~ expansion (ntpath uses USERPROFILE)
     monkeypatch.setenv("USERPROFILE", str(home))
     _write_yml(
-        home / ".cecli" / "creator.yml",
+        home / ".crewsaidarr" / "creator.yml",
         {"agents": {"writer": {"prompt_file": "prompts/writer.md"}}},
     )
-    (home / ".cecli" / "prompts").mkdir(parents=True)
-    (home / ".cecli" / "prompts" / "writer.md").write_text("Write things.")
+    (home / ".crewsaidarr" / "prompts").mkdir(parents=True)
+    (home / ".crewsaidarr" / "prompts" / "writer.md").write_text("Write things.")
 
     loaded = load_agent_overrides(str(tmp_path / "project"))
 
@@ -292,7 +292,7 @@ async def test_hooks_from_config_and_override_are_merged(service, monkeypatch):
         return []
 
     registry.load_hooks_from_config.side_effect = fake_load
-    monkeypatch.setattr("cecli.hooks.HookService.get_registry", lambda coder: registry)
+    monkeypatch.setattr("crewsaidarr.hooks.HookService.get_registry", lambda coder: registry)
 
     await _spawn(service, "reviewer")
 
@@ -315,7 +315,7 @@ async def test_agent_config_only_override_leaves_hooks_untouched(service, monkey
         return []
 
     registry.load_hooks_from_config.side_effect = fake_load
-    monkeypatch.setattr("cecli.hooks.HookService.get_registry", lambda coder: registry)
+    monkeypatch.setattr("crewsaidarr.hooks.HookService.get_registry", lambda coder: registry)
 
     await _spawn(service, "reviewer")
 
@@ -369,7 +369,7 @@ def test_refresh_installs_map_and_tracks_definitions(service, tmp_path, monkeypa
     # Windows ignores HOME for ~ expansion (ntpath uses USERPROFILE)
     monkeypatch.setenv("USERPROFILE", str(home))
     _write_yml(
-        project / ".cecli" / "creator.yml",
+        project / ".crewsaidarr" / "creator.yml",
         {
             "agents": {
                 "reviewer": {"agent-config": {"skills_includelist": ["pdf"]}},
@@ -383,7 +383,7 @@ def test_refresh_installs_map_and_tracks_definitions(service, tmp_path, monkeypa
     assert AgentService.get_agent_overrides() == loaded
     assert "creator:writer" in AgentService.get_registry()
 
-    _write_yml(project / ".cecli" / "creator.yml", {"agents": {}})
+    _write_yml(project / ".crewsaidarr" / "creator.yml", {"agents": {}})
     refresh_agent_overrides(str(project))
 
     assert AgentService.get_agent_overrides() == {}

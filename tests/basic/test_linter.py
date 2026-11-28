@@ -3,8 +3,8 @@ from unittest.mock import patch
 
 import pytest
 
-from cecli.dump import dump  # noqa
-from cecli.linter import Linter
+from crewsaidarr.dump import dump  # noqa
+from crewsaidarr.linter import Linter
 
 
 class TestLinter:
@@ -29,7 +29,7 @@ class TestLinter:
         actual_path = os.path.normpath(self.linter.get_rel_fname("/other/path/file.py"))
         assert actual_path == expected_path
 
-    @patch("cecli.linter.run_cmd_async")
+    @patch("crewsaidarr.linter.run_cmd_async")
     async def test_run_cmd(self, mock_run_cmd_async):
         mock_run_cmd_async.return_value = (0, "")
 
@@ -47,7 +47,7 @@ class TestLinter:
         result = await linter.run_cmd("dir", "tests\\basic", "code")
         assert result is None
 
-    @patch("cecli.linter.run_cmd_async")
+    @patch("crewsaidarr.linter.run_cmd_async")
     async def test_run_cmd_with_errors(self, mock_run_cmd_async):
         mock_run_cmd_async.return_value = (1, "Error message")
 
@@ -56,7 +56,7 @@ class TestLinter:
         assert "Error message" in result.text
 
     async def test_run_cmd_with_special_chars(self):
-        with patch("cecli.linter.run_cmd_async") as mock_run_cmd_async:
+        with patch("crewsaidarr.linter.run_cmd_async") as mock_run_cmd_async:
             mock_run_cmd_async.return_value = (1, "Error message")
 
             # Test with a file path containing special characters
@@ -73,8 +73,8 @@ class TestLinter:
             assert result is not None
             assert "Error message" in result.text
 
-    async def test_lint_skips_cecli_temp_files(self, tmp_path):
-        temp_file = tmp_path / ".cecli" / "temp" / "scratch.py"
+    async def test_lint_skips_crewsaidarr_temp_files(self, tmp_path):
+        temp_file = tmp_path / ".crewsaidarr" / "temp" / "scratch.py"
         temp_file.parent.mkdir(parents=True)
         temp_file.write_text("print(undefined_name)\n", encoding="utf-8")
 
@@ -100,9 +100,9 @@ class TestLinter:
 
         assert await linter.lint(str(source)) is not None
 
-    @patch("cecli.linter.run_cmd_async")
+    @patch("crewsaidarr.linter.run_cmd_async")
     async def test_lint_skips_commands_for_temp_files(self, mock_run_cmd_async, tmp_path):
-        temp_file = tmp_path / "nested" / ".cecli" / "temp" / "scratch.ts"
+        temp_file = tmp_path / "nested" / ".crewsaidarr" / "temp" / "scratch.ts"
         temp_file.parent.mkdir(parents=True)
         temp_file.write_text("broken(\n", encoding="utf-8")
 

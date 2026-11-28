@@ -10,12 +10,12 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
-from cecli.helpers.app_harness import recipes  # noqa: E402
+from crewsaidarr.helpers.app_harness import recipes  # noqa: E402
 
 
 @pytest.fixture(autouse=True)
 def _isolated_recipes(monkeypatch, tmp_path):
-    monkeypatch.setenv("CECLI_APP_RECIPES_DIRS", str(tmp_path))
+    monkeypatch.setenv("CREWSAIDARR_APP_RECIPES_DIRS", str(tmp_path))
     recipes.reload_recipes()
 
     yield
@@ -24,7 +24,7 @@ def _isolated_recipes(monkeypatch, tmp_path):
 
 
 def test_bundled_recipes_are_importable_per_app():
-    from cecli.helpers.app_harness.recipes.defaults import DEFAULT_RECIPES
+    from crewsaidarr.helpers.app_harness.recipes.defaults import DEFAULT_RECIPES
 
     assert set(DEFAULT_RECIPES) == {"excel", "libreoffice"}
     assert DEFAULT_RECIPES["excel"].source.endswith("excel.yml")
@@ -98,13 +98,13 @@ def test_python_files_are_not_imported(tmp_path):
 
 
 def test_environment_can_disable_external_recipes(monkeypatch):
-    monkeypatch.setenv("CECLI_APP_RECIPES_DIRS", "")
+    monkeypatch.setenv("CREWSAIDARR_APP_RECIPES_DIRS", "")
 
     assert recipes.recipe_dirs() == []
 
 
 def test_creator_helper_writes_a_yml_recipe(tmp_path):
-    from cecli.helpers.creator import app_recipe_helpers
+    from crewsaidarr.helpers.creator import app_recipe_helpers
 
     fragment, notes = app_recipe_helpers.build_fragment(
         None,

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """End-to-end tests for desktop/server.py against a scripted ACP agent.
 
-Every test owns a server process and a fake ``cecli --acp`` child, so the
+Every test owns a server process and a fake ``crewsaidarr --acp`` child, so the
 suite exercises the real subprocess, JSON-RPC, HTTP and SSE paths together.
 Only the standard library is used and the tests skip when sockets are absent.
 """
@@ -41,7 +41,7 @@ class EventReader:
         self.events: queue.Queue[dict[str, Any]] = queue.Queue()
         self._stop = threading.Event()
         self._sock = socket.create_connection((host, port), timeout=5.0)
-        token_header = f"X-Cecli-Token: {token}\r\n" if token else ""
+        token_header = f"X-Crewsaidarr-Token: {token}\r\n" if token else ""
         self._sock.sendall(
             (
                 f"GET /api/events HTTP/1.1\r\nHost: {host}:{port}\r\n"
@@ -172,21 +172,21 @@ class BridgeTest(unittest.TestCase):
         )
         self.env = dict(
             os.environ,
-            CECLI_DESKTOP_CONF_FILE=str(self.conf_path),
-            CECLI_DESKTOP_GLOBAL_CONF=str(global_conf),
-            CECLI_DESKTOP_FOLDERS_FILE=str(desktop_conf),
+            CREWSAIDARR_DESKTOP_CONF_FILE=str(self.conf_path),
+            CREWSAIDARR_DESKTOP_GLOBAL_CONF=str(global_conf),
+            CREWSAIDARR_DESKTOP_FOLDERS_FILE=str(desktop_conf),
         )
 
         if os.name == "nt":
             # Windows cannot execute a shebang script or an extensionless file,
             # so the fake agent gets a .cmd launcher that forwards to Python.
-            wrapper = Path(self.temp_dir.name) / "fake-cecli.cmd"
+            wrapper = Path(self.temp_dir.name) / "fake-crewsaidarr.cmd"
             wrapper.write_text(
                 f'@echo off\r\n"{sys.executable}" "{FAKE_AGENT}" %*\r\n',
                 encoding="utf-8",
             )
         else:
-            wrapper = Path(self.temp_dir.name) / "fake-cecli"
+            wrapper = Path(self.temp_dir.name) / "fake-crewsaidarr"
             wrapper.write_text(
                 f"#!/bin/sh\nexec {shlex.quote(sys.executable)} "
                 f'{shlex.quote(str(FAKE_AGENT))} "$@"\n',
@@ -206,7 +206,7 @@ class BridgeTest(unittest.TestCase):
                 str(self.workspace),
                 "--token",
                 self.token,
-                "--cecli",
+                "--crewsaidarr",
                 str(wrapper),
             ],
             cwd=str(ROOT.parent),
@@ -296,7 +296,7 @@ class BridgeTest(unittest.TestCase):
             method=method,
             headers={
                 "Content-Type": "application/json",
-                "X-Cecli-Token": self.token,
+                "X-Crewsaidarr-Token": self.token,
                 "Origin": f"http://{self.host}:{self.port}",
             },
         )
@@ -335,7 +335,7 @@ class BridgeTest(unittest.TestCase):
 
     def test_prompt_history_is_persisted_and_replayed(self) -> None:
         self.wait_ready()
-        history_file = self.workspace / ".cecli" / "input.history"
+        history_file = self.workspace / ".crewsaidarr" / "input.history"
         history_file.parent.mkdir(parents=True, exist_ok=True)
         history_file.write_text(
             "\n# 2026-01-01 00:00:00\n+earlier prompt\n" "\n# 2026-01-02 00:00:00\n+multi\n+line\n",
@@ -845,7 +845,7 @@ class BridgeTest(unittest.TestCase):
         try:
             connection.putrequest("POST", "/api/prompt")
             connection.putheader("Content-Type", "application/json")
-            connection.putheader("X-Cecli-Token", self.token)
+            connection.putheader("X-Crewsaidarr-Token", self.token)
             connection.putheader("Origin", f"http://{self.host}:{self.port}")
             connection.putheader("Content-Length", str(2 * 1024 * 1024))
             connection.endheaders()
@@ -863,7 +863,7 @@ class BridgeTest(unittest.TestCase):
         body: bytes | None,
     ) -> tuple[int, bytes]:
         merged = {
-            "X-Cecli-Token": self.token,
+            "X-Crewsaidarr-Token": self.token,
             "Origin": f"http://{self.host}:{self.port}",
         }
         merged.update(headers)
@@ -918,8 +918,8 @@ class BridgeTest(unittest.TestCase):
         with urllib.request.urlopen(f"http://{self.host}:{self.port}/", timeout=5) as page:
             html = page.read().decode("utf-8")
         self.assertNotIn(self.token, html)
-        self.assertNotIn("__CECLI_TOKEN__", html)
-        self.assertNotIn("cecli-token", html)
+        self.assertNotIn("__CREWSAIDARR_TOKEN__", html)
+        self.assertNotIn("crewsaidarr-token", html)
         token = self.token
 
         connection = socket.create_connection((self.host, self.port), timeout=5)
@@ -929,7 +929,7 @@ class BridgeTest(unittest.TestCase):
                 f"GET /ws HTTP/1.1\r\nHost: {self.host}:{self.port}\r\n"
                 "Upgrade: websocket\r\nConnection: Upgrade\r\n"
                 f"Sec-WebSocket-Key: {key}\r\nSec-WebSocket-Version: 13\r\n"
-                f"Sec-WebSocket-Protocol: cecli.desktop.v1, token.{token}\r\n\r\n"
+                f"Sec-WebSocket-Protocol: crewsaidarr.desktop.v1, token.{token}\r\n\r\n"
             ).encode("ascii")
         )
         try:
@@ -961,11 +961,13 @@ class BridgeTest(unittest.TestCase):
 
     def test_unauthenticated_api_requests_are_rejected(self) -> None:
         # C-H1/C-L2: no token -> 401 on reads and writes alike.
-        status, _ = self.raw_request("GET", "/api/state", {"X-Cecli-Token": ""}, None)
+        status, _ = self.raw_request("GET", "/api/state", {"X-Crewsaidarr-Token": ""}, None)
         self.assertEqual(status, 401)
-        status, _ = self.raw_request("POST", "/api/prompt", {"X-Cecli-Token": "wrong-token"}, b"{}")
+        status, _ = self.raw_request(
+            "POST", "/api/prompt", {"X-Crewsaidarr-Token": "wrong-token"}, b"{}"
+        )
         self.assertEqual(status, 401)
-        status, _ = self.raw_request("GET", "/api/history", {"X-Cecli-Token": ""}, None)
+        status, _ = self.raw_request("GET", "/api/history", {"X-Crewsaidarr-Token": ""}, None)
         self.assertEqual(status, 401)
 
     def test_mutating_request_without_origin_is_rejected(self) -> None:
@@ -979,7 +981,7 @@ class BridgeTest(unittest.TestCase):
                 body=b"{}",
                 headers={
                     "Content-Type": "application/json",
-                    "X-Cecli-Token": self.token,
+                    "X-Crewsaidarr-Token": self.token,
                 },
             )
             response = connection.getresponse()
@@ -999,9 +1001,9 @@ class BridgeTest(unittest.TestCase):
         self.wait_ready()
         status, _ = self.request("GET", "/api/fs/dirs?path=/etc")
         self.assertEqual(status, 403)
-        status, _ = self.request("POST", "/api/fs/mkdir", {"path": "/tmp/cecli-outside-root"})
+        status, _ = self.request("POST", "/api/fs/mkdir", {"path": "/tmp/crewsaidarr-outside-root"})
         self.assertEqual(status, 403)
-        self.assertFalse((Path("/tmp") / "cecli-outside-root").exists())
+        self.assertFalse((Path("/tmp") / "crewsaidarr-outside-root").exists())
 
     def test_workspace_config_lists_and_removes(self) -> None:
         self.wait_ready()

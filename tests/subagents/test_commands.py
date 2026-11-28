@@ -13,7 +13,7 @@ class TestSpawnAgentCommand:
     @pytest.mark.asyncio
     async def test_no_args_shows_usage(self):
         """Empty args shows usage error."""
-        from cecli.commands.spawn_agent import SpawnAgentCommand
+        from crewsaidarr.commands.spawn_agent import SpawnAgentCommand
 
         io = MagicMock()
         await SpawnAgentCommand.execute(io, None, "")
@@ -24,12 +24,12 @@ class TestSpawnAgentCommand:
     @pytest.mark.asyncio
     async def test_valid_name_calls_spawn(self):
         """Valid name calls agent_service.spawn."""
-        from cecli.commands.spawn_agent import SpawnAgentCommand
+        from crewsaidarr.commands.spawn_agent import SpawnAgentCommand
 
         io = MagicMock()
         coder = MagicMock()
 
-        with patch("cecli.helpers.agents.service.AgentService") as MockSvc:
+        with patch("crewsaidarr.helpers.agents.service.AgentService") as MockSvc:
             mock_instance = MagicMock()
             mock_instance.spawn = AsyncMock(return_value=(MagicMock(), MagicMock()))
             MockSvc.get_instance.return_value = mock_instance
@@ -45,12 +45,12 @@ class TestSpawnAgentCommand:
     @pytest.mark.asyncio
     async def test_value_error_shown(self):
         """ValueError shown via tool_error."""
-        from cecli.commands.spawn_agent import SpawnAgentCommand
+        from crewsaidarr.commands.spawn_agent import SpawnAgentCommand
 
         io = MagicMock()
         coder = MagicMock()
 
-        with patch("cecli.helpers.agents.service.AgentService") as MockSvc:
+        with patch("crewsaidarr.helpers.agents.service.AgentService") as MockSvc:
             mock_instance = MagicMock()
             mock_instance.spawn = AsyncMock(side_effect=ValueError("unknown"))
             MockSvc.get_instance.return_value = mock_instance
@@ -67,8 +67,8 @@ class TestReapAgentCommand:
     @pytest.mark.asyncio
     async def test_no_tui_shows_error(self):
         """No TUI and no active/foreground sub-agent shows the error."""
-        from cecli.commands.reap_agent import ReapAgentCommand
-        from cecli.helpers.agents.service import AgentService
+        from crewsaidarr.commands.reap_agent import ReapAgentCommand
+        from crewsaidarr.helpers.agents.service import AgentService
 
         io = MagicMock()
         coder = MagicMock()
@@ -88,8 +88,8 @@ class TestReapAgentCommand:
     @pytest.mark.asyncio
     async def test_valid_reap_cleans_up(self):
         """Valid reap calls destroy_instances and _cleanup_sub_agent."""
-        from cecli.commands.reap_agent import ReapAgentCommand
-        from cecli.helpers.agents.service import AgentService
+        from crewsaidarr.commands.reap_agent import ReapAgentCommand
+        from crewsaidarr.helpers.agents.service import AgentService
 
         io = MagicMock()
 
@@ -107,7 +107,7 @@ class TestReapAgentCommand:
 
         with patch.object(AgentService, "get_instance", return_value=mock_service):
             with patch(
-                "cecli.helpers.conversation.service.ConversationService.destroy_instances"
+                "crewsaidarr.helpers.conversation.service.ConversationService.destroy_instances"
             ) as MockDestroy:
                 await ReapAgentCommand.execute(io, coder, "")
 
@@ -119,8 +119,8 @@ class TestReapAgentCommand:
     @pytest.mark.asyncio
     async def test_uuid_not_found_shows_error(self):
         """Active UUID not in sub_agents shows error."""
-        from cecli.commands.reap_agent import ReapAgentCommand
-        from cecli.helpers.agents.service import AgentService
+        from crewsaidarr.commands.reap_agent import ReapAgentCommand
+        from crewsaidarr.helpers.agents.service import AgentService
 
         io = MagicMock()
 
@@ -142,8 +142,8 @@ class TestReapAgentCommand:
     @pytest.mark.asyncio
     async def test_no_tui_uses_foreground_agent(self):
         """Without a TUI, the service's foreground sub-agent is reaped."""
-        from cecli.commands.reap_agent import ReapAgentCommand
-        from cecli.helpers.agents.service import AgentService
+        from crewsaidarr.commands.reap_agent import ReapAgentCommand
+        from crewsaidarr.helpers.agents.service import AgentService
 
         io = MagicMock()
         coder = MagicMock()
@@ -160,7 +160,7 @@ class TestReapAgentCommand:
 
         with patch.object(AgentService, "get_instance", return_value=mock_service):
             with patch(
-                "cecli.helpers.conversation.service.ConversationService.destroy_instances"
+                "crewsaidarr.helpers.conversation.service.ConversationService.destroy_instances"
             ) as MockDestroy:
                 await ReapAgentCommand.execute(io, coder, "")
 
@@ -171,8 +171,8 @@ class TestReapAgentCommand:
     @pytest.mark.asyncio
     async def test_no_tui_inside_sub_agent_reaps_itself(self):
         """A bare reap run inside a sub-agent targets that sub-agent."""
-        from cecli.commands.reap_agent import ReapAgentCommand
-        from cecli.helpers.agents.service import AgentService
+        from crewsaidarr.commands.reap_agent import ReapAgentCommand
+        from crewsaidarr.helpers.agents.service import AgentService
 
         io = MagicMock()
         coder = MagicMock()
@@ -190,7 +190,7 @@ class TestReapAgentCommand:
 
         with patch.object(AgentService, "get_instance", return_value=mock_service):
             with patch(
-                "cecli.helpers.conversation.service.ConversationService.destroy_instances"
+                "crewsaidarr.helpers.conversation.service.ConversationService.destroy_instances"
             ) as MockDestroy:
                 await ReapAgentCommand.execute(io, coder, "")
 
