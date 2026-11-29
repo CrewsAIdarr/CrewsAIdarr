@@ -26,7 +26,7 @@ efficient manner that fits within the 8k-token context window.
 
 To address these issues, `crewsaidarr` now sends GPT a **concise map of your whole git repository** that includes all declared variables and functions with call signatures. This *repo map* is built automatically using `ctags`, which extracts symbol definitions from source files. Historically, ctags were generated and indexed by IDEs and editors to help humans search and navigate large codebases. Instead, we're going to use ctags to help GPT better comprehend, navigate and edit code in larger repos.
 
-To get a sense of how effective this can be, this [chat transcript](https://crewsaidarr.github.io/CrewsAIdarr/examples/add-test.html) shows GPT-4 creating a black box test case, **without being given access to the source code of the function being tested or any of the other code in the repo.** Using only the meta-data in the repo map, GPT is able to figure out how to call the method to be tested, as well as how to instantiate multiple class objects that are required to prepare for the test.
+To get a sense of how effective this can be, this [chat transcript](https://aider.chat/examples/add-test.html) shows GPT-4 creating a black box test case, **without being given access to the source code of the function being tested or any of the other code in the repo.** Using only the meta-data in the repo map, GPT is able to figure out how to call the method to be tested, as well as how to instantiate multiple class objects that are required to prepare for the test.
 
 To code with GPT-4 using the techniques discussed here:
 
@@ -119,7 +119,7 @@ The repo map is built using this type of `ctags` data, but formatted into the sp
 
 ## Example chat transcript
 
-This [chat transcript](https://crewsaidarr.github.io/CrewsAIdarr/examples/add-test.html) shows GPT-4 creating a black box test case, **without being given access to the source code of the function being tested or any of the other code in the repo.** Instead, GPT is operating solely off the repo map.
+This [chat transcript](https://aider.chat/examples/add-test.html) shows GPT-4 creating a black box test case, **without being given access to the source code of the function being tested or any of the other code in the repo.** Instead, GPT is operating solely off the repo map.
 
 Using only the meta-data in the map, GPT is able to figure out how to call the method to be tested, as well as how to instantiate multiple class objects that are required to prepare for the test.
 

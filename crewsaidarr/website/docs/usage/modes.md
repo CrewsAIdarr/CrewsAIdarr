@@ -133,7 +133,7 @@ Architect mode is especially useful with OpenAI's o1 models, which are strong at
 
 But architect mode can also be helpful when you use the same model as both the architect and the editor. Allowing the model two requests to solve the problem and edit the files can sometimes provide better results.
 
-The editor model uses one of crewsaidarr's edit formats to let the LLM edit source files. crewsaidarr will pick a suitable edit format by default, but you can customize it with `--editor-edit-format <format>`. The ["editor-diff" and "editor-whole" edit formats](../more/edit-formats.html#edit-formats-editor-diff-and-editor-whole) are the recommended edit formats when using architect mode. See this article on [crewsaidarr's architect/editor mode](https://crewsaidarr.github.io/CrewsAIdarr/2024/09/26/architect.html) for more details.
+The editor model uses one of crewsaidarr's edit formats to let the LLM edit source files. crewsaidarr will pick a suitable edit format by default, but you can customize it with `--editor-edit-format <format>`. The ["editor-diff" and "editor-whole" edit formats](../more/edit-formats.html#edit-formats-editor-diff-and-editor-whole) are the recommended edit formats when using architect mode. See this article on [crewsaidarr's architect/editor mode](https://aider.chat/2024/09/26/architect.html) for more details.
 
 
 ## Examples

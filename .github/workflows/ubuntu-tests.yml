@@ -45,22 +45,17 @@ jobs:
       run: |
         python -m pip install --upgrade pip==25.3
         pip install uv==0.13.10
-        # D-M3: the direct test deps are pinned to the versions in the
-        # committed lockfile (requirements-dev.txt). CI still installs from
-        # the .in inputs rather than the lockfiles because the committed
-        # lockfiles do not install on the whole matrix: they require
-        # Python >= 3.11 (numpy 2.3.5, cdp-use 1.4.5) and
-        # tree-sitter-languages 1.10.2 has no 3.13/3.14 wheel, so it would
-        # need a source build. Switching CI to the lockfiles needs a
-        # regenerated multi-Python lock (open follow-up, not done here).
+        # D-M3: install from the committed lockfiles (requirements.txt,
+        # requirements-dev.txt, requirements-help.txt), all pinned with
+        # hashes. The lock is a single universal lock: environment markers
+        # cover the whole matrix (e.g. tree-sitter-languages only on
+        # Python < 3.13, where it has wheels). The project itself is
+        # installed with --no-deps so no dependency floats outside the lock.
         uv pip install --system \
-          pytest==9.1.1 \
-          pytest-asyncio==1.4.0 \
-          pytest-env==1.7.0 \
-          pytest-mock==3.15.1 \
-          -r requirements/requirements.in \
-          -r requirements/requirements-help.in \
-          ".[help]"
+          -r requirements.txt \
+          -r requirements/requirements-dev.txt \
+          -r requirements/requirements-help.txt \
+          --no-deps .
       env:
         PYO3_USE_ABI3_FORWARD_COMPATIBILITY: "1"
 

@@ -91,6 +91,13 @@ GLOBAL_DATE = date.today().isoformat()
 # Default per-minute token budget used for rate limiting when not configured.
 DEFAULT_TOKENS_PER_MINUTE = 1000000
 
+# Local tools whose results are recalled external data, not trusted context
+# (A-H6). Their results are wrapped with mark_untrusted_content() at the
+# same choke point where MCP results are marked, after the harness-tag
+# rewrite, so the wrap survives into the conversation intact. Names are
+# matched case-insensitively against the tool's NORM_NAME.
+RECALL_TOOL_NAMES = frozenset({"searchfacts"})
+
 
 class UnknownEditFormat(ValueError):
     def __init__(self, edit_format, valid_formats):
@@ -3393,12 +3400,28 @@ class Coder(metaclass=UsageMeta):
 
         # 6. Add responses to conversation (re-prefixing if necessary)
         tool_responses = []
+        # Map tool_call_id -> normalized tool name so recall-tool results
+        # can be marked below. Ids survive unprefixing and JSON expansion
+        # (see _expand_concatenated_json / responses.unprefix_tool_call).
+        tool_names_by_id = {}
+        for tool_call in prepared_calls:
+            _, unprefixed_name = responses.unprefix_tool_name(
+                str(nested.getter(tool_call, "function.name") or "")
+            )
+            tool_names_by_id[getattr(tool_call, "id", None)] = unprefixed_name.lower()
         for server, server_responses in tool_responses_by_server.items():
             # Results from an external MCP server are untrusted content: mark
             # their provenance before they enter the conversation (A-H6).
-            # Local tool results keep only the harness-tag rewrite.
+            # Local tool results keep only the harness-tag rewrite, except
+            # recall tools (RECALL_TOOL_NAMES): recalled facts are stored
+            # external data, so their results get the same untrusted wrap
+            # as MCP results, keyed on the tool that produced them.
             external = not isinstance(server, LocalServer)
             for tool_response in server_responses:
+                is_recall = (
+                    not external
+                    and tool_names_by_id.get(tool_response.get("tool_call_id")) in RECALL_TOOL_NAMES
+                )
                 content = tool_response.get("content")
                 if isinstance(content, str):
                     content = mark_untrusted_harness_tags(content)
@@ -3406,6 +3429,8 @@ class Coder(metaclass=UsageMeta):
                         content = mark_untrusted_content(
                             content, source=f"mcp:{getattr(server, 'name', 'external')}"
                         )
+                    elif is_recall and content:
+                        content = mark_untrusted_content(content, source="memory:searchfacts")
                     tool_response["content"] = content
                 elif isinstance(content, list):
                     for part in content:
@@ -3415,6 +3440,10 @@ class Coder(metaclass=UsageMeta):
                                 part["text"] = mark_untrusted_content(
                                     part["text"],
                                     source=f"mcp:{getattr(server, 'name', 'external')}",
+                                )
+                            elif is_recall and part["text"]:
+                                part["text"] = mark_untrusted_content(
+                                    part["text"], source="memory:searchfacts"
                                 )
 
                 tool_responses.append(tool_response)

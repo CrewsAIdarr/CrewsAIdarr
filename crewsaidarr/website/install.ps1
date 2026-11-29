@@ -461,7 +461,7 @@ function Invoke-Installer($artifacts, $platforms) {
   # Pinned crewsaidarr release (D-H2); bump with each release. --force is only
   # passed with an explicit opt-in so a re-run never silently overwrites
   # an existing install (set CREWSAIDARR_INSTALL_FORCE=1 to allow it).
-  $crewsaidarr_spec = 'crewsaidarr'
+  $crewsaidarr_spec = 'crewsaidarr==0.1.0'
   if ($env:CREWSAIDARR_INSTALL_FORCE -eq '1') {
     & "$dest_dir\uv.exe" tool install --force --python python3.12 --with pip $crewsaidarr_spec
   } else {
