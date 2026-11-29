@@ -756,6 +756,12 @@ def main(argv=None, input=None, output=None, force_git_root=None, return_coder=F
     # Child Python processes should emit UTF-8 regardless of the host codepage.
     os.environ["PYTHONIOENCODING"] = "utf-8"
 
+    # G1: CrewAI telemetry is disabled in-process before any CrewAI import;
+    # never rely on the user's shell environment for this.
+    from crewsaidarr.helpers.crewai_telemetry import disable_crewai_telemetry
+
+    disable_crewai_telemetry()
+
     from crewsaidarr.signals import ReloadProgramSignal
 
     attach_debug_thread_monitor(argv)
