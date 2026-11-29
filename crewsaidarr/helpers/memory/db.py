@@ -19,6 +19,7 @@ import sqlite3
 import threading
 from pathlib import Path
 
+from crewsaidarr.helpers.memory.paths import memory_root_path
 from crewsaidarr.helpers.secure_files import ensure_private_dir, tighten_file_mode
 
 logger = logging.getLogger(__name__)
@@ -46,11 +47,12 @@ def get_db_path(root: Path | str | None = None) -> Path:
     """Return the filesystem path of the SQLite database.
 
     If *root* is provided (e.g. ``coder.root``), the database lives at
-    ``{root}/.crewsaidarr/memory.{SCHEMA_VERSION}.db``.  Otherwise the current
-    working directory is used.
+    ``{root}/.crewsaidarr/memory.v{SCHEMA_VERSION}/cache.db``. Otherwise
+    the current working directory is used. Pure path computation — it
+    does not create anything; see :func:`memory_root` in
+    ``crewsaidarr.helpers.memory.paths`` for the shared path layer.
     """
-    base = Path(root) if root is not None else Path.cwd()
-    return base / ".crewsaidarr" / f"memory.v{SCHEMA_VERSION}" / "cache.db"
+    return memory_root_path(root) / f"memory.v{SCHEMA_VERSION}" / "cache.db"
 
 
 def _get_connection(root: Path | None = None) -> sqlite3.Connection:
