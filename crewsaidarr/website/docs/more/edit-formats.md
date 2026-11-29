@@ -64,7 +64,7 @@ from flask import Flask
 
 ## udiff
 
-The "udiff" edit format is based on the widely used unified diff format, but [modified and simplified](https://crewsaidarr.github.io/CrewsAIdarr/2023/12/21/unified-diffs.html). This is an efficient format, because the model only needs to return parts of the file which have changes.
+The "udiff" edit format is based on the widely used unified diff format, but [modified and simplified](https://aider.chat/2023/12/21/unified-diffs.html). This is an efficient format, because the model only needs to return parts of the file which have changes.
 
 It was mainly used to the GPT-4 Turbo family of models, because it reduced their "lazy coding" tendencies. With other edit formats the GPT-4 Turbo models tended to elide large sections of code and replace them with "# ... original code here ..." style comments.
 

@@ -1,9 +1,9 @@
 {
   "title": "crewsaidarr_",
-  "url": "https://crewsaidarr.github.io/CrewsAIdarr",
+  "url": "https://crewsaidarr.github.io/CrewsAIdarr/docs",
   "src": "docs",
   "out": "_site/docs",
-  "base": "/docs/",
+  "base": "/",
   "navigation": [
     {
       "title": "Getting Started",
@@ -273,10 +273,6 @@
         {
           "title": "Watch Mode",
           "path": "/usage/watch/"
-        },
-        {
-          "title": "Tips",
-          "path": "/usage/tips/"
         }
       ]
     },

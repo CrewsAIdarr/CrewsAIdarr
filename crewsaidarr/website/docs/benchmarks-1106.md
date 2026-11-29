@@ -51,7 +51,7 @@ The comments below only focus on comparing the `whole` edit format results:
 This is one in a series of reports that use the crewsaidarr benchmarking suite to assess and compare the code editing capabilities of OpenAI's GPT models. You can review the other reports for additional information:
 
 - [GPT code editing benchmarks](benchmarks.html) evaluates the March and June versions of GPT-3.5 and GPT-4.
-- [Code editing speed benchmarks for OpenAI's "1106" models](https://crewsaidarr.github.io/CrewsAIdarr/2023/11/06/benchmarks-speed-1106.html) compares the performance of the new GPT models.
+- [Code editing speed benchmarks for OpenAI's "1106" models](https://aider.chat/2023/11/06/benchmarks-speed-1106.html) compares the performance of the new GPT models.
 
 ## Updates
 

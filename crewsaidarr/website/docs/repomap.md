@@ -66,4 +66,4 @@ The sample map shown above doesn't contain *every* class, method and function fr
 
 ## More info
 
-Please check the [repo map article on crewsaidarr's blog](https://crewsaidarr.github.io/CrewsAIdarr/2023/10/22/repomap.html) for more information on crewsaidarr's repository map and how it is constructed.
+Please check the [repo map article on aider's blog](https://aider.chat/2023/10/22/repomap.html) for more information on crewsaidarr's repository map and how it is constructed.

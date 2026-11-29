@@ -80,8 +80,9 @@ jobs:
 
       - name: Run linkchecker
         run: |
-          # Check this fork's own Pages site, not upstream's: crewsaidarr.github.io/CrewsAIdarr's own
-          # pages currently 404 on 80 of their links (docs live under /docs/
-          # but link to root-absolute /config/* paths), so checking it can
-          # never pass for this fork.
+          # Check this fork's own Pages site, not upstream's. The docs'
+          # canonical/sitemap/llms URLs are built from docmd.config.json
+          # "url", which points at the docs root (.../CrewsAIdarr/docs),
+          # so the emitted absolute URLs resolve under /docs/ and this
+          # check is expected to pass.
           linkchecker --ignore-url='.+\.(mp4|mov|avi)' --ignore-url='github\.com/crewsaidarr/crewsaidarr/releases' https://crewsaidarr.github.io/CrewsAIdarr/

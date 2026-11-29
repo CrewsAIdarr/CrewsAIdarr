@@ -194,7 +194,7 @@ These flexible patching strategies are critical, and removing them radically inc
 
 ## Refactoring benchmark
 
-Crewsaidarr has long used a [benchmark suite based on 133 Exercism python exercises](https://crewsaidarr.github.io/CrewsAIdarr/2023/07/02/benchmarks.html). But these are mostly small coding problems, usually requiring only a few dozen lines of code. GPT-4 Turbo is typically only lazy on 2-3 of these exercises: the ones with the most code and which involve refactoring.
+Crewsaidarr has long used a [benchmark suite based on 133 Exercism python exercises](https://aider.chat/2023/07/02/benchmarks.html). But these are mostly small coding problems, usually requiring only a few dozen lines of code. GPT-4 Turbo is typically only lazy on 2-3 of these exercises: the ones with the most code and which involve refactoring.
 
 Based on this observation, I set out to build a benchmark based on refactoring a non-trivial amount of code found in fairly large files. To do this, I used python's `ast` module to analyze [9 popular open source python repositories](https://github.com/cecli-AI/refactor-benchmark) to identify challenging refactoring tasks. The goal was to find:
 
