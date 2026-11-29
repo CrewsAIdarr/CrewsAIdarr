@@ -164,13 +164,17 @@ def test_build_memory_kwargs_includes_embedder_when_asked():
         embedder_model="nomic-embed-text",
         embedder_base_url="http://localhost:11434",
     )
-    kwargs = build_memory_kwargs(cfg, storage="fake-storage", include_embedder=True, llm_class=StubLLM)
+    kwargs = build_memory_kwargs(
+        cfg, storage="fake-storage", include_embedder=True, llm_class=StubLLM
+    )
     assert kwargs["embedder"]["provider"] == "ollama"
     assert kwargs["embedder"]["config"]["model"] == "nomic-embed-text"
 
 
 def test_build_memory_passes_kwargs_to_class(config):
-    memory = build_memory(config, storage="fake-storage", memory_class=StubMemory, llm_class=StubLLM)
+    memory = build_memory(
+        config, storage="fake-storage", memory_class=StubMemory, llm_class=StubLLM
+    )
     assert memory.kwargs["storage"] == "fake-storage"
     assert isinstance(memory.kwargs["llm"], StubLLM)
     assert "embedder" not in memory.kwargs
@@ -182,7 +186,7 @@ def test_build_memory_without_crewai_installed_raises(config):
 
 
 def test_wiring_module_has_no_banned_literals():
-    src = (Path(wiring.__file__).read_text())
+    src = Path(wiring.__file__).read_text()
     for banned in (BANNED_DEFAULT_MODEL, BANNED_DEFAULT_EMBEDDER, BANNED_AMBIENT_KEY):
         assert banned not in src, f"banned literal in wiring module: {banned}"
     assert "os.environ" not in src

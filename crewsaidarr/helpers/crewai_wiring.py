@@ -64,9 +64,12 @@ class CrewAIConfig:
             )
 
 
-def crewai_config_from_args(args: Any, embedder_model: str | None = None,
-                            embedder_provider: str | None = None,
-                            embedder_base_url: str | None = None) -> CrewAIConfig:
+def crewai_config_from_args(
+    args: Any,
+    embedder_model: str | None = None,
+    embedder_provider: str | None = None,
+    embedder_base_url: str | None = None,
+) -> CrewAIConfig:
     """Build a :class:`CrewAIConfig` from a parsed-args namespace.
 
     The model comes from ``args.model`` as resolved by ``main_async`` (a

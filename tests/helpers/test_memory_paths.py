@@ -10,8 +10,7 @@ import stat
 from pathlib import Path
 from types import SimpleNamespace
 
-from crewsaidarr.helpers.memory import db
-from crewsaidarr.helpers.memory import paths
+from crewsaidarr.helpers.memory import db, paths
 from crewsaidarr.helpers.memory.utils import add_fact, search_facts
 
 
