@@ -45,10 +45,10 @@ jobs:
       run: |
         python -m pip install --upgrade pip==25.3
         pip install uv==0.13.10
-        # D-M3: direct test deps pinned to the lockfile versions; CI still
-        # installs from the .in inputs (not the lockfiles) — see the comment
-        # in ubuntu-tests.yml for why the lockfiles do not cover this matrix.
-        uv pip install --system pytest==9.1.1 pytest-asyncio==1.4.0 pytest-mock==3.15.1 -r requirements/requirements.in -r requirements/requirements-help.in '.[help]'
+        # D-M3: install from the committed lockfiles, not the .in inputs —
+        # see ubuntu-tests.yml. The project itself is installed with
+        # --no-deps so no dependency floats outside the lock.
+        uv pip install --system -r requirements.txt -r requirements/requirements-dev.txt -r requirements/requirements-help.txt --no-deps .
       env:
         PYO3_USE_ABI3_FORWARD_COMPATIBILITY: "1"
 
