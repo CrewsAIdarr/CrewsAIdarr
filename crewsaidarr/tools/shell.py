@@ -68,6 +68,25 @@ INTERACTIVE_COMMAND_PATTERNS = [
 ]
 
 
+# Matches a ``$HOME`` / ``${HOME}`` reference (not ``$HOMEDIR`` etc.).
+_HOME_VAR_RE = re.compile(r"\$\{HOME\}|\$HOME(?![A-Za-z0-9_])")
+
+
+def _expand_command_token(token: str) -> str:
+    """Expand ``~``/``$VAR`` in a shell-command token for guard checks.
+
+    ``os.path.expandvars`` only expands ``$HOME`` when HOME is in the
+    environment, which it is not on Windows — but PowerShell and Git Bash
+    both define ``$HOME`` there, so ``$HOME/.crewsaidarr/...`` slipped
+    past the protected-path guard (A-H8) on Windows. When HOME is absent,
+    expand it from the home dir (``~``, i.e. USERPROFILE on Windows) so
+    the guard sees the same path the shell would resolve to.
+    """
+    if "HOME" not in os.environ:
+        token = _HOME_VAR_RE.sub(os.path.expanduser("~"), token)
+    return os.path.expandvars(os.path.expanduser(token))
+
+
 class Tool(BaseTool):
     NORM_NAME = "shell"
     TRACK_INVOCATIONS = False
@@ -247,7 +266,7 @@ class Tool(BaseTool):
         while index < len(tokens):
             token = tokens[index]
             if token == "cd" and index + 1 < len(tokens):
-                target = os.path.expandvars(os.path.expanduser(tokens[index + 1]))
+                target = _expand_command_token(tokens[index + 1])
                 current_dir = (
                     target
                     if os.path.isabs(target)
@@ -255,7 +274,7 @@ class Tool(BaseTool):
                 )
                 index += 2
                 continue
-            expanded = os.path.expandvars(os.path.expanduser(token.strip("'\"")))
+            expanded = _expand_command_token(token.strip("'\""))
             if expanded and ("/" in expanded or expanded.startswith((".", "~"))):
                 candidate = (
                     expanded if os.path.isabs(expanded) else os.path.join(current_dir, expanded)
@@ -266,7 +285,7 @@ class Tool(BaseTool):
         # Fallback raw scan for quoting tricks tokenisation may have missed.
         if ".crewsaidarr" in command_string:
             for part in re.split(r"[;|&><\s]+", command_string):
-                cleaned = os.path.expandvars(os.path.expanduser(part.strip("'\"")))
+                cleaned = _expand_command_token(part.strip("'\""))
                 if ".crewsaidarr" not in cleaned:
                     continue
                 candidate = cleaned if os.path.isabs(cleaned) else os.path.join(base, cleaned)
