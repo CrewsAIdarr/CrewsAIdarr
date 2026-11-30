@@ -7,6 +7,7 @@ isolation between two same-named repos.
 
 import os
 import stat
+import sys
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -14,8 +15,16 @@ from crewsaidarr.helpers.memory import db, paths
 from crewsaidarr.helpers.memory.utils import add_fact, search_facts
 
 
-def _mode(path: Path) -> int:
-    return stat.S_IMODE(path.stat().st_mode)
+def _assert_posix_mode(path: Path, expected: int) -> None:
+    """Assert a file/dir mode on POSIX only.
+
+    Windows has no POSIX mode bits (``stat`` reports 0o777/0o666 whatever
+    ``chmod`` asked for); file privacy there is ACL-based and out of scope,
+    so the mode assertion is skipped on win32 while the rest of the test
+    (the path was created, content is right) still runs.
+    """
+    if sys.platform != "win32":
+        assert stat.S_IMODE(path.stat().st_mode) == expected
 
 
 def test_memory_root_path_is_pure(tmp_path):
@@ -29,7 +38,7 @@ def test_memory_root_creates_0700(tmp_path):
     root.mkdir()
     out = paths.memory_root(root)
     assert out == root / ".crewsaidarr"
-    assert _mode(out) == 0o700
+    _assert_posix_mode(out, 0o700)
 
 
 def test_lancedb_dir_creates_0700(tmp_path):
@@ -37,8 +46,8 @@ def test_lancedb_dir_creates_0700(tmp_path):
     root.mkdir()
     out = paths.lancedb_dir(root)
     assert out == root / ".crewsaidarr" / "lancedb"
-    assert _mode(out) == 0o700
-    assert _mode(root / ".crewsaidarr") == 0o700
+    _assert_posix_mode(out, 0o700)
+    _assert_posix_mode(root / ".crewsaidarr", 0o700)
 
 
 def test_prepare_lancedb_dir_is_0700(tmp_path):
@@ -46,7 +55,7 @@ def test_prepare_lancedb_dir_is_0700(tmp_path):
     root.mkdir()
     out = paths.prepare_lancedb_dir(root)
     assert out == root / ".crewsaidarr" / "lancedb"
-    assert _mode(out) == 0o700
+    _assert_posix_mode(out, 0o700)
 
 
 def test_private_umask_restricts_created_files(tmp_path):
@@ -56,7 +65,7 @@ def test_private_umask_restricts_created_files(tmp_path):
         with paths.private_umask():
             probe = tmp_path / "probe.txt"
             probe.write_text("secret")
-            assert _mode(probe) == 0o600
+            _assert_posix_mode(probe, 0o600)
         # The previous umask is restored after the block.
         after = os.umask(0o022)
         os.umask(after)
@@ -93,8 +102,8 @@ def test_memory_db_files_are_private_after_refactor(tmp_path):
     db.init_db(root=root)
     db_path = db.get_db_path(root=root)
     assert db_path.exists()
-    assert _mode(db_path) == 0o600
-    assert _mode(db_path.parent) == 0o700
+    _assert_posix_mode(db_path, 0o600)
+    _assert_posix_mode(db_path.parent, 0o700)
 
 
 def test_same_named_repos_do_not_share_a_store(tmp_path):
