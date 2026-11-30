@@ -412,9 +412,11 @@ class TestRepoSubagentTrust:
         assert AgentService._confine_subagent_root(str(parent / "sub"), str(parent), False) == str(
             parent / "sub"
         )
-        assert AgentService._confine_subagent_root(
-            "/etc", str(parent), allow_external=True
-        ) == os.path.abspath("/etc")
+        # Drive-agnostic: on multi-drive Windows runners the resolver may
+        # anchor "/etc" to a different drive than os.path.abspath does
+        # (C: vs D: on CI); only the path part is meaningful here.
+        resolved = AgentService._confine_subagent_root("/etc", str(parent), allow_external=True)
+        assert os.path.splitdrive(resolved)[1].replace("\\", "/") == "/etc"
 
 
 # ── A-H5: unsigned repo tools/hooks ───────────────────────────────────
@@ -598,6 +600,23 @@ class TestAgentPathsGuard:
 
         coder = make_coder(tmp_path)
         assert ShellTool._references_protected_path(coder, command) is False
+
+    def test_home_expansion_survives_windows_backslashes(self, monkeypatch):
+        """Regression: ``re.sub`` parses a string replacement as a template,
+        so a Windows home dir (``C:\\Users\\...``) blew up the shell guard
+        with ``re.PatternError: bad escape \\U`` on *every* command when HOME
+        was absent (Windows CI run 46358823010, 3.13 leg)."""
+        from crewsaidarr.tools.shell import _expand_command_token
+
+        monkeypatch.delenv("HOME", raising=False)
+        monkeypatch.setattr(
+            os.path, "expanduser", lambda p: r"C:\Users\runneradmin" if p == "~" else p
+        )
+        assert (
+            _expand_command_token("$HOME/.crewsaidarr/agents/x")
+            == r"C:\Users\runneradmin/.crewsaidarr/agents/x"
+        )
+        assert _expand_command_token("pytest -q") == "pytest -q"
 
     def test_read_of_agent_definition_blocked(self, tmp_path):
         root = tmp_path / "proj"

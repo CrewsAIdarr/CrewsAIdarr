@@ -83,7 +83,11 @@ def _expand_command_token(token: str) -> str:
     the guard sees the same path the shell would resolve to.
     """
     if "HOME" not in os.environ:
-        token = _HOME_VAR_RE.sub(os.path.expanduser("~"), token)
+        # NB: pass the home dir via a callable, not a raw string: re.sub
+        # parses a string replacement as a template, and a Windows home
+        # (C:\Users\...) raises re.PatternError on the \U escape.
+        home = os.path.expanduser("~")
+        token = _HOME_VAR_RE.sub(lambda _: home, token)
     return os.path.expandvars(os.path.expanduser(token))
 
 
