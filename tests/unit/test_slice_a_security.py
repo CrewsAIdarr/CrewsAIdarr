@@ -412,9 +412,9 @@ class TestRepoSubagentTrust:
         assert AgentService._confine_subagent_root(str(parent / "sub"), str(parent), False) == str(
             parent / "sub"
         )
-        assert (
-            AgentService._confine_subagent_root("/etc", str(parent), allow_external=True) == "/etc"
-        )
+        assert AgentService._confine_subagent_root(
+            "/etc", str(parent), allow_external=True
+        ) == os.path.abspath("/etc")
 
 
 # ── A-H5: unsigned repo tools/hooks ───────────────────────────────────
@@ -963,6 +963,10 @@ class TestRepoLintCommands:
         home.mkdir()
         (home / ".crewsaidarr").mkdir()
         monkeypatch.setenv("HOME", str(home))
+        # expanduser("~") reads USERPROFILE on Windows and ignores HOME, so
+        # the fake home must be set there too or the home config is not
+        # recognised as user-owned.
+        monkeypatch.setenv("USERPROFILE", str(home))
         home_conf = home / ".crewsaidarr" / ".crewsaidarr.conf.yml"
         home_conf.write_text('lint_cmd: ["python: ruff check"]\n')
         merged = read_and_merge_all_configs([str(home_conf)], [], [str(home_conf)], [])

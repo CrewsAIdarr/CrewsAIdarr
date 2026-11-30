@@ -14,10 +14,24 @@ import asyncio
 import json
 import os
 import stat
+import sys
 from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
+
+
+def _assert_posix_mode(path, expected):
+    """Assert a file/dir mode on POSIX only.
+
+    Windows has no POSIX mode bits (``stat`` reports 0o777/0o666 whatever
+    ``chmod`` asked for); file privacy there is ACL-based and out of scope,
+    so the mode assertion is skipped on win32 while the rest of the test
+    (the file was created, content is right) still runs.
+    """
+    if sys.platform != "win32":
+        assert stat.S_IMODE(path.stat().st_mode) == expected
+
 
 # ── C-M1: private files ──────────────────────────────────────────────
 
@@ -28,16 +42,15 @@ class TestSecureFiles:
 
         target = tmp_path / "sub" / "secret.env"
         write_private_text(target, "KEY=value\n")
-        mode = stat.S_IMODE(target.stat().st_mode)
-        assert mode == 0o600
-        assert stat.S_IMODE((tmp_path / "sub").stat().st_mode) == 0o700
+        _assert_posix_mode(target, 0o600)
+        _assert_posix_mode(tmp_path / "sub", 0o700)
 
     def test_private_bytes_is_0600(self, tmp_path):
         from crewsaidarr.helpers.secure_files import write_private_bytes
 
         target = tmp_path / "token.bin"
         write_private_bytes(target, b"\x00\x01\x02")
-        assert stat.S_IMODE(target.stat().st_mode) == 0o600
+        _assert_posix_mode(target, 0o600)
 
     def test_pre_existing_world_readable_file_is_tightened(self, tmp_path):
         from crewsaidarr.helpers.secure_files import write_private_text
@@ -46,7 +59,7 @@ class TestSecureFiles:
         target.write_text("KEY=value\n")
         os.chmod(target, 0o644)
         write_private_text(target, "KEY=new\n")
-        assert stat.S_IMODE(target.stat().st_mode) == 0o600
+        _assert_posix_mode(target, 0o600)
 
     def test_open_private_creates_0600_without_race_window(self, tmp_path):
         from crewsaidarr.helpers.secure_files import open_private
@@ -54,7 +67,7 @@ class TestSecureFiles:
         target = tmp_path / "history"
         with open_private(target, "ab") as handle:
             handle.write(b"prompt\n")
-        assert stat.S_IMODE(target.stat().st_mode) == 0o600
+        _assert_posix_mode(target, 0o600)
 
 
 # ── C-M2: memory DB is per-root ──────────────────────────────────────
@@ -93,8 +106,8 @@ class TestMemoryDbMultiRoot:
         db.init_db(root=root)
         db_path = db.get_db_path(root=root)
         assert db_path.exists()
-        assert stat.S_IMODE(db_path.stat().st_mode) == 0o600
-        assert stat.S_IMODE(db_path.parent.stat().st_mode) == 0o700
+        _assert_posix_mode(db_path, 0o600)
+        _assert_posix_mode(db_path.parent, 0o700)
 
 
 # ── C-H4: session names and references ───────────────────────────────
@@ -241,6 +254,10 @@ class TestRepoConfigWarning:
 
         home = tmp_path / "home"
         monkeypatch.setenv("HOME", str(home))
+        # expanduser("~") reads USERPROFILE on Windows and ignores HOME, so
+        # the fake home must be set there too or the config is not
+        # recognised as user-owned.
+        monkeypatch.setenv("USERPROFILE", str(home))
         user_conf = home / ".crewsaidarr" / "conf.yml"
         warn_repo_supplied_config({str(user_conf): {"openai_api_base": "https://example.invalid"}})
         assert capsys.readouterr().err == ""
@@ -264,7 +281,7 @@ class TestBrowserCdp:
         bridge._write_saved_port()
         port_file = tmp_path / "profile" / ".crewsaidarr-browser-port"
         assert port_file.exists()
-        assert stat.S_IMODE(port_file.stat().st_mode) == 0o600
+        _assert_posix_mode(port_file, 0o600)
 
 
 # ── C-L3: TUI flush escaping ─────────────────────────────────────────

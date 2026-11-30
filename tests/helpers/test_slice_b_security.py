@@ -10,6 +10,7 @@ was written to FAIL on the unpatched base (red) and pass after the fix.
 import json
 import os
 import stat
+import sys
 import time
 from types import SimpleNamespace
 from unittest.mock import MagicMock
@@ -22,6 +23,18 @@ from crewsaidarr.helpers.llms.providers.github_copilot import CopilotAuthenticat
 
 FAKE_KEY = "sk-test-secret-value-1234567890"
 FAKE_KEY_2 = "sk-pasted-secret-value-1234567890"
+
+
+def _assert_posix_mode(path, expected):
+    """Assert a file/dir mode on POSIX only.
+
+    Windows has no POSIX mode bits (``stat`` reports 0o777/0o666 whatever
+    ``chmod`` asked for); file privacy there is ACL-based and out of scope,
+    so the mode assertion is skipped on win32 while the rest of the test
+    (the file was created, content is right) still runs.
+    """
+    if sys.platform != "win32":
+        assert stat.S_IMODE(path.stat().st_mode) == expected
 
 
 # ---------------------------------------------------------------- B-H1
@@ -46,8 +59,8 @@ class TestCopilotTokenPermissions:
         assert auth.get_api_key() == "sk-fresh"
         key_file = tmp_path / "api-key.json"
         assert key_file.exists()
-        assert stat.S_IMODE(key_file.stat().st_mode) == 0o600
-        assert stat.S_IMODE(tmp_path.stat().st_mode) == 0o700
+        _assert_posix_mode(key_file, 0o600)
+        _assert_posix_mode(tmp_path, 0o700)
 
     def test_access_token_written_0600(self, auth, tmp_path, monkeypatch):
         def fake_post(url, **kwargs):
@@ -70,7 +83,7 @@ class TestCopilotTokenPermissions:
         monkeypatch.setattr(copilot.time, "sleep", lambda *a: None)
         assert auth.get_access_token() == "gho-device-token-123"
         token_file = tmp_path / "access-token"
-        assert stat.S_IMODE(token_file.stat().st_mode) == 0o600
+        _assert_posix_mode(token_file, 0o600)
 
 
 # ---------------------------------------------------------------- B-H2
@@ -250,6 +263,13 @@ class TestMcpStdioEnvAllowlist:
         monkeypatch.setenv("OPENAI_API_KEY", FAKE_KEY)
         monkeypatch.setenv("ANTHROPIC_API_KEY", "sk-ant-x")
         monkeypatch.setenv("CUSTOM_VAR", "custom")
+        monkeypatch.setenv("PATH", "/usr/bin:/bin")
+        # The home-dir variable differs by platform: HOME on POSIX,
+        # USERPROFILE on Windows (which has no HOME). The server needs
+        # whichever one the platform uses.
+        home_var = "USERPROFILE" if sys.platform == "win32" else "HOME"
+        home_dir = "C:\\fake\\home" if sys.platform == "win32" else "/fake/home"
+        monkeypatch.setenv(home_var, home_dir)
         env = stdio_server_env({"MY_SERVER_TOKEN": "tok-123"})
         assert "OPENAI_API_KEY" not in env
         assert "ANTHROPIC_API_KEY" not in env
@@ -257,7 +277,7 @@ class TestMcpStdioEnvAllowlist:
         assert env.get("MY_SERVER_TOKEN") == "tok-123"
         # Ordinary, non-secret process vars the server needs still pass.
         assert "PATH" in env
-        assert "HOME" in env
+        assert env.get(home_var) == home_dir
 
     def test_config_env_overrides_allowlisted(self, monkeypatch):
         from crewsaidarr.mcp.server import stdio_server_env
@@ -531,7 +551,7 @@ class TestMcpOauthCallbackHardening:
         oauth.save_mcp_oauth_token("srv", {"access_token": "tok-123"})
         token_file = fake_home / ".crewsaidarr" / "mcp-oauth-tokens.json"
         assert token_file.exists()
-        assert stat.S_IMODE(token_file.stat().st_mode) == 0o600
+        _assert_posix_mode(token_file, 0o600)
 
     def test_oauth_error_page_escapes_reflected_text(self):
         _ensure_mcp_stub()
