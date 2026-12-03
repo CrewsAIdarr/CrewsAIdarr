@@ -12,43 +12,59 @@ import pytest
 from crewsaidarr.helpers import crewai_telemetry as tel
 
 TELEMETRY_VARS = ("CREWAI_DISABLE_TELEMETRY", "OTEL_SDK_DISABLED")
+ALL_VARS = TELEMETRY_VARS + ("CREWAI_TRACING_ENABLED",)
 
 
 @pytest.fixture(autouse=True)
 def clean_telemetry_env(monkeypatch):
-    """Each test starts with neither telemetry switch set."""
-    for name in TELEMETRY_VARS:
+    """Each test starts with no telemetry/tracing switch set."""
+    for name in ALL_VARS:
         monkeypatch.delenv(name, raising=False)
     yield
-    for name in TELEMETRY_VARS:
+    for name in ALL_VARS:
         monkeypatch.delenv(name, raising=False)
 
 
 def test_disable_sets_both_switches_from_unset():
     previous = tel.disable_crewai_telemetry()
-    assert previous == {name: None for name in TELEMETRY_VARS}
+    assert previous == {name: None for name in ALL_VARS}
     assert os.environ["CREWAI_DISABLE_TELEMETRY"] == "1"
     assert os.environ["OTEL_SDK_DISABLED"] == "1"
+    assert os.environ["CREWAI_TRACING_ENABLED"] == "0"
     assert tel.telemetry_disabled()
+    assert tel.tracing_disabled()
 
 
 def test_disable_overrides_ambient_values(monkeypatch):
     monkeypatch.setenv("CREWAI_DISABLE_TELEMETRY", "0")
     monkeypatch.setenv("OTEL_SDK_DISABLED", "false")
+    monkeypatch.setenv("CREWAI_TRACING_ENABLED", "1")
     assert not tel.telemetry_disabled()
+    assert not tel.tracing_disabled()
     previous = tel.disable_crewai_telemetry()
-    assert previous == {"CREWAI_DISABLE_TELEMETRY": "0", "OTEL_SDK_DISABLED": "false"}
+    assert previous == {
+        "CREWAI_DISABLE_TELEMETRY": "0",
+        "OTEL_SDK_DISABLED": "false",
+        "CREWAI_TRACING_ENABLED": "1",
+    }
     assert os.environ["CREWAI_DISABLE_TELEMETRY"] == "1"
     assert os.environ["OTEL_SDK_DISABLED"] == "1"
+    assert os.environ["CREWAI_TRACING_ENABLED"] == "0"
     assert tel.telemetry_disabled()
+    assert tel.tracing_disabled()
 
 
 def test_disable_is_idempotent():
     tel.disable_crewai_telemetry()
     previous = tel.disable_crewai_telemetry()
-    assert previous == {name: "1" for name in TELEMETRY_VARS}
+    assert previous == {
+        "CREWAI_DISABLE_TELEMETRY": "1",
+        "OTEL_SDK_DISABLED": "1",
+        "CREWAI_TRACING_ENABLED": "0",
+    }
     assert os.environ["CREWAI_DISABLE_TELEMETRY"] == "1"
     assert os.environ["OTEL_SDK_DISABLED"] == "1"
+    assert os.environ["CREWAI_TRACING_ENABLED"] == "0"
 
 
 @pytest.mark.parametrize("value", ["1", "true", "True", "TRUE", "yes", "on", "ON"])
@@ -61,6 +77,23 @@ def test_telemetry_disabled_truthy_values(monkeypatch, value):
 def test_telemetry_disabled_falsy_values(monkeypatch, value):
     monkeypatch.setenv("CREWAI_DISABLE_TELEMETRY", value)
     assert not tel.telemetry_disabled()
+
+
+@pytest.mark.parametrize("value", ["0", "false", "False", "FALSE"])
+def test_tracing_disabled_off_values(monkeypatch, value):
+    monkeypatch.setenv("CREWAI_TRACING_ENABLED", value)
+    assert tel.tracing_disabled()
+
+
+@pytest.mark.parametrize("value", ["1", "true", "yes", "on", ""])
+def test_tracing_disabled_on_values(monkeypatch, value):
+    monkeypatch.setenv("CREWAI_TRACING_ENABLED", value)
+    assert not tel.tracing_disabled()
+
+
+def test_tracing_disabled_unset(monkeypatch):
+    monkeypatch.delenv("CREWAI_TRACING_ENABLED", raising=False)
+    assert not tel.tracing_disabled()
 
 
 def test_configured_exporters_empty_with_noop_provider():

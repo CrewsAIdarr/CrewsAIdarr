@@ -21,6 +21,7 @@ class _BoomCoder:
 def mock_coder():
     coder = MagicMock()
     coder.auto_memory = True
+    coder.crewai_memory = False
     return coder
 
 
@@ -46,6 +47,7 @@ class TestAutoMemoryCommand:
             result = await AutoMemoryCommand.execute(mock_io, mock_coder, "on")
 
         assert mock_coder.auto_memory is True
+        assert mock_coder.crewai_memory is True
         mock_io.tool_output.assert_any_call(
             "Auto memory is now ON for the current coder and 0 sub-agent(s)."
         )
@@ -58,6 +60,7 @@ class TestAutoMemoryCommand:
             result = await AutoMemoryCommand.execute(mock_io, mock_coder, "off")
 
         assert mock_coder.auto_memory is False
+        assert mock_coder.crewai_memory is False
         mock_io.tool_output.assert_any_call(
             "Auto memory is now OFF for the current coder and 0 sub-agent(s)."
         )
@@ -85,8 +88,11 @@ class TestAutoMemoryCommand:
             result = await AutoMemoryCommand.execute(mock_io, mock_coder, "on")
 
         assert mock_coder.auto_memory is True
+        assert mock_coder.crewai_memory is True
         assert sub_info_1.coder.auto_memory is True
+        assert sub_info_1.coder.crewai_memory is True
         assert sub_info_2.coder.auto_memory is True
+        assert sub_info_2.coder.crewai_memory is True
         mock_io.tool_output.assert_any_call(
             "Auto memory is now ON for the current coder and 2 sub-agent(s)."
         )
@@ -110,13 +116,15 @@ class TestAutoMemoryCommand:
         sub_info.name = "worker"
         sub_info.coder.uuid = "sub-uuid"
         sub_info.coder.auto_memory = False
+        sub_info.coder.crewai_memory = False
 
         with patch.object(AutoMemoryCommand, "_get_sub_agent_infos", return_value=[sub_info]):
             AutoMemoryCommand._show_status(mock_io, mock_coder)
 
         mock_io.tool_output.assert_any_call("Auto memory is ON for the current coder.")
+        mock_io.tool_output.assert_any_call("CrewAI memory is OFF for the current coder.")
         mock_io.tool_output.assert_any_call("Sub-agents (1):")
-        mock_io.tool_output.assert_any_call("  worker (sub-uuid): OFF")
+        mock_io.tool_output.assert_any_call("  worker (sub-uuid): OFF (CrewAI memory OFF)")
 
     def test_set_auto_memory_propagates_to_sub_agents(self, mock_coder):
         """_set_auto_memory updates the coder and all sub-agents."""
@@ -127,7 +135,9 @@ class TestAutoMemoryCommand:
             updated = AutoMemoryCommand._set_auto_memory(mock_coder, enabled=False)
 
         assert mock_coder.auto_memory is False
+        assert mock_coder.crewai_memory is False
         assert sub_info.coder.auto_memory is False
+        assert sub_info.coder.crewai_memory is False
         assert updated == [sub_info]
 
     def test_set_auto_memory_skips_failed_sub_agents(self, mock_coder):

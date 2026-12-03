@@ -115,9 +115,12 @@ def test_build_llm_passes_configured_values(config):
     }
 
 
-def test_build_llm_without_crewai_installed_raises(config):
-    # Negative control: no crewai in the environment, no stub — the lazy
-    # import must fail loudly instead of building from a default.
+def test_build_llm_without_crewai_installed_raises(config, monkeypatch):
+    # Negative control: no crewai importable, no stub — the lazy import
+    # must fail loudly instead of building from a default. crewai is a
+    # pinned dependency now, so absence is simulated by blocking the
+    # import (None in sys.modules makes the import raise ImportError).
+    monkeypatch.setitem(sys.modules, "crewai", None)
     with pytest.raises(CrewAIWiringError, match="crewai is not installed"):
         build_llm(config)
 
@@ -180,7 +183,9 @@ def test_build_memory_passes_kwargs_to_class(config):
     assert "embedder" not in memory.kwargs
 
 
-def test_build_memory_without_crewai_installed_raises(config):
+def test_build_memory_without_crewai_installed_raises(config, monkeypatch):
+    # Absence simulated as in test_build_llm_without_crewai_installed_raises.
+    monkeypatch.setitem(sys.modules, "crewai", None)
     with pytest.raises(CrewAIWiringError, match="crewai is not installed"):
         build_memory(config, storage="fake-storage")
 
@@ -193,21 +198,13 @@ def test_wiring_module_has_no_banned_literals():
     assert "os.getenv" not in src
 
 
-def test_importing_wiring_does_not_import_crewai():
-    assert "crewai" not in sys.modules
-
-
-def test_wiring_import_disables_telemetry_in_clean_subprocess(tmp_path):
-    """Negative control: in a clean env the switches are absent until the
-    wiring module is imported, which disables telemetry at import time."""
+def test_importing_wiring_does_not_import_crewai(tmp_path):
+    # Session-state assertion: crewai may already be imported by an
+    # earlier test in this session, so the check runs in a clean
+    # subprocess (mirrors the telemetry probe below).
     repo_root = Path(__file__).resolve().parents[2]
     probe = (
-        "import os;"
-        "print('before', os.environ.get('CREWAI_DISABLE_TELEMETRY'), "
-        "os.environ.get('OTEL_SDK_DISABLED'));"
-        "import crewsaidarr.helpers.crewai_wiring;"
-        "print('after', os.environ.get('CREWAI_DISABLE_TELEMETRY'), "
-        "os.environ.get('OTEL_SDK_DISABLED'))"
+        "import sys;" "import crewsaidarr.helpers.crewai_wiring;" "print('crewai' in sys.modules)"
     )
     env = {
         "PATH": os.environ["PATH"],
@@ -222,5 +219,35 @@ def test_wiring_import_disables_telemetry_in_clean_subprocess(tmp_path):
         timeout=120,
     )
     assert proc.returncode == 0, proc.stderr
-    assert "before None None" in proc.stdout
-    assert "after 1 1" in proc.stdout
+    assert proc.stdout.strip() == "False"
+
+
+def test_wiring_import_disables_telemetry_in_clean_subprocess(tmp_path):
+    """Negative control: in a clean env the switches are absent until the
+    wiring module is imported, which disables telemetry at import time."""
+    repo_root = Path(__file__).resolve().parents[2]
+    probe = (
+        "import os;"
+        "print('before', os.environ.get('CREWAI_DISABLE_TELEMETRY'), "
+        "os.environ.get('OTEL_SDK_DISABLED'), "
+        "os.environ.get('CREWAI_TRACING_ENABLED'));"
+        "import crewsaidarr.helpers.crewai_wiring;"
+        "print('after', os.environ.get('CREWAI_DISABLE_TELEMETRY'), "
+        "os.environ.get('OTEL_SDK_DISABLED'), "
+        "os.environ.get('CREWAI_TRACING_ENABLED'))"
+    )
+    env = {
+        "PATH": os.environ["PATH"],
+        "PYTHONPATH": str(repo_root),
+        "HOME": str(tmp_path),
+    }
+    proc = subprocess.run(
+        [sys.executable, "-c", probe],
+        env=env,
+        capture_output=True,
+        text=True,
+        timeout=120,
+    )
+    assert proc.returncode == 0, proc.stderr
+    assert "before None None None" in proc.stdout
+    assert "after 1 1 0" in proc.stdout
