@@ -45,6 +45,11 @@ numpy>=1.26.4
 onnxruntime>=1.14.1
 diskcache>=5.6.3
 
+# CrewAI memory backend (Phase 2): pinned exact, hashed in the lock.
+# The FTS StorageBackend uses keyword search only and never needs a
+# vendor embedder; the pin stays exact so the memory seam is reproducible.
+crewai==1.15.45
+
 # general string parsing
 json-repair>=0.60.1
 jsonschema>=4.25.0
