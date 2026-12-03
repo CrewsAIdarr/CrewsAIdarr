@@ -2291,6 +2291,18 @@ async def graceful_exit(coder=None, exit_code=0):
         agent_service.cleanup_all_for_parent()
         await _stop_scheduler_quietly(coder)
 
+        # Drain the CrewAI memory save pool (Phase 2): a trailing
+        # remember() must land before the process exits. Best-effort and
+        # never raising — shutdown must not fail the exit.
+        try:
+            import logging
+
+            from crewsaidarr.helpers.memory.crewai_memory import close_crewai_memory
+
+            close_crewai_memory(coder)
+        except Exception:
+            logging.warning("CrewAI memory close on exit failed", exc_info=True)
+
         # Release every worktree owned by this process, including ones that were
         # never attached to a tracked sub-agent. Best-effort on the way out.
         try:

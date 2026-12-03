@@ -103,17 +103,17 @@ def crewai_config_from_args(
 def build_llm(config: CrewAIConfig, llm_class: Any = None) -> Any:
     """Build the CrewAI LLM for the configured model.
 
-    The real class is imported lazily (``crewai`` is not a dependency);
-    pass ``llm_class`` to inject a stub in tests. Only the configured
-    model, key, and endpoint are passed — nothing else.
+    The real class is imported lazily (the import is slow — tens of
+    seconds — so it happens here, not at module scope); pass
+    ``llm_class`` to inject a stub in tests. Only the configured model,
+    key, and endpoint are passed — nothing else.
     """
     if llm_class is None:
         try:
             from crewai import LLM as llm_class
         except ImportError as exc:
             raise CrewAIWiringError(
-                "crewai is not installed; the CrewAI LLM cannot be built yet "
-                "(Phase 2 adds the pinned dependency)."
+                "crewai is not installed; the CrewAI LLM cannot be built."
             ) from exc
     return llm_class(model=config.model, api_key=config.api_key, base_url=config.api_base)
 
@@ -151,13 +151,24 @@ def build_memory_kwargs(
     storage: Any,
     include_embedder: bool = False,
     llm_class: Any = None,
+    embedder_instance: Any = None,
+    root_scope: str | None = None,
+    consolidation_threshold: float | None = None,
 ) -> dict[str, Any]:
     """Build the keyword arguments for ``crewai.Memory``.
 
     Always passes the configured analysis LLM (built here) — never the
     class default. The ``embedder`` key is omitted entirely when the
     step does not need one (keyword search), rather than passed as
-    ``None``. ``storage`` is the caller's per-project backend instance.
+    ``None`` — unless the caller supplies an explicit embedder instance
+    (``embedder_instance``), which is passed through as-is; that is how
+    the Phase 2 keyword slice avoids the vendor-default embedder (the
+    key is always present with a local callable, never omitted).
+    ``storage`` is the caller's per-project backend instance.
+    ``root_scope`` and ``consolidation_threshold`` are passed through
+    only when the caller supplies them (the installed ``Memory``
+    accepts both; the Phase 2 slice roots the memory at the project
+    scope and disables LLM consolidation on write).
     """
     kwargs: dict[str, Any] = {
         "storage": storage,
@@ -165,6 +176,12 @@ def build_memory_kwargs(
     }
     if include_embedder:
         kwargs["embedder"] = build_embedder(config)
+    if embedder_instance is not None:
+        kwargs["embedder"] = embedder_instance
+    if root_scope is not None:
+        kwargs["root_scope"] = root_scope
+    if consolidation_threshold is not None:
+        kwargs["consolidation_threshold"] = consolidation_threshold
     return kwargs
 
 
@@ -174,6 +191,9 @@ def build_memory(
     memory_class: Any = None,
     include_embedder: bool = False,
     llm_class: Any = None,
+    embedder_instance: Any = None,
+    root_scope: str | None = None,
+    consolidation_threshold: float | None = None,
 ) -> Any:
     """Build a ``crewai.Memory`` from the configured LLM/embedder/storage.
 
@@ -185,10 +205,15 @@ def build_memory(
             from crewai import Memory as memory_class
         except ImportError as exc:
             raise CrewAIWiringError(
-                "crewai is not installed; CrewAI Memory cannot be built yet "
-                "(Phase 2 adds the pinned dependency)."
+                "crewai is not installed; CrewAI Memory cannot be built."
             ) from exc
     kwargs = build_memory_kwargs(
-        config, storage, include_embedder=include_embedder, llm_class=llm_class
+        config,
+        storage,
+        include_embedder=include_embedder,
+        llm_class=llm_class,
+        embedder_instance=embedder_instance,
+        root_scope=root_scope,
+        consolidation_threshold=consolidation_threshold,
     )
     return memory_class(**kwargs)

@@ -8,9 +8,21 @@ environment.
 The two switches named by the gate are honoured by CrewAI itself
 (``CREWAI_DISABLE_TELEMETRY``) and by the OpenTelemetry SDK
 (``OTEL_SDK_DISABLED``). Both are force-set to ``"1"`` here, overriding
-whatever the ambient environment holds. There is no third switch: the
-similar-looking opt-out name is not present in CrewAI's source and must
-not be used.
+whatever the ambient environment holds.
+
+There is a third switch, for a separate subsystem: CrewAI's *tracing*
+session (``CREWAI_TRACING_ENABLED``). CrewAI's own ``_tracing_disabled``
+states that ``OTEL_SDK_DISABLED`` is *not* a tracing opt-out — tracing
+has its own. When tracing is not explicitly disabled, the first Flow
+kickoff creates a ``TraceSession`` (first-time auto-collection) and
+registers its tracing handlers on the event bus — even for a standalone
+``Memory``, whose encoding flow runs suppressed with no parent span.
+The handler then waits the full 5 s readiness timeout for a parent
+span that never arrives (``_reparent_suppressed_flow_children``), so
+every ``Memory.remember()`` stalls ~5 s. Gate G1 therefore force-sets
+``CREWAI_TRACING_ENABLED`` to ``"0"`` as well. (Verified live against
+crewai 1.15.45, Phase 2: remember() 5.0 s per call without it,
+milliseconds with it.)
 
 The same module also carries the driven-run guards (``--no-check-update``
 already exists as a flag; see ``args.py``): a driven run must not phone
@@ -25,35 +37,52 @@ from typing import Any
 # Switches named by gate G1. Values are force-set, never merely defaulted.
 CREWAI_DISABLE_TELEMETRY = "CREWAI_DISABLE_TELEMETRY"
 OTEL_SDK_DISABLED = "OTEL_SDK_DISABLED"
+CREWAI_TRACING_ENABLED = "CREWAI_TRACING_ENABLED"
 
-_TELEMETRY_ENV_VARS = (CREWAI_DISABLE_TELEMETRY, OTEL_SDK_DISABLED)
+# Telemetry switches (force-set to "1") and the tracing switch
+# (force-set to "0" — CrewAI's _tracing_disabled recognises "false"/"0").
+_FORCED_ENV_VARS = {
+    CREWAI_DISABLE_TELEMETRY: "1",
+    OTEL_SDK_DISABLED: "1",
+    CREWAI_TRACING_ENABLED: "0",
+}
 
 # CrewAI treats these (case-insensitive) as "telemetry off".
 _TRUTHY = ("1", "true", "yes", "on")
+
+# CrewAI's _tracing_disabled recognises these as "tracing off".
+_TRACING_OFF = ("false", "0")
 
 
 def disable_crewai_telemetry() -> dict[str, str | None]:
     """Force CrewAI / OpenTelemetry telemetry off in this process.
 
-    Both gate switches are set to ``"1"``, overriding any ambient value.
-    Returns the previous values (``None`` where a variable was unset) so a
-    caller can restore them. Idempotent: calling it twice leaves the
-    switches at ``"1"`` and reports ``"1"`` as the previous values.
+    The two telemetry switches are set to ``"1"`` and the tracing
+    switch to ``"0"``, overriding any ambient value. Returns the
+    previous values (``None`` where a variable was unset) so a caller
+    can restore them. Idempotent: calling it twice leaves the switches
+    at their forced values and reports those as the previous values.
     """
     previous: dict[str, str | None] = {}
-    for name in _TELEMETRY_ENV_VARS:
+    for name, value in _FORCED_ENV_VARS.items():
         previous[name] = os.environ.get(name)
-        os.environ[name] = "1"
+        os.environ[name] = value
     return previous
 
 
 def telemetry_disabled() -> bool:
     """Return True when the telemetry switches say telemetry is off."""
-    for name in _TELEMETRY_ENV_VARS:
+    for name in (CREWAI_DISABLE_TELEMETRY, OTEL_SDK_DISABLED):
         value = os.environ.get(name)
         if value is not None and value.strip().lower() in _TRUTHY:
             return True
     return False
+
+
+def tracing_disabled() -> bool:
+    """Return True when the tracing switch says tracing is off."""
+    value = os.environ.get(CREWAI_TRACING_ENABLED)
+    return value is not None and value.strip().lower() in _TRACING_OFF
 
 
 def configured_otel_exporters(provider: Any = None) -> list[str]:

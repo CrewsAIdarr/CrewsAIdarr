@@ -25,6 +25,11 @@ class AutoMemoryCommand(BaseCommand):
             /auto-memory           — Show the current status
             /auto-memory on        — Enable for this coder and all sub-agents
             /auto-memory off       — Disable for this coder and all sub-agents
+
+        ``on`` also enables the CrewAI memory slice (Phase 2: Memory
+        over the FTS store); ``off`` disables it too, so the command is
+        the kill switch for all CrewAI calls. The slice is off by
+        default until the toggle is explicitly flipped on.
         """
         arg = args.strip().lower()
 
@@ -75,7 +80,9 @@ class AutoMemoryCommand(BaseCommand):
     def _show_status(cls, io, coder) -> None:
         """Print the current auto-memory status for the coder and its sub-agents."""
         state = "ON" if getattr(coder, "auto_memory", True) else "OFF"
+        crewai_state = "ON" if getattr(coder, "crewai_memory", False) else "OFF"
         io.tool_output(f"Auto memory is {state} for the current coder.")
+        io.tool_output(f"CrewAI memory is {crewai_state} for the current coder.")
 
         sub_infos = cls._get_sub_agent_infos(coder)
 
@@ -86,20 +93,29 @@ class AutoMemoryCommand(BaseCommand):
 
         for info in sub_infos:
             sub_state = "ON" if getattr(info.coder, "auto_memory", True) else "OFF"
-            io.tool_output(f"  {info.name} ({info.coder.uuid}): {sub_state}")
+            sub_crewai = "ON" if getattr(info.coder, "crewai_memory", False) else "OFF"
+            io.tool_output(
+                f"  {info.name} ({info.coder.uuid}): {sub_state} " f"(CrewAI memory {sub_crewai})"
+            )
 
     @classmethod
     def _set_auto_memory(cls, coder, enabled: bool) -> list:
         """Set auto_memory on *coder* and every tracked sub-agent coder.
 
-        Returns the list of sub-agent info objects whose coder was updated.
+        The CrewAI memory slice (``crewai_memory``) follows the same
+        toggle: ``on`` enables it (the explicit opt-in — the slice is
+        off by default), ``off`` disables it, so this command is the
+        kill switch for all CrewAI calls. Returns the list of
+        sub-agent info objects whose coder was updated.
         """
         coder.auto_memory = enabled
+        coder.crewai_memory = enabled
         updated = []
 
         for info in cls._get_sub_agent_infos(coder):
             try:
                 info.coder.auto_memory = enabled
+                info.coder.crewai_memory = enabled
                 updated.append(info)
             except Exception:
                 continue

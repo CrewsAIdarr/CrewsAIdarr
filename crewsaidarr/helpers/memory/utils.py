@@ -139,7 +139,9 @@ def search_facts(
         limit: Maximum number of results (default 20).
 
     Returns:
-        A list of dicts with keys ``id_fact``, ``fact``, ``date``, ``tags``.
+        A list of dicts with keys ``id_fact``, ``fact``, ``date``,
+        ``tags``, and ``rank`` (the FTS5 rank, negative with smaller
+        meaning a better match).
     """
 
     init_db(root=coder.root)
@@ -154,7 +156,7 @@ def search_facts(
         tag_placeholders = ",".join("?" for _ in tags)
         cursor.execute(
             f"""
-            SELECT f.id_fact, f.fact, f.date,
+            SELECT f.id_fact, f.fact, f.date, fts.rank AS rank,
                    GROUP_CONCAT(t.tag, ',') AS tags
             FROM facts_fts fts
             JOIN Facts f ON f.id_fact = fts.rowid
@@ -171,7 +173,7 @@ def search_facts(
     else:
         cursor.execute(
             """
-            SELECT f.id_fact, f.fact, f.date,
+            SELECT f.id_fact, f.fact, f.date, fts.rank AS rank,
                    GROUP_CONCAT(t.tag, ',') AS tags
             FROM facts_fts fts
             JOIN Facts f ON f.id_fact = fts.rowid
@@ -198,6 +200,10 @@ def search_facts(
                 "fact": row["fact"],
                 "date": row["date"],
                 "tags": tag_list,
+                # FTS5 rank (negative; smaller = better match). Exposed
+                # so the CrewAI FTS backend can use keyword rank as the
+                # CrewAI similarity score.
+                "rank": row["rank"],
             }
         )
 

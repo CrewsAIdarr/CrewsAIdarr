@@ -287,6 +287,11 @@ class Coder(metaclass=UsageMeta):
     auto_lint = True
     auto_test = False
     auto_memory = True
+    # CrewAI memory slice (Phase 2): the Memory-over-FTS backend is
+    # default-off and flips on only with an explicit /auto-memory on.
+    # auto_memory stays the memorizer's own switch; this one gates the
+    # CrewAI calls (build/remember/recall) specifically.
+    crewai_memory = False
     _last_memory_invoke_time = 0.0
     test_cmd = None
     lint_outcome = None
@@ -397,6 +402,7 @@ class Coder(metaclass=UsageMeta):
                 registered_tools=copy.deepcopy(from_coder.registered_tools),
                 registered_servers=copy.deepcopy(from_coder.registered_servers),
                 auto_memory=from_coder.auto_memory,
+                crewai_memory=from_coder.crewai_memory,
                 uuid=from_coder.uuid,
                 parent_uuid=from_coder.parent_uuid,
                 repo=from_coder.repo,
@@ -510,6 +516,7 @@ class Coder(metaclass=UsageMeta):
         auto_lint=True,
         auto_test=False,
         auto_memory=True,
+        crewai_memory=False,
         lint_cmds=None,
         test_cmd=None,
         coder_commit_hashes=None,
@@ -891,6 +898,7 @@ class Coder(metaclass=UsageMeta):
         self.lint_cmds = lint_cmds
         self.auto_test = auto_test
         self.auto_memory = auto_memory
+        self.crewai_memory = crewai_memory
         self.test_cmd = test_cmd
 
         # Clean up todo list file on startup; sessions will restore it when needed
@@ -2563,7 +2571,48 @@ class Coder(metaclass=UsageMeta):
 
     def format_messages(self):
         chunks = self.format_chat_chunks()
+        self._inject_crewai_recall(chunks)
         return chunks
+
+    def _inject_crewai_recall(self, chunks):
+        """Inject shallow CrewAI recall ahead of the latest user message.
+
+        Runs only when the CrewAI memory slice is enabled (default off)
+        and only on the main coder — sub-agents (``edit_format ==
+        "subagent"``, including the memorizer) get their recall through
+        the SearchFacts tool instead, so a recall -> memorizer ->
+        remember loop cannot form. The recalled block is A-H6-marked
+        before it enters context. A failed or empty recall injects
+        nothing; recall never breaks message formatting.
+        """
+        try:
+            from crewsaidarr.helpers.memory.crewai_memory import (
+                crewai_memory_enabled,
+                recall_text,
+            )
+        except Exception:
+            return
+        if not crewai_memory_enabled(self):
+            return
+        if getattr(self, "edit_format", None) == "subagent":
+            return
+        last_user = getattr(self, "last_user_message", "") or ""
+        if not last_user.strip():
+            return
+        try:
+            block = recall_text(self, last_user, depth="shallow", limit=5)
+        except Exception:
+            return
+        if not block:
+            return
+        message = {"role": "system", "content": block}
+        if isinstance(chunks, list) and chunks:
+            last = chunks[-1]
+            if isinstance(last, dict) and last.get("role") == "user":
+                chunks.insert(len(chunks) - 1, message)
+                return
+        if isinstance(chunks, list):
+            chunks.append(message)
 
     def warm_cache(self, chunks):
         if not self.add_cache_headers:

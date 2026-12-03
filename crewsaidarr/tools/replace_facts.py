@@ -63,6 +63,10 @@ class Tool(BaseTool):
 
     @classmethod
     async def execute(cls, coder, **kwargs):
+        from crewsaidarr.helpers.memory.crewai_memory import (
+            crewai_memory_enabled,
+        )
+        from crewsaidarr.helpers.memory.crewai_memory import remember as crewai_remember
         from crewsaidarr.helpers.memory.utils import add_fact, remove_facts
 
         response = ToolResponse(cls.NORM_NAME, result_type=cls.RESULT_TYPE)
@@ -98,7 +102,16 @@ class Tool(BaseTool):
                 if not isinstance(tags, list):
                     tags = []
 
-                id_fact = add_fact(coder, fact=fact, tags=tags)
+                # Phase 2: when the CrewAI memory slice is on, the insert
+                # goes through Memory.remember() — which persists via the
+                # same FTS table — instead of a direct add_fact, so the
+                # fact is not stored twice. Any failure falls back to the
+                # direct write so the memorizer never loses a fact.
+                id_fact = None
+                if crewai_memory_enabled(coder):
+                    id_fact = crewai_remember(coder, fact, tags=tags)
+                if id_fact is None:
+                    id_fact = add_fact(coder, fact=fact, tags=tags)
                 added += 1
 
                 response.append_result({"id_fact": id_fact, "action": "inserted"})
