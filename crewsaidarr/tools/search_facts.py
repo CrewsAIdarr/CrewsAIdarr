@@ -50,6 +50,10 @@ class Tool(BaseTool):
 
     @classmethod
     async def execute(cls, coder, **kwargs):
+        from crewsaidarr.helpers.memory.crewai_memory import (
+            crewai_memory_enabled,
+            recall_matches,
+        )
         from crewsaidarr.helpers.memory.utils import search_facts
 
         response = ToolResponse(cls.NORM_NAME, result_type=cls.RESULT_TYPE)
@@ -62,7 +66,20 @@ class Tool(BaseTool):
             return response
 
         try:
-            results = search_facts(coder, words=words, tags=tags)
+            # Phase 2: when the CrewAI memory slice is on, recall goes
+            # through Memory.recall(depth="shallow") — same facts, same
+            # rows, ranked by the CrewAI composite score. The tool-result
+            # pipeline still applies the A-H6 wrap before the rows enter
+            # context. Otherwise the direct FTS search runs as before.
+            if crewai_memory_enabled(coder):
+                results = recall_matches(
+                    coder,
+                    " ".join(str(w) for w in words),
+                    limit=20,
+                    categories=list(tags) if tags else None,
+                )
+            else:
+                results = search_facts(coder, words=words, tags=tags)
 
             for r in results:
                 response.append_result(
