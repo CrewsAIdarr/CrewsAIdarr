@@ -27,9 +27,9 @@ import pytest
 
 from crewsaidarr.helpers.memory import crewai_memory as cm
 from crewsaidarr.helpers.memory.crewai_memory import (
+    _QUERY_TEXTS,
     FTSStorageBackend,
     KeywordEmbedder,
-    _QUERY_TEXTS,
     _fts_score,
     crewai_memory_enabled,
     project_root_scope,
@@ -88,8 +88,15 @@ class StubMemory:
         self._storage = kwargs.get("storage")
         type(self).instances.append(self)
 
-    def remember(self, content, scope=None, categories=None, importance=None,
-                 root_scope=None, **kwargs):
+    def remember(
+        self,
+        content,
+        scope=None,
+        categories=None,
+        importance=None,
+        root_scope=None,
+        **kwargs,
+    ):
         self.remember_calls.append(
             {
                 "content": content,
@@ -99,8 +106,7 @@ class StubMemory:
                 "root_scope": root_scope,
             }
         )
-        record = StubRecord(id="stub-uuid-1", content=content,
-                            categories=list(categories or []))
+        record = StubRecord(id="stub-uuid-1", content=content, categories=list(categories or []))
         # Persist through the storage the builder wired in, like the
         # real Memory does — otherwise remember() would never land a
         # fact and tests asserting on the shared table would see nothing.
@@ -111,8 +117,7 @@ class StubMemory:
 
     def recall(self, query, depth="deep", limit=10, categories=None, **kwargs):
         self.recall_calls.append(
-            {"query": query, "depth": depth, "limit": limit,
-             "categories": categories}
+            {"query": query, "depth": depth, "limit": limit, "categories": categories}
         )
         return []
 
@@ -139,8 +144,7 @@ def _assert_posix_mode(path: Path, expected: int) -> None:
 
 def _coder(root, **flags):
     """A minimal coder stand-in: root + toggle flags + optional args."""
-    coder = SimpleNamespace(root=Path(root), auto_memory=True,
-                            crewai_memory=False)
+    coder = SimpleNamespace(root=Path(root), auto_memory=True, crewai_memory=False)
     for key, value in flags.items():
         setattr(coder, key, value)
     return coder
@@ -148,8 +152,7 @@ def _coder(root, **flags):
 
 def _enabled_coder(root):
     """A coder with the CrewAI slice switched on."""
-    args = SimpleNamespace(model="gpt-3.5-turbo",
-                           openai_api_base=None, openai_api_key=None)
+    args = SimpleNamespace(model="gpt-3.5-turbo", openai_api_base=None, openai_api_key=None)
     return _coder(root, auto_memory=True, crewai_memory=True, args=args)
 
 
@@ -241,8 +244,7 @@ class TestFtsScore:
 class TestFTSStorageBackend:
     def test_save_persists_fact_and_maps_id(self, tmp_path):
         backend = _backend(tmp_path)
-        record = StubRecord(id="uuid-1", content="the alpha widget is red",
-                            categories=["prefs"])
+        record = StubRecord(id="uuid-1", content="the alpha widget is red", categories=["prefs"])
         backend.save([record])
         assert backend.id_fact_for("uuid-1") == 1
         rows = search_facts(backend._coder, words=["alpha"])
@@ -265,9 +267,7 @@ class TestFTSStorageBackend:
         # A garbage embedding must not change the result: the backend
         # searches keywords, never vectors.
         results = backend.search([9.9, -3.1, 0.0], limit=10)
-        assert [r.content for r, _ in results] == [
-            "the alpha repo uses the red widget"
-        ]
+        assert [r.content for r, _ in results] == ["the alpha repo uses the red widget"]
         record, score = results[0]
         assert record.id == "fts:1"
         assert record.scope == backend.root_scope
@@ -287,7 +287,7 @@ class TestFTSStorageBackend:
         add_fact(coder, "the zeta widget is teal", tags=["widget"])
         backend = FTSStorageBackend(coder)
         KeywordEmbedder()(["zeta widget"])
-        (record, _) = backend.search([0.0] * 8, limit=5)[0]
+        record, _ = backend.search([0.0] * 8, limit=5)[0]
         assert isinstance(record, MemoryRecord)
         assert record.created_at.tzinfo is None
 
@@ -329,8 +329,7 @@ class TestFTSStorageBackend:
 
     def test_get_record_update_delete_round_trip(self, tmp_path):
         backend = _backend(tmp_path)
-        backend.save([StubRecord(id="uuid-9", content="original fact",
-                                 categories=["old"])])
+        backend.save([StubRecord(id="uuid-9", content="original fact", categories=["old"])])
         record = backend.get_record("uuid-9")
         assert record is not None
         assert record.content == "original fact"
@@ -361,9 +360,7 @@ class TestFTSStorageBackend:
             add_fact(backend._coder, f"fact number {i}")
         rows = backend.list_records(limit=2)
         assert [r.content for r in rows] == ["fact number 2", "fact number 1"]
-        assert [r.content for r in backend.list_records(limit=2, offset=2)] == [
-            "fact number 0"
-        ]
+        assert [r.content for r in backend.list_records(limit=2, offset=2)] == ["fact number 0"]
 
     def test_list_scopes_categories_count(self, tmp_path):
         backend = _backend(tmp_path)
@@ -416,9 +413,7 @@ class TestFTSStorageBackend:
 class TestBuildCrewaiMemoryStubs:
     def test_build_passes_storage_llm_embedder_scope(self, tmp_path):
         coder = _enabled_coder(tmp_path)
-        memory = cm.build_crewai_memory(
-            coder, memory_class=StubMemory, llm_class=StubLLM
-        )
+        memory = cm.build_crewai_memory(coder, memory_class=StubMemory, llm_class=StubLLM)
         assert isinstance(memory, StubMemory)
         kwargs = memory.kwargs
         assert isinstance(kwargs["storage"], FTSStorageBackend)
@@ -432,11 +427,9 @@ class TestBuildCrewaiMemoryStubs:
     def test_build_without_model_raises_wiring_error(self, tmp_path):
         from crewsaidarr.helpers.crewai_wiring import CrewAIWiringError
 
-        coder = SimpleNamespace(root=tmp_path, auto_memory=True,
-                                crewai_memory=True, args=None)
+        coder = SimpleNamespace(root=tmp_path, auto_memory=True, crewai_memory=True, args=None)
         with pytest.raises(CrewAIWiringError):
-            cm.build_crewai_memory(coder, memory_class=StubMemory,
-                                   llm_class=StubLLM)
+            cm.build_crewai_memory(coder, memory_class=StubMemory, llm_class=StubLLM)
 
     def test_module_import_does_not_import_crewai(self):
         code = (
@@ -447,7 +440,9 @@ class TestBuildCrewaiMemoryStubs:
         )
         result = subprocess.run(
             [sys.executable, "-c", code],
-            capture_output=True, text=True, cwd="/home/hatch/scratch/phase0-g1g3/repo",
+            capture_output=True,
+            text=True,
+            cwd=Path(__file__).resolve().parents[2],
         )
         assert result.returncode == 0, result.stderr
         assert "ok" in result.stdout
@@ -461,8 +456,7 @@ class TestBuildCrewaiMemoryStubs:
 class TestRememberRecallWiring:
     def test_remember_passes_explicit_fields(self, tmp_path):
         coder = _enabled_coder(tmp_path)
-        memory = cm.get_crewai_memory(coder, memory_class=StubMemory,
-                                      llm_class=StubLLM)
+        memory = cm.get_crewai_memory(coder, memory_class=StubMemory, llm_class=StubLLM)
         assert memory is not None
         id_fact = cm.remember(coder, "the alpha widget is red", tags=["prefs"])
         assert id_fact == 1
@@ -482,8 +476,7 @@ class TestRememberRecallWiring:
 
     def test_recall_matches_and_marked_text(self, tmp_path):
         coder = _enabled_coder(tmp_path)
-        memory = cm.get_crewai_memory(coder, memory_class=StubMemory,
-                                      llm_class=StubLLM)
+        memory = cm.get_crewai_memory(coder, memory_class=StubMemory, llm_class=StubLLM)
         assert memory is not None
 
         class Match:
@@ -491,8 +484,7 @@ class TestRememberRecallWiring:
                 self.record = record
                 self.score = score
 
-        record = StubRecord(id="fts:3", content="the alpha widget is red",
-                            categories=["prefs"])
+        record = StubRecord(id="fts:3", content="the alpha widget is red", categories=["prefs"])
         memory.recall = lambda query, **kw: [Match(record, 0.75)]  # noqa: E731
         rows = cm.recall_matches(coder, "alpha widget")
         assert rows[0]["id_fact"] == 3
@@ -512,8 +504,7 @@ class TestRememberRecallWiring:
     def test_kill_switch_zero_crewai_calls(self, tmp_path):
         """Toggle off => no Memory build, no remember/recall, no embeds."""
         coder = _enabled_coder(tmp_path)
-        memory = cm.get_crewai_memory(coder, memory_class=StubMemory,
-                                      llm_class=StubLLM)
+        memory = cm.get_crewai_memory(coder, memory_class=StubMemory, llm_class=StubLLM)
         assert memory is not None
         assert cm.remember(coder, "fact one") == 1
         assert len(memory.remember_calls) == 1
@@ -530,8 +521,7 @@ class TestRememberRecallWiring:
 
     def test_close_drains_and_drops_cache(self, tmp_path):
         coder = _enabled_coder(tmp_path)
-        memory = cm.get_crewai_memory(coder, memory_class=StubMemory,
-                                      llm_class=StubLLM)
+        memory = cm.get_crewai_memory(coder, memory_class=StubMemory, llm_class=StubLLM)
         cm.close_crewai_memory(coder)
         assert memory.close_calls == 1
         assert memory.drain_calls == 1
@@ -596,8 +586,7 @@ class TestRealMemory:
         assert record is not None
         assert memory.recall("blue widget beta", depth="shallow", limit=5)
 
-    def test_embedder_omitted_is_the_vendor_default_trap(self, real_coder,
-                                                         monkeypatch):
+    def test_embedder_omitted_is_the_vendor_default_trap(self, real_coder, monkeypatch):
         """Memory without an explicit embedder fails on first use w/o a key.
 
         This is the regression test for the G1-G3 open question: the
@@ -613,9 +602,7 @@ class TestRealMemory:
         with pytest.raises(RuntimeError, match="OPENAI_API_KEY"):
             _ = memory._embedder  # noqa: SLF001 — probing the lazy default
 
-    def test_unroutable_gateway_model_falls_back_to_noop_llm(
-        self, tmp_path, monkeypatch
-    ):
+    def test_unroutable_gateway_model_falls_back_to_noop_llm(self, tmp_path, monkeypatch):
         """``openai/auto`` cannot build a native LLM — the slice still works.
 
         The gateway alias is a valid crewsaidarr model but not a known
@@ -626,10 +613,8 @@ class TestRealMemory:
         resolves self._llm eagerly and remember() would raise.
         """
         monkeypatch.delenv("OPENAI_API_KEY", raising=False)
-        args = SimpleNamespace(model="openai/auto",
-                               openai_api_base=None, openai_api_key=None)
-        coder = _coder(tmp_path, auto_memory=True, crewai_memory=True,
-                       args=args)
+        args = SimpleNamespace(model="openai/auto", openai_api_base=None, openai_api_key=None)
+        coder = _coder(tmp_path, auto_memory=True, crewai_memory=True, args=args)
         memory = cm.get_crewai_memory(coder)
         assert memory is not None
         from crewai.llms.base_llm import BaseLLM
@@ -673,9 +658,7 @@ class TestRealMemory:
         )
         assert time.perf_counter() - start < 2.0
 
-    def test_no_llm_calls_on_remember_and_shallow_recall(
-        self, tmp_path, monkeypatch
-    ):
+    def test_no_llm_calls_on_remember_and_shallow_recall(self, tmp_path, monkeypatch):
         """The slice's hot paths make zero LLM calls (spy, not assertion).
 
         Patches the built LLM instance's ``call`` to raise; remember
@@ -700,8 +683,7 @@ class TestRealMemory:
         )
         assert memory.recall("zeta widget teal", depth="shallow", limit=5)
 
-    def test_explicit_keyword_embedder_avoids_the_trap(self, real_coder,
-                                                       monkeypatch):
+    def test_explicit_keyword_embedder_avoids_the_trap(self, real_coder, monkeypatch):
         monkeypatch.delenv("OPENAI_API_KEY", raising=False)
         memory = cm.get_crewai_memory(real_coder)
         assert memory is not None
@@ -743,8 +725,7 @@ class TestToolWiring:
         from crewsaidarr.tools.replace_facts import Tool as ReplaceFactsTool
 
         coder = _enabled_coder(tmp_path)
-        memory = cm.get_crewai_memory(coder, memory_class=StubMemory,
-                                      llm_class=StubLLM)
+        memory = cm.get_crewai_memory(coder, memory_class=StubMemory, llm_class=StubLLM)
         response = await ReplaceFactsTool.execute(
             coder, inserts=[{"fact": "the alpha widget is red", "tags": ["prefs"]}]
         )
@@ -763,32 +744,26 @@ class TestToolWiring:
             def remember(self, *args, **kwargs):
                 raise RuntimeError("boom")
 
-        cm.get_crewai_memory(coder, memory_class=FailingMemory,
-                             llm_class=StubLLM)
-        response = await ReplaceFactsTool.execute(
-            coder, inserts=[{"fact": "the alpha widget is red"}]
-        )
+        cm.get_crewai_memory(coder, memory_class=FailingMemory, llm_class=StubLLM)
+        await ReplaceFactsTool.execute(coder, inserts=[{"fact": "the alpha widget is red"}])
         assert len(search_facts(coder, words=["alpha"])) == 1
 
     async def test_search_facts_uses_crewai_when_enabled(self, tmp_path):
         from crewsaidarr.tools.search_facts import Tool as SearchFactsTool
 
         coder = _enabled_coder(tmp_path)
-        memory = cm.get_crewai_memory(coder, memory_class=StubMemory,
-                                      llm_class=StubLLM)
+        memory = cm.get_crewai_memory(coder, memory_class=StubMemory, llm_class=StubLLM)
 
         class Match:
             def __init__(self, record, score):
                 self.record = record
                 self.score = score
 
-        record = StubRecord(id="fts:7", content="the alpha widget is red",
-                            categories=["prefs"])
+        record = StubRecord(id="fts:7", content="the alpha widget is red", categories=["prefs"])
         calls = []
 
         def fake_recall(query, **kw):
-            calls.append({"query": query, "depth": kw.get("depth"),
-                          "limit": kw.get("limit")})
+            calls.append({"query": query, "depth": kw.get("depth"), "limit": kw.get("limit")})
             return [Match(record, 0.8)]
 
         memory.recall = fake_recall  # noqa: E731
@@ -796,8 +771,9 @@ class TestToolWiring:
         assert calls[0]["query"] == "alpha"
         assert calls[0]["depth"] == "shallow"
         results = response.results if hasattr(response, "results") else []
-        assert any(r.get("fact") == "the alpha widget is red" for r in results) \
-            or "alpha widget is red" in str(response)
+        assert any(
+            r.get("fact") == "the alpha widget is red" for r in results
+        ) or "alpha widget is red" in str(response)
 
     async def test_search_facts_direct_when_disabled(self, tmp_path):
         from crewsaidarr.tools.search_facts import Tool as SearchFactsTool
@@ -814,8 +790,7 @@ class TestAutoMemoryCommand:
         from crewsaidarr.commands.auto_memory import AutoMemoryCommand
 
         coder = _coder(tmp_path)
-        io = SimpleNamespace(tool_output=lambda *a, **k: None,
-                             tool_error=lambda *a, **k: None)
+        io = SimpleNamespace(tool_output=lambda *a, **k: None, tool_error=lambda *a, **k: None)
         await AutoMemoryCommand.execute(io, coder, "on")
         assert coder.auto_memory is True
         assert coder.crewai_memory is True
@@ -825,9 +800,7 @@ class TestAutoMemoryCommand:
 
 
 class TestFormatMessagesInjection:
-    async def test_recall_injected_before_last_user_message(
-        self, gpt35_model, tmp_path
-    ):
+    async def test_recall_injected_before_last_user_message(self, gpt35_model, tmp_path):
         pytest.importorskip("crewai")
         from crewsaidarr.coders import Coder
         from crewsaidarr.io import InputOutput
@@ -842,25 +815,25 @@ class TestFormatMessagesInjection:
             coder.last_user_message = "which widget does the alpha repo use?"
             chunks = coder.format_messages()
             assert isinstance(chunks, list)
-            injected = [c for c in chunks
-                        if isinstance(c, dict)
-                        and c.get("role") == "system"
-                        and "Recalled facts" in str(c.get("content", ""))]
+            injected = [
+                c
+                for c in chunks
+                if isinstance(c, dict)
+                and c.get("role") == "system"
+                and "Recalled facts" in str(c.get("content", ""))
+            ]
             assert len(injected) == 1
             content = injected[0]["content"]
-            assert content.startswith(
-                '<harness type="untrusted" from="memory:searchfacts">'
-            )
+            assert content.startswith('<harness type="untrusted" from="memory:searchfacts">')
             assert "the alpha repo uses the red widget" in content
             # The injection sits before the last user message.
-            user_positions = [i for i, c in enumerate(chunks)
-                            if isinstance(c, dict) and c.get("role") == "user"]
+            user_positions = [
+                i for i, c in enumerate(chunks) if isinstance(c, dict) and c.get("role") == "user"
+            ]
             assert user_positions
             assert chunks.index(injected[0]) < user_positions[-1]
 
-    async def test_no_injection_for_subagent_coders(
-        self, gpt35_model
-    ):
+    async def test_no_injection_for_subagent_coders(self, gpt35_model):
         pytest.importorskip("crewai")
         from crewsaidarr.coders import Coder
         from crewsaidarr.io import InputOutput
@@ -875,7 +848,9 @@ class TestFormatMessagesInjection:
             add_fact(coder, "the alpha repo uses the red widget")
             coder.last_user_message = "which widget does the alpha repo use?"
             chunks = coder.format_messages()
-            injected = [c for c in chunks
-                        if isinstance(c, dict)
-                        and "Recalled facts" in str(c.get("content", ""))]
+            injected = [
+                c
+                for c in chunks
+                if isinstance(c, dict) and "Recalled facts" in str(c.get("content", ""))
+            ]
             assert injected == []

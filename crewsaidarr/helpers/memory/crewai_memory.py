@@ -75,14 +75,12 @@ tests can pass stubs. Importing this module must not import ``crewai``.
 
 from __future__ import annotations
 
-import contextvars
 import logging
 import re
 import sqlite3
 import threading
 from contextvars import ContextVar
 from datetime import datetime, timezone
-from pathlib import Path
 from typing import Any
 
 from crewsaidarr.helpers.crewai_telemetry import disable_crewai_telemetry
@@ -147,22 +145,129 @@ _WORD_RE = re.compile(r"[A-Za-z0-9_]+")
 # keywords) is unchanged.
 _STOPWORDS = frozenset(
     {
-        "a", "about", "after", "again", "all", "am", "an", "and", "any",
-        "are", "as", "at", "be", "because", "been", "before", "being",
-        "below", "between", "both", "but", "by", "can", "could", "did",
-        "do", "does", "doing", "down", "during", "each", "few", "for",
-        "from", "further", "had", "has", "have", "having", "he", "her",
-        "here", "hers", "herself", "him", "himself", "his", "how", "i",
-        "if", "in", "into", "is", "it", "its", "itself", "just", "me",
-        "more", "most", "my", "myself", "no", "nor", "not", "of", "off",
-        "on", "once", "only", "or", "other", "our", "ours", "ourselves",
-        "out", "over", "own", "same", "she", "should", "so", "some",
-        "such", "than", "that", "the", "their", "theirs", "them",
-        "themselves", "then", "there", "these", "they", "this", "those",
-        "through", "to", "too", "under", "until", "up", "very", "was",
-        "we", "were", "what", "when", "where", "which", "while", "who",
-        "whom", "why", "will", "with", "would", "you", "your", "yours",
-        "yourself", "yourselves",
+        "a",
+        "about",
+        "after",
+        "again",
+        "all",
+        "am",
+        "an",
+        "and",
+        "any",
+        "are",
+        "as",
+        "at",
+        "be",
+        "because",
+        "been",
+        "before",
+        "being",
+        "below",
+        "between",
+        "both",
+        "but",
+        "by",
+        "can",
+        "could",
+        "did",
+        "do",
+        "does",
+        "doing",
+        "down",
+        "during",
+        "each",
+        "few",
+        "for",
+        "from",
+        "further",
+        "had",
+        "has",
+        "have",
+        "having",
+        "he",
+        "her",
+        "here",
+        "hers",
+        "herself",
+        "him",
+        "himself",
+        "his",
+        "how",
+        "i",
+        "if",
+        "in",
+        "into",
+        "is",
+        "it",
+        "its",
+        "itself",
+        "just",
+        "me",
+        "more",
+        "most",
+        "my",
+        "myself",
+        "no",
+        "nor",
+        "not",
+        "of",
+        "off",
+        "on",
+        "once",
+        "only",
+        "or",
+        "other",
+        "our",
+        "ours",
+        "ourselves",
+        "out",
+        "over",
+        "own",
+        "same",
+        "she",
+        "should",
+        "so",
+        "some",
+        "such",
+        "than",
+        "that",
+        "the",
+        "their",
+        "theirs",
+        "them",
+        "themselves",
+        "then",
+        "there",
+        "these",
+        "they",
+        "this",
+        "those",
+        "through",
+        "to",
+        "too",
+        "under",
+        "until",
+        "up",
+        "very",
+        "was",
+        "we",
+        "were",
+        "what",
+        "when",
+        "where",
+        "which",
+        "while",
+        "who",
+        "whom",
+        "why",
+        "will",
+        "with",
+        "would",
+        "you",
+        "your",
+        "yours",
+        "yourself",
+        "yourselves",
     }
 )
 
@@ -192,10 +297,7 @@ def crewai_memory_enabled(coder: Any) -> bool:
     default ``False``). ``/auto-memory off`` therefore stops all CrewAI
     calls; a fresh coder never enables the slice by accident.
     """
-    return bool(
-        getattr(coder, "auto_memory", True)
-        and getattr(coder, "crewai_memory", False)
-    )
+    return bool(getattr(coder, "auto_memory", True) and getattr(coder, "crewai_memory", False))
 
 
 class KeywordEmbedder:
@@ -239,7 +341,7 @@ def _fts_score(rank: float) -> float:
 
 
 def _naive_utc(value: Any) -> datetime | None:
-    """Parse *value* to a naive UTC datetime, or ``None`` if unparseable.
+    """Parse *value* to a naive UTC datetime, or ``None`` if unparsable.
 
     The Memorizer stores ``date`` as ``datetime.now(timezone.utc).isoformat()``,
     i.e. an offset string (``+00:00``). CrewAI's ``MemoryRecord`` defaults
@@ -280,9 +382,17 @@ def _noop_analysis_llm(model: str) -> Any:
     from crewai.llms.base_llm import BaseLLM
 
     class _NoopAnalysisLLM(BaseLLM):
-        def call(self, messages, tools=None, callbacks=None,
-                 available_functions=None, from_task=None, from_agent=None,
-                 response_model=None, **kwargs):
+        def call(
+            self,
+            messages,
+            tools=None,
+            callbacks=None,
+            available_functions=None,
+            from_task=None,
+            from_agent=None,
+            response_model=None,
+            **kwargs,
+        ):
             raise RuntimeError(
                 "CrewAI memory slice: LLM analysis is disabled by design "
                 f"(model {model!r} cannot be routed to a native provider "
@@ -595,14 +705,12 @@ class FTSStorageBackend:
             return {}
         init_db(root=self._coder.root)
         conn = _get_connection(root=self._coder.root)
-        rows = conn.execute(
-            """
+        rows = conn.execute("""
             SELECT t.tag AS tag, COUNT(*) AS n
             FROM Tags t
             JOIN FactTags ft ON ft.id_tag = t.id_tag
             GROUP BY t.tag
-            """
-        ).fetchall()
+            """).fetchall()
         return {row["tag"]: int(row["n"]) for row in rows}
 
     def count(self, scope_prefix: str | None = None) -> int:
@@ -655,8 +763,7 @@ class FTSStorageBackend:
                 if categories and not set(categories) & set(record.categories):
                     continue
                 if metadata_filter and not all(
-                    record.metadata.get(key) == value
-                    for key, value in metadata_filter.items()
+                    record.metadata.get(key) == value for key, value in metadata_filter.items()
                 ):
                     continue
                 resolved = self._resolve_id_fact(str(record.id))
@@ -753,6 +860,7 @@ class FTSStorageBackend:
 
 
 # -- Memory construction ------------------------------------------------
+
 
 def _crewai_config_for_coder(coder: Any) -> CrewAIConfig:
     """Build the G2 config for *coder*'s configured model.
@@ -889,6 +997,7 @@ def get_crewai_memory(coder: Any, **build_kwargs: Any) -> Any | None:
 
 # -- remember / recall ---------------------------------------------------
 
+
 def remember(
     coder: Any,
     fact: str,
@@ -953,9 +1062,7 @@ def recall_matches(
     if memory is None or not query or not query.strip():
         return []
     try:
-        matches = memory.recall(
-            query, depth=depth, limit=int(limit), categories=categories
-        )
+        matches = memory.recall(query, depth=depth, limit=int(limit), categories=categories)
     except Exception:
         logger.debug("CrewAI recall() failed", exc_info=True)
         return []
