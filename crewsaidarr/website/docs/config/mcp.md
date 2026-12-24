@@ -216,6 +216,133 @@ mcp-servers:
 ```
 
 
+### Eluvix
+
+Eluvix MCP (`eluvix-mcp`) connects crewsaidarr to the Eluvix sovereign
+routing gateway and memory fabric. Inside a `cai` run it provides three
+tools (the server exposes 17 tools in total; these are the ones this
+integration uses):
+
+- `eluvix_route_chat` — route a chat/reasoning prompt through the Eluvix
+  Switchyard balancer. Input: `prompt` (required), `system`, `model`
+  (default `"auto"`), `temperature`, `max_tokens`.
+- `eluvix_memory_query` — recall user-scoped memories from the Eluvix
+  memory fabric. Input: `query` (required), `top_k` (default 5).
+- `eluvix_memory_store` — store a durable user-scoped fact. Input:
+  `content` (required), `level` (`L0`/`L1`/`L2`, default `L1`). Every
+  write passes the forced-strength T5 response gate: injection is blocked
+  fail-closed and PII is redacted before anything is stored.
+
+Recall output from `eluvix_memory_query` arrives in the `cai` context
+A-H6-marked as `mcp:eluvix-mcp` (untrusted external content), exactly like
+any other external MCP server's results.
+
+#### Transports
+
+There are two transports, plus a stdio variant that bridges to a gateway:
+
+**stdio (local).** Runs the server against your *local* Eluvix instance
+and its *local* memory fabric — not the gateway's. One process per user
+(`--user <id>`, or `ELUVIX_USER_ID`; default `default`). The binary ships
+with the Eluvix repo (`@eluvix/router-core`, `eluvix-mcp` bin →
+`dist/mcp-stdio.js`); there is no published npm package, so build it from
+a checkout (`pnpm install && pnpm --filter @eluvix/router-core build`)
+and point `command` at the built file, or at the `eluvix-mcp` bin if it is
+on your PATH.
+
+```yaml
+mcp-servers:
+  mcpServers:
+    eluvix-mcp:
+      transport: stdio
+      command: node
+      args: ["/path/to/eluvix/packages/router-core/dist/mcp-stdio.js", "--user", "josh"]
+```
+
+**stdio (remote bridge).** The same stdio process, but tool calls are
+proxied to a gateway instead of the local instance — so the memory fabric
+is the *gateway's*. Needs an `mcp`-scoped key:
+
+```yaml
+mcp-servers:
+  mcpServers:
+    eluvix-mcp:
+      transport: stdio
+      command: node
+      args: [
+        "/path/to/eluvix/packages/router-core/dist/mcp-stdio.js",
+        "--user", "josh",
+        "--remote", "http://127.0.0.1:3588/api/v1/mcp",
+        "--api-key", "<elx_...>"
+      ]
+```
+
+**Streamable HTTP.** Talks to a running gateway directly
+(`POST /api/v1/mcp`). Needs an `mcp`-scoped key in the `Authorization`
+header (or `x-api-key`):
+
+```yaml
+mcp-servers:
+  mcpServers:
+    eluvix-mcp:
+      transport: http
+      url: http://127.0.0.1:3588/api/v1/mcp
+      headers:
+        Authorization: "Bearer <elx_...>"
+```
+
+#### Keys and scoping
+
+Create a key with the `mcp` scope (`POST /api/v1/keys`, body
+`{"label": "cai-mcp", "scopes": ["mcp"], "userId": "<id>"}`); the default
+scope is `chat`, which the MCP endpoint refuses with 403
+`insufficient_scope`. Readonly keys are refused with 403
+`forbidden_readonly_user` — use an `operator` (default) role, never a
+readonly key. A key is bound to one user id; stdio's `--user` must match
+the key's owner.
+
+#### Where the config lives (user-owned only)
+
+MCP server configs are trusted verbatim — including their `env`,
+`command`, and `args` — so the eluvix-mcp entry belongs in user-owned
+config only, never in a repo `.crewsaidarr` directory:
+
+- your user config (`~/.crewsaidarr.conf.yml`,
+  `~/.crewsaidarr/conf.yml`, or `~/.crewsaidarr/.crewsaidarr.conf.yml`)
+  under the `mcp-servers:` key, or
+- a file you own, e.g. `~/.crewsaidarr/mcp-servers.json`, passed as
+  `cai --mcp-servers-files ~/.crewsaidarr/mcp-servers.json`, or
+- inline: `cai --mcp-servers '{"mcpServers":{"eluvix-mcp":{...}}}'`.
+
+Do not put it in a repo `.crewsaidarr.conf.yml`: anyone who can commit to
+the repo could then make your `cai` spawn arbitrary commands. (The stdio
+child also never inherits your whole environment: only allowlisted vars
+plus the server config's own `env` mapping reach it.)
+
+#### Loop budget
+
+The gateway enforces a 2-hop loop budget (`x-eluvix-hops`): a request
+that arrives with `x-eluvix-hops >= 2` is refused with 429
+`MCP recursion loop blocked`. A mid-run `eluvix_route_chat` that would
+route back into a harness returns 429 by design — that is the loop
+prevention working, not an error to retry around.
+
+#### Gotchas
+
+- No published npm package: build `eluvix-mcp` from the Eluvix checkout.
+- Local stdio talks to the *local* memory fabric; the gateway's memory
+  needs `--remote` or HTTP.
+- A malformed `--mcp-servers` JSON does not error: crewsaidarr logs a
+  warning and falls back to a dummy server, so a typo silently yields no
+  Eluvix tools. Validate the JSON (the parser accepts
+  `{"mcpServers": {...}}` and nothing else at the top level) and check
+  `--verbose` output for `Loading MCP server: eluvix-mcp`.
+- `eluvix_multica_memory_store` (a fourth memory tool on the server) is
+  Multica-only — it requires an `issue_key` and is not wired for `cai`.
+
+Live verification steps (gateway round-trip, marking in a live transcript,
+hop budget) are in `docs/eluvix-mcp-consumer-runbook.md`.
+
 ### GitHub
 
 GitHub MCP provides access to GitHub repositories, issues, pull requests, and other GitHub resources. It enables AI models to interact with GitHub data, read repository contents, and perform various GitHub operations. The server runs in a Docker container and requires a GitHub Personal Access Token for authentication.
